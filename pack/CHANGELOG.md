@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.74.1
+
+**Corrections**
+- Monte-charge : un étage est reconnu même quand sa passerelle est posée en haut du bloc juste en dessous (même niveau de sol), et sur toute la largeur de la cabine (au milieu ou sur un côté) ; seul le rez-de-chaussée était trouvé.
+
+---
+
 ## 29 novembre 2026 — version 1.74.0
 
 **Ajouts**

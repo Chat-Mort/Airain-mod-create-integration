@@ -62,7 +62,7 @@ textarea{grid-column:1/-1;width:100%;min-height:44px;font:16px/1.4 Barlow,sans-s
 <div class="wrap">
  <div class="tete">
   <div>
-   <h1>Inspection en jeu — mod 1.74.0</h1>
+   <h1>Inspection en jeu — mod 1.74.1</h1>
    <p class="intro">Tout ce qui reste à voir en jeu après la reprise des textures et la relecture du code. Pour chaque ligne : <b>OK</b>, <b>À revoir</b> (une note s'ouvre) ou <b>Pas vu</b>. Tes réponses restent dans ce navigateur ; à la fin, copie le résumé et colle-le moi.</p>
   </div>
   <svg class="cadran" viewBox="0 0 170 170" role="img" aria-label="Avancement de l'inspection">
@@ -129,7 +129,10 @@ const S = [
  {t:"Interrupteur, panneau, tabouret", n:"Nouveau en 1.74.0.", l:[
   ["Interrupteur à couteau","Se pose au mur ; clic : la lame bascule (ouverte en biais, fermée avec la poignée vers le haut), puissance 15, étincelles et claquement ; alimente aussi le bloc du mur."],
   ["Panneau à outils","Trois places : accrocher, décrocher ; silhouette crème de l'outil qui reste ; deux panneaux côte à côte se raccordent."],
-  ["Tabouret","On s'y assoit ; modèle net."]]}
+  ["Tabouret","On s'y assoit ; modèle net."]]},
+ {t:"Monte-charge", n:"Corrigé en 1.74.1.", l:[
+  ["Étages","Ton monte-charge : l'étage est proposé (lunettes : 2 étages), la cabine y monte et s'arrête au niveau de la passerelle."],
+  ["Passerelles hautes","Une passerelle posée en haut du bloc compte aussi comme étage (au bon niveau)."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
@@ -189,7 +192,7 @@ function resume() {
   else if (e.n && e.n.trim()) notes.push(`- [${s.t}] ${l[0]} : ${e.n.trim()}`);
   if (!e.v || e.v === "nv") nv.push(`- [${s.t}] ${l[0]}`);
  }));
- let t = "Inspection en jeu, mod 1.74.0\n\nÀ revoir :\n" + (ko.length ? ko.join("\n") : "- rien");
+ let t = "Inspection en jeu, mod 1.74.1\n\nÀ revoir :\n" + (ko.length ? ko.join("\n") : "- rien");
  if (notes.length) t += "\n\nRemarques sur des lignes OK :\n" + notes.join("\n");
  t += "\n\nPas encore vu :\n" + (nv.length ? nv.join("\n") : "- rien");
  return t;
