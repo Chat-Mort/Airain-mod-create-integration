@@ -197,7 +197,7 @@ public final class Controle {
 			double[] m = versModele(s.getValue(FACING), maitre(s, p), hit);
 			// défait la pente du plan incliné (22,5° autour de l'axe x, en y 10, z 0,5)
 			double a = Math.toRadians(22.5), y = m[1] - 10, z = m[2] - 0.5;
-			double zr = z * Math.cos(a) - y * Math.sin(a) + 0.5;
+			double zr = z * Math.cos(a) + y * Math.sin(a) + 0.5;   // rotation inverse (+22,5°)
 			for (int i = 0; i < CURSEURS; i++) {
 				double x0 = 2.5 + i * 8;
 				if (m[0] >= x0 - .5 && m[0] <= x0 + 5.5 && zr >= 2.2 && zr <= 13) {

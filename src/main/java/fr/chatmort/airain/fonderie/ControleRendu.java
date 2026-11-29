@@ -82,7 +82,7 @@ public final class ControleRendu {
 			ms.pushPose();
 			tourner(ms, s);
 			ms.translate(8 / 16f, 7 / 16f, 1.5 / 16f);
-			ms.mulPose(Axis.ZP.rotationDegrees(135 - s.getValue(Controle.PUISSANCE) * 18));
+			ms.mulPose(Axis.ZP.rotationDegrees(s.getValue(Controle.PUISSANCE) * 18 - 135));   // 0 en bas à gauche, 15 en bas à droite (vu de face)
 			ms.translate(-8 / 16f, -7 / 16f, -1.5 / 16f);
 			CachedBuffers.partial(AirainPartials.AIGUILLE_RECEPTEUR, s).light(lum).renderInto(ms, buf.getBuffer(RenderType.cutout()));
 			ms.popPose();
