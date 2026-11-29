@@ -1768,7 +1768,7 @@
  "airain.ingenieur.mecanismes.titre": "Les mécanismes de circulation",
  "airain.ingenieur.mecanismes.court": "Mécanismes",
  "airain.ingenieur.mecanismes.histoire": "Ponts levés, passerelles rentrées, cabines dans les tours.",
- "airain.ingenieur.mecanismes.usage": "## Pont-levis, rétractable\n- Dans une ligne de passerelles, vers le passage\n- 1 à 4 segments (clé au milieu du sol)\n- Arbre dessous : un sens ouvre, l'autre ferme\n- Arrêté : redstone\n## Monte-charge\n@airain:airain_lift_winch Treuil qui tourne\n@airain:airain_lift_mast Mât dessus (32 au plus)\n- Étage : passerelle en face du mât\n- Cabine 2×1 : clic droit monte, accroupi descend\n- Panneau du haut : tableau des étages\n@airain:airain_lift_call_box Boîtier d'appel",
+ "airain.ingenieur.mecanismes.usage": "## Pont-levis, rétractable\n- Dans une ligne de passerelles, vers le passage\n- 1 à 4 segments (clé au milieu du sol)\n- Arbre dessous : un sens ouvre, l'autre ferme\n- Arrêté : redstone\n## Monte-charge\n@airain:airain_lift_winch Treuil qui tourne\n@airain:airain_lift_mast Mât dessus (128 au plus)\n- Étage : passerelle en face du mât\n- Cabine 2×1 : clic droit monte, accroupi descend\n- Panneau du haut : tableau des étages\n@airain:airain_lift_call_box Boîtier d'appel",
  "airain.mecanique.double": "Un autre allégeur règle déjà ce réseau",
  "airain.mecanique.repos": "Au repos (réseau immobile ou sans charge)",
  "airain.mecanique.allege": "Charge retirée : %s su",

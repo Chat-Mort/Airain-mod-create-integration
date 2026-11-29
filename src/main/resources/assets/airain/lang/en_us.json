@@ -1768,7 +1768,7 @@
  "airain.ingenieur.mecanismes.titre": "Traffic Mechanisms",
  "airain.ingenieur.mecanismes.court": "Mechanisms",
  "airain.ingenieur.mecanismes.histoire": "Raised bridges, retracting walkways, cabins in the towers.",
- "airain.ingenieur.mecanismes.usage": "## Drawbridge, telescopic\n- In a catwalk line, facing the gap\n- 1 to 4 segments (wrench mid-floor)\n- Shaft below: one way opens, the other closes\n- Stopped: redstone\n## Lift\n@airain:airain_lift_winch Turning winch\n@airain:airain_lift_mast Mast on top (32 max)\n- Floor: catwalk facing the mast\n- 2-high cabin: right-click up, sneak down\n- Top panel: floor board\n@airain:airain_lift_call_box Call box",
+ "airain.ingenieur.mecanismes.usage": "## Drawbridge, telescopic\n- In a catwalk line, facing the gap\n- 1 to 4 segments (wrench mid-floor)\n- Shaft below: one way opens, the other closes\n- Stopped: redstone\n## Lift\n@airain:airain_lift_winch Turning winch\n@airain:airain_lift_mast Mast on top (128 max)\n- Floor: catwalk facing the mast\n- 2-high cabin: right-click up, sneak down\n- Top panel: floor board\n@airain:airain_lift_call_box Call box",
  "airain.mecanique.double": "Another reliever already handles this network",
  "airain.mecanique.repos": "Idle (network stopped or unloaded)",
  "airain.mecanique.allege": "Load removed: %s su",

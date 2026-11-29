@@ -58,7 +58,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Le monte-charge d'airain : un treuil (rotation de Create) au pied d'un mât à crémaillère (jusqu'à 32 blocs), une cabine
+ * Le monte-charge d'airain : un treuil (rotation de Create) au pied d'un mât à crémaillère (jusqu'à 128 blocs), une cabine
  * qui monte et descend contre le mât. Chaque passerelle basse posée en face du mât (de l'autre côté de la cabine) est un
  * étage ; le pied du mât est le rez-de-chaussée. Les paliers gardent leur rambarde tant que la cabine n'y est pas arrêtée.
  * La cabine fait deux blocs de haut, fermée sauf le côté passerelles (portail en bas). Dans la cabine : clic
@@ -68,7 +68,7 @@ import java.util.List;
 public final class MonteCharge {
 	private MonteCharge() {}
 
-	public static final int HAUTEUR_MAX = 32;
+	public static final int HAUTEUR_MAX = 128;   // 1.74.2 : 32 ne suffisait pas (étage à 44 blocs du treuil chez Liam)
 	static String nom(int i) { return i == 0 ? Component.translatable("airain.ascenseur.rdc").getString() : String.valueOf(i); }
 
 	/** (x, z) d'une pièce décrite face au nord, tournée vers f (repère du bloc, en blocs). */
