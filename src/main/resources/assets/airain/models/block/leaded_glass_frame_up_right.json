@@ -1,0 +1,79 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "cadre": "airain:block/leaded_glass/frame",
+  "cadrev": "airain:block/leaded_glass/frame_vertical",
+  "particle": "airain:block/leaded_glass/frame"
+ },
+ "elements": [
+  {
+   "from": [
+    14,
+    14,
+    6.9
+   ],
+   "to": [
+    16,
+    16,
+    9.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cadrev",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#cadrev",
+     "uv": [
+      14,
+      0,
+      16,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#cadrev",
+     "uv": [
+      6.9,
+      0,
+      9.1,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#cadrev",
+     "uv": [
+      6.9,
+      0,
+      9.1,
+      2
+     ]
+    },
+    "up": {
+     "texture": "#cadrev",
+     "uv": [
+      14,
+      6.9,
+      16,
+      9.1
+     ]
+    },
+    "down": {
+     "texture": "#cadrev",
+     "uv": [
+      14,
+      6.9,
+      16,
+      9.1
+     ]
+    }
+   }
+  }
+ ]
+}

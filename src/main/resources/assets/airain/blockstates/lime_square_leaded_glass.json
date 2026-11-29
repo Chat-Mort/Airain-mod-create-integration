@@ -46,6 +46,46 @@
   },
   {
    "when": {
+    "axis": "z",
+    "left": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_up_left"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "right": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_up_right"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "left": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_down_left"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "right": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_down_right"
+   }
+  },
+  {
+   "when": {
     "axis": "x"
    },
    "apply": {
@@ -90,6 +130,50 @@
    },
    "apply": {
     "model": "airain:block/leaded_glass_frame_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "left": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_up_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "right": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_up_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "left": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_down_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "right": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "airain:block/leaded_glass_frame_down_right",
     "y": 90
    }
   }

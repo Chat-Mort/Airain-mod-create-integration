@@ -35,46 +35,6 @@
       16,
       16
      ]
-    },
-    "west": {
-     "texture": "#verre",
-     "uv": [
-      7,
-      0,
-      9,
-      16
-     ],
-     "cullface": "west"
-    },
-    "east": {
-     "texture": "#verre",
-     "uv": [
-      7,
-      0,
-      9,
-      16
-     ],
-     "cullface": "east"
-    },
-    "up": {
-     "texture": "#verre",
-     "uv": [
-      0,
-      7,
-      16,
-      9
-     ],
-     "cullface": "up"
-    },
-    "down": {
-     "texture": "#verre",
-     "uv": [
-      0,
-      7,
-      16,
-      9
-     ],
-     "cullface": "down"
     }
    }
   }
