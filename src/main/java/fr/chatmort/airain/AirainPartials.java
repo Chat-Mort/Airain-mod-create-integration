@@ -37,6 +37,11 @@ public class AirainPartials {
 	public static final PartialModel ROULEAU_BAS = bloc("airain_rolling_mill/roller_low");
 	public static final PartialModel ROULEAU_HAUT = bloc("airain_rolling_mill/roller_high");
 
+	// 1.74 : salle de contrôle (manette et voyant du pupitre, aiguille du récepteur analogique)
+	public static final PartialModel MANETTE_PUPITRE = bloc("control_desk/handle");
+	public static final PartialModel VOYANT_PUPITRE = bloc("control_desk/lamp");
+	public static final PartialModel AIGUILLE_RECEPTEUR = bloc("analog_receiver/needle");
+
 	/** Une pièce animée par teinte de patine (neuf, terni, vieilli, rouge impérial). */
 	/** Repère posé sur le sol des pièces-mécanismes (charnière ou rails ; ancien carter) : [pont-levis ? 0 : 1][haute ? 1 : 0][teinte]. */
 	public static final PartialModel[][][] CARTER = {

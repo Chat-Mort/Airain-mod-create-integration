@@ -2471,5 +2471,20 @@
  "airain.vitrail.scene.engineer": "Engineer",
  "airain.vitrail.scene.star": "Eight-point star",
  "airain.vitrail.scene.twin_gears": "Twin gears",
- "airain.vitrail.scene.airship": "Airship"
+ "airain.vitrail.scene.airship": "Airship",
+ "block.airain.control_desk": "Control Desk",
+ "block.airain.analog_receiver": "Analog Receiver",
+ "block.airain.knife_switch": "Knife Switch",
+ "block.airain.tool_board": "Tool Board",
+ "block.airain.workshop_stool": "Workshop Stool",
+ "airain.pupitre.curseur": "Slider %s%s: %s",
+ "airain.pupitre.appaire": "Receiver paired with slider %s",
+ "airain.pupitre.plein": "All 6 sliders already have a receiver",
+ "airain.recepteur.lien": "Slider %s of a control desk",
+ "airain.recepteur.libre": "Right-click a control desk to pair it",
+ "airain.recepteur.loin": "Control desk out of range (128 blocks)",
+ "airain.ingenieur.controle.titre": "The control room",
+ "airain.ingenieur.controle.court": "Control",
+ "airain.ingenieur.controle.histoire": "The levers, dials and tools of the Empire's workshops.",
+ "airain.ingenieur.controle.usage": "@airain:control_desk Desk: 6 sliders, 0 to 15\n- Click the track, or scroll\n@airain:analog_receiver Receiver: click a slider\n- Outputs its power, 128 blocks\n@airain:knife_switch Knife switch: wall lever, 15\n@airain:tool_board Board: 3 tools, silhouettes\n@airain:workshop_stool Stool: sit on it"
 }

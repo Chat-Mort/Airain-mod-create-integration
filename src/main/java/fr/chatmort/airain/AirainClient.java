@@ -37,6 +37,7 @@ public class AirainClient {
 		// flou derrière les menus mis à 0 une fois, au premier écran titre (monde net derrière le menu pause)
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.FlouMenus::ecran);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::brouillard);   // 1.71.3
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.ControleRendu::molette);   // 1.74 : molette du pupitre
 		// livre de recettes vanilla retiré (EMI le remplace) : son bouton se posait sur les gravures de l'inventaire et des fours
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.SansLivreRecettes::avant);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.SansLivreRecettes::apres);
@@ -143,6 +144,10 @@ public class AirainClient {
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Relais.BE_TYPE.get(), fr.chatmort.airain.fonderie.RelaisRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Mobilier.ETAGERE_BE.get(), fr.chatmort.airain.fonderie.EtagereRendu::new);   // 1.71 : objets posés sur l'étagère
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.GrandVitrail.BE_TYPE.get(), fr.chatmort.airain.fonderie.VitrailRendu::new);   // 1.73 : grands vitraux
+		// 1.74 : salle de contrôle
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.PUPITRE_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Pupitre::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.RECEPTEUR_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Recepteur::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.PANNEAU_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Panneau::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.TETE_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.TeteRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.LaminoirRendu::new);
 		event.registerEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.NACELLE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.NacelleRendu::new);

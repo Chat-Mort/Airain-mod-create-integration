@@ -441,6 +441,9 @@
   "airain:chiseled_slate",
   "airain:worksite_projector",
   "airain:kinetic_relay",
-  "airain:tilers_table"
+  "airain:tilers_table",
+  "airain:control_desk",
+  "airain:analog_receiver",
+  "airain:knife_switch"
  ]
 }

@@ -1,0 +1,77 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "noir": "airain:block/industrial_dark",
+  "particle": "airain:block/airain_band"
+ },
+ "elements": [
+  {
+   "from": [
+    7.75,
+    7,
+    1.45
+   ],
+   "to": [
+    8.25,
+    9.6,
+    1.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#noir",
+     "uv": [
+      7.75,
+      6.4,
+      8.25,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#noir",
+     "uv": [
+      7.75,
+      6.4,
+      8.25,
+      9
+     ]
+    },
+    "west": {
+     "texture": "#noir",
+     "uv": [
+      1.45,
+      6.4,
+      1.55,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#noir",
+     "uv": [
+      14.45,
+      6.4,
+      14.55,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#noir",
+     "uv": [
+      7.75,
+      1.45,
+      8.25,
+      1.55
+     ]
+    },
+    "down": {
+     "texture": "#noir",
+     "uv": [
+      7.75,
+      14.45,
+      8.25,
+      14.55
+     ]
+    }
+   }
+  }
+ ]
+}

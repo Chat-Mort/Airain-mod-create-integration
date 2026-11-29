@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "airain:block/workshop_stool"
+  },
+  "facing=east": {
+   "model": "airain:block/workshop_stool",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "airain:block/workshop_stool",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "airain:block/workshop_stool",
+   "y": 270
+  }
+ }
+}

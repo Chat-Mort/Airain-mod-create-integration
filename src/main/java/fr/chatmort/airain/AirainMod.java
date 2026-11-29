@@ -577,6 +577,7 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Mobilier.charger();    // 1.71 : mobilier impérial
 		fr.chatmort.airain.fonderie.Vitraux.charger();     // 1.72 : petits vitraux
 		fr.chatmort.airain.fonderie.GrandVitrail.charger(); // 1.73 : grands vitraux et table du vitrier
+		fr.chatmort.airain.fonderie.Controle.charger();     // 1.74 : salle de contrôle et atelier
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
@@ -702,6 +703,8 @@ public class AirainMod {
 			.playToServer(fr.chatmort.airain.fonderie.Carreleur.Imprimer.TYPE, fr.chatmort.airain.fonderie.Carreleur.Imprimer.CODEC, fr.chatmort.airain.fonderie.Carreleur.Imprimer::traiter)
 			// 1.73 : dessin du grand vitrail choisi à la table du vitrier
 			.playToServer(fr.chatmort.airain.fonderie.GrandVitrail.Choix.TYPE, fr.chatmort.airain.fonderie.GrandVitrail.Choix.CODEC, fr.chatmort.airain.fonderie.GrandVitrail.Choix::traiter)
+			// 1.74 : molette sur une glissière du pupitre de commande
+			.playToServer(fr.chatmort.airain.fonderie.Controle.Molette.TYPE, fr.chatmort.airain.fonderie.Controle.Molette.CODEC, fr.chatmort.airain.fonderie.Controle.Molette::traiter)
 			.playToServer(fr.chatmort.airain.borne.PaquetsBorne.Commander.TYPE, fr.chatmort.airain.borne.PaquetsBorne.Commander.CODEC,
 				fr.chatmort.airain.borne.PaquetsBorne.Commander::traiter)
 			.playToClient(fr.chatmort.airain.fondation.OuvrirRegistre.TYPE, fr.chatmort.airain.fondation.OuvrirRegistre.CODEC,

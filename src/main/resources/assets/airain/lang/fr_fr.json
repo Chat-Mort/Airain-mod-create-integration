@@ -2471,5 +2471,20 @@
  "airain.vitrail.scene.engineer": "Ingénieur",
  "airain.vitrail.scene.star": "Étoile à huit branches",
  "airain.vitrail.scene.twin_gears": "Double rouage",
- "airain.vitrail.scene.airship": "Dirigeable"
+ "airain.vitrail.scene.airship": "Dirigeable",
+ "block.airain.control_desk": "Pupitre de commande",
+ "block.airain.analog_receiver": "Récepteur analogique",
+ "block.airain.knife_switch": "Interrupteur à couteau",
+ "block.airain.tool_board": "Panneau à outils",
+ "block.airain.workshop_stool": "Tabouret d'atelier",
+ "airain.pupitre.curseur": "Curseur %s%s : %s",
+ "airain.pupitre.appaire": "Récepteur appairé au curseur %s",
+ "airain.pupitre.plein": "Les 6 curseurs ont déjà un récepteur",
+ "airain.recepteur.lien": "Curseur %s d'un pupitre",
+ "airain.recepteur.libre": "Clic droit sur un pupitre pour l'appairer",
+ "airain.recepteur.loin": "Pupitre hors de portée (128 blocs)",
+ "airain.ingenieur.controle.titre": "La salle de contrôle",
+ "airain.ingenieur.controle.court": "Contrôle",
+ "airain.ingenieur.controle.histoire": "Les leviers, les cadrans et les outils des ateliers de l'Empire.",
+ "airain.ingenieur.controle.usage": "@airain:control_desk Pupitre : 6 curseurs de 0 à 15\n- Clic sur la glissière, ou molette\n@airain:analog_receiver Récepteur : clic sur un curseur\n- Rend sa puissance, 128 blocs\n@airain:knife_switch Couteau : levier mural, 15\n@airain:tool_board Panneau : 3 outils, silhouettes\n@airain:workshop_stool Tabouret : on s'y assoit"
 }

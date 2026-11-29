@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "W",
+  "I",
+  "N"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:red_wool"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "N": {
+   "item": "airain:airain_nugget"
+  }
+ },
+ "result": {
+  "id": "airain:workshop_stool",
+  "count": 2
+ }
+}

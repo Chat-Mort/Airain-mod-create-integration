@@ -1,0 +1,80 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "lamp_red_glass": "airain:block/lamp_red_glass",
+  "particle": "airain:block/airain_band"
+ },
+ "elements": [
+  {
+   "from": [
+    4.2,
+    11.95,
+    1.0
+   ],
+   "to": [
+    5.8,
+    13.05,
+    2.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#lamp_red_glass",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15
+   }
+  }
+ ]
+}

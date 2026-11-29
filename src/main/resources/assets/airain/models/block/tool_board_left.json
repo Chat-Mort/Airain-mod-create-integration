@@ -1,0 +1,77 @@
+{
+ "parent": "block/block",
+ "textures": {
+  "airain_band": "airain:block/airain_band",
+  "particle": "airain:block/airain_band"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    1,
+    14.5
+   ],
+   "to": [
+    1,
+    15,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#airain_band",
+     "uv": [
+      15,
+      1,
+      16,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#airain_band",
+     "uv": [
+      0,
+      1,
+      1,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#airain_band",
+     "uv": [
+      14.5,
+      1,
+      16,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#airain_band",
+     "uv": [
+      0,
+      1,
+      1.5,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#airain_band",
+     "uv": [
+      0,
+      14.5,
+      1,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#airain_band",
+     "uv": [
+      0,
+      0,
+      1,
+      1.5
+     ]
+    }
+   }
+  }
+ ]
+}

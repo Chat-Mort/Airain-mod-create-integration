@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "pattern": [
+  " C ",
+  "SRS",
+  " B "
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:copper_ingot"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "R": {
+   "item": "minecraft:redstone_torch"
+  },
+  "B": {
+   "item": "airain:cut_slate"
+  }
+ },
+ "result": {
+  "id": "airain:analog_receiver",
+  "count": 1
+ }
+}
