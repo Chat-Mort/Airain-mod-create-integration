@@ -27,26 +27,34 @@ def tex(c, dessin):
             if dessin == 'diamond' and ((x + y) % 8 == 0 or (x - y) % 8 == 0): p[x, y] = PLOMB[2]
             if dessin == 'square' and (x % 8 == 0 or y % 8 == 0): p[x, y] = PLOMB[2]
     return im
-def cadre():
+def cadre(vertical):
+    """1.72.1 : dégradé dans un seul sens (sans coin), pour que les baguettes se suivent sans marque d'un bloc à l'autre."""
     im = Image.new('RGBA', (16, 16), PLOMB[1]); p = im.load()
     for i in range(16):
-        p[i, 0] = PLOMB[0]; p[i, 1] = PLOMB[1]; p[i, 15] = PLOMB[3]; p[i, 14] = PLOMB[2]
-        p[0, i] = PLOMB[0]; p[1, i] = PLOMB[1]; p[15, i] = PLOMB[3]; p[14, i] = PLOMB[2]
+        for (k, c) in ((0, PLOMB[0]), (1, PLOMB[1]), (14, PLOMB[2]), (15, PLOMB[3])):
+            if vertical: p[k, i] = c
+            else: p[i, k] = c
     return im
 os.makedirs(AS + 'textures/block/leaded_glass', exist_ok=True)
-cadre().save(AS + 'textures/block/leaded_glass/frame.png')
+cadre(False).save(AS + 'textures/block/leaded_glass/frame.png')
+cadre(True).save(AS + 'textures/block/leaded_glass/frame_vertical.png')
 # modèles communs : cadres (haut, bas, gauche = x bas, droite = x haut), panneau dans le plan x-y (normale selon z)
 def m(nom, el, tx):
     for e in el:
         for f in e['faces'].values(): f['uv'] = [round(v, 3) for v in f['uv']]
     ecrire(AS + 'models/block/' + nom + '.json', {'parent': 'block/block', 'render_type': 'minecraft:translucent', 'textures': tx, 'elements': el})
-FR = {'cadre': 'airain:block/leaded_glass/frame', 'particle': 'airain:block/leaded_glass/frame'}
-CADRES = {'up': ([0, 14, 6.9], [16, 16, 9.1]), 'down': ([0, 0, 6.9], [16, 2, 9.1]), 'left': ([0, 0, 6.9], [2, 16, 9.1]), 'right': ([14, 0, 6.9], [16, 16, 9.1])}
-for k, (f, t) in CADRES.items(): m('leaded_glass_frame_' + k, [boite(f, t, 'cadre')], FR)
+FR = {'cadre': 'airain:block/leaded_glass/frame', 'cadrev': 'airain:block/leaded_glass/frame_vertical', 'particle': 'airain:block/leaded_glass/frame'}
+# baguettes : haut et bas sur toute la largeur ; côtés entre les deux (2 à 14) ; morceaux d'angle seulement quand le côté
+# continue vers un vitrail voisin au-dessus ou en dessous (sinon la baguette du haut ou du bas couvre déjà l'angle)
+CADRES = {'up': ([0, 14, 6.9], [16, 16, 9.1], 'cadre'), 'down': ([0, 0, 6.9], [16, 2, 9.1], 'cadre'),
+          'left': ([0, 2, 6.9], [2, 14, 9.1], 'cadrev'), 'right': ([14, 2, 6.9], [16, 14, 9.1], 'cadrev')}
+ANGLES = {'up_left': ([0, 14, 6.9], [2, 16, 9.1]), 'up_right': ([14, 14, 6.9], [16, 16, 9.1]),
+          'down_left': ([0, 0, 6.9], [2, 2, 9.1]), 'down_right': ([14, 0, 6.9], [16, 2, 9.1])}
+for k, (f, t, x) in CADRES.items(): m('leaded_glass_frame_' + k, [boite(f, t, x)], FR)
+for k, (f, t) in ANGLES.items(): m('leaded_glass_frame_' + k, [boite(f, t, 'cadrev')], FR)
 def panneau():
-    e = boite([0, 0, 7], [16, 16, 9], 'verre')
-    for k, cf in (('west', 'west'), ('east', 'east'), ('up', 'up'), ('down', 'down')): e['faces'][k]['cullface'] = cf
-    return e
+    # 1.72.1 : seulement les deux faces du verre ; les tranches sont couvertes par les baguettes ou par le vitrail voisin
+    return boite([0, 0, 7], [16, 16, 9], 'verre', faces=['north', 'south'])
 noms_fr, noms_en, blocs = {}, {}, []
 for cid, hexa, cfr, cen in COUL:
     for did, dfr, den in DESSINS:
@@ -55,8 +63,8 @@ for cid, hexa, cfr, cen in COUL:
         tx = {'verre': 'airain:block/leaded_glass/%s_%s' % (cid, did), 'particle': 'airain:block/leaded_glass/%s_%s' % (cid, did)}
         m(n, [panneau()], tx)
         # objet : le panneau et ses quatre cadres
-        el = [panneau()] + [boite(f, t, 'cadre') for f, t in CADRES.values()]
-        m(n + '_full', el, dict(tx, cadre=FR['cadre']))
+        el = [panneau()] + [boite(f, t, x) for f, t, x in CADRES.values()]
+        m(n + '_full', el, dict(tx, cadre=FR['cadre'], cadrev=FR['cadrev']))
         ecrire(AS + 'models/item/' + n + '.json', {'parent': 'airain:block/' + n + '_full'})
         parts = []
         for ax, y in (('z', 0), ('x', 90)):
@@ -67,6 +75,11 @@ for cid, hexa, cfr, cen in COUL:
                 a = {'model': 'airain:block/leaded_glass_frame_' + k}
                 if y: a['y'] = y
                 parts.append({'when': {'axis': ax, k: 'false'}, 'apply': a})
+            for k in ANGLES:
+                v, c = k.split('_')
+                a = {'model': 'airain:block/leaded_glass_frame_' + k}
+                if y: a['y'] = y
+                parts.append({'when': {'axis': ax, c: 'false', v: 'true'}, 'apply': a})
         ecrire(AS + 'blockstates/' + n + '.json', {'multipart': parts})
         ecrire(DA + 'loot_table/blocks/' + n + '.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0,
                'entries': [{'type': 'minecraft:item', 'name': 'airain:' + n}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

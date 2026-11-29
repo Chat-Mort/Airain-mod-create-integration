@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.72.1
+
+**Corrections**
+- Petits vitraux : les baguettes du cadre se suivent d'un bloc à l'autre sans marque aux raccords ; plus de faces superposées sur les bords (scintillement sur le dessus du cadre).
+
+---
+
 ## 28 novembre 2026 — version 1.72.0
 
 **Ajouts**
