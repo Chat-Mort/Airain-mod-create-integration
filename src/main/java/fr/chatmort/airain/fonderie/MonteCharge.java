@@ -147,11 +147,22 @@ public final class MonteCharge {
 			if (h == 0) return 0;
 			face = level.getBlockState(worldPosition.above(1)).getValue(BlockStateProperties.HORIZONTAL_FACING);
 			etages.clear(); etages.add(1);
+			// 1.74.1 : un étage = une passerelle en face de la cabine (au milieu ou sur un côté de la largeur de la cabine),
+			// posée en bas du bloc à cette hauteur, ou en haut du bloc juste en dessous (même niveau de sol)
+			Direction cote = face.getClockWise();
 			for (int o = 2; o <= h; o++) {
-				BlockState s = level.getBlockState(worldPosition.above(o).relative(face, 2));
-				if (s.getBlock() instanceof Passerelle.Plancher && !s.getValue(Passerelle.HAUT) && !s.getValue(Passerelle.RENTRE)) etages.add(o);
+				boolean palier = false;
+				for (int k = -1; k <= 1 && !palier; k++) {
+					BlockPos q = worldPosition.above(o).relative(face, 2).relative(cote, k);
+					palier = plancher(level.getBlockState(q), false) || plancher(level.getBlockState(q.below()), true);
+				}
+				if (palier) etages.add(o);
 			}
 			return h;
+		}
+		private static boolean plancher(BlockState s, boolean haut) {
+			return s.getBlock() instanceof Passerelle.Plancher && s.hasProperty(Passerelle.HAUT) && s.getValue(Passerelle.HAUT) == haut
+				&& (!s.hasProperty(Passerelle.RENTRE) || !s.getValue(Passerelle.RENTRE));
 		}
 		/** Commandes (côté serveur). */
 		public void allerA(int o, Player qui) {
