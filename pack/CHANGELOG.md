@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.73.0
+
+**Ajouts**
+- Table du vitrier : plateau de verre éclairé, râtelier de feuilles de verre, noyer et airain. On y compose un grand vitrail de 1 × 1 à 6 × 6 blocs :
+  - mode Couches : jusqu'à six couches empilées comme sur une bannière (fond, bordure, croix, sautoir, losange, disque, médaillon, chevron, pals, chef, base, parti, coupé, bande, et les emblèmes rouage, couronne, flamme, marteaux, étoile, double rouage, dirigeable), chacune dans l'une des 16 couleurs ;
+  - mode Scènes : sept scènes de l'Empire (rouage impérial, couronne, flamme du fourneau, ingénieur, étoile à huit branches, double rouage, dirigeable), quatre couleurs réglables ;
+  - aperçu en direct ; coût : une vitre par bloc et une pépite d'airain pour deux blocs ; le vitrail apparaît dans la sortie dès que les matières suffisent.
+- Grand vitrail : un seul objet qui garde son dessin et se pose d'un coup, face au joueur, sur toute la baie (coin bas gauche sur la case visée) ; plombs entre les couleurs, losanges de plomb dans les fonds, bordures en segments, cadre doré sur le pourtour ; casser un bloc retire toute la baie et rend l'objet.
+- Recette de la table : trois vitres ; plaque d'airain, lampe à redstone, plaque d'airain ; planches de chêne noir aux pieds.
+
+---
+
 ## 29 novembre 2026 — version 1.72.1
 
 **Corrections**
