@@ -142,6 +142,10 @@ public final class VitrailDessin {
 		return rond(x, y, cx - m * .21, cy + ry * 1.4, m * .04);                                                       // hélice
 	}
 
+	/** Silhouette de flamme (x de -1 à 1, y de 0 à la base à 1 en haut). */
+	private static final double[] FLAMME = {0, 0, .5, .04, .82, .2, .95, .42, .88, .62, 1, .82, .66, .68, .55, .78, .42, .92, .18, 1, .24, .86, .12, .72,
+		-.08, .62, -.28, .78, -.5, .95, -.48, .74, -.7, .6, -.95, .62, -.85, .42, -.92, .22, -.55, .04};
+
 	/** Une couche du mode Couches. */
 	private static void couche(Toile t, int motif, int c) {
 		int W = t.W, H = t.H; double cx = W / 2.0, cy = H / 2.0, m = Math.min(W, H);
@@ -165,7 +169,12 @@ public final class VitrailDessin {
 			case "bend" -> t.peindre(c, 0, (x, y) -> Math.abs(x - y * W / (double) H) < W * .14);
 			case "gear" -> t.peindre(c, 0, (x, y) -> rouage(x, y, cx, cy, m * .2, true));
 			case "crown" -> t.peindre(c, 0, (x, y) -> couronne(x, y, cx, cy, m * .21));
-			case "flame" -> t.peindre(c, 0, (x, y) -> flamme(x, y, cx, cy + m * .32, m * .72, m * .25));
+			case "flame" -> {   // flamme seule : silhouette à trois langues, dessinée à la main
+				double b = cy + m * .38, fw = m * .3, fh = m * .72;
+				double[] p = new double[FLAMME.length];
+				for (int k = 0; k < FLAMME.length; k += 2) { p[k] = cx + FLAMME[k] * fw; p[k + 1] = b - FLAMME[k + 1] * fh; }
+				t.peindre(c, 0, (x, y) -> poly(x, y, p));
+			}
 			case "hammers" -> t.peindre(c, 0, (x, y) -> marteaux(x, y, cx, cy, m * .52, true, true));
 			case "star" -> t.peindre(c, 0, (x, y) -> etoile(x, y, cx, cy, m * .27, m * .115, 8));
 			case "twin_gears" -> t.peindre(c, 0, (x, y) -> rouage(x, y, cx - m * .083, cy - m * .125, m * .177, true) || rouage(x, y, cx + m * .125, cy + m * .19, m * .1375, true));
