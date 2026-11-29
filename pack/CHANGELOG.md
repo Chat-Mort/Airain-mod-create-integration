@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.74.0
+
+**Ajouts**
+- Pupitre de commande (3 blocs) : caisson d'ardoise et pilastres d'airain, plan incliné à six glissières (manettes à poignée rouge, étiquettes émaillées, voyants), fronton de noyer à trois cadrans. Chaque curseur va de 0 à 15 : clic à la hauteur voulue sur la glissière, ou molette en la visant.
+- Récepteur analogique : clic droit sur une glissière du pupitre avec le récepteur en main pour l'appairer (sinon le premier curseur libre ; un nom donné à l'enclume s'affiche avec le curseur), puis on le pose où l'on veut : il rend la puissance du curseur, à 128 blocs au plus, dans la même dimension. Cadran à aiguille, filament allumé. Cassé, il garde son appairage.
+- Interrupteur à couteau : levier mural (puissance 15), lame d'airain à poignée isolée, isolateurs de porcelaine, bandeau de danger ; claquement et étincelles à la fermeture.
+- Panneau à outils : trois places ; clic droit pour accrocher, main vide pour décrocher ; la silhouette de l'outil reste peinte derrière ; les panneaux voisins se raccordent.
+- Tabouret d'atelier : assise de cuir capitonné, on s'y assoit.
+- Chapitre « Contrôle » dans le livre de l'ingénieur ; recettes à l'établi.
+
+---
+
 ## 29 novembre 2026 — version 1.73.1
 
 **Ajouts**
