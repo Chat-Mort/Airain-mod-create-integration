@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "airain:block/stained_glass_window"
+  },
+  "facing=east": {
+   "model": "airain:block/stained_glass_window"
+  },
+  "facing=south": {
+   "model": "airain:block/stained_glass_window"
+  },
+  "facing=west": {
+   "model": "airain:block/stained_glass_window"
+  }
+ }
+}

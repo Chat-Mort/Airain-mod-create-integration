@@ -140,6 +140,7 @@ public class AirainClient {
 		// 1.69.3 : relais cinétique (demi-arbre dans le creux de la cage)
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Relais.BE_TYPE.get(), fr.chatmort.airain.fonderie.RelaisRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Mobilier.ETAGERE_BE.get(), fr.chatmort.airain.fonderie.EtagereRendu::new);   // 1.71 : objets posés sur l'étagère
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.GrandVitrail.BE_TYPE.get(), fr.chatmort.airain.fonderie.VitrailRendu::new);   // 1.73 : grands vitraux
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.TETE_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.TeteRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.LaminoirRendu::new);
 		event.registerEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.NACELLE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.NacelleRendu::new);
@@ -196,6 +197,7 @@ public class AirainClient {
 		event.register(AirainMod.BANC_MENU.get(), fr.chatmort.airain.banc.BancScreen::new);
 		event.register(fr.chatmort.airain.fonderie.Carreleur.MENU.get(), fr.chatmort.airain.fonderie.CarreleurScreen::new);   // 1.70 : table du carreleur
 		event.register(fr.chatmort.airain.fonderie.Mobilier.ARMOIRE_MENU.get(), fr.chatmort.airain.fonderie.ArmoireScreen::new);   // 1.71.1 : armoire impériale
+		event.register(fr.chatmort.airain.fonderie.GrandVitrail.MENU.get(), fr.chatmort.airain.fonderie.VitrierScreen::new);   // 1.73 : table du vitrier
 		event.register(AirainMod.RELIURE_MENU.get(), fr.chatmort.airain.reliure.ReliureMenuScreen::new);
 		event.register(fr.chatmort.airain.atelier.Atelier.ETABLI_MENU.get(), fr.chatmort.airain.atelier.EtabliScreen::new);   // établi d'atelier
 	}

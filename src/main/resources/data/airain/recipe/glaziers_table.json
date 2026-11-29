@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "SLS",
+  "P P"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:glass_pane"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "L": {
+   "item": "minecraft:redstone_lamp"
+  },
+  "P": {
+   "item": "minecraft:dark_oak_planks"
+  }
+ },
+ "result": {
+  "id": "airain:glaziers_table",
+  "count": 1
+ }
+}
