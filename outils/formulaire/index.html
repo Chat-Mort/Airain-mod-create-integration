@@ -62,7 +62,7 @@ textarea{grid-column:1/-1;width:100%;min-height:44px;font:16px/1.4 Barlow,sans-s
 <div class="wrap">
  <div class="tete">
   <div>
-   <h1>Inspection en jeu — mod 1.73.0</h1>
+   <h1>Inspection en jeu — mod 1.73.1</h1>
    <p class="intro">Tout ce qui reste à voir en jeu après la reprise des textures et la relecture du code. Pour chaque ligne : <b>OK</b>, <b>À revoir</b> (une note s'ouvre) ou <b>Pas vu</b>. Tes réponses restent dans ce navigateur ; à la fin, copie le résumé et colle-le moi.</p>
   </div>
   <svg class="cadran" viewBox="0 0 170 170" role="img" aria-label="Avancement de l'inspection">
@@ -114,7 +114,12 @@ const S = [
   ["Pose","Se pose d'un coup, face à soi, coin bas gauche sur la case visée ; message si la place manque."],
   ["Rendu","Dessin net et à l'endroit vu de face, en miroir de dos ; transparence ; rien ne clignote ; visible par l'autre joueur."],
   ["Casse","Casser un bloc retire toute la baie et rend l'objet avec son dessin (rien en créatif) ; clic molette en créatif : le même vitrail."],
-  ["Info-bulle","Taille de la baie, scène ou nombre de couches."]]}
+  ["Info-bulle","Taille de la baie, scène ou nombre de couches."]]},
+ {t:"Lumière des vitraux", n:"Nouveau en 1.73.1.", l:[
+  ["Tache au sol","Vitrail au soleil : le dessin apparaît en couleur sur le sol, côté ombre, dans le bon sens, sans clignoter."],
+  ["Course du soleil","Longue le matin et le soir, courte à midi, elle glisse ; rien la nuit ; plus pâle sous la pluie ; rien sous un toit."],
+  ["Orientations","Vitrail face à l'est, à l'ouest, au sud : ça marche ; face au nord : jamais de soleil direct (normal)."],
+  ["Réglage","stainedGlassLight = false dans config/airain-client.toml : plus de tache."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
@@ -174,7 +179,7 @@ function resume() {
   else if (e.n && e.n.trim()) notes.push(`- [${s.t}] ${l[0]} : ${e.n.trim()}`);
   if (!e.v || e.v === "nv") nv.push(`- [${s.t}] ${l[0]}`);
  }));
- let t = "Inspection en jeu, mod 1.73.0\n\nÀ revoir :\n" + (ko.length ? ko.join("\n") : "- rien");
+ let t = "Inspection en jeu, mod 1.73.1\n\nÀ revoir :\n" + (ko.length ? ko.join("\n") : "- rien");
  if (notes.length) t += "\n\nRemarques sur des lignes OK :\n" + notes.join("\n");
  t += "\n\nPas encore vu :\n" + (nv.length ? nv.join("\n") : "- rien");
  return t;

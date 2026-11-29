@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.73.1
+
+**Ajouts**
+- Grands vitraux : le soleil traverse le verre et dessine le vitrail en couleur sur le sol de la salle, côté ombre ; la tache s'allonge le matin et le soir, raccourcit à midi, glisse avec le soleil, disparaît la nuit et pâlit sous la pluie ; il faut que le ciel soit visible devant le vitrail. Un seul niveau de sol (sous la baie), pas d'ombre des objets. Réglage pour la couper : `stainedGlassLight` dans `config/airain-client.toml`.
+
+---
+
 ## 29 novembre 2026 — version 1.73.0
 
 **Ajouts**
