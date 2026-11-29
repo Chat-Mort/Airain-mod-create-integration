@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 29 novembre 2026 — version 1.74.2
+
+**Changements**
+- Monte-charge : mât jusqu'à 128 blocs (32 auparavant) ; les étages au-delà de 32 blocs du treuil n'étaient pas vus.
+
+---
+
 ## 29 novembre 2026 — version 1.74.1
 
 **Corrections**
