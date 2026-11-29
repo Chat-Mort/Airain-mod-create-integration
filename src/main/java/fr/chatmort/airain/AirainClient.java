@@ -16,8 +16,10 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @Mod(value = AirainMod.ID, dist = Dist.CLIENT)
 public class AirainClient {
-	public AirainClient(IEventBus bus) {
+	public AirainClient(IEventBus bus, net.neoforged.fml.ModContainer conteneur) {
 		AirainPartials.init();
+		// 1.73.1 : réglages côté client (lumière des grands vitraux)
+		conteneur.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, fr.chatmort.airain.fonderie.ReglagesClient.SPEC);
 		bus.addListener(this::rendus);
 		bus.addListener(this::setup);
 		bus.addListener(this::ecrans);
