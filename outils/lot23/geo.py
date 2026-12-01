@@ -43,3 +43,43 @@ def lunettes_create(dy=8):
         for f in e['faces'].values(): f['texture'] = nom[f['texture']]
         out.append(e)
     return out
+def casque_imperial():
+    """Couronne de l'Empereur (casque de l'armure impériale) : tête vanilla gonflée d'un pixel (UV en 0,0) + pièces de ImperialeGeo."""
+    s = open(J + 'armure/ImperialeGeo.java').read()
+    tu = [(int(a), int(b)) for a, b in re.findall(r'\{(\d+), (\d+)\}', s[s.index('TUILES'):s.index('};', s.index('TUILES'))])]
+    i = s.index('"tete", new float[][] {'); j = s.index('}),', i) if '}),' in s[i:] else s.index('},\n\t\t"', i)
+    bloc = s[i:j]
+    out = []
+    for r in re.findall(r'\{([-\d.f, ]+)\}', bloc):
+        b = [float(x.rstrip('f')) for x in r.split(',')]
+        if len(b) != 7: continue
+        u, v = tu[int(b[6])]; out.append((u, v) + tuple(b[:6]))
+    return out
+def tete_gonflee(base_y, tex='imperial', TW=128, TH=128, g=1.0):
+    """La tête vanilla de l'armure (8³, gonflée de g) : UV 0,0 comme les casques de Minecraft."""
+    e = vers_bloc([(0, 0, -4, -8, -4, 8, 8, 8)], tex, TW, TH, base_y=base_y)[0]
+    e['from'] = [e['from'][0] - g, e['from'][1] - g, e['from'][2] - g]; e['to'] = [e['to'][0] + g, e['to'][1] + g, e['to'][2] + g]
+    return e
+def pieces(fichier, partie):
+    """Pièces d'une partie (tete, corps, bras_d, bras_g…) d'un fichier *Geo.java : (u, v, x, y, z, w, h, d)."""
+    s = open(J + 'armure/' + fichier).read()
+    tu = [(int(a), int(b)) for a, b in re.findall(r'\{(\d+), (\d+)\}', s[s.index('TUILES'):s.index('};', s.index('TUILES'))])]
+    i = s.index('"%s", new float[][] {' % partie)
+    j = s.find('\n\t\t"', i + 5); j = len(s) if j < 0 else j
+    out = []
+    for r in re.findall(r'\{([-\d.f, ]+)\}', s[i:j]):
+        b = [float(x.rstrip('f')) for x in r.split(',')]
+        if len(b) == 7: u, v = tu[int(b[6])]; out.append((u, v) + tuple(b[:6]))
+    return out
+def partie_bloc(cubes, tex, TW, TH, ox, oy, oz, bas=None, gonfle=0.0, uvdims=None):
+    """Boîtes d'une partie du corps (origine de la partie en ox, oy, oz du bloc ; y vers le bas dans le modèle), coupées sous `bas`."""
+    els = []
+    for (u, v, x, y, z, w, h, d) in cubes:
+        g = gonfle
+        f = [ox + x - g, oy - (y + h) - g, oz + z - g]; t = [ox + x + w + g, oy - y + g, oz + z + d + g]
+        if bas is not None:
+            if t[1] <= bas: continue
+            f[1] = max(f[1], bas)
+        e = vers_bloc([(u, v, 0, -h, 0, w, h, d)], tex, TW, TH, base_y=0)[0]
+        e['from'], e['to'] = f, t; els.append(e)
+    return els
