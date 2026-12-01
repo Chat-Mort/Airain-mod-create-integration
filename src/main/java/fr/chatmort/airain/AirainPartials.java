@@ -40,7 +40,8 @@ public class AirainPartials {
 	// 1.74 : salle de contrôle (manette et voyant du pupitre, aiguille du récepteur analogique)
 	public static final PartialModel MANETTE_PUPITRE = bloc("control_desk/handle");
 	public static final PartialModel VOYANT_PUPITRE = bloc("control_desk/lamp");
-	public static final PartialModel AIGUILLE_RECEPTEUR = bloc("analog_receiver/needle");
+	public static final PartialModel AIGUILLE_RECEPTEUR = bloc("analog_receiver/needle_floor");   // 1.74.3 : dalle au sol
+	public static final PartialModel AIGUILLE_RECEPTEUR_MUR = bloc("analog_receiver/needle_wall");   // plaque murale
 
 	/** Une pièce animée par teinte de patine (neuf, terni, vieilli, rouge impérial). */
 	/** Repère posé sur le sol des pièces-mécanismes (charnière ou rails ; ancien carter) : [pont-levis ? 0 : 1][haute ? 1 : 0][teinte]. */

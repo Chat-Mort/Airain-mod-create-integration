@@ -79,12 +79,18 @@ public final class ControleRendu {
 		@Override
 		public void render(Controle.RecepteurBE be, float pt, PoseStack ms, MultiBufferSource buf, int lum, int ov) {
 			BlockState s = be.getBlockState();
+			float a = s.getValue(Controle.PUISSANCE) * 18 - 135;   // 0 à gauche, 15 à droite (vu de face)
 			ms.pushPose();
 			tourner(ms, s);
-			ms.translate(8 / 16f, 7 / 16f, 1.5 / 16f);
-			ms.mulPose(Axis.ZP.rotationDegrees(s.getValue(Controle.PUISSANCE) * 18 - 135));   // 0 en bas à gauche, 15 en bas à droite (vu de face)
-			ms.translate(-8 / 16f, -7 / 16f, -1.5 / 16f);
-			CachedBuffers.partial(AirainPartials.AIGUILLE_RECEPTEUR, s).light(lum).renderInto(ms, buf.getBuffer(RenderType.cutout()));
+			if (Controle.Recepteur.mural(s)) {
+				// plaque murale : cadran debout, centre (8 ; 10)
+				ms.translate(8 / 16f, 10 / 16f, 12.65f / 16); ms.mulPose(Axis.ZP.rotationDegrees(a)); ms.translate(-8 / 16f, -10 / 16f, -12.65f / 16);
+				CachedBuffers.partial(AirainPartials.AIGUILLE_RECEPTEUR_MUR, s).light(lum).renderInto(ms, buf.getBuffer(RenderType.cutout()));
+			} else {
+				// dalle : cadran couché, centre (6,5 ; 5,5), l'aiguille tourne autour de la verticale
+				ms.translate(6.5f / 16, 0, 5.5f / 16); ms.mulPose(Axis.YP.rotationDegrees(a)); ms.translate(-6.5f / 16, 0, -5.5f / 16);
+				CachedBuffers.partial(AirainPartials.AIGUILLE_RECEPTEUR, s).light(lum).renderInto(ms, buf.getBuffer(RenderType.cutout()));
+			}
 			ms.popPose();
 		}
 	}

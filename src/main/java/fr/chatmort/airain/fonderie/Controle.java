@@ -80,6 +80,7 @@ public final class Controle {
 	private static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final IntegerProperty PARTIE = IntegerProperty.create("part", 0, 2);
 	public static final IntegerProperty PUISSANCE = BlockStateProperties.POWER;
+	public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.world.level.block.state.properties.AttachFace> POSE = BlockStateProperties.ATTACH_FACE;
 	public static final BooleanProperty ALLUME = BlockStateProperties.POWERED;
 	public static final BooleanProperty GAUCHE = BooleanProperty.create("left"), DROITE = BooleanProperty.create("right");
 	public static final int CURSEURS = 6, PORTEE = 128;
@@ -290,16 +291,42 @@ public final class Controle {
 	}
 	public static class Recepteur extends BaseEntityBlock {
 		public static final MapCodec<Recepteur> CODEC = simpleCodec(Recepteur::new);
-		private static final VoxelShape F = Block.box(1.5, 0, 1.5, 14.5, 15, 14.5);
-		public Recepteur(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(PUISSANCE, 0)); }
+		// 1.74.3 : plus discret ; dalle au sol (hauteur d'un comparateur) ou plaque murale, selon la face où on le pose
+		private static final VoxelShape SOL = Block.box(0, 0, 0, 16, 3, 16);
+		private static final java.util.Map<Direction, VoxelShape> MUR = formes(new double[] {2.5, 1.5, 12.3, 13.5, 16, 16});
+		public Recepteur(Properties p) {
+			super(p);
+			registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(PUISSANCE, 0).setValue(POSE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+		}
 		@Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
-		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, PUISSANCE); }
-		@Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite()); }
+		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, PUISSANCE, POSE); }
+		static boolean mural(BlockState s) { return s.getValue(POSE) == net.minecraft.world.level.block.state.properties.AttachFace.WALL; }
+		/** Côté du bloc qui le porte. */
+		static Direction support(BlockState s) { return mural(s) ? s.getValue(FACING).getOpposite() : Direction.DOWN; }
+		@Override
+		public BlockState getStateForPlacement(BlockPlaceContext c) {
+			Direction f = c.getClickedFace();
+			BlockState s = f.getAxis().isHorizontal()
+				? defaultBlockState().setValue(POSE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(FACING, f)
+				: defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite());
+			return s.canSurvive(c.getLevel(), c.getClickedPos()) ? s : null;
+		}
+		@Override
+		protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) {
+			Direction d = support(s);
+			return l.getBlockState(p.relative(d)).isFaceSturdy(l, p.relative(d), d.getOpposite());
+		}
+		@Override
+		protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos np) {
+			return d == support(s) && !s.canSurvive(l, p) ? Blocks.AIR.defaultBlockState() : s;
+		}
 		@Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
 		@Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return new RecepteurBE(p, s); }
-		@Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return F; }
+		@Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return mural(s) ? MUR.get(s.getValue(FACING)) : SOL; }
 		@Override protected boolean isSignalSource(BlockState s) { return true; }
 		@Override protected int getSignal(BlockState s, BlockGetter l, BlockPos p, Direction d) { return s.getValue(PUISSANCE); }
+		/** Comme un levier : alimente aussi le bloc qui le porte. */
+		@Override protected int getDirectSignal(BlockState s, BlockGetter l, BlockPos p, Direction d) { return d == support(s).getOpposite() ? s.getValue(PUISSANCE) : 0; }
 		@Override
 		public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
 			return l.isClientSide ? null : createTickerHelper(t, RECEPTEUR_BE.get(), (lv, p, st, be) -> be.tick());
@@ -328,6 +355,7 @@ public final class Controle {
 			if (s.getValue(PUISSANCE) != v) {
 				level.setBlock(worldPosition, s.setValue(PUISSANCE, v), 3);
 				level.updateNeighborsAt(worldPosition, s.getBlock());
+				level.updateNeighborsAt(worldPosition.relative(Recepteur.support(s)), s.getBlock());   // le bloc porteur aussi
 			}
 		}
 		@Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); if (lien != null) t.put("lien", lien); }

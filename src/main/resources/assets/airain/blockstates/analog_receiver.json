@@ -1,243 +1,483 @@
 {
  "variants": {
-  "facing=north,power=0": {
-   "model": "airain:block/analog_receiver"
+  "facing=north,face=floor,power=0": {
+   "model": "airain:block/analog_receiver_floor"
   },
-  "facing=east,power=0": {
-   "model": "airain:block/analog_receiver",
+  "facing=east,face=floor,power=0": {
+   "model": "airain:block/analog_receiver_floor",
    "y": 90
   },
-  "facing=south,power=0": {
-   "model": "airain:block/analog_receiver",
+  "facing=south,face=floor,power=0": {
+   "model": "airain:block/analog_receiver_floor",
    "y": 180
   },
-  "facing=west,power=0": {
-   "model": "airain:block/analog_receiver",
+  "facing=west,face=floor,power=0": {
+   "model": "airain:block/analog_receiver_floor",
    "y": 270
   },
-  "facing=north,power=1": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=1": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=1": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=1": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=1": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=1": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=1": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=1": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=2": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=2": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=2": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=2": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=2": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=2": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=2": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=2": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=3": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=3": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=3": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=3": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=3": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=3": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=3": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=3": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=4": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=4": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=4": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=4": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=4": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=4": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=4": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=4": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=5": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=5": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=5": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=5": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=5": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=5": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=5": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=5": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=6": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=6": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=6": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=6": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=6": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=6": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=6": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=6": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=7": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=7": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=7": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=7": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=7": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=7": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=7": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=7": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=8": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=8": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=8": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=8": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=8": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=8": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=8": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=8": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=9": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=9": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=9": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=9": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=9": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=9": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=9": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=9": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=10": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=10": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=10": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=10": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=10": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=10": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=10": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=10": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=11": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=11": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=11": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=11": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=11": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=11": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=11": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=11": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=12": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=12": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=12": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=12": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=12": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=12": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=12": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=12": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=13": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=13": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=13": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=13": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=13": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=13": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=13": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=13": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=14": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=14": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=14": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=14": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=14": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=14": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=14": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=14": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 270
   },
-  "facing=north,power=15": {
-   "model": "airain:block/analog_receiver_on"
+  "facing=north,face=floor,power=15": {
+   "model": "airain:block/analog_receiver_floor_on"
   },
-  "facing=east,power=15": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=east,face=floor,power=15": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 90
   },
-  "facing=south,power=15": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=south,face=floor,power=15": {
+   "model": "airain:block/analog_receiver_floor_on",
    "y": 180
   },
-  "facing=west,power=15": {
-   "model": "airain:block/analog_receiver_on",
+  "facing=west,face=floor,power=15": {
+   "model": "airain:block/analog_receiver_floor_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=0": {
+   "model": "airain:block/analog_receiver_wall"
+  },
+  "facing=east,face=wall,power=0": {
+   "model": "airain:block/analog_receiver_wall",
+   "y": 90
+  },
+  "facing=south,face=wall,power=0": {
+   "model": "airain:block/analog_receiver_wall",
+   "y": 180
+  },
+  "facing=west,face=wall,power=0": {
+   "model": "airain:block/analog_receiver_wall",
+   "y": 270
+  },
+  "facing=north,face=wall,power=1": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=1": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=1": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=1": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=2": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=2": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=2": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=2": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=3": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=3": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=3": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=3": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=4": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=4": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=4": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=4": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=5": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=5": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=5": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=5": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=6": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=6": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=6": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=6": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=7": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=7": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=7": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=7": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=8": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=8": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=8": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=8": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=9": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=9": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=9": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=9": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=10": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=10": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=10": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=10": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=11": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=11": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=11": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=11": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=12": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=12": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=12": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=12": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=13": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=13": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=13": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=13": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=14": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=14": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=14": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=14": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 270
+  },
+  "facing=north,face=wall,power=15": {
+   "model": "airain:block/analog_receiver_wall_on"
+  },
+  "facing=east,face=wall,power=15": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 90
+  },
+  "facing=south,face=wall,power=15": {
+   "model": "airain:block/analog_receiver_wall_on",
+   "y": 180
+  },
+  "facing=west,face=wall,power=15": {
+   "model": "airain:block/analog_receiver_wall_on",
    "y": 270
   }
  }
