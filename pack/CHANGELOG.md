@@ -5,9 +5,17 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
-## 1er décembre 2026 — version 1.74.3
+## 1er décembre 2026 — version 1.75.0
+
+**Nouveautés**
+- Nouveau chapitre annexe « Les ateliers de l'Empire » (21 quêtes, après le laminoir) : fil d'airain, puis cinq branches (outils, carrelage, mobilier, vitraux, salle de contrôle) et une quête de clôture. Il couvre la clé d'airain, l'huile de machine, le marteau-pilon, le projecteur de chantier, le relais cinétique, le cordeau, la carte de motif, la table du carreleur, le mobilier impérial, les vitraux et la table du vitrier, le pupitre, le récepteur, l'interrupteur à couteau, le panneau à outils et le tabouret ; deux records optionnels (un sol à motif, l'art du tailleur).
+- Livre de l'ingénieur : deux chapitres, « Les outils de l'Empire » (marteau-pilon et huile, clé d'airain, projecteur, relais cinétique) et « Le carrelage » (cordeau, carte de motif, table du carreleur).
 
 **Changements**
+- Le fil d'airain sert désormais ailleurs qu'au téléphérique : vitraux au plomb (fil au lieu de la pépite), récepteur analogique, interrupteur à couteau, pupitre de commande, suspension d'atelier (fil au lieu de la chaîne), manomètre et boîte d'appel.
+- Table du vitrier : le plomb se fournit en pépites ou en fil d'airain (un fil vaut quatre pépites) ; l'étiquette devient « Plombs ».
+- Livre de l'ingénieur : chapitres rangés dans l'ordre où on les rencontre en jouant, les paires côte à côte (gardien et ses modules, armure et armes de chaque rang…).
+- L'huile de machine indique tous ses usages : banc d'entretien, désenchanteur, marteau-pilon.
 - Récepteur analogique plus discret : posé au sol, c'est une dalle de la hauteur d'un comparateur (cadran couché, bobine, filament) ; posé contre un mur, une plaque murale fine (cadran rond, bobine dessous, filament au sommet) qui alimente aussi le bloc qui la porte. Les récepteurs déjà posés deviennent des dalles.
 
 ---

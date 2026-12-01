@@ -35,6 +35,10 @@
 		"The Empire had flying cities."
 	]
 	"chapter.4703C8C5F5EB4F30.title": "&6V&r · The Sky Age"
+	"chapter.4C0F7B06B5F9A098.chapter_subtitle": [
+		"Tools, tiles, furniture, windows and controls: what the foundry's airain was for."
+	]
+	"chapter.4C0F7B06B5F9A098.title": "&3Side&r · The Empire's Workshops"
 	"chapter.584D385E9D365F6E.chapter_subtitle": [
 		"An empty world. Not a grave, not a skeleton."
 	]
@@ -491,6 +495,11 @@
 		"&8Identical trophies don't stack. Right-click empty-handed to take the trophy back. A comparator reads the pedestal; a banner template copies its look.&r"
 	]
 	"quest.23562325F0DE1D91.title": "The Empire Pedestal"
+	"quest.235919D754EE2FF3.quest_desc": [
+		"Imperial floors were drawn before they were laid."
+		"&8Choose a type (floor, wall, ceiling), a ready-made pattern, the blocks of each role, then print it on a blank card. Right click in the air with a printed card: 3D preview.&r"
+	]
+	"quest.235919D754EE2FF3.title": "The Tiler's Table"
 	"quest.235D2E2FFE20DAB2.quest_desc": [
 		"&7Optional.&r Two mechanism pieces to slip into a catwalk line: they drive the 1 to 4 catwalks that follow (the wrench, in the middle of the floor, sets the length)."
 		"The drawbridge raises them, the telescopic catwalk retracts them. A Create shaft from below (one direction deploys, the other raises) or redstone (signal: raised). Railings close both ends while the crossing is open."
@@ -646,6 +655,11 @@
 		"&oThe copper sentinels will watch over the trial chambers.&r"
 	]
 	"quest.2B1CA1C84EB763C4.title": "Well-Kept Ruins"
+	"quest.2B2B0D2F73DD80FB.quest_desc": [
+		"&7Optional.&r Slate and marble go through the stonecutter: bricks, small tiles, herringbone, polished, chiseled, pillars."
+		"&8Slate comes from the press (cobbled deepslate), marble from the mixer.&r"
+	]
+	"quest.2B2B0D2F73DD80FB.title": "The Stonecutter's Art"
 	"quest.2BB788600A03C295.quest_desc": [
 		"&7Optional.&r On an islet of the lava lake, a palisade of Echo wood and a soul fire. Refractories stopped here, on the road of their escape."
 		"&8Their road notebook tells where they were going.&r"
@@ -656,6 +670,11 @@
 		"Fill in the schedule (destinations, waits, departure conditions), then give it to the conductor seated at the controls, with a right-click."
 	]
 	"quest.2BF0E7162C817443.title": "Schedules"
+	"quest.2C25D3E5558FF22E.quest_desc": [
+		"Tools, tiles, furniture, windows and controls: the workshops of the Empire breathe again."
+		"Tick the box to close the chapter."
+	]
+	"quest.2C25D3E5558FF22E.title": "Master of the Workshops"
 	"quest.2C2F9AA5E91C8AA7.quest_desc": [
 		"Soothe 5 relays in all."
 	]
@@ -720,6 +739,11 @@
 		"&8The barricade's crate sometimes holds a letter never sent.&r"
 	]
 	"quest.2E75045EF91CE45C.title": "The Front"
+	"quest.2EB86E4A3486575D.quest_desc": [
+		"A shaft here, a shaft there, one single motion, even through the portals."
+		"&8Empty-hand right click: emitter or receiver; channel 1 to 99 on the sides. Receivers give back the emitter's rotation at the same speed, even in another dimension. Their load weighs on the emitter's network, plus 10 %.&r"
+	]
+	"quest.2EB86E4A3486575D.title": "The Kinetic Relay"
 	"quest.2EF37A4DD7D32352.quest_desc": [
 		"The cities' boilers are leaking. They need copper, a lot of copper."
 		"&7Repeatable.&r Delivered items are consumed."
@@ -782,6 +806,11 @@
 		"&8Charter: 6 brass ingots, 2 precision mechanisms, 1 paper.&r"
 	]
 	"quest.33A63A2740A53798.title": "Rebuild the Empire"
+	"quest.34955C4A80BFE4E8.quest_desc": [
+		"The Empire's sappers dug their galleries three blocks wide, then five once the oil flowed."
+		"&8Digs 3 × 3 on the aimed face, a single block while sneaking. Ctrl + right click: 5 × 5 mode, 20 mB of machine oil per block broken. Without oil, the strike stays 3 × 3.&r"
+	]
+	"quest.34955C4A80BFE4E8.title": "The Steam Hammer"
 	"quest.349D5216D8932504.quest_desc": [
 		"The Council's secret hall, built around a gate no one was meant to cross. This is where the Empire launched its hunt."
 		"Eyes of Ender, thrown into the air, lead you there. The gate to the End only opens after the Soul Forge."
@@ -822,6 +851,11 @@
 		"&8Mechanical crafter. Everything is in the engineer's manual, Fusion tab.&r"
 	]
 	"quest.376963AEBE46325E.title": "The Echo Turbine"
+	"quest.376D1C1C8B15105D.quest_desc": [
+		"The automatons leave oil behind them, and the Empire's machines still drink it."
+		"&8Three machines run on machine oil: the maintenance bench (repairs and sharpening), the disenchanter, and the airain steam hammer in 5 × 5 mode, which takes it straight from you (oil cans, buckets, tanks, backpacks). An item drain turns a can into 500 mB.&r"
+	]
+	"quest.376D1C1C8B15105D.title": "Machine Oil"
 	"quest.37B3F0D4305E4904.quest_desc": [
 		"&7Optional.&r Vendors ask for the exact coins and give no change. The bank solves that."
 		""
@@ -972,6 +1006,10 @@
 		"Iron block + andesite casing. The press flattens ingots into sheets: the whole chapter depends on it. Placed above a basin, it also compacts."
 	]
 	"quest.44080B72B3CD942B.title": "The Mechanical Press"
+	"quest.444EEFA3F1780EE1.quest_desc": [
+		"&7Engineer's record, optional.&r Lay a whole floor with a printed card and the chalk line. Tick the box when done."
+	]
+	"quest.444EEFA3F1780EE1.title": "A Patterned Floor"
 	"quest.45908562924123FC.quest_desc": [
 		"The Empire's workshops fitted their guardians to the garrison: lanterns for the mines, cannons for the ramparts, boilers for remote posts."
 		"Three slots, one module each:"
@@ -982,6 +1020,11 @@
 		"&8The coil and the boiler need a resonance fragment.&r"
 	]
 	"quest.45908562924123FC.title": "The Garrison Workshops"
+	"quest.45A114CF08AE2F05.quest_desc": [
+		"The Create wrench, revised by the Empire: nothing is laid crooked that cannot be set straight."
+		"&8Does everything the Create wrench does. On any other block: right click turns it, sneak + right click changes its shape (stair corner, slab half, door hinge…).&r"
+	]
+	"quest.45A114CF08AE2F05.title": "The Airain Wrench"
 	"quest.45CA43199084EBB5.quest_desc": [
 		"Brass is the Empire's metal: that of its mechanisms, its insignia, its name."
 		"Copper and zinc melted together in the mixer, over a basin heated by a blaze burner. No heat, no brass."
@@ -1108,6 +1151,12 @@
 	]
 	"quest.4CFC0AA91A4343AD.quest_subtitle": "&6One choice, for everyone&r"
 	"quest.4CFC0AA91A4343AD.title": "The Final Choice"
+	"quest.4D8740985E9DA2C4.quest_desc": [
+		"The wire from the rolling mill did not only carry gondolas. The Empire's craftsmen leaded their windows with it, wired their control rooms and hung their lamps from it."
+		"&8Rolling mill: 1 airain ingot gives 2 wires. Wire is now used for leaded glass, the glazier's table, control desks, analog receivers, knife switches, pendant lamps, gauges and call boxes.&r"
+	]
+	"quest.4D8740985E9DA2C4.quest_subtitle": "The Empire's Workshops"
+	"quest.4D8740985E9DA2C4.title": "Airain Wire"
 	"quest.4DA9AA29C115DD53.quest_desc": [
 		"Some weapons were never mass-produced: they are found in the chests of dungeons and fortresses. Get your hands on a unique Simply Swords weapon, then tick the box."
 	]
@@ -1489,6 +1538,11 @@
 		"Milk cancels the guardians' mining fatigue. A charged air tank, and off you go."
 	]
 	"quest.68BE2867F6DDB6F9.title": "Underwater Preparations"
+	"quest.693073660E3B38B5.quest_desc": [
+		"Mark first, lay after: the line never lies."
+		"&8The block to lay in the other hand. Right click: point A, point B, then right click again to lay, in empty cells only. Sneak + right click: fill or outline. Left click: cancel.&r"
+	]
+	"quest.693073660E3B38B5.title": "The Chalk Line"
 	"quest.6A249B856D1B3472.quest_desc": [
 		"Magebloom only grows on imbued soil. Its fibres weave the robes of the Arcana."
 	]
@@ -1687,6 +1741,11 @@
 		"Soothe 3 relays in all."
 	]
 	"quest.78688D0CBE6C5DD1.title": "Soothe: 3 relays"
+	"quest.78B4CC7D9CBD1D3E.quest_desc": [
+		"The great windows were drawn whole, then cut and leaded."
+		"&8Choose a scene or emblems, the colours and the size (up to 6 × 6). Glass panes, one per block, and leading: airain nuggets, or wire (one wire counts for four).&r"
+	]
+	"quest.78B4CC7D9CBD1D3E.title": "The Glazier's Table"
 	"quest.78BB158FFEA4A6B8.quest_desc": [
 		"The capital produced thousands a day. The Core will need many."
 		"A golden sheet goes past three deployers (cogwheel, large cogwheel, iron nugget), five times over. A belt looping past the three deployers does the whole line on its own."
@@ -1699,6 +1758,11 @@
 	]
 	"quest.79C3C6BDEB9D9F14.quest_subtitle": "Unlocks diamond armor"
 	"quest.79C3C6BDEB9D9F14.title": "Great Work: The Imperial Forge"
+	"quest.79E5E45D0693F82D.quest_desc": [
+		"One lever to cut the whole line."
+		"&8Placed on a wall, it gives a full-strength signal (15) when the blade is closed.&r"
+	]
+	"quest.79E5E45D0693F82D.title": "The Knife Switch"
 	"quest.7A1EE1657346F1A8.quest_desc": [
 		"Raw iron on a belt, a fan blowing through lava: ingots in bulk, no furnace. Tick the box when the line runs without you."
 		"&8Crushing wheels, more profitable, arrive in chapter IV.&r"
@@ -1800,6 +1864,52 @@
 		"&8The Empire's record stood at Y 400. Nobody came back down to confirm it.&r"
 	]
 	"quest.7FF957863CC019F2.title": "Above Everything"
+	"quest.8DD07E6DE1F2A6D5.quest_desc": [
+		"A sample laid once, repeated over a whole hall."
+		"&8Build a sample, take its two corners with the card, then right click: it saves the pattern. Held in the chalk line's other hand, the pattern repeats over the whole zone.&r"
+	]
+	"quest.8DD07E6DE1F2A6D5.title": "The Pattern Card"
+	"quest.922142F450C0AA54.quest_desc": [
+		"Every officer had his desk, and every desk its secrets."
+		"&8The table joins in every direction. The desk holds 9 slots, 18 when two are placed side by side.&r"
+	]
+	"quest.922142F450C0AA54.title": "Table and Desk"
+	"quest.AC633F46047656A3.quest_desc": [
+		"The stained glass of the Empire's halls and chapels."
+		"&8Crafting table: 8 stained glass panes around an airain wire make 8 diamond leaded glass; the stonecutter switches to squares. Neighbouring panes join up.&r"
+	]
+	"quest.AC633F46047656A3.title": "Leaded Glass"
+	"quest.B87A0826AA6DDAE9.quest_desc": [
+		"Trophies on show, armour within reach."
+		"&8The shelf shows 6 items: item in hand to place, empty hand to take back. The wardrobe stores 9 armour sets; a button per column swaps it with what you wear.&r"
+	]
+	"quest.B87A0826AA6DDAE9.title": "Shelf and Wardrobe"
+	"quest.D098BEAE6013069E.quest_desc": [
+		"When the sun goes through it, the floor takes its colours."
+		"&8The whole window is placed at once, from its bottom-left corner on the aimed spot. Its colours fall on the floor in daylight.&r"
+	]
+	"quest.D098BEAE6013069E.title": "A Great Window"
+	"quest.D5D4AA057121419D.quest_desc": [
+		"The night belongs to the worksite: where it shines, nothing is born."
+		"&8Driven by a shaft from below: light level 15, and no monster spawns within 16 blocks while it turns. The head turns with a wrench.&r"
+	]
+	"quest.D5D4AA057121419D.title": "The Worksite Projector"
+	"quest.EDD80618C99078ED.quest_desc": [
+		"From one desk, the engineers ran a whole factory."
+		"&8The desk spans 3 blocks and holds 6 sliders, from 0 to 15 (click the track, or scroll). A receiver linked to a slider gives back its power, up to 128 blocks away: a slab on the floor, a plate on a wall.&r"
+	]
+	"quest.EDD80618C99078ED.title": "The Control Room"
+	"quest.EE6F18DFB7FBE459.quest_desc": [
+		"Every tool had its place, drawn on the board."
+		"&8The board holds 3 tools; an empty hook keeps its silhouette. The stool: right click to sit.&r"
+	]
+	"quest.EE6F18DFB7FBE459.title": "Board and Stool"
+	"quest.FF5727069B0B8A95.quest_desc": [
+		"Walnut, airain and red leather: the council halls."
+		"&8Chair, command armchair (two blocks tall) or bench (joins up): right click to sit.&r"
+	]
+	"quest.FF5727069B0B8A95.title": "Taking a Seat"
+	"task.10BAB075B41EE423.title": "An imperial chair, armchair or bench"
 	"task.10BBCA124564623E.title": "A cache inventory"
 	"task.15624E864CACC031.title": "The deep expedition report"
 	"task.19F4625B777461F4.title": "Four banners raised together"
@@ -1826,4 +1936,5 @@
 	"task.6819B23AAE4D8E59.title": "The ship's log"
 	"task.6B9352AA5523AC15.title": "Engineer Vael's report"
 	"task.71ECC9B6560D6FF8.title": "The Council register"
+	"task.8BA184378B0EB16A.title": "8 leaded glass of one kind"
 }

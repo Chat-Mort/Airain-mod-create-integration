@@ -195,7 +195,7 @@
   "item.kubejs.huile_machine": "Huile de machine",
   "item.kubejs.rouage_brise": "Rouage brisé",
   "tooltip.kubejs.ferraille.1": "Se refond au four, ou se broie aux roues de concassage.",
-  "tooltip.kubejs.huile_machine.1": "Se verse dans le banc d'entretien, ou dans un égouttoir.",
+  "tooltip.kubejs.huile_machine.1": "Se verse dans le banc d'entretien, le désenchanteur ou un égouttoir. Le marteau-pilon d'airain y puise pour ses frappes en 5 × 5.",
   "tooltip.kubejs.rouage_brise.1": "Une presse mécanique le remet d'aplomb.",
   "block.kubejs.banc_entretien": "Banc d'entretien",
   "fluid.kubejs.huile": "Huile de machine",

@@ -195,7 +195,7 @@
   "item.kubejs.huile_machine": "Machine Oil",
   "item.kubejs.rouage_brise": "Broken Cog",
   "tooltip.kubejs.ferraille.1": "Melts down in a furnace, or grinds in crushing wheels.",
-  "tooltip.kubejs.huile_machine.1": "Pour it into the maintenance bench, or into an item drain.",
+  "tooltip.kubejs.huile_machine.1": "Pour it into the maintenance bench, the disenchanter or an item drain. The airain steam hammer draws on it for its 5 × 5 strikes.",
   "tooltip.kubejs.rouage_brise.1": "A mechanical press sets it straight again.",
   "block.kubejs.banc_entretien": "Maintenance Bench",
   "fluid.kubejs.huile": "Machine Oil",

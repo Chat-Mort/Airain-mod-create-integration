@@ -35,6 +35,10 @@
 		"L'Empire avait des cités volantes."
 	]
 	"chapter.4703C8C5F5EB4F30.title": "&6V&r · L'Âge du Ciel"
+	"chapter.4C0F7B06B5F9A098.chapter_subtitle": [
+		"Outils, carrelages, mobilier, vitraux et commandes : ce à quoi servait l'airain de la fonderie."
+	]
+	"chapter.4C0F7B06B5F9A098.title": "&3Annexe&r · Les ateliers de l'Empire"
 	"chapter.584D385E9D365F6E.chapter_subtitle": [
 		"Un monde vide. Pas une tombe, pas un squelette."
 	]
@@ -491,6 +495,11 @@
 		"&8Deux trophées identiques ne cumulent pas. Clic droit main vide pour reprendre le trophée. Un comparateur lit le socle ; un gabarit de bannière copie son apparence.&r"
 	]
 	"quest.23562325F0DE1D91.title": "Le socle de l'Empire"
+	"quest.235919D754EE2FF3.quest_desc": [
+		"Les sols impériaux se dessinaient avant de se poser."
+		"&8Choisissez un type (sol, mur, plafond), un motif prêt, les blocs de chaque rôle, puis imprimez-le sur une carte vierge. Clic droit en l'air avec une carte imprimée : aperçu 3D.&r"
+	]
+	"quest.235919D754EE2FF3.title": "La table du carreleur"
 	"quest.235D2E2FFE20DAB2.quest_desc": [
 		"&7Optionnel.&r Deux pièces-mécanismes à glisser dans une ligne de passerelles : elles entraînent les 1 à 4 passerelles qui suivent (la clé, au milieu du sol, règle la longueur)."
 		"Le pont-levis les relève, la passerelle rétractable les rentre. Un arbre de Create par-dessous (un sens déploie, l'autre relève) ou la redstone (signal : relevé). Des rambardes ferment les deux bouts tant que le passage est ouvert."
@@ -646,6 +655,11 @@
 		"&oLes sentinelles de cuivre veilleront sur les salles d'épreuve.&r"
 	]
 	"quest.2B1CA1C84EB763C4.title": "Des ruines entretenues"
+	"quest.2B2B0D2F73DD80FB.quest_desc": [
+		"&7Optionnel.&r L'ardoise et le marbre passent au tailleur de pierre : briques, petites dalles, chevrons, poli, ciselé, colonnes."
+		"&8L'ardoise sort de la presse (deepslate pavée), le marbre du mélangeur.&r"
+	]
+	"quest.2B2B0D2F73DD80FB.title": "L'art du tailleur"
 	"quest.2BB788600A03C295.quest_desc": [
 		"&7Optionnel.&r Sur un îlot du lac de lave, une palissade de bois de l'Écho et un feu d'âmes. Des Réfractaires se sont arrêtés ici, sur la route de leur fuite."
 		"&8Leur carnet de route dit où ils allaient.&r"
@@ -656,6 +670,11 @@
 		"Remplissez l'horaire (destinations, attentes, conditions de départ), puis donnez-le au conducteur assis aux commandes, d'un clic droit."
 	]
 	"quest.2BF0E7162C817443.title": "Les horaires"
+	"quest.2C25D3E5558FF22E.quest_desc": [
+		"Outils, carrelages, mobilier, vitraux et commandes : les ateliers de l'Empire respirent à nouveau."
+		"Validez pour clore le chapitre."
+	]
+	"quest.2C25D3E5558FF22E.title": "Maître des ateliers"
 	"quest.2C2F9AA5E91C8AA7.quest_desc": [
 		"Apaisez 5 relais en tout."
 	]
@@ -720,6 +739,11 @@
 		"&8La caisse de la barricade garde parfois une lettre jamais envoyée.&r"
 	]
 	"quest.2E75045EF91CE45C.title": "Le front"
+	"quest.2EB86E4A3486575D.quest_desc": [
+		"Un arbre ici, un arbre là-bas, un seul mouvement, même à travers les portails."
+		"&8Clic droit main vide : émetteur ou récepteur ; canal de 1 à 99 sur les côtés. Les récepteurs rendent la rotation de l'émetteur à la même vitesse, même dans une autre dimension. Leur charge pèse sur le réseau de l'émetteur, plus 10 %.&r"
+	]
+	"quest.2EB86E4A3486575D.title": "Le relais cinétique"
 	"quest.2EF37A4DD7D32352.quest_desc": [
 		"Les chaudières des cités fuient. Il leur faut du cuivre, beaucoup de cuivre."
 		"&7Répétable.&r Les objets livrés sont consommés."
@@ -782,6 +806,11 @@
 		"&8Charte : 6 lingots de laiton, 2 mécanismes de précision, 1 papier.&r"
 	]
 	"quest.33A63A2740A53798.title": "Rebâtir l'Empire"
+	"quest.34955C4A80BFE4E8.quest_desc": [
+		"Les sapeurs de l'Empire creusaient leurs galeries sur trois blocs de large, puis cinq dès que l'huile coulait."
+		"&8Creuse en 3 × 3 sur la face visée, un seul bloc accroupi. Ctrl + clic droit : mode 5 × 5, 20 mB d'huile de machine par bloc cassé. Sans huile, la frappe reste en 3 × 3.&r"
+	]
+	"quest.34955C4A80BFE4E8.title": "Le marteau-pilon"
 	"quest.349D5216D8932504.quest_desc": [
 		"La salle secrète du Conseil, bâtie autour d'une porte que personne ne devait franchir. C'est d'ici que l'Empire a lancé sa traque."
 		"Les yeux de l'Ender, lancés en l'air, vous y mènent. La porte vers l'End ne s'ouvrira qu'après la forge des âmes."
@@ -822,6 +851,11 @@
 		"&8Établi mécanique. Tout est dans le livre de l'ingénieur, onglet Fusion.&r"
 	]
 	"quest.376963AEBE46325E.title": "La turbine d'Écho"
+	"quest.376D1C1C8B15105D.quest_desc": [
+		"Les automates laissent de l'huile derrière eux, et les machines de l'Empire en boivent encore."
+		"&8Trois machines marchent à l'huile de machine : le banc d'entretien (réparation et affûtage), le désenchanteur, et le marteau-pilon d'airain en mode 5 × 5, qui la prend directement sur vous (burettes, seaux, réservoirs, sacs à dos). Un égouttoir change une burette en 500 mB.&r"
+	]
+	"quest.376D1C1C8B15105D.title": "L'huile de machine"
 	"quest.37B3F0D4305E4904.quest_desc": [
 		"&7Optionnel.&r Les distributeurs demandent les pièces exactes et ne rendent pas la monnaie. La banque règle ce problème."
 		""
@@ -972,6 +1006,10 @@
 		"Bloc de fer + boîtier d'andésite. La presse aplatit les lingots en plaques : tout le chapitre en dépend. Posée au-dessus d'un bassin, elle sert aussi à compacter."
 	]
 	"quest.44080B72B3CD942B.title": "La presse mécanique"
+	"quest.444EEFA3F1780EE1.quest_desc": [
+		"&7Record d'ingénieur, optionnel.&r Posez tout un sol avec une carte imprimée et le cordeau. Validez quand c'est fait."
+	]
+	"quest.444EEFA3F1780EE1.title": "Un sol à motif"
 	"quest.45908562924123FC.quest_desc": [
 		"Les ateliers de l'Empire équipaient leurs gardiens selon la garnison : lanternes pour les mines, canons pour les remparts, chaudières pour les postes isolés."
 		"Trois emplacements, un module chacun :"
@@ -982,6 +1020,11 @@
 		"&8La bobine et la chaudière demandent un fragment de résonance.&r"
 	]
 	"quest.45908562924123FC.title": "Les ateliers de garnison"
+	"quest.45A114CF08AE2F05.quest_desc": [
+		"La clé de Create, revue par l'Empire : rien n'est posé de travers qui ne puisse être redressé."
+		"&8Fait tout ce que fait la clé de Create. Sur les autres blocs : clic droit pour tourner, accroupi + clic droit pour changer la forme (angle d'escalier, moitié de dalle, charnière de porte…).&r"
+	]
+	"quest.45A114CF08AE2F05.title": "La clé d'airain"
 	"quest.45CA43199084EBB5.quest_desc": [
 		"Le laiton est le métal de l'Empire : celui de ses mécanismes, de ses insignes, de son nom."
 		"Cuivre et zinc fondus ensemble au mixeur, sur un bassin chauffé par un brûleur à blaze. Sans chaleur, pas de laiton."
@@ -1108,6 +1151,12 @@
 	]
 	"quest.4CFC0AA91A4343AD.quest_subtitle": "&6Un seul choix, pour tout le monde&r"
 	"quest.4CFC0AA91A4343AD.title": "Le choix final"
+	"quest.4D8740985E9DA2C4.quest_desc": [
+		"Le fil du laminoir ne portait pas que des nacelles. Les artisans de l'Empire en plombaient leurs vitraux, en câblaient leurs salles de contrôle et y pendaient leurs lampes."
+		"&8Laminoir : 1 lingot d'airain donne 2 fils. Le fil sert désormais aux vitraux au plomb, à la table du vitrier, aux pupitres, aux récepteurs analogiques, aux interrupteurs à couteau, aux suspensions, aux manomètres et aux boîtes d'appel.&r"
+	]
+	"quest.4D8740985E9DA2C4.quest_subtitle": "Les ateliers de l'Empire"
+	"quest.4D8740985E9DA2C4.title": "Le fil d'airain"
 	"quest.4DA9AA29C115DD53.quest_desc": [
 		"Certaines armes n'ont jamais été fabriquées en série : on les trouve dans les coffres des donjons et des forteresses. Mettez la main sur une arme unique de Simply Swords, puis validez."
 	]
@@ -1489,6 +1538,11 @@
 		"Le lait annule la fatigue de minage des gardiens. Un réservoir d'air chargé, et c'est parti."
 	]
 	"quest.68BE2867F6DDB6F9.title": "Préparatifs sous-marins"
+	"quest.693073660E3B38B5.quest_desc": [
+		"Tracer d'abord, poser ensuite : le cordeau ne ment jamais."
+		"&8Le bloc à poser dans l'autre main. Clic droit : point A, point B, puis encore clic droit pour poser, dans les cases vides seulement. Accroupi + clic droit : plein ou contour. Clic gauche : annuler.&r"
+	]
+	"quest.693073660E3B38B5.title": "Le cordeau"
 	"quest.6A249B856D1B3472.quest_desc": [
 		"La magebloom ne pousse que sur une terre imprégnée. Ses fibres tissent les robes des Arcanes."
 	]
@@ -1687,6 +1741,11 @@
 		"Apaisez 3 relais en tout."
 	]
 	"quest.78688D0CBE6C5DD1.title": "Apaiser : 3 relais"
+	"quest.78B4CC7D9CBD1D3E.quest_desc": [
+		"Les grands vitraux se dessinaient d'un seul tenant, puis se découpaient et se plombaient."
+		"&8Choisissez une scène ou des emblèmes, les couleurs et la taille (jusqu'à 6 × 6). Des vitres, une par bloc, et du plomb : pépites d'airain, ou fil (un fil compte pour quatre).&r"
+	]
+	"quest.78B4CC7D9CBD1D3E.title": "La table du vitrier"
 	"quest.78BB158FFEA4A6B8.quest_desc": [
 		"La capitale en produisait des milliers par jour. Il en faudra beaucoup pour le Cœur."
 		"Une plaque d'or passe trois déployeurs (rouage, grand rouage, pépite de fer), cinq fois de suite. Un tapis qui boucle devant les trois déployeurs fait toute la chaîne seul."
@@ -1699,6 +1758,11 @@
 	]
 	"quest.79C3C6BDEB9D9F14.quest_subtitle": "Débloque l'armure de diamant"
 	"quest.79C3C6BDEB9D9F14.title": "Grand Chantier : la Forge impériale"
+	"quest.79E5E45D0693F82D.quest_desc": [
+		"Un seul levier pour couper toute la ligne."
+		"&8Posé au mur, il donne un signal de pleine force (15) quand la lame est fermée.&r"
+	]
+	"quest.79E5E45D0693F82D.title": "L'interrupteur à couteau"
 	"quest.7A1EE1657346F1A8.quest_desc": [
 		"Le fer brut sur un tapis roulant, un ventilateur soufflant à travers la lave : des lingots à la chaîne, sans four. Validez quand la ligne tourne sans vous."
 		"&8Les roues de broyage, plus rentables, arriveront au chapitre IV.&r"
@@ -1800,6 +1864,52 @@
 		"&8Le record de l'Empire tenait à Y 400. Personne n'est redescendu pour le confirmer.&r"
 	]
 	"quest.7FF957863CC019F2.title": "Au-dessus de tout"
+	"quest.8DD07E6DE1F2A6D5.quest_desc": [
+		"Un échantillon posé une fois, répété sur toute une salle."
+		"&8Construisez un échantillon, prenez ses deux coins avec la carte, puis clic droit : elle garde le motif. Tenue dans l'autre main du cordeau, la carte répète le motif sur toute la zone.&r"
+	]
+	"quest.8DD07E6DE1F2A6D5.title": "La carte de motif"
+	"quest.922142F450C0AA54.quest_desc": [
+		"Chaque officier avait son bureau, et chaque bureau ses secrets."
+		"&8La table se raccorde dans tous les sens. Le bureau garde 9 objets, 18 quand deux sont posés côte à côte.&r"
+	]
+	"quest.922142F450C0AA54.title": "Table et bureau"
+	"quest.AC633F46047656A3.quest_desc": [
+		"Le verre teinté des halles et des chapelles de l'Empire."
+		"&8Établi : 8 vitres teintées autour d'un fil d'airain donnent 8 vitraux à losanges ; le tailleur de pierre passe aux carreaux. Les vitraux voisins se raccordent.&r"
+	]
+	"quest.AC633F46047656A3.title": "Les vitraux au plomb"
+	"quest.B87A0826AA6DDAE9.quest_desc": [
+		"Les trophées en vitrine, les armures à portée de main."
+		"&8L'étagère expose 6 objets : objet en main pour poser, main vide pour reprendre. L'armoire range 9 ensembles d'armure ; un bouton par colonne l'échange avec ce que vous portez.&r"
+	]
+	"quest.B87A0826AA6DDAE9.title": "Étagère et armoire"
+	"quest.D098BEAE6013069E.quest_desc": [
+		"Quand le soleil le traverse, le sol prend ses couleurs."
+		"&8Le vitrail se pose d'un coup, depuis son coin inférieur gauche sur l'endroit visé. Ses couleurs tombent sur le sol en plein jour.&r"
+	]
+	"quest.D098BEAE6013069E.title": "Un grand vitrail"
+	"quest.D5D4AA057121419D.quest_desc": [
+		"La nuit appartient au chantier : là où il éclaire, rien ne naît."
+		"&8Entraîné par un arbre par-dessous : lumière 15, et aucun monstre n'apparaît à 16 blocs tant qu'il tourne. La tête se tourne à la clé.&r"
+	]
+	"quest.D5D4AA057121419D.title": "Le projecteur de chantier"
+	"quest.EDD80618C99078ED.quest_desc": [
+		"Depuis un seul pupitre, les ingénieurs menaient toute une usine."
+		"&8Le pupitre fait 3 blocs et porte 6 curseurs, de 0 à 15 (clic sur la glissière, ou molette). Un récepteur lié à un curseur rend sa puissance, jusqu'à 128 blocs : dalle au sol, plaque au mur.&r"
+	]
+	"quest.EDD80618C99078ED.title": "La salle de contrôle"
+	"quest.EE6F18DFB7FBE459.quest_desc": [
+		"Chaque outil avait sa place, dessinée sur le panneau."
+		"&8Le panneau tient 3 outils ; un crochet vide garde sa silhouette. Le tabouret : clic droit pour s'asseoir.&r"
+	]
+	"quest.EE6F18DFB7FBE459.title": "Panneau et tabouret"
+	"quest.FF5727069B0B8A95.quest_desc": [
+		"Noyer, airain et cuir rouge : les salles du conseil."
+		"&8Chaise, fauteuil de commandement (deux blocs de haut) ou banc (se raccorde) : clic droit pour s'asseoir.&r"
+	]
+	"quest.FF5727069B0B8A95.title": "Prendre place"
+	"task.10BAB075B41EE423.title": "Une chaise, un fauteuil ou un banc impérial"
 	"task.10BBCA124564623E.title": "L'inventaire d'une cache"
 	"task.15624E864CACC031.title": "Le rapport des profondeurs"
 	"task.19F4625B777461F4.title": "Quatre bannières hissées ensemble"
@@ -1826,4 +1936,5 @@
 	"task.6819B23AAE4D8E59.title": "Le livre de bord"
 	"task.6B9352AA5523AC15.title": "Le rapport de l'ingénieur Vael"
 	"task.71ECC9B6560D6FF8.title": "Le registre du Conseil"
+	"task.8BA184378B0EB16A.title": "8 vitraux au plomb d'une même sorte"
 }

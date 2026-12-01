@@ -1,0 +1,496 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "17_ateliers"
+	group: "2F4EAC3DE90A7B97"
+	hide_quest_details_until_startable: true
+	icon: { count: 1, id: "airain:airain_wrench" }
+	id: "4C0F7B06B5F9A098"
+	order_index: 17
+	quests: [
+		{
+			dependencies: ["20BC4E4C508FE3D0"]
+			id: "4D8740985E9DA2C4"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "A7B317024388FE57"
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					item: { count: 1, id: "airain:airain_wire" }
+					count: 4L
+					id: "BCBFBEB54864724C"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D8740985E9DA2C4"]
+			id: "45A114CF08AE2F05"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "EE93F0CB810261C7"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:airain_wrench" }
+					id: "3475DC02C2A8CC6F"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["45A114CF08AE2F05"]
+			id: "376D1C1C8B15105D"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "870CCED66FD5EA0F"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "kubejs:huile_machine" }
+					id: "4DBDAFF2129542FD"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["376D1C1C8B15105D"]
+			id: "34955C4A80BFE4E8"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "4DAF8075894248B9"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:airain_steam_hammer" }
+					id: "FF0EFD0AD9DD8313"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["34955C4A80BFE4E8"]
+			id: "D5D4AA057121419D"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "DE9556E183B0484B"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:worksite_projector" }
+					id: "111B7009C83CB0C5"
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["D5D4AA057121419D"]
+			id: "2EB86E4A3486575D"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 3
+					id: "17CB5B22B093A08B"
+					type: "item"
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					item: { count: 1, id: "airain:kinetic_relay" }
+					count: 2L
+					id: "51FDD5AE6A2C3BD9"
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["4D8740985E9DA2C4"]
+			id: "693073660E3B38B5"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "1907E94DBA318165"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:chalk_line" }
+					id: "F0103F730CBFCD4F"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["693073660E3B38B5"]
+			id: "8DD07E6DE1F2A6D5"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "E6E96A40241B79CD"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:pattern_card" }
+					id: "19A6EEC3CFFBE7ED"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["8DD07E6DE1F2A6D5"]
+			id: "235919D754EE2FF3"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "2AF77FA47B27F79E"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:tilers_table" }
+					id: "9CC488A29EA9FDF6"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["235919D754EE2FF3"]
+			id: "444EEFA3F1780EE1"
+			optional: true
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "361F0288AAF55479"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "D609F3788B22A4F6"
+					type: "checkmark"
+				}
+			]
+			x: 8.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["444EEFA3F1780EE1"]
+			id: "2B2B0D2F73DD80FB"
+			optional: true
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 3
+					id: "19217C07D86228AC"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:slate_bricks" }
+					count: 16L
+					id: "D23EB6471FC2B6DC"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:herringbone_slate" }
+					count: 16L
+					id: "FF724B88E210261A"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:polished_white_marble" }
+					count: 16L
+					id: "E8DA27D277591955"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:polished_black_marble" }
+					count: 16L
+					id: "DB9355D4F5C91C29"
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["4D8740985E9DA2C4"]
+			id: "FF5727069B0B8A95"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "3CEC888DA3475756"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "airain:quests/imperial_seat"
+					criterion: ""
+					id: "10BAB075B41EE423"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["FF5727069B0B8A95"]
+			id: "922142F450C0AA54"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "66B22517FC91A2B6"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_table" }
+					id: "376D34407BAACDF3"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:imperial_desk" }
+					id: "EFABB448B79D0BB1"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["922142F450C0AA54"]
+			id: "B87A0826AA6DDAE9"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "8584BF1FD34DDEFF"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_shelf" }
+					id: "3B5059B882C23A2E"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:imperial_wardrobe" }
+					id: "36B628D8FE578CDD"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4D8740985E9DA2C4"]
+			id: "AC633F46047656A3"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "F2E80898938929FE"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "airain:quests/leaded_glass"
+					criterion: ""
+					id: "8BA184378B0EB16A"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["AC633F46047656A3"]
+			id: "78B4CC7D9CBD1D3E"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "C6FBFA59F1F20139"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:glaziers_table" }
+					id: "B029B882E0D9B77E"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["78B4CC7D9CBD1D3E"]
+			id: "D098BEAE6013069E"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "91859659D23A3668"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:stained_glass_window" }
+					id: "AE34562B497F1F86"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4D8740985E9DA2C4"]
+			id: "79E5E45D0693F82D"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "BCDC0B814948F7C6"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:knife_switch" }
+					id: "F226297FA01BE0CE"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["79E5E45D0693F82D"]
+			id: "EDD80618C99078ED"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "4519D07C97FB4D36"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:control_desk" }
+					id: "144E5475DADB67C1"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:analog_receiver" }
+					id: "A35DEC774D2832A0"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["EDD80618C99078ED"]
+			id: "EE6F18DFB7FBE459"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 3
+					id: "1852A0517A25187A"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:tool_board" }
+					id: "3E9750AC12C2FF29"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:workshop_stool" }
+					id: "974ACB2AB80E59CF"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["2EB86E4A3486575D", "235919D754EE2FF3", "B87A0826AA6DDAE9", "D098BEAE6013069E", "EE6F18DFB7FBE459"]
+			id: "2C25D3E5558FF22E"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 4
+					id: "8F8C1E6607EA9DD7"
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "22903744F6496D4C"
+					type: "checkmark"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+	]
+}

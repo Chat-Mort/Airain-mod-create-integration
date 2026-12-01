@@ -324,7 +324,7 @@ Le pack suit la langue de Minecraft : *The Airain Empire* en anglais, *L'Empire 
 ## 8. Contenu du dossier
 
 ```
-config/ftbquests/quests/            le livre de quêtes (7 chapitres, 8 annexes, 1 chapitre de secours caché)
+config/ftbquests/quests/            le livre de quêtes (7 chapitres, 9 annexes, 1 chapitre de secours caché)
 
 kubejs/startup_scripts/             les objets du pack (Schémas, Fragments, Sceau, plaques, Cœur, objets de l'Écho)
 
