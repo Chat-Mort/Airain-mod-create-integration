@@ -32,6 +32,8 @@ public final class Email {
 	public static final DeferredRegister<DisplayTarget> CIBLES = DeferredRegister.create(CreateRegistries.DISPLAY_TARGET, AirainMod.ID);
 	public static final DeferredRegister<DisplaySource> SOURCES = DeferredRegister.create(CreateRegistries.DISPLAY_SOURCE, AirainMod.ID);
 	public static final DeferredHolder<DisplayTarget, CibleEmail> CIBLE = CIBLES.register("enamel_board", CibleEmail::new);
+	// 1.76 : le voyant d'alerte reçoit aussi une liaison d'affichage
+	public static final DeferredHolder<DisplayTarget, fr.chatmort.airain.fonderie.Voyant.Cible> CIBLE_VOYANT = CIBLES.register("indicator_light", fr.chatmort.airain.fonderie.Voyant.Cible::new);
 	public static final DeferredHolder<DisplaySource, SourceMoulage> MOULAGE = SOURCES.register("cannon_casting", SourceMoulage::new);
 
 	public static void charger(IEventBus bus) { CIBLES.register(bus); SOURCES.register(bus); }
@@ -39,6 +41,7 @@ public final class Email {
 	/** À la mise en route (après les registres) : la cible sur le bloc, la source sur le moule de Big Cannons s'il est là. */
 	public static void associer() {
 		DisplayTarget.BY_BLOCK.register(BLOC.get(), CIBLE.get());
+		DisplayTarget.BY_BLOCK.register(fr.chatmort.airain.fonderie.Voyant.BLOC.get(), CIBLE_VOYANT.get());
 		var moule = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("createbigcannons", "cannon_cast"));
 		if (moule != null) DisplaySource.BY_BLOCK_ENTITY.add(moule, MOULAGE.get());
 	}

@@ -218,7 +218,9 @@ public final class Controle {
 		}
 		@Override
 		protected ItemInteractionResult useItemOn(ItemStack st, BlockState s, Level l, BlockPos p, Player j, InteractionHand m, BlockHitResult h) {
-			if (!st.is(RECEPTEUR.get().asItem())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			// 1.76 : le voyant d'alerte se lie à un curseur comme le récepteur
+			boolean voyant = st.is(Voyant.BLOC.get().asItem());
+			if (!st.is(RECEPTEUR.get().asItem()) && !voyant) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 			if (l.isClientSide) return ItemInteractionResult.SUCCESS;
 			if (!(l.getBlockEntity(maitre(s, p)) instanceof PupitreBE be)) return ItemInteractionResult.FAIL;
 			int[] v = vise(s, p, h.getLocation());
@@ -229,6 +231,7 @@ public final class Controle {
 			CompoundTag t = new CompoundTag();
 			t.putLong("pupitre", be.getBlockPos().asLong()); t.putString("dim", l.dimension().location().toString()); t.putInt("curseur", i);
 			CompoundTag racine = st.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); racine.put("airain_lien", t);
+			if (voyant) racine.putInt("airain_source", Voyant.CURSEUR);
 			st.set(DataComponents.CUSTOM_DATA, CustomData.of(racine));
 			j.displayClientMessage(Component.translatable("airain.pupitre.appaire", i + 1).withStyle(ChatFormatting.GOLD), true);
 			l.playSound(null, p, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6f, 1.6f);

@@ -148,6 +148,10 @@ public class AirainClient {
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.PUPITRE_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Pupitre::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.RECEPTEUR_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Recepteur::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Controle.PANNEAU_BE.get(), fr.chatmort.airain.fonderie.ControleRendu.Panneau::new);
+		// 1.76 : aiguilles de l'horloge de gare, globe du voyant, plaque de dédicace
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Horloge.BE_TYPE.get(), fr.chatmort.airain.fonderie.HorlogeRendu::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Voyant.BE_TYPE.get(), fr.chatmort.airain.fonderie.VoyantRendu::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Plaque.BE_TYPE.get(), fr.chatmort.airain.fonderie.PlaqueRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.TETE_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.TeteRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.LaminoirRendu::new);
 		event.registerEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.NACELLE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.NacelleRendu::new);

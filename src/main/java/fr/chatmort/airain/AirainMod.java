@@ -578,6 +578,10 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Vitraux.charger();     // 1.72 : petits vitraux
 		fr.chatmort.airain.fonderie.GrandVitrail.charger(); // 1.73 : grands vitraux et table du vitrier
 		fr.chatmort.airain.fonderie.Controle.charger();     // 1.74 : salle de contrôle et atelier
+		// 1.76 : horloge de gare, voyant d'alerte, plaque de dédicace
+		fr.chatmort.airain.fonderie.Horloge.charger();
+		fr.chatmort.airain.fonderie.Voyant.charger();
+		fr.chatmort.airain.fonderie.Plaque.charger();
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
@@ -690,6 +694,9 @@ public class AirainMod {
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.borne(m)))
 			.playToServer(fr.chatmort.airain.affichage.PaquetEmail.TYPE, fr.chatmort.airain.affichage.PaquetEmail.CODEC,
 				fr.chatmort.airain.affichage.PaquetEmail::traiter)   // 1.60 : réglages du tableau émaillé
+			// 1.76 : réglages du voyant d'alerte et de la plaque de dédicace
+			.playToServer(fr.chatmort.airain.fonderie.Voyant.Reglages.TYPE, fr.chatmort.airain.fonderie.Voyant.Reglages.CODEC, fr.chatmort.airain.fonderie.Voyant.Reglages::traiter)
+			.playToServer(fr.chatmort.airain.fonderie.Plaque.Reglages.TYPE, fr.chatmort.airain.fonderie.Plaque.Reglages.CODEC, fr.chatmort.airain.fonderie.Plaque.Reglages::traiter)
 			// 1.66 : depuis le menu du tableau émaillé, une liaison d'affichage par ligne
 			.playToServer(fr.chatmort.airain.affichage.PaquetLiaison.TYPE, fr.chatmort.airain.affichage.PaquetLiaison.CODEC,
 				fr.chatmort.airain.affichage.PaquetLiaison::traiter)

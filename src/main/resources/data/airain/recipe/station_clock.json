@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "pattern": [
+  " C ",
+  "SDS",
+  " W "
+ ],
+ "key": {
+  "C": {
+   "item": "airain:airain_chain"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "D": {
+   "item": "minecraft:clock"
+  },
+  "W": {
+   "item": "airain:airain_wire"
+  }
+ },
+ "result": {
+  "id": "airain:station_clock",
+  "count": 1
+ }
+}

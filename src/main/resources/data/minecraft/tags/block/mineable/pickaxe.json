@@ -444,6 +444,9 @@
   "airain:tilers_table",
   "airain:control_desk",
   "airain:analog_receiver",
-  "airain:knife_switch"
+  "airain:knife_switch",
+  "airain:station_clock",
+  "airain:indicator_light",
+  "airain:dedication_plaque"
  ]
 }

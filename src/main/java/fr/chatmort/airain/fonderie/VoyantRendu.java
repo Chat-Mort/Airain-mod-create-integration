@@ -1,0 +1,48 @@
+package fr.chatmort.airain.fonderie;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import fr.chatmort.airain.AirainPartials;
+import net.createmod.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** 1.76 : globe du voyant, teinté de la couleur de l'état, avec son effet (fixe, clignotant lent ou rapide, pulsé). */
+public class VoyantRendu implements BlockEntityRenderer<Voyant.BE> {
+	public VoyantRendu(BlockEntityRendererProvider.Context c) {}
+
+	/** Éclat de l'effet à l'instant t (en ticks), de 0 (éteint) à 1. */
+	public static float eclat(int effet, double t) {
+		return switch (effet) {
+			case Voyant.ETEINT -> 0;
+			case Voyant.LENT -> (t % 40) < 20 ? 1 : 0;
+			case Voyant.RAPIDE -> (t % 12) < 6 ? 1 : 0;
+			case Voyant.PULSE -> (float) (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 / 40)));
+			default -> 1;
+		};
+	}
+	/** Couleur du globe : allumé à l'éclat donné, ou verre sombre éteint. */
+	public static int teinte(int couleur, float e) {
+		int c = Voyant.COULEURS[couleur], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+		float k = 0.22f + 0.78f * e;
+		return (int) (r * k) << 16 | (int) (g * k) << 8 | (int) (b * k);
+	}
+
+	@Override
+	public void render(Voyant.BE be, float pt, PoseStack ms, MultiBufferSource buf, int lum, int ov) {
+		if (be.getLevel() == null) return;
+		BlockState s = be.getBlockState();
+		int k = Math.max(0, Math.min(2, be.etat));
+		float e = eclat(be.effet[k], be.getLevel().getGameTime() + pt);
+		int c = teinte(be.couleur[k], e);
+		ms.pushPose();
+		ControleRendu.tourner(ms, s);
+		CachedBuffers.partial(Voyant.Bloc.mural(s) ? AirainPartials.GLOBE_MUR : AirainPartials.GLOBE_SOL, s)
+			.light(e > 0.05f ? LightTexture.FULL_BRIGHT : lum).color(c >> 16 & 255, c >> 8 & 255, c & 255, 255)
+			.renderInto(ms, buf.getBuffer(RenderType.cutout()));
+		ms.popPose();
+	}
+}

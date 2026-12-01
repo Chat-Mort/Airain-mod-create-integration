@@ -61,7 +61,7 @@ public class LivreIngenieurScreen extends Screen {
 		 {"passerelles", "airain:airain_catwalk"}, {"atelier", "airain:airain_workbench"}, {"charpente", "airain:airain_beam"},
 		 {"marquages", "airain:yellow_hazard_stripes"}, {"tableau_emaille", "airain:enamel_board"}, {"rayonnage", "airain:airain_rack"},
 		 {"cloisons", "airain:airain_mesh_fence"}, {"mobilier", "airain:command_armchair"}, {"vitraux", "airain:red_diamond_leaded_glass"},
-		 {"controle", "airain:control_desk"}}};
+		 {"controle", "airain:control_desk"}, {"signaux", "airain:indicator_light"}}};   // 1.76 : horloge, voyant, plaque
 	/** Chapitres à la suite, et la section de chacun. */
 	private static final List<String[]> TOUS = new ArrayList<>();
 	private static final List<Integer> SECTION_DE = new ArrayList<>();

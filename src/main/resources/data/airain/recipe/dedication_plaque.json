@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "airain:airain_sheet"
+  },
+  {
+   "item": "airain:airain_sheet"
+  },
+  {
+   "item": "airain:airain_nugget"
+  },
+  {
+   "item": "minecraft:ink_sac"
+  }
+ ],
+ "result": {
+  "id": "airain:dedication_plaque",
+  "count": 2
+ }
+}

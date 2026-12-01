@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,face=floor": {
+   "model": "airain:block/indicator_light_floor"
+  },
+  "facing=east,face=floor": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 90
+  },
+  "facing=south,face=floor": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 180
+  },
+  "facing=west,face=floor": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 270
+  },
+  "facing=north,face=wall": {
+   "model": "airain:block/indicator_light_wall"
+  },
+  "facing=east,face=wall": {
+   "model": "airain:block/indicator_light_wall",
+   "y": 90
+  },
+  "facing=south,face=wall": {
+   "model": "airain:block/indicator_light_wall",
+   "y": 180
+  },
+  "facing=west,face=wall": {
+   "model": "airain:block/indicator_light_wall",
+   "y": 270
+  }
+ }
+}
