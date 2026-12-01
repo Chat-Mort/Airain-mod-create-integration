@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 1er décembre 2026 — version 1.74.3
+
+**Changements**
+- Récepteur analogique plus discret : posé au sol, c'est une dalle de la hauteur d'un comparateur (cadran couché, bobine, filament) ; posé contre un mur, une plaque murale fine (cadran rond, bobine dessous, filament au sommet) qui alimente aussi le bloc qui la porte. Les récepteurs déjà posés deviennent des dalles.
+
+---
+
 ## 29 novembre 2026 — version 1.74.2
 
 **Changements**
