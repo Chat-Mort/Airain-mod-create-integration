@@ -1894,6 +1894,11 @@
 		"&8Entraîné par un arbre par-dessous : lumière 15, et aucun monstre n'apparaît à 16 blocs tant qu'il tourne. La tête se tourne à la clé.&r"
 	]
 	"quest.D5D4AA057121419D.title": "Le projecteur de chantier"
+	"quest.DFAACB8A81D2D815.quest_desc": [
+		"&7Optionnel.&r Un voyant qui prévient avant l'alarme, une horloge qui donne l'heure, une plaque qui nomme la salle."
+		"&8Voyant d'alerte : pointez-y une liaison d'affichage, ou faites un clic droit avec sur une ligne de tableau émaillé ou un curseur de pupitre ; deux seuils, trois états. Horloge de gare : sous un bloc, comparateur = l'heure. Plaque : côte à côte jusqu'à 4 blocs, clic droit pour la graver.&r"
+	]
+	"quest.DFAACB8A81D2D815.title": "Signaux"
 	"quest.EDD80618C99078ED.quest_desc": [
 		"Depuis un seul pupitre, les ingénieurs menaient toute une usine."
 		"&8Le pupitre fait 3 blocs et porte 6 curseurs, de 0 à 15 (clic sur la glissière, ou molette). Un récepteur lié à un curseur rend sa puissance, jusqu'à 128 blocs : dalle au sol, plaque au mur.&r"

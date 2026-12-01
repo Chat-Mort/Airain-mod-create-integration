@@ -492,5 +492,37 @@
 			x: 12.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["EE6F18DFB7FBE459"]
+			id: "DFAACB8A81D2D815"
+			optional: true
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "DB44AEF56DB77580"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:indicator_light" }
+					id: "C17EBD9488A67DCE"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:station_clock" }
+					id: "3B16887D79331F98"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:dedication_plaque" }
+					id: "22AE5D6B8D4DB18E"
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 4.0d
+		}
 	]
 }

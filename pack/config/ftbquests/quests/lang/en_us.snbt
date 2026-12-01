@@ -1894,6 +1894,11 @@
 		"&8Driven by a shaft from below: light level 15, and no monster spawns within 16 blocks while it turns. The head turns with a wrench.&r"
 	]
 	"quest.D5D4AA057121419D.title": "The Worksite Projector"
+	"quest.DFAACB8A81D2D815.quest_desc": [
+		"&7Optional.&r A light that warns before the alarm, a clock that tells the hour, a plaque that names the hall."
+		"&8Indicator light: point a display link at it, or right-click an enamel board line or a desk slider with it; two thresholds, three states. Station clock: hangs under a block, comparator = hour. Plaque: side by side up to 4 blocks, right-click to engrave it.&r"
+	]
+	"quest.DFAACB8A81D2D815.title": "Signals"
 	"quest.EDD80618C99078ED.quest_desc": [
 		"From one desk, the engineers ran a whole factory."
 		"&8The desk spans 3 blocks and holds 6 sliders, from 0 to 15 (click the track, or scroll). A receiver linked to a slider gives back its power, up to 128 blocks away: a slab on the floor, a plate on a wall.&r"

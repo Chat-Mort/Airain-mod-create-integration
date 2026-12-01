@@ -5,6 +5,16 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 1er décembre 2026 — version 1.76.0
+
+**Nouveautés**
+- Horloge de gare : suspendue sous un bloc, deux cadrans, aiguilles à l'heure du jeu ; un comparateur lit l'heure affichée (1 à 12).
+- Voyant d'alerte (au mur ou au sol) : lit une liaison d'affichage de Create, une ligne d'un tableau émaillé (clic droit sur le tableau avec le voyant), un signal de redstone ou un curseur de pupitre. Deux seuils (attention, alarme), sens « trop bas » ou « trop haut », trois états avec chacun sa couleur (16) et son effet (éteint, fixe, lent, rapide, pulsé) ; alarme si aucune valeur n'arrive pendant le délai réglé ; comparateur 0, 7 ou 15 ; son d'alarme au choix ; bouton de test ; valeur et état aux lunettes.
+- Plaque de dédicace : au mur, les plaques voisines n'en font qu'une (4 blocs au plus) ; deux lignes gravées, finition (neuve, ternie, vieillie, rouge), lettres nues ou émaillées (noir, rouge), filet double, simple ou aucun, rivets ou non.
+- Livre de l'ingénieur : chapitre « Horloges, voyants et plaques » ; chapitre des ateliers : quête optionnelle « Signaux ».
+
+---
+
 ## 1er décembre 2026 — version 1.75.0
 
 **Nouveautés**
