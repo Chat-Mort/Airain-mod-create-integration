@@ -144,7 +144,23 @@ const S = [
  {t:"Chapitre « Les ateliers de l'Empire »", n:"Nouveau en 1.75.0.", l:[
   ["Ouverture","Le chapitre apparaît dans les annexes, s'ouvre une fois le laminoir validé ; carte bien alignée (cinq rangées, clôture à droite)."],
   ["Quêtes au choix","« Prendre place » se valide avec une chaise, un fauteuil ou un banc ; « Les vitraux au plomb » avec 8 vitraux d'une même sorte."],
-  ["Récompenses et textes","Pièces reçues, textes anglais et français complets, quête de clôture validable une fois les cinq branches faites."]]}
+  ["Récompenses et textes","Pièces reçues, textes anglais et français complets, quête de clôture validable une fois les cinq branches faites."]]},
+ {t:"Horloge de gare", n:"Nouveau en 1.76.0.", l:[
+  ["Pose","Se pose seulement sous un bloc, tombe si on retire le bloc du dessus ; deux cadrans, tige au plafond."],
+  ["Aiguilles","Les deux faces donnent l'heure du jeu (midi en haut quand le soleil est au zénith), mouvement continu, sens horaire des deux côtés."],
+  ["Comparateur","Le signal suit l'heure affichée (1 à 12) et change à chaque heure."]]},
+ {t:"Voyant d'alerte", n:"Nouveau en 1.76.0.", l:[
+  ["Pose et rendu","Au mur et au sol ; globe teinté de la couleur de l'état, éclairé ; les 16 couleurs."],
+  ["Liaison d'affichage","Une liaison pointée sur le voyant (par ex. un tachymètre) : la valeur apparaît dans l'écran et aux lunettes ; les trois états suivent les seuils."],
+  ["Ligne de tableau","Clic droit sur un tableau émaillé avec le voyant, puis pose : ‹ › change de ligne, la valeur de la ligne est bien lue (ex. stock bas puis vide)."],
+  ["Redstone et curseur","Signal de redstone reçu ; clic droit sur un curseur de pupitre avec le voyant : sa valeur suit le curseur."],
+  ["Écran","Tout est aligné ; sens, seuils (clic, Maj, Ctrl), état choisi en surbrillance, palette, effets (lent, rapide, pulsé visibles dans l'aperçu et en jeu)."],
+  ["Délai, son, test","Liaison cassée : alarme après le délai ; son d'alarme seulement s'il est activé ; Test fait défiler les trois états."],
+  ["Comparateur et objet","Comparateur 0, 7 ou 15 ; cassé puis reposé, le voyant garde ses réglages et son lien."]]},
+ {t:"Plaque de dédicace", n:"Nouveau en 1.76.0.", l:[
+  ["Raccords","Côte à côte sur le même mur : une seule plaque jusqu'à 4 blocs, la 5e en commence une autre ; clic droit sur n'importe quel morceau ouvre la même plaque."],
+  ["Écran","Aperçu fidèle, deux lignes (nombre de lettres selon la largeur), finitions, lettres, filet, coins."],
+  ["Rendu","Lettres gravées lisibles, centrées, sans scintillement ; une seule ligne = plaque plus basse ; tranches propres."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
