@@ -30,34 +30,38 @@ public class LivreIngenieurScreen extends Screen {
 
 	/** Sections : clé du sommaire, puis chapitres {clé de texte, objet illustré}. 14 chapitres au plus par sommaire (5 à gauche, 9 à droite). */
 	static final String[] SECTIONS = {"machines", "objets", "empire", "echo", "industrie", "batir"};
+	// 1.75 : chapitres rangés dans l'ordre où on les rencontre en jouant (et les paires côte à côte) ; ajout des outils et du carrelage
 	static final String[][][] CHAPITRES = {
-		{{"fondation", "airain:foundation_stone"}, {"grand_etendard", "airain:great_standard"}, {"banniere_murale", "airain:foundation_wall_banner"},
-		 {"gabarit", "airain:banner_template"}, {"registre", "airain:foundation_registry"}, {"socle", "airain:trophy_pedestal"},
+		{{"fondation", "airain:foundation_stone"}, {"registre", "airain:foundation_registry"}, {"grand_etendard", "airain:great_standard"},
+		 {"banniere_murale", "airain:foundation_wall_banner"}, {"gabarit", "airain:banner_template"}, {"socle", "airain:trophy_pedestal"},
 		 {"banc", "airain:maintenance_bench"}, {"modules", "airain:fine_grindstone"}, {"table", "airain:imperial_enchanting_table"},
-		 {"desenchanteur", "airain:disenchanter"}, {"balise", "airain:defense_beacon"}, {"gardien", "airain:guardian_spawn_egg"},
-		 {"modules_gardien", "airain:lantern_module"}},
-		{{"codex", "airain:codex"}, {"chroniques", "airain:chronicles"}, {"reliure", "airain:binder"}, {"manuels", "airain:imperial_arms_regulations"}, {"tableau", "airain:duty_board"},
-		 {"atlas", "airain:atlas"}, {"affiches", "airain:blank_poster"}, {"cartes", "airain:empire_map"},
-		 {"encre", "airain:runic_ink"}, {"schemas", "kubejs:schema_cuivre"}, {"sceau", "kubejs:sceau_forge"},
-		 {"memoires", "kubejs:coeur_d_airain"}, {"resonance", "kubejs:fragment_resonance"}, {"plaque_netherite", "kubejs:plaque_netherite"}},
-		{{"sacre", "airain:sacred_netherite_plate"}, {"couronne", "airain:airain_crown"}, {"capitale_sacree", "airain:foundation_stone"}, {"ameliorations", "airain:expansion_plans"}, {"etoile", "airain:star_block"},
-		 {"armure_sacree", "airain:sacred_chestplate"}, {"armure_imperiale", "airain:imperial_chestplate"}, {"armes_sacrees", "airain:sacred_katana"},
-		 {"armes_imperiales", "airain:imperial_katana"}, {"sceptre_imperial", "airain:imperial_scepter"}, {"capitaine", "airain:imperial_plate"},
-		 {"trone", "airain:imperial_throne"}, {"borne_imperiale", "airain:difference_engine"}, {"charte", "airain:imperial_charter"}},
-		{{"diademe", "airain:echo_diadem"}, {"capitale_arcanique", "airain:foundation_stone"}, {"ameliorations", "airain:expansion_plans"}, {"arcanium", "airain:arcanium_ingot"},
-		 {"armure_runique", "airain:runic_chestplate"}, {"armure_arcanique", "airain:arcane_chestplate"}, {"armes_runiques", "airain:runic_katana"},
-		 {"armes_arcaniques", "airain:arcane_katana"}, {"sceptre_arcanique", "airain:arcane_scepter"}, {"gardien_echo", "airain:primordial_echo_block"},
-		 {"solium", "airain:solium"}, {"borne_arcanique", "airain:resonant_archive"}, {"relais", "kubejs:diapason_echo"}, {"glyphe_engrenage", "airain:glyph_gear"}},
-		// l'industrie : l'airain et ce qu'on en tire, et les machines qui marient Create et Ars
+		 {"desenchanteur", "airain:disenchanter"}, {"gardien", "airain:guardian_spawn_egg"}, {"modules_gardien", "airain:lantern_module"},
+		 {"balise", "airain:defense_beacon"}},
+		{{"codex", "airain:codex"}, {"chroniques", "airain:chronicles"}, {"reliure", "airain:binder"}, {"schemas", "kubejs:schema_cuivre"},
+		 {"sceau", "kubejs:sceau_forge"}, {"encre", "airain:runic_ink"}, {"plaque_netherite", "kubejs:plaque_netherite"},
+		 {"resonance", "kubejs:fragment_resonance"}, {"memoires", "kubejs:coeur_d_airain"}, {"manuels", "airain:imperial_arms_regulations"},
+		 {"tableau", "airain:duty_board"}, {"atlas", "airain:atlas"}, {"cartes", "airain:empire_map"}, {"affiches", "airain:blank_poster"}},
+		{{"sacre", "airain:sacred_netherite_plate"}, {"couronne", "airain:airain_crown"}, {"charte", "airain:imperial_charter"}, {"capitaine", "airain:imperial_plate"},
+		 {"trone", "airain:imperial_throne"}, {"borne_imperiale", "airain:difference_engine"}, {"capitale_sacree", "airain:foundation_stone"},
+		 {"ameliorations", "airain:expansion_plans"}, {"armure_sacree", "airain:sacred_chestplate"}, {"armes_sacrees", "airain:sacred_katana"},
+		 {"armure_imperiale", "airain:imperial_chestplate"}, {"armes_imperiales", "airain:imperial_katana"}, {"sceptre_imperial", "airain:imperial_scepter"},
+		 {"etoile", "airain:star_block"}},
+		{{"diademe", "airain:echo_diadem"}, {"gardien_echo", "airain:primordial_echo_block"}, {"solium", "airain:solium"}, {"borne_arcanique", "airain:resonant_archive"},
+		 {"relais", "kubejs:diapason_echo"}, {"glyphe_engrenage", "airain:glyph_gear"}, {"capitale_arcanique", "airain:foundation_stone"},
+		 {"ameliorations", "airain:expansion_plans"}, {"arcanium", "airain:arcanium_ingot"}, {"armure_runique", "airain:runic_chestplate"},
+		 {"armes_runiques", "airain:runic_katana"}, {"armure_arcanique", "airain:arcane_chestplate"}, {"armes_arcaniques", "airain:arcane_katana"},
+		 {"sceptre_arcanique", "airain:arcane_scepter"}},
+		// l'industrie : l'airain et ce qu'on en tire, les outils, puis les machines qui marient Create et Ars
 		{{"airain", "airain:airain_ingot"}, {"recuperation", "kubejs:ferraille"}, {"haut_fourneau", "airain:blast_furnace_taphole"},
-		 {"conduite_air", "airain:airain_air_vent"}, {"mecanismes", "airain:airain_lift_winch"},
-		 {"mecanique", "airain:airain_load_reliever"}, {"turbine_echo", "airain:echo_turbine"}, {"sourcelink_meca", "airain:mechanical_sourcelink"}, {"diffuseur_echo", "airain:echo_diffuser"},
-		 {"condenseur_echo", "airain:echo_condenser"}, {"telepherique", "airain:airain_gondola"}},
-		// 1.59 : bâtir l'Empire, le style, les matériaux, les passerelles, l'atelier, la charpente et les marquages au sol
-		{{"style_imperial", "airain:chiseled_airain"}, {"materiaux", "airain:chiseled_white_marble"}, {"passerelles", "airain:airain_catwalk"},
-		 {"atelier", "airain:airain_workbench"}, {"charpente", "airain:airain_beam"}, {"marquages", "airain:yellow_hazard_stripes"},
-		 {"tableau_emaille", "airain:enamel_board"}, {"rayonnage", "airain:airain_rack"}, {"cloisons", "airain:airain_mesh_fence"},
-		 {"mobilier", "airain:command_armchair"}, {"vitraux", "airain:red_diamond_leaded_glass"}, {"controle", "airain:control_desk"}}};   // 1.74 : salle de contrôle   // 1.71 : mobilier ; 1.72 : vitraux
+		 {"conduite_air", "airain:airain_air_vent"}, {"mecanismes", "airain:airain_lift_winch"}, {"mecanique", "airain:airain_load_reliever"},
+		 {"telepherique", "airain:airain_gondola"}, {"outils", "airain:airain_steam_hammer"}, {"condenseur_echo", "airain:echo_condenser"},
+		 {"turbine_echo", "airain:echo_turbine"}, {"sourcelink_meca", "airain:mechanical_sourcelink"}, {"diffuseur_echo", "airain:echo_diffuser"}},
+		// bâtir l'Empire : le style, les matériaux, le carrelage, les passerelles, l'atelier, la charpente, les marquages, le décor
+		{{"style_imperial", "airain:chiseled_airain"}, {"materiaux", "airain:chiseled_white_marble"}, {"carrelage", "airain:tilers_table"},
+		 {"passerelles", "airain:airain_catwalk"}, {"atelier", "airain:airain_workbench"}, {"charpente", "airain:airain_beam"},
+		 {"marquages", "airain:yellow_hazard_stripes"}, {"tableau_emaille", "airain:enamel_board"}, {"rayonnage", "airain:airain_rack"},
+		 {"cloisons", "airain:airain_mesh_fence"}, {"mobilier", "airain:command_armchair"}, {"vitraux", "airain:red_diamond_leaded_glass"},
+		 {"controle", "airain:control_desk"}}};
 	/** Chapitres à la suite, et la section de chacun. */
 	private static final List<String[]> TOUS = new ArrayList<>();
 	private static final List<Integer> SECTION_DE = new ArrayList<>();

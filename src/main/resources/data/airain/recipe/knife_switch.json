@@ -2,13 +2,10 @@
  "type": "minecraft:crafting_shaped",
  "category": "redstone",
  "pattern": [
-  "CNC",
+  "WNW",
   "SLS"
  ],
  "key": {
-  "C": {
-   "item": "minecraft:copper_ingot"
-  },
   "N": {
    "item": "airain:airain_nugget"
   },
@@ -17,6 +14,9 @@
   },
   "L": {
    "item": "minecraft:lever"
+  },
+  "W": {
+   "item": "airain:airain_wire"
   }
  },
  "result": {

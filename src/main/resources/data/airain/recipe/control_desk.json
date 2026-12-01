@@ -3,21 +3,21 @@
  "category": "redstone",
  "pattern": [
   "LLL",
-  "SRS",
+  "WRW",
   "BBB"
  ],
  "key": {
   "L": {
    "item": "minecraft:lever"
   },
-  "S": {
-   "item": "airain:airain_sheet"
-  },
   "R": {
    "item": "minecraft:comparator"
   },
   "B": {
    "item": "airain:cut_slate"
+  },
+  "W": {
+   "item": "airain:airain_wire"
   }
  },
  "result": {

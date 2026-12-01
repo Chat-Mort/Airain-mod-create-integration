@@ -10,6 +10,9 @@
   },
   {
    "item": "minecraft:redstone"
+  },
+  {
+   "item": "airain:airain_wire"
   }
  ],
  "result": {

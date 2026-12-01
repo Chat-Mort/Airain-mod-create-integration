@@ -43,9 +43,12 @@ public class VitrierMenu extends AbstractContainerMenu {
 		for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 52 + col * 18, 265));
 	}
 
-	static boolean estPepite(ItemStack s) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("airain:airain_nugget"); }
+	// 1.75 : le plomb se fournit en pépites d'airain ou en fil d'airain (un fil vaut 4 pépites)
+	static boolean estPepite(ItemStack s) { return s.is(MetalAirain.PEPITE.get()) || s.is(Telepherique.FIL.get()); }
+	static int valeur(ItemStack s) { return s.is(Telepherique.FIL.get()) ? 4 : 1; }
 	int vitres() { return VitrailDessin.largeur(dessin) * VitrailDessin.hauteur(dessin); }
-	int pepites() { return (vitres() + 1) / 2; }
+	// nombre d'objets demandés selon ce qui est posé dans la case (pépites par défaut)
+	int pepites() { int u = (vitres() + 1) / 2, v = valeur(matieres.getItem(PEPITES)); return (u + v - 1) / v; }
 
 	void choisir(CompoundTag d) { dessin = d; maj(); }
 	private void maj() {
