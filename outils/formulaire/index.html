@@ -134,7 +134,17 @@ const S = [
  {t:"Monte-charge", n:"Corrigé en 1.74.1.", l:[
   ["Étages","Ton monte-charge : l'étage est proposé (lunettes : 2 étages), la cabine y monte et s'arrête au niveau de la passerelle."],
   ["Passerelles hautes","Une passerelle posée en haut du bloc compte aussi comme étage (au bon niveau)."],
-  ["Grande hauteur","Treuil en Y 38 : les trois étages (39, 63, 82) sont trouvés ; trajet complet jusqu'en haut et retour."]]}
+  ["Grande hauteur","Treuil en Y 38 : les trois étages (39, 63, 82) sont trouvés ; trajet complet jusqu'en haut et retour."]]},
+ {t:"Fil d'airain", n:"Nouveau en 1.75.0.", l:[
+  ["Recettes","Vitraux (8 vitres + 1 fil), récepteur, interrupteur, pupitre, suspension, manomètre, boîte d'appel : le fil apparaît dans EMI et l'artisanat marche."],
+  ["Table du vitrier","Étiquette « Plombs » ; avec des pépites, le compteur demande une pépite pour deux blocs ; avec du fil, quatre fois moins ; la sortie se recalcule quand on change de matière."]]},
+ {t:"Livre de l'ingénieur", n:"Changé en 1.75.0.", l:[
+  ["Ordre","Les six sommaires tiennent (14 lignes au plus), les chapitres suivent la progression, chaque lien ouvre la bonne page."],
+  ["Nouveaux chapitres","« Les outils de l'Empire » (Industrie) et « Le carrelage » (Bâtir) : icônes, texte entier sans débordement."]]},
+ {t:"Chapitre « Les ateliers de l'Empire »", n:"Nouveau en 1.75.0.", l:[
+  ["Ouverture","Le chapitre apparaît dans les annexes, s'ouvre une fois le laminoir validé ; carte bien alignée (cinq rangées, clôture à droite)."],
+  ["Quêtes au choix","« Prendre place » se valide avec une chaise, un fauteuil ou un banc ; « Les vitraux au plomb » avec 8 vitraux d'une même sorte."],
+  ["Récompenses et textes","Pièces reçues, textes anglais et français complets, quête de clôture validable une fois les cinq branches faites."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
