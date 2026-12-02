@@ -12,7 +12,7 @@ def compteur():
     l.append(B((2.3, 7, 2.8), (13.7, 8, 13.2), 'airain_band'))                                     # ceinture
     l += port(0, 3) + port(13, 16)
     # côté est : fenêtre des rouleaux (total) ; côté ouest : cadran de cadence
-    l += [B((14, 4, 4.5), (14.4, 10, 11.5), 'airain_band'), B((14.2, 5, 5.2), (14.5, 9, 10.8), {'*': 'noir', 'east': 'rouleaux'})]
+    l += [B((14, 4.2, 4.5), (14.4, 9.8, 11.5), 'airain_band'), B((14.2, 4.8, 4.9), (14.5, 9.2, 11.1), {'*': 'noir', 'east': 'rouleaux'})]
     l[-1]['faces']['east']['uv'] = (0, 3, 16, 11)
     l += [B((1.6, 4.5, 4.5), (2, 11.5, 11.5), 'airain_band'), B((1.4, 5, 5), (1.8, 11, 11), {'*': 'airain_block', 'west': 'gauge_face'})]
     l[-1]['faces']['west']['uv'] = (0, 0, 16, 16)

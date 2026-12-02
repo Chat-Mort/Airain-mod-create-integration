@@ -1572,6 +1572,11 @@
 		"&7Répétable.&r Les objets livrés sont consommés."
 	]
 	"quest.6CB81EFFB7F0CBB5.title": "Commande : tubes électroniques"
+	"quest.6CC13C27570B57DA.quest_desc": [
+		"&7Optionnel.&r Un compteur qui dit ce que l'usine produit, une fontaine pour la place."
+		"&8Compteur de cadence : entre un tapis, une goulotte ou un tuyau et sa destination ; source de liaison d'affichage (par minute, par heure, total). Fontaine : posée d'un coup sur 3 × 3 cases libres. Les bustes de l'Empereur et de la Grande Prêtresse, et leur piédestal, se font en marbre.&r"
+	]
+	"quest.6CC13C27570B57DA.title": "Les halls de l'Empire"
 	"quest.6CE0A52059FD47C2.quest_desc": [
 		"L'Empire dort dans le Cœur et promet l'éternité à ceux qui le servent."
 		"Ada, Morgana et Octave disent autre chose : le Transfert ne tue pas, il enferme, et des milliers de voix attendent encore."
