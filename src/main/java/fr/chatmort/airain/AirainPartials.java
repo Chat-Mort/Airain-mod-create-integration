@@ -47,6 +47,8 @@ public class AirainPartials {
 	public static final PartialModel MINUTE_GARE = bloc("station_clock/minute");
 	public static final PartialModel GLOBE_MUR = bloc("indicator_light/glass_wall");
 	public static final PartialModel GLOBE_SOL = bloc("indicator_light/glass_floor");
+	// 1.77 : aiguille du compteur de cadence
+	public static final PartialModel AIGUILLE_COMPTEUR = bloc("cadence_meter/needle");
 
 	/** Une pièce animée par teinte de patine (neuf, terni, vieilli, rouge impérial). */
 	/** Repère posé sur le sol des pièces-mécanismes (charnière ou rails ; ancien carter) : [pont-levis ? 0 : 1][haute ? 1 : 0][teinte]. */

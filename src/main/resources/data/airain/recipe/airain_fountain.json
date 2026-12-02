@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "MBM",
+  "PCP",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "airain:polished_white_marble"
+  },
+  "B": {
+   "item": "minecraft:water_bucket"
+  },
+  "P": {
+   "item": "create:fluid_pipe"
+  },
+  "C": {
+   "item": "airain:white_marble_pillar"
+  }
+ },
+ "result": {
+  "id": "airain:airain_fountain",
+  "count": 1
+ }
+}

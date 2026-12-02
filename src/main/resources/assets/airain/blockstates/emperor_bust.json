@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "airain:block/emperor_bust"
+  },
+  "facing=east": {
+   "model": "airain:block/emperor_bust",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "airain:block/emperor_bust",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "airain:block/emperor_bust",
+   "y": 270
+  }
+ }
+}

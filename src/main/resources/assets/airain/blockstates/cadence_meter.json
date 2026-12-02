@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "airain:block/cadence_meter"
+  },
+  "facing=east": {
+   "model": "airain:block/cadence_meter",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "airain:block/cadence_meter",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "airain:block/cadence_meter",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "airain:block/cadence_meter",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "airain:block/cadence_meter",
+   "x": 90
+  }
+ }
+}

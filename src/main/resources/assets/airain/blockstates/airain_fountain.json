@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "flowing=true,part=0": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=0": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=1": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=1": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=2": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=2": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=3": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=3": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=4": {
+   "model": "airain:block/airain_fountain"
+  },
+  "flowing=false,part=4": {
+   "model": "airain:block/airain_fountain_off"
+  },
+  "flowing=true,part=5": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=5": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=6": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=6": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=7": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=7": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=8": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=8": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=true,part=9": {
+   "model": "airain:block/airain_fountain_part"
+  },
+  "flowing=false,part=9": {
+   "model": "airain:block/airain_fountain_part"
+  }
+ }
+}

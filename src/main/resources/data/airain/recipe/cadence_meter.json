@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "pattern": [
+  "SCS",
+  "WGW",
+  "SCS"
+ ],
+ "key": {
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "C": {
+   "item": "create:copper_casing"
+  },
+  "W": {
+   "item": "airain:airain_wire"
+  },
+  "G": {
+   "item": "create:speedometer"
+  }
+ },
+ "result": {
+  "id": "airain:cadence_meter",
+  "count": 1
+ }
+}

@@ -54,7 +54,8 @@ public class LivreIngenieurScreen extends Screen {
 		// l'industrie : l'airain et ce qu'on en tire, les outils, puis les machines qui marient Create et Ars
 		{{"airain", "airain:airain_ingot"}, {"recuperation", "kubejs:ferraille"}, {"haut_fourneau", "airain:blast_furnace_taphole"},
 		 {"conduite_air", "airain:airain_air_vent"}, {"mecanismes", "airain:airain_lift_winch"}, {"mecanique", "airain:airain_load_reliever"},
-		 {"telepherique", "airain:airain_gondola"}, {"outils", "airain:airain_steam_hammer"}, {"condenseur_echo", "airain:echo_condenser"},
+		 // 1.77 : compteur, fontaine et bustes après les outils
+		 {"telepherique", "airain:airain_gondola"}, {"outils", "airain:airain_steam_hammer"}, {"statuaire", "airain:cadence_meter"}, {"condenseur_echo", "airain:echo_condenser"},
 		 {"turbine_echo", "airain:echo_turbine"}, {"sourcelink_meca", "airain:mechanical_sourcelink"}, {"diffuseur_echo", "airain:echo_diffuser"}},
 		// bâtir l'Empire : le style, les matériaux, le carrelage, les passerelles, l'atelier, la charpente, les marquages, le décor
 		{{"style_imperial", "airain:chiseled_airain"}, {"materiaux", "airain:chiseled_white_marble"}, {"carrelage", "airain:tilers_table"},

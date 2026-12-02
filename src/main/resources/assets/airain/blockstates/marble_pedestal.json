@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "airain:block/marble_pedestal"
+  },
+  "facing=east": {
+   "model": "airain:block/marble_pedestal",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "airain:block/marble_pedestal",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "airain:block/marble_pedestal",
+   "y": 270
+  }
+ }
+}

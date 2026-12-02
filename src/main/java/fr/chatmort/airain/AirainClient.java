@@ -23,6 +23,10 @@ public class AirainClient {
 		bus.addListener(this::rendus);
 		bus.addListener(this::setup);
 		bus.addListener(this::ecrans);
+		// 1.77 : l'eau de la fontaine prend la couleur de l'eau du biome
+		bus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block e) -> e.register((s, l, p, i) ->
+			l != null && p != null ? net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(l, p) : 0x3F76E4, fr.chatmort.airain.fonderie.Fontaine.BLOC.get()));
+		bus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item e) -> e.register((st, i) -> 0xFF3F76E4, fr.chatmort.airain.fonderie.Fontaine.BLOC.get()));
 		// 1.70 : aperçu miniature du carton de motif dans sa bulle d'aide
 		bus.addListener((net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent e) ->
 			e.register(fr.chatmort.airain.fonderie.Motif.Apercu.class, fr.chatmort.airain.fonderie.MotifApercu::new));
@@ -152,6 +156,7 @@ public class AirainClient {
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Horloge.BE_TYPE.get(), fr.chatmort.airain.fonderie.HorlogeRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Voyant.BE_TYPE.get(), fr.chatmort.airain.fonderie.VoyantRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Plaque.BE_TYPE.get(), fr.chatmort.airain.fonderie.PlaqueRendu::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Compteur.BE_TYPE.get(), fr.chatmort.airain.fonderie.CompteurRendu::new);   // 1.77
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.TETE_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.TeteRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.LaminoirRendu::new);
 		event.registerEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.NACELLE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.NacelleRendu::new);

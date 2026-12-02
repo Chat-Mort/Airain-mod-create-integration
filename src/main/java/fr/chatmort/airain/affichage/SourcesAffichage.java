@@ -39,6 +39,8 @@ public final class SourcesAffichage {
 	public static final DeferredHolder<DisplaySource, Fluides> FLUIDES = SOURCES.register("fluids", Fluides::new);
 	public static final DeferredHolder<DisplaySource, Remplissage> REMPLISSAGE = SOURCES.register("fill_level", Remplissage::new);
 	public static final DeferredHolder<DisplaySource, FourneauSource> FOURNEAU = SOURCES.register("blast_furnace", FourneauSource::new);
+	// 1.77 : compteur de cadence (par minute, par heure, total)
+	public static final DeferredHolder<DisplaySource, fr.chatmort.airain.fonderie.Compteur.Source> COMPTEUR = SOURCES.register("cadence_meter", fr.chatmort.airain.fonderie.Compteur.Source::new);
 
 	private SourcesAffichage() {}
 
@@ -53,6 +55,7 @@ public final class SourcesAffichage {
 		DisplaySource.BY_BLOCK_ENTITY.addProvider(t -> coffreFort(t) || sophistique(t) || reservoir(t) ? REMPLISSAGE.get() : null);
 		DisplaySource.BY_BLOCK_ENTITY.addProvider(t -> reservoir(t) ? FLUIDES.get() : null);
 		DisplaySource.BY_BLOCK_ENTITY.add(Fourneau.BE.get(), FOURNEAU.get());
+		DisplaySource.BY_BLOCK.add(fr.chatmort.airain.fonderie.Compteur.BLOC.get(), COMPTEUR.get());
 	}
 
 	// ------------------------------------------------------------------ contenu en objets (coffre-fort, Sophisticated)

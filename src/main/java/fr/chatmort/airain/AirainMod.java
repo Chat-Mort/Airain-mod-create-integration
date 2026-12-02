@@ -582,6 +582,10 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Horloge.charger();
 		fr.chatmort.airain.fonderie.Voyant.charger();
 		fr.chatmort.airain.fonderie.Plaque.charger();
+		// 1.77 : compteur de cadence, fontaine d'airain, bustes et piédestal
+		fr.chatmort.airain.fonderie.Compteur.charger();
+		fr.chatmort.airain.fonderie.Fontaine.charger();
+		fr.chatmort.airain.fonderie.Statuaire.charger();
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
@@ -748,6 +752,9 @@ public class AirainMod {
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, fr.chatmort.airain.stockage.Rayonnage.BE.get(), (be, side) -> be.reseau());
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BANC_BE.get(), (be, side) -> be.automatisation);
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BANC_BE.get(), (be, side) -> be.reservoir);
+		// 1.77 : le compteur de cadence reçoit par tous les côtés sauf l'avant, et fait passer à l'avant
+		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, fr.chatmort.airain.fonderie.Compteur.BE_TYPE.get(), (be, side) -> side == be.getBlockState().getValue(fr.chatmort.airain.fonderie.Compteur.FACING) ? null : be.entreeObjets);
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, fr.chatmort.airain.fonderie.Compteur.BE_TYPE.get(), (be, side) -> side == be.getBlockState().getValue(fr.chatmort.airain.fonderie.Compteur.FACING) ? null : be.entreeFluide);
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CONDENSEUR_BE.get(), (be, side) -> be.reservoir);   // tuyaux de Create
 		// haut-fourneau : l'airain en fusion et le laitier sortent au trou de coulée, la charge entre par le gueulard
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, fr.chatmort.airain.fonderie.Fourneau.BE.get(), (be, side) -> be.sortie);
