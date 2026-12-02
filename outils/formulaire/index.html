@@ -54,6 +54,19 @@ textarea{grid-column:1/-1;width:100%;min-height:44px;font:16px/1.4 Barlow,sans-s
 .copie h2{font:700 22px "Barlow Condensed";margin:0 0 6px;color:var(--brass)}
 .copie pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);padding:12px;border-radius:8px;max-height:320px;overflow:auto;margin:10px 0 0}
 .msg{color:var(--ok);font-weight:600;margin-left:8px}
+.sync{font:600 14px Barlow;color:var(--mute);min-width:9ch;text-align:right}
+.sync.ok{color:var(--ok)}.sync.err{color:var(--ko)}
+.pj{grid-column:1/-1;display:none;flex-wrap:wrap;gap:8px;align-items:center}
+.item.ko .pj,.item.note .pj,.item.photos .pj{display:flex}
+.item.survol{outline:2px dashed var(--brass);outline-offset:-4px}
+.vignette{position:relative;width:96px;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.vignette img{width:100%;height:100%;object-fit:cover;display:block}
+.vignette button{position:absolute;top:2px;right:2px;min-height:24px;min-width:24px;padding:0;font-size:14px;line-height:1;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0}
+.ajout{position:relative;font:600 14px Barlow;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px dashed var(--brass);color:var(--brass);cursor:pointer}
+.ajout[hidden]{display:none}
+.ajout:focus-within{outline:3px solid var(--brass);outline-offset:2px}
+.pjmsg{font-size:14px;color:var(--mute)}
+.pied{margin-top:24px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:600px){.tete{grid-template-columns:1fr}.cadran{width:130px;height:130px;justify-self:center;order:-1}.item{grid-template-columns:1fr}.choix{justify-content:flex-start}}
 @media(prefers-reduced-motion:no-preference){#aiguille{transition:transform .5s ease}}
 </style>
@@ -62,8 +75,8 @@ textarea{grid-column:1/-1;width:100%;min-height:44px;font:16px/1.4 Barlow,sans-s
 <div class="wrap">
  <div class="tete">
   <div>
-   <h1>Inspection en jeu — mod 1.74.3</h1>
-   <p class="intro">Tout ce qui reste à voir en jeu après la reprise des textures et la relecture du code. Pour chaque ligne : <b>OK</b>, <b>À revoir</b> (une note s'ouvre) ou <b>Pas vu</b>. Tes réponses restent dans ce navigateur ; à la fin, copie le résumé et colle-le moi.</p>
+   <h1>Inspection en jeu — mod 1.80.0</h1>
+   <p class="intro">Tout ce qui reste à voir en jeu après la reprise des textures et la relecture du code. Pour chaque ligne : <b>OK</b>, <b>À revoir</b> (une note s'ouvre) ou <b>Pas vu</b>. Tout est enregistré au fur et à mesure et je lis tes réponses directement : rien à copier ni à m'envoyer. Sur une ligne « À revoir », ajoute une note et, si tu veux, des captures (bouton, glisser-déposer, ou Ctrl+V dans la note).</p>
   </div>
   <svg class="cadran" viewBox="0 0 170 170" role="img" aria-label="Avancement de l'inspection">
    <defs><radialGradient id="lun" cx=".35" cy=".3"><stop offset="0" stop-color="#f3d694"/><stop offset=".6" stop-color="#e1ba6e"/><stop offset="1" stop-color="#9a6a2c"/></radialGradient></defs>
@@ -83,16 +96,14 @@ textarea{grid-column:1/-1;width:100%;min-height:44px;font:16px/1.4 Barlow,sans-s
   <button id="fTodo" aria-pressed="false">À faire</button>
   <button id="fKo" aria-pressed="false">À revoir</button>
   <button id="ouvrir">Tout déplier</button>
+  <span class="sync" id="sync" role="status">Connexion…</span>
  </div>
 
  <div id="sections"></div>
 
- <div class="copie">
-  <h2>Résumé à me renvoyer</h2>
-  <p class="intro" style="margin:0">Les lignes « À revoir » avec tes notes, puis ce qui n'a pas été vu.</p>
-  <button class="principal" id="copier">Copier le résumé</button><span class="msg" id="msg" role="status"></span>
-  <button id="raz" style="float:right">Tout effacer</button>
-  <pre id="resume"></pre>
+ <div class="pied">
+  <span class="intro" style="margin:0">Tes réponses et tes captures sont gardées avec ce formulaire.</span>
+  <button id="raz">Tout effacer</button>
  </div>
 </div>
 
@@ -174,14 +185,35 @@ const S = [
   ["Compteur","Goulotte, compteur, coffre, liaison et voyant ; chiffres de la fenêtre visibles."],
   ["Relais, surcompresseur, allégeur","Les arbres tournent des deux côtés ; textes justes."],
   ["Banc et projecteur","Arbres qui tournent, réservoir visible ; projecteur allumé."],
-  ["Machines de l'Écho","Sourcelink, turbine, condenseur, diffuseur et bocaux de source bien affichés ; pas de bloc manquant."]]}
+  ["Machines de l'Écho","Sourcelink, turbine, condenseur, diffuseur et bocaux de source bien affichés ; pas de bloc manquant."]]},
+ {t:"Cristaux de reflet", n:"Nouveau en 1.79.0, icônes en 1.79.1.", l:[
+  ["Fabrication","Appareil d'enchantement d'Ars Nouveau, amas d'améthyste au centre : un cristal classique et un spécial se fabriquent."],
+  ["Table de forge","Cristal à la place du gabarit + objet enchanté : le résultat apparaît, le cristal est consommé ; rien avec un objet non enchanté."],
+  ["Couleurs classiques","Épée, pioche, armure : la couleur se voit bien dans l'inventaire, en main, au sol et dans un cadre."],
+  ["Noir et gris","Le reflet assombrit l'objet en bandes qui défilent, sans le rendre tout noir."],
+  ["Spéciaux","Braise, Abysse, Aurore, Prisme : le dégradé défile ; Éclipse passe du blanc au noir puis revient."],
+  ["Armure et élytres portées","Le reflet coloré se voit sur le joueur (y compris les armures impériale, arcane, runique) et sur les élytres."],
+  ["Violet","Sur un objet teinté, il rend le reflet violet d'origine."],
+  ["Bulle d'aide","Ligne « Reflet : … » sous l'objet teinté."],
+  ["Icônes et reflet doux (1.79.1)","Gemmes rondes nettes dans l'inventaire ; chaque cristal brille d'un reflet doux de sa couleur, sans être aveuglant."],
+  ["Nom à reflet (1.80.0)","Objet teinté : nom en police impériale, à la couleur du reflet, avec l'éclat qui passe ; pareil s'il est renommé avant ou après ; aussi au-dessus de la barre d'objets ; le violet rend le nom normal."]]}
 ];
-const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
-let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
-const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Enregistrement : une fiche par ligne dans la base du formulaire (collection « retours »), lue directement par Claude.
+// Captures : stockées comme fichiers du formulaire, leurs identifiants rangés dans la fiche.
+const ANCIEN = "inspection-airain-1.72.1";   // ancien enregistrement local (avant la base), repris au premier chargement
+const LOCAL = "inspection-airain-local";      // secours si la base n'est pas joignable
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id = (i, j) => "s" + i + "-" + j;
-let filtre = "all";
+// clé stable d'une ligne (ne dépend pas de l'ordre des sections)
+const cle = (i, j) => (S[i].t + "--" + S[i].l[j][0]).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+ .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
+const IDS = {}; S.forEach((s, i) => s.l.forEach((l, j) => IDS[cle(i, j)] = id(i, j)));
+const bonId = x => typeof x === "string" && /^[A-Za-z0-9_.:~@+-]{1,200}$/.test(x);
+let etat = {}; let filtre = "all"; let db = null, assets = null;
+try { etat = JSON.parse(localStorage.getItem(LOCAL) || "{}"); } catch (e) { etat = {}; }
+let ancien = {}; try { ancien = JSON.parse(localStorage.getItem(ANCIEN) || "{}"); } catch (e) { ancien = {}; }
+for (const k in ancien) if (!etat[k] && (ancien[k].v || ancien[k].n)) etat[k] = {v: ancien[k].v, n: ancien[k].n, photos: []};
+const garderLocal = () => { try { localStorage.setItem(LOCAL, JSON.stringify(etat)); } catch (e) {} };
 
 document.getElementById("sections").innerHTML = S.map((s, i) => `
  <details class="sec" ${i === 0 ? "open" : ""} data-s="${i}">
@@ -195,7 +227,10 @@ document.getElementById("sections").innerHTML = S.map((s, i) => `
     <button class="ko" data-v="ko" aria-pressed="false">À revoir</button>
     <button class="nv" data-v="nv" aria-pressed="false">Pas vu</button>
    </div>
-   <textarea aria-label="Note : ${esc(l[0])}" placeholder="Ce qui ne va pas, où, comment le reproduire…"></textarea>
+   <textarea aria-label="Note : ${esc(l[0])}" placeholder="Ce qui ne va pas, où, comment le reproduire… (Ctrl+V pour coller une capture)"></textarea>
+   <div class="pj"><div class="vignettes" style="display:contents"></div>
+    <label class="ajout" hidden><input type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">📎 Ajouter une capture</label>
+    <span class="pjmsg" role="status"></span></div>
   </div>`).join("")}
  </details>`).join("");
 
@@ -203,6 +238,12 @@ const grad = document.getElementById("grad");
 grad.innerHTML = Array.from({length: 11}, (_, k) => { const a = (-225 + k * 27) * Math.PI / 180;
  return `<line x1="${85 + 52 * Math.cos(a)}" y1="${85 + 52 * Math.sin(a)}" x2="${85 + 60 * Math.cos(a)}" y2="${85 + 60 * Math.sin(a)}"/>`; }).join("");
 
+function vignettes(el, e) {
+ const v = el.querySelector(".vignettes"); const ph = (e.photos || []).filter(bonId);
+ const sig = ph.join(",");
+ if (v.dataset.sig === sig) return; v.dataset.sig = sig;
+ v.innerHTML = ph.map(p => `<span class="vignette"><a href="/_blob/${esc(p)}" target="_blank" rel="noopener"><img src="/_blob/${esc(p)}" alt="Capture"></a><button data-suppr="${esc(p)}" aria-label="Retirer la capture">×</button></span>`).join("");
+}
 function maj() {
  let total = 0, vus = 0, ko = 0;
  S.forEach((s, i) => {
@@ -211,8 +252,11 @@ function maj() {
    total++; const e = etat[id(i, j)] || {}; const el = document.getElementById(id(i, j));
    if (e.v) { vus++; v++; } if (e.v === "ko") { ko++; k++; }
    el.classList.toggle("ko", e.v === "ko"); el.classList.toggle("note", !!e.n);
+   el.classList.toggle("photos", !!(e.photos && e.photos.length));
    el.querySelectorAll(".choix button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === e.v)));
    const ta = el.querySelector("textarea"); if (document.activeElement !== ta) ta.value = e.n || "";
+   el.querySelector(".ajout").hidden = !assets;
+   vignettes(el, e);
    el.classList.toggle("cache", filtre === "todo" ? !!e.v : filtre === "ko" ? e.v !== "ko" : false);
   });
   document.getElementById("et" + i).textContent = `${v} / ${s.l.length}` + (k ? ` · ${k} à revoir` : "");
@@ -223,34 +267,76 @@ function maj() {
  document.getElementById("aiguille").style.transform = `rotate(${-135 + p * 270}deg)`;
  const a0 = -225 * Math.PI / 180, a1 = (-225 + p * 270) * Math.PI / 180, r = 56;
  document.getElementById("arc").setAttribute("d", p > 0.001 ? `M${85 + r * Math.cos(a0)} ${85 + r * Math.sin(a0)} A${r} ${r} 0 ${p * 270 > 180 ? 1 : 0} 1 ${85 + r * Math.cos(a1)} ${85 + r * Math.sin(a1)}` : "");
- document.getElementById("resume").textContent = resume();
 }
 
-function resume() {
- const ko = [], nv = [], notes = [];
- S.forEach((s, i) => s.l.forEach((l, j) => {
-  const e = etat[id(i, j)] || {};
-  if (e.v === "ko") ko.push(`- [${s.t}] ${l[0]}${e.n ? " : " + e.n.trim() : ""}`);
-  else if (e.n && e.n.trim()) notes.push(`- [${s.t}] ${l[0]} : ${e.n.trim()}`);
-  if (!e.v || e.v === "nv") nv.push(`- [${s.t}] ${l[0]}`);
- }));
- let t = "Inspection en jeu, mod 1.74.3\n\nÀ revoir :\n" + (ko.length ? ko.join("\n") : "- rien");
- if (notes.length) t += "\n\nRemarques sur des lignes OK :\n" + notes.join("\n");
- t += "\n\nPas encore vu :\n" + (nv.length ? nv.join("\n") : "- rien");
- return t;
+// ---- enregistrement dans la base : une écriture à la fois par fiche, regroupée après une pause de frappe
+const sync = document.getElementById("sync");
+const statut = (t, c) => { sync.textContent = t; sync.className = "sync" + (c ? " " + c : ""); };
+const enCours = {}, aRefaire = {}, minuteries = {};
+async function ecrire(eid) {
+ garderLocal();
+ if (!db) return;
+ if (enCours[eid]) { aRefaire[eid] = true; return; }
+ enCours[eid] = true; statut("Enregistrement…");
+ const [i, j] = eid.slice(1).split("-").map(Number); const e = etat[eid] || {};
+ try {
+  await db.collection("retours").doc(cle(i, j)).set({section: S[i].t, ligne: S[i].l[j][0], v: e.v || null, n: e.n || "",
+   photos: (e.photos || []).filter(bonId), maj: new Date().toISOString()});
+  statut("Enregistré ✓", "ok");
+ } catch (err) { statut(err && err.code === "quota_exceeded" ? "Base pleine" : "Non enregistré", "err"); }
+ enCours[eid] = false;
+ if (aRefaire[eid]) { aRefaire[eid] = false; ecrire(eid); }
 }
+const plusTard = eid => { clearTimeout(minuteries[eid]); minuteries[eid] = setTimeout(() => ecrire(eid), 700); };
 
-document.getElementById("sections").addEventListener("click", ev => {
+// ---- captures
+async function ajouter(it, fichiers) {
+ const imgs = [...fichiers].filter(f => f && f.type && f.type.startsWith("image/"));
+ if (!imgs.length) return;
+ const m = it.querySelector(".pjmsg");
+ if (!assets) { m.textContent = "Captures indisponibles ici."; return; }
+ const e = etat[it.id] || (etat[it.id] = {}); e.photos = e.photos || [];
+ for (const f of imgs) {
+  if (f.size > 20 * 1024 * 1024) { m.textContent = "Image trop lourde (20 Mo max)."; continue; }
+  m.textContent = "Envoi de la capture…";
+  try { const r = await assets.upload(f); if (bonId(r.id)) e.photos.push(r.id); m.textContent = ""; }
+  catch (err) { m.textContent = "Envoi refusé."; }
+ }
+ maj(); ecrire(it.id);
+}
+const zone = document.getElementById("sections");
+zone.addEventListener("change", ev => { if (ev.target.type === "file") { ajouter(ev.target.closest(".item"), ev.target.files); ev.target.value = ""; } });
+zone.addEventListener("paste", ev => {
+ const it = ev.target.closest && ev.target.closest(".item"); if (!it || !ev.clipboardData) return;
+ const f = [...ev.clipboardData.items].filter(x => x.kind === "file").map(x => x.getAsFile());
+ if (f.length) { ev.preventDefault(); ajouter(it, f); }
+});
+zone.addEventListener("dragover", ev => { const it = ev.target.closest(".item"); if (it && assets) { ev.preventDefault(); it.classList.add("survol"); } });
+zone.addEventListener("dragleave", ev => { const it = ev.target.closest(".item"); if (it) it.classList.remove("survol"); });
+zone.addEventListener("drop", ev => {
+ const it = ev.target.closest(".item"); if (!it) return; ev.preventDefault(); it.classList.remove("survol");
+ const e = etat[it.id] || (etat[it.id] = {}); if (!e.v) e.v = "ko";
+ ajouter(it, ev.dataTransfer.files);
+});
+
+zone.addEventListener("click", ev => {
+ const sup = ev.target.closest("button[data-suppr]");
+ if (sup) {
+  const it = sup.closest(".item"), e = etat[it.id] || {}, p = sup.dataset.suppr;
+  e.photos = (e.photos || []).filter(x => x !== p); maj(); ecrire(it.id);
+  if (assets) assets.delete(p).catch(() => {});
+  return;
+ }
  const b = ev.target.closest(".choix button"); if (!b) return;
  const it = b.closest(".item"), e = etat[it.id] || (etat[it.id] = {});
  e.v = e.v === b.dataset.v ? undefined : b.dataset.v;
- garder(); maj();
+ maj(); ecrire(it.id);
  if (e.v === "ko") it.querySelector("textarea").focus();
 });
-document.getElementById("sections").addEventListener("input", ev => {
+zone.addEventListener("input", ev => {
  if (ev.target.tagName !== "TEXTAREA") return;
- const it = ev.target.closest(".item"); (etat[it.id] || (etat[it.id] = {})).n = ev.target.value; garder();
- document.getElementById("resume").textContent = resume();
+ const it = ev.target.closest(".item"); (etat[it.id] || (etat[it.id] = {})).n = ev.target.value;
+ it.classList.toggle("note", !!ev.target.value); plusTard(it.id);
 });
 const filtres = {fAll: "all", fTodo: "todo", fKo: "ko"};
 Object.keys(filtres).forEach(k => document.getElementById(k).addEventListener("click", () => {
@@ -262,18 +348,41 @@ document.getElementById("ouvrir").addEventListener("click", ev => {
  const tous = [...document.querySelectorAll("details.sec")], ouvrir = tous.some(d => !d.open);
  tous.forEach(d => d.open = ouvrir); ev.target.textContent = ouvrir ? "Tout replier" : "Tout déplier";
 });
-document.getElementById("copier").addEventListener("click", async () => {
- const m = document.getElementById("msg");
- try { await navigator.clipboard.writeText(resume()); m.textContent = "Copié."; }
- catch (e) { m.textContent = "Copie refusée : sélectionne le texte ci-dessous."; }
- setTimeout(() => m.textContent = "", 3000);
-});
 let armer = false;
-document.getElementById("raz").addEventListener("click", ev => {
+document.getElementById("raz").addEventListener("click", async ev => {
  if (!armer) { armer = true; ev.target.textContent = "Confirmer l'effacement"; setTimeout(() => { armer = false; ev.target.textContent = "Tout effacer"; }, 4000); return; }
- etat = {}; garder(); armer = false; ev.target.textContent = "Tout effacer"; maj();
+ armer = false; ev.target.textContent = "Tout effacer";
+ const cles = Object.keys(etat); etat = {}; garderLocal(); maj();
+ if (db) for (const eid of cles) { const [i, j] = eid.slice(1).split("-").map(Number); if (S[i] && S[i].l[j]) { try { await db.collection("retours").doc(cle(i, j)).delete(); } catch (e) {} } }
 });
 maj();
+
+// ---- connexion à la base et aux fichiers
+(async () => {
+ const minuterie = setTimeout(() => statut("Base injoignable : gardé dans ce navigateur", "err"), 10000);
+ try { db = await claude.use("db"); } catch (e) { db = null; }
+ try { assets = await claude.use("assets"); } catch (e) { assets = null; }
+ maj();
+ if (!db) { clearTimeout(minuterie); statut("Gardé dans ce navigateur seulement", "err"); return; }
+ let premier = true;
+ db.collection("retours").onSnapshot(snap => {
+  if (!snap.metadata.fromCache) { clearTimeout(minuterie); if (sync.textContent === "Connexion…") statut("Enregistré ✓", "ok"); }
+  const vus = new Set();
+  snap.docs.forEach(d => {
+   const eid = IDS[d.id]; if (!eid) return; vus.add(eid);
+   if (enCours[eid] || minuteries[eid] && document.activeElement && document.activeElement.closest && document.activeElement.closest("#" + eid)) return;
+   const x = d.data() || {};
+   etat[eid] = {v: ["ok", "ko", "nv"].includes(x.v) ? x.v : undefined, n: typeof x.n === "string" ? x.n : "",
+    photos: Array.isArray(x.photos) ? x.photos.filter(bonId) : []};
+  });
+  // première connexion : les réponses gardées dans ce navigateur et absentes de la base y sont envoyées
+  if (premier && !snap.metadata.fromCache) {
+   premier = false;
+   for (const eid in etat) if (!vus.has(eid) && (etat[eid].v || etat[eid].n || (etat[eid].photos || []).length)) ecrire(eid);
+  }
+  garderLocal(); maj();
+ }, () => statut("Connexion perdue : gardé dans ce navigateur", "err"));
+})();
 }
 </script>
 </body>
