@@ -36,6 +36,11 @@ def couches(t1, t2, g1=1.0, g2=0.5, casque=True, TW=64, TH=32):
 def ornement(motif, matiere, casque=True, g=0.04):
     """L'ornement se pose sur la silhouette de base de l'armure (mêmes boîtes, un poil plus grandes)."""
     a, b = MO.imperial() if motif == 'imperial' else MO.refractaire()
+    # version de Liam : ses masques redessinés remplacent les miens quand ils existent
+    import os
+    n = 'imperial' if motif == 'imperial' else 'refractory'
+    if os.path.exists('liam/%s.png' % n):
+        a = Image.open('liam/%s.png' % n).convert('RGBA'); b = Image.open('liam/%s_leggings.png' % n).convert('RGBA')
     # les motifs restent dans la forme de l'armure vanilla
     a, b = MO.caler(a, 1), MO.caler(b, 2)
     pal = MO.AIRAIN if matiere == 'airain' else MO.palette_vanilla(matiere)
