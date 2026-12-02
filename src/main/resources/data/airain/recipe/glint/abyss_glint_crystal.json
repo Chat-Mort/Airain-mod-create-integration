@@ -1,0 +1,29 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {
+   "item": "minecraft:light_blue_dye"
+  },
+  {
+   "item": "minecraft:blue_dye"
+  },
+  {
+   "item": "minecraft:prismarine_crystals"
+  },
+  {
+   "item": "minecraft:prismarine_crystals"
+  },
+  {
+   "item": "minecraft:ink_sac"
+  }
+ ],
+ "reagent": {
+  "item": "minecraft:amethyst_cluster"
+ },
+ "result": {
+  "count": 1,
+  "id": "airain:abyss_glint_crystal"
+ },
+ "sourceCost": 1500
+}

@@ -1,0 +1,23 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {
+   "item": "minecraft:magenta_dye"
+  },
+  {
+   "item": "minecraft:magenta_dye"
+  },
+  {
+   "item": "ars_nouveau:source_gem"
+  }
+ ],
+ "reagent": {
+  "item": "minecraft:amethyst_cluster"
+ },
+ "result": {
+  "count": 1,
+  "id": "airain:magenta_glint_crystal"
+ },
+ "sourceCost": 500
+}

@@ -24,6 +24,10 @@
   "ChapitresQuetesMixin",
   "BoutonImageAccesseur",
   "ReglageValeurMixin",
-  "JaugeUsineAdresseMixin"
+  "JaugeUsineAdresseMixin",
+  "RefletTypeMixin",
+  "RefletObjetMixin",
+  "RefletArmureMixin",
+  "RefletElytresMixin"
  ]
 }

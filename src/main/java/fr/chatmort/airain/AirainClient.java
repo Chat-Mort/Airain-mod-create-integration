@@ -21,6 +21,8 @@ public class AirainClient {
 		// 1.73.1 : réglages côté client (lumière des grands vitraux)
 		conteneur.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, fr.chatmort.airain.fonderie.ReglagesClient.SPEC);
 		bus.addListener(this::rendus);
+		// 1.79 : tampons fixes des reflets colorés
+		bus.addListener(fr.chatmort.airain.enchant.RefletsClient::tampons);
 		bus.addListener(this::setup);
 		bus.addListener(this::ecrans);
 		// 1.77 : l'eau de la fontaine prend la couleur de l'eau du biome

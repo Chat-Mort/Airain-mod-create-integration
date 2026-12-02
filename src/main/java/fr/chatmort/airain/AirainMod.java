@@ -585,6 +585,8 @@ public class AirainMod {
 		// 1.77 : compteur de cadence, fontaine d'airain
 		fr.chatmort.airain.fonderie.Compteur.charger();
 		fr.chatmort.airain.fonderie.Fontaine.charger();
+		// 1.79 : cristaux de reflet (couleur du reflet d'enchantement, posés à la table de forge)
+		fr.chatmort.airain.enchant.Reflets.charger(bus);
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol

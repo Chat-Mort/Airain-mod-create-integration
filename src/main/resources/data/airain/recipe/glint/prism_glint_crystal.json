@@ -1,0 +1,29 @@
+{
+ "type": "ars_nouveau:enchanting_apparatus",
+ "keepNbtOfReagent": false,
+ "pedestalItems": [
+  {
+   "item": "airain:ember_glint_crystal"
+  },
+  {
+   "item": "airain:abyss_glint_crystal"
+  },
+  {
+   "item": "airain:aurora_glint_crystal"
+  },
+  {
+   "item": "airain:eclipse_glint_crystal"
+  },
+  {
+   "item": "minecraft:nether_star"
+  }
+ ],
+ "reagent": {
+  "item": "minecraft:amethyst_cluster"
+ },
+ "result": {
+  "count": 1,
+  "id": "airain:prism_glint_crystal"
+ },
+ "sourceCost": 3000
+}
