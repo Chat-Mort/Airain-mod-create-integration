@@ -28,5 +28,13 @@ public class PonderAirain implements PonderPlugin {
 			.addStoryBoard("rayonnage", ScenesAirain::rayonnage);
 		h.forComponents(rl("enamel_board"))
 			.addStoryBoard("tableau_emaille", ScenesAirain::tableauEmaille);
+		// 1.78 : salle de contrôle, compteur, relais, surcompresseur et allégeur, banc, projecteur, machines de l'Écho
+		h.forComponents(rl("control_desk"), rl("analog_receiver"), rl("indicator_light")).addStoryBoard("salle_controle", ScenesAirain::salleControle);
+		h.forComponents(rl("cadence_meter")).addStoryBoard("compteur", ScenesAirain::compteur);
+		h.forComponents(rl("kinetic_relay")).addStoryBoard("relais", ScenesAirain::relais);
+		h.forComponents(rl("airain_supercharger"), rl("airain_load_reliever")).addStoryBoard("mecanique", ScenesAirain::mecanique);
+		h.forComponents(rl("maintenance_bench"), rl("fine_grindstone"), rl("reduction_gear"), rl("grease_gun")).addStoryBoard("banc", ScenesAirain::banc);
+		h.forComponents(rl("worksite_projector")).addStoryBoard("projecteur", ScenesAirain::projecteur);
+		h.forComponents(rl("mechanical_sourcelink"), rl("echo_turbine"), rl("echo_condenser"), rl("echo_diffuser")).addStoryBoard("echo", ScenesAirain::echo);
 	}
 }

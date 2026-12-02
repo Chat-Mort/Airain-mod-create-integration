@@ -221,4 +221,181 @@ public final class ScenesAirain {
 		texte(s, T[3], u.vector().blockSurface(new BlockPos(2, 3, 2), Direction.NORTH), 90, true);
 		s.markAsFinished();
 	}
+
+	// ================================================================ 1.78 : nouvelles scènes
+	/** Change l'état affiché d'un voyant (0 normal, 1 attention, 2 alarme) et le texte reçu. */
+	private static void voyant(CreateSceneBuilder s, SceneBuildingUtil u, BlockPos p, int etat, String texte) {
+		s.world().modifyBlockEntityNBT(u.select().position(p), fr.chatmort.airain.fonderie.Voyant.BE.class,
+			t -> { t.putInt("etat", etat); t.putString("texte", texte); });
+	}
+
+	// ---------------------------------------------------------------- la salle de contrôle
+	public static void salleControle(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.SALLE_CONTROLE;
+		s.title("salle_controle", PonderTextes.SALLE_CONTROLE_TITRE);
+		s.configureBasePlate(0, 0, 7);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		s.world().showSection(u.select().fromTo(2, 1, 3, 4, 1, 3), Direction.DOWN);
+		s.idle(15);
+		texte(s, T[0], u.vector().topOf(3, 1, 3), 90, false);
+		s.world().showSection(u.select().position(1, 1, 1), Direction.DOWN);
+		s.idle(15);
+		texte(s, T[1], u.vector().topOf(1, 1, 1), 100, true);
+		s.world().showSection(u.select().fromTo(5, 1, 2, 5, 2, 2), Direction.DOWN);
+		s.idle(8);
+		s.world().showSection(u.select().position(5, 2, 1), Direction.SOUTH);
+		s.idle(15);
+		BlockPos v = new BlockPos(5, 2, 1);
+		texte(s, T[2], u.vector().blockSurface(v, Direction.NORTH), 100, true);
+		texte(s, T[3], u.vector().blockSurface(v, Direction.NORTH), 60, true);
+		voyant(s, u, v, 1, "80 RPM");
+		s.idle(40);
+		voyant(s, u, v, 2, "48 RPM");
+		s.idle(60);
+		voyant(s, u, v, 0, "112 RPM");
+		s.idle(20);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- le compteur de cadence
+	public static void compteur(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.COMPTEUR;
+		s.title("compteur", PonderTextes.COMPTEUR_TITRE);
+		s.configureBasePlate(0, 0, 5);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		s.world().showSection(u.select().position(2, 1, 2), Direction.DOWN);
+		s.idle(8);
+		s.world().showSection(u.select().position(2, 2, 2), Direction.DOWN);
+		s.idle(8);
+		s.world().showSection(u.select().fromTo(2, 3, 2, 2, 4, 2), Direction.DOWN);
+		s.idle(15);
+		texte(s, T[0], u.vector().blockSurface(new BlockPos(2, 2, 2), Direction.WEST), 100, false);
+		texte(s, T[1], u.vector().blockSurface(new BlockPos(2, 1, 2), Direction.NORTH), 80, true);
+		texte(s, T[2], u.vector().blockSurface(new BlockPos(2, 2, 2), Direction.EAST), 100, true);
+		s.world().showSection(u.select().fromTo(4, 1, 3, 4, 2, 3), Direction.DOWN);
+		s.idle(8);
+		s.world().showSection(u.select().fromTo(3, 2, 2, 4, 2, 2), Direction.WEST);
+		s.idle(15);
+		BlockPos v = new BlockPos(4, 2, 2);
+		texte(s, T[3], u.vector().blockSurface(v, Direction.NORTH), 100, true);
+		voyant(s, u, v, 1, "28/min");
+		s.idle(40);
+		voyant(s, u, v, 2, "0/min");
+		s.idle(60);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- le relais cinétique
+	public static void relais(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.RELAIS;
+		s.title("relais", PonderTextes.RELAIS_TITRE);
+		s.configureBasePlate(0, 0, 10);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		Selection a = u.select().fromTo(1, 1, 2, 3, 1, 2), r = u.select().fromTo(6, 1, 2, 8, 1, 2);
+		s.world().showSection(a, Direction.DOWN);
+		s.idle(8);
+		s.world().showSection(r, Direction.DOWN);
+		s.idle(15);
+		texte(s, T[0], u.vector().topOf(3, 1, 2), 80, false);
+		s.world().setKineticSpeed(a, 64);
+		s.world().setKineticSpeed(r, 64);
+		s.idle(10);
+		texte(s, T[1], u.vector().topOf(6, 1, 2), 100, true);
+		texte(s, T[2], u.vector().topOf(3, 1, 2), 80, true);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- surcompresseur et allégeur
+	public static void mecanique(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.MECANIQUE;
+		s.title("mecanique", PonderTextes.MECANIQUE_TITRE);
+		s.configureBasePlate(0, 0, 10);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		Selection ligne = u.select().fromTo(1, 1, 2, 8, 1, 2);
+		s.world().showSection(ligne, Direction.DOWN);
+		s.world().setKineticSpeed(ligne, 32);
+		s.idle(15);
+		s.world().showSection(u.select().position(1, 1, 3), Direction.NORTH);
+		s.idle(15);
+		texte(s, T[0], u.vector().topOf(1, 1, 3), 90, false);
+		texte(s, T[1], u.vector().topOf(4, 1, 2), 100, true);
+		texte(s, T[2], u.vector().topOf(4, 1, 2), 60, false);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- le banc d'entretien
+	public static void banc(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.BANC;
+		s.title("banc", PonderTextes.BANC_TITRE);
+		s.configureBasePlate(0, 0, 5);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		Selection axe = u.select().fromTo(2, 0, 2, 2, 2, 2);
+		s.world().showSection(u.select().fromTo(2, 1, 2, 2, 2, 2), Direction.DOWN);
+		s.world().setKineticSpeed(axe, 32);
+		s.idle(15);
+		texte(s, T[0], u.vector().blockSurface(new BlockPos(2, 1, 2), Direction.WEST), 70, false);
+		texte(s, T[1], u.vector().topOf(2, 2, 2), 110, true);
+		s.world().showSection(u.select().fromTo(4, 1, 2, 4, 2, 2), Direction.DOWN);
+		s.idle(15);
+		texte(s, T[2], u.vector().topOf(2, 2, 2), 110, true);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- le projecteur de chantier
+	public static void projecteur(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.PROJECTEUR;
+		s.title("projecteur", PonderTextes.PROJECTEUR_TITRE);
+		s.configureBasePlate(0, 0, 5);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		Selection axe = u.select().fromTo(2, 0, 2, 2, 2, 2);
+		s.world().showSection(u.select().fromTo(2, 1, 2, 2, 2, 2), Direction.DOWN);
+		s.world().setKineticSpeed(axe, 32);
+		s.idle(15);
+		texte(s, T[0], u.vector().blockSurface(new BlockPos(2, 1, 2), Direction.WEST), 70, false);
+		texte(s, T[1], u.vector().topOf(2, 2, 2), 90, true);
+		texte(s, T[2], u.vector().topOf(2, 2, 2), 60, true);
+		s.markAsFinished();
+	}
+
+	// ---------------------------------------------------------------- les machines de l'Écho
+	public static void echo(SceneBuilder b, SceneBuildingUtil u) {
+		CreateSceneBuilder s = new CreateSceneBuilder(b);
+		String[] T = PonderTextes.ECHO;
+		s.title("echo", PonderTextes.ECHO_TITRE);
+		s.configureBasePlate(0, 0, 10);
+		s.scaleSceneView(0.9f);
+		s.world().showSection(u.select().layer(0), Direction.UP);
+		s.idle(10);
+		Selection src = u.select().fromTo(1, 1, 2, 3, 1, 2);
+		s.world().showSection(src, Direction.DOWN);
+		s.world().setKineticSpeed(src, 128);
+		s.idle(15);
+		texte(s, T[0], u.vector().topOf(3, 1, 2), 100, false);
+		Selection tur = u.select().fromTo(4, 1, 2, 8, 1, 2);
+		s.world().showSection(tur, Direction.DOWN);
+		s.world().setKineticSpeed(u.select().fromTo(6, 1, 2, 8, 1, 2), 64);
+		s.idle(15);
+		texte(s, T[1], u.vector().topOf(6, 1, 2), 110, true);
+		s.world().showSection(u.select().fromTo(2, 1, 5, 4, 1, 5), Direction.DOWN);
+		s.idle(15);
+		texte(s, T[2], u.vector().topOf(3, 1, 5), 90, true);
+		Selection dif = u.select().fromTo(6, 1, 5, 8, 1, 6);
+		s.world().showSection(dif, Direction.DOWN);
+		s.world().setKineticSpeed(u.select().fromTo(7, 1, 5, 8, 1, 5), 64);
+		s.idle(15);
+		texte(s, T[3], u.vector().topOf(6, 1, 5), 110, true);
+		s.markAsFinished();
+	}
 }
