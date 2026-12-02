@@ -46,9 +46,13 @@ def forme_ronde():
         dx, dy = abs(x - CX), abs(y - CX)
         return dx <= 6 and dy <= 6 and dx + dy <= 8.6
     def facette(x, y):
+        # facettes symétriques : table octogonale au centre, puis 8 pans découpés par des pentes 1:2 (mêmes marches partout)
         dx, dy = x - CX, y - CX
-        if abs(dx) <= 1 and abs(dy) <= 1: return 't', nrm((0, 0, 1)), 0
-        a = math.atan2(dy, dx); s = int(((a + math.pi / 8) % (2 * math.pi)) // (math.pi / 4))
+        ax, ay = abs(dx), abs(dy)
+        if ax <= 1.5 and ay <= 1.5 and ax + ay <= 2.5: return 't', nrm((0, 0, 1)), 0
+        if ay * 2 <= ax: s = 0 if dx > 0 else 4                     # est / ouest
+        elif ax * 2 <= ay: s = 2 if dy > 0 else 6                   # sud / nord
+        else: s = (1 if dx > 0 else 3) if dy > 0 else (7 if dx > 0 else 5)   # diagonales
         ac = s * math.pi / 4
         return 's%d' % s, nrm((math.cos(ac) * .62, math.sin(ac) * .62, .78)), min(1, math.hypot(dx, dy) / 7)
     return dedans, facette
@@ -109,7 +113,7 @@ def icone(forme, nom, graine=7):
             if D[(x, y)] < 2.01 and (x - CX) + (y - CX) > 3: k = min(7, k + 1)
         im.putpixel((x, y), tuple(int(v * 255) for v in R[k]) + (255,))
     # éclat : un pixel blanc et sa croix douce, en haut à gauche de la table
-    ex, ey = {'A': (6, 6), 'B': (6, 6), 'V6': (11, 3)}[forme]
+    ex, ey = {'A': (6, 6), 'B': (7, 6), 'V6': (11, 3)}[forme]
     R = rampe(base3(nom, 0))
     for (x, y, k) in ((ex, ey, 7), (ex - 1, ey, 6), (ex, ey - 1, 6)):
         if dedans(x, y): im.putpixel((x, y), tuple(int(v * 255) for v in R[k]) + (255,))
