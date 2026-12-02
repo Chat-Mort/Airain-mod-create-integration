@@ -41,11 +41,11 @@ def tons():
         for x in range(16):
             v = g[y][x]
             if v == '.': continue
-            if (x, y) in ARETE: k = 5 if x + y >= 12 else 4                 # arête vive, un peu moins claire vers le talon
-            elif (x, y) in DESSUS_G: k = 5
+            if (x, y) in ARETE: k = 5 if 13 <= x + y <= 15 else 4          # arête vive au milieu, adoucie aux deux bouts
+            elif (x, y) in DESSUS_G: k = 4                                  # bords du dessus fondus dans le dessus (pas de trait)
             elif (x, y) in DESSUS_B: k = 3
             elif v == '#': k = 0
-            elif v == 'D': k = 5 if (x + y <= 10) else 4 if x + y <= 15 else 3   # dessus : éclat en haut à gauche
+            elif v == 'D': k = 5 if (x + y <= 10) else 4 if x + y <= 17 else 3   # dessus : petit éclat en haut à gauche, ombre douce en bas à droite
             elif v == 'L':
                 # face claire : liseré lumineux contre le bord haut gauche, plus terne vers le talon
                 k = 4 if g[y][x - 1] == '#' or g[y - 1][x] == '#' else 3
@@ -79,7 +79,10 @@ def icone(nom):
             if k is None: continue
             u = BORD[y, x] ** (2.2 if nom == 'eclipse' else 1.4)
             if nom == 'eclipse' and BORD[y, x] < .55: k = max(k, 2)
-            c = ton(base(nom, u), k)
+            b = base(nom, u)
+            lum = b @ np.array([.3, .59, .11])
+            if lum > .85 and nom != 'eclipse': b = b * (1 - (lum - .85) * .7)
+            c = ton(b, k)
             im.putpixel((x, y), tuple(int(v * 255) for v in np.clip(c, 0, 1)) + (255,))
     return im
 if __name__ == '__main__':
