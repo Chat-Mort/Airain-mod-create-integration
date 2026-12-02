@@ -5,7 +5,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
-## 2 décembre 2026 — version 1.79.0
+## 2 décembre 2026 — version 1.79.1
 
 **Nouveautés**
 - Compteur de cadence : ce qui entre à l'arrière (tapis, goulotte, entonnoir, bras, tuyau) ressort à l'avant, et bloque si la sortie est pleine. Fenêtre avec le total et la cadence par minute, cadran de cadence ; source de liaison d'affichage (par minute, par heure estimée, total) ; accroupi + clic droit : remise à zéro ; comparateur à 15 tant que ça passe.
@@ -15,6 +15,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 - Nouveau chapitre annexe « Le réseau ferré de l'Empire » (9 quêtes, après la gare impériale du chapitre IV) : ligne de l'avant-poste, aiguillages et signaux, tableau des départs, train de fret, wagon-citerne, mesure du déchargement (compteur et voyant), voiture impériale (optionnelle), trois gares, réseau impérial.
 - Cristaux de reflet : à la table de forge (cristal à la place du gabarit, objet enchanté au centre), le cristal colore le reflet d'enchantement de l'objet et se consomme. 15 couleurs de colorant (le noir et le gris assombrissent l'objet au lieu de l'éclairer ; le violet rend le reflet d'origine) et 5 cristaux spéciaux en dégradé qui défile avec le reflet : Braise (jaune, orange, rouge), Abysse (bleus), Aurore (rose, violet), Éclipse (blanc → noir → blanc) et Prisme (toutes les couleurs). Visible dans l'inventaire, en main, au sol, sur l'armure et les élytres portées ; ligne « Reflet » dans la bulle d'aide.
 - Fabrication à l'appareil d'enchantement d'Ars Nouveau, amas d'améthyste au centre : 2 colorants + 1 gemme de source pour les classiques ; ingrédients rares pour les spéciaux (Prisme : les 4 autres cristaux spéciaux + une étoile du Nether).
+- Icônes des cristaux : gemme ronde à facettes (lumière par facette, une couleur par facette pour le Prisme) ; les cristaux brillent d'un reflet doux de leur propre couleur.
 
 ---
 
