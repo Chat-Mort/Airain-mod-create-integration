@@ -10,8 +10,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 **Nouveautés**
 - Compteur de cadence : ce qui entre à l'arrière (tapis, goulotte, entonnoir, bras, tuyau) ressort à l'avant, et bloque si la sortie est pleine. Fenêtre avec le total et la cadence par minute, cadran de cadence ; source de liaison d'affichage (par minute, par heure estimée, total) ; accroupi + clic droit : remise à zéro ; comparateur à 15 tant que ça passe.
 - Fontaine d'airain (3 × 3, posée d'un coup) : bassin de marbre, colonne, vasque d'airain, rideaux d'eau animés à la couleur de l'eau du biome, éclaboussures et murmure de l'eau ; clic droit : l'eau coule ou s'arrête.
-- Bustes de l'Empereur (Couronne et Cuirasse de l'Empereur) et de la Grande Prêtresse (nimbe, halo, Redingote arcanique), en marbre sous les vraies pièces d'armure ; piédestal de marbre pour les poser.
-- Livre de l'ingénieur : chapitre « Compteur, fontaine et bustes » ; chapitre des ateliers : quête optionnelle « Les halls de l'Empire ».
+- Livre de l'ingénieur : chapitre « Compteur et fontaine » ; chapitre des ateliers : quête optionnelle « Les halls de l'Empire ».
 
 ---
 
