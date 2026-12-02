@@ -168,7 +168,13 @@ const S = [
  {t:"Fontaine d'airain", n:"Nouveau en 1.77.0.", l:[
   ["Pose et casse","Se pose sur 3 × 3 cases libres (+ le bloc au-dessus du centre), message sinon ; cassée par n'importe quel morceau : tout part et l'objet revient."],
   ["Eau","Eau animée, couleur du biome, rideaux et jets ; éclaboussures, murmure discret ; clic droit coupe et relance l'eau."],
-  ["Objet","Icône de la fontaine lisible dans l'inventaire et en main."]]}
+  ["Objet","Icône de la fontaine lisible dans l'inventaire et en main."]]},
+ {t:"Scènes Ponder", n:"Nouveau en 1.78.0 (touche W au survol de l'objet).", l:[
+  ["Salle de contrôle","Pupitre, récepteur, voyant : le voyant passe bien par normal, attention, alarme ; textes lisibles et bien placés."],
+  ["Compteur","Goulotte, compteur, coffre, liaison et voyant ; chiffres de la fenêtre visibles."],
+  ["Relais, surcompresseur, allégeur","Les arbres tournent des deux côtés ; textes justes."],
+  ["Banc et projecteur","Arbres qui tournent, réservoir visible ; projecteur allumé."],
+  ["Machines de l'Écho","Sourcelink, turbine, condenseur, diffuseur et bocaux de source bien affichés ; pas de bloc manquant."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
