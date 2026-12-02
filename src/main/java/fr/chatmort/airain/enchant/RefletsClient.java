@@ -33,6 +33,8 @@ public abstract class RefletsClient extends RenderType {
 
 	/** Début du rendu d'un objet (pile : un objet peut en dessiner un autre). "" = reflet vanilla. */
 	public static void pousser(ItemStack s) {
+		// les cristaux eux-mêmes brillent d'un reflet doux de leur couleur (« ~nom »), violet compris
+		if (s.getItem() instanceof Reflets.Cristal c) { PILE.push("~" + c.nom); return; }
 		String n = Reflets.reflet(s);
 		PILE.push(n == null ? "" : n);
 	}
@@ -66,7 +68,11 @@ public abstract class RefletsClient extends RenderType {
 
 	private static final Map<String, RenderType[]> TYPES = new HashMap<>();
 	static {
-		for (String n : Reflets.NOMS) if (!n.equals(Reflets.VANILLA)) TYPES.put(n, construire(n));
+		for (String n : Reflets.NOMS) {
+			if (!n.equals(Reflets.VANILLA)) TYPES.put(n, construire(n, ""));
+			// reflet doux des cristaux (textures « _soft »)
+			TYPES.put("~" + n, construire(n, "_soft"));
+		}
 	}
 
 	private static CompositeState etat(ShaderStateShard shader, ResourceLocation tex, TransparencyStateShard tr, TexturingStateShard tx,
@@ -77,12 +83,12 @@ public abstract class RefletsClient extends RenderType {
 	}
 
 	/** Les 5 reflets du jeu (objet, objet translucide, entité, entité direct, armure) avec la texture du cristal. */
-	private static RenderType[] construire(String n) {
-		ResourceLocation objet = ResourceLocation.fromNamespaceAndPath(AirainMod.ID, "textures/misc/glint/" + n + "_item.png");
-		ResourceLocation entite = ResourceLocation.fromNamespaceAndPath(AirainMod.ID, "textures/misc/glint/" + n + "_entity.png");
+	private static RenderType[] construire(String n, String suffixe) {
+		ResourceLocation objet = ResourceLocation.fromNamespaceAndPath(AirainMod.ID, "textures/misc/glint/" + n + "_item" + suffixe + ".png");
+		ResourceLocation entite = ResourceLocation.fromNamespaceAndPath(AirainMod.ID, "textures/misc/glint/" + n + "_entity" + suffixe + ".png");
 		boolean ombre = n.equals("black") || n.equals("gray") || n.equals("eclipse");
 		TransparencyStateShard tr = ombre ? OMBRE : GLINT_TRANSPARENCY;
-		String p = "airain_glint_" + n;
+		String p = "airain_glint_" + n + suffixe;
 		return new RenderType[] {
 			create(p, DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS, 1536,
 				etat(RENDERTYPE_GLINT_SHADER, objet, tr, GLINT_TEXTURING, MAIN_TARGET, NO_LAYERING)),
