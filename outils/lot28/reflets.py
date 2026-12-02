@@ -16,7 +16,17 @@ TEINTES = {'white': 'f9fffe', 'light_gray': '9d9d97', 'gray': '474f52', 'black':
 SPECIAUX = {'ember': ['ffd23a', 'ff8a1e', 'ff3b1a', 'b3121a', 'ff8a1e'],
             'abyss': ['b8f4ff', '3ab3da', '2050d8', '101e7a', '3ab3da'],
             'aurora': ['ffb3e0', 'f06ac0', 'b03ad8', '6a2cc8', 'f06ac0'],
-            'prism': None}
+            'eclipse': None, 'prism': None}
+# reflets « ombre » : ils assombrissent l'objet au lieu de l'éclairer (teinte vers laquelle on assombrit, force)
+OMBRE = {'black': '262626', 'gray': '8c8c8c', 'brown': 'c88850'}
+# bandes du reflet contrastées pour l'ombre (sinon tout l'objet s'assombrit d'un bloc)
+LS = np.clip((LUM - .38) / .55, 0, 1) ** 1.3
+def eclipse(u):
+    """Éclipse : blanc -> gris clair -> gris foncé -> noir -> gris foncé -> gris clair -> blanc, en boucle.
+    Renvoie (éclairage, assombrissement) entre 0 et 1."""
+    s = abs((u % 1) * 2 - 1)            # 1 = blanc, 0 = noir
+    k = s * 1.35 - .45
+    return (max(0, k), max(0, -k) * 1.6)
 def couleur_u(nom, u):
     """Couleur du reflet à la position u (0..1) de la texture."""
     if nom == 'vanilla': return None
@@ -38,9 +48,19 @@ def objet(png, nom, t=0.0, Z=4):
             # coordonnées de texture comme le jeu : rotation 10°, défilement dans le temps
             u = (x * ca - y * sa) / 16 * .5 - t; v = (x * sa + y * ca) / 16 * .5 + t * .27
             gx, gy = int(u * 128) % 128, int(v * 128) % 128
+            L = LUM[gy, gx]
+            # violet = reflet vanilla (le cristal violet remet le reflet d'origine)
+            if nom in ('vanilla', 'purple'): out[y, x, :3] = np.clip(out[y, x, :3] + GLINT[gy, gx] / 255, 0, 1); continue
+            if nom in OMBRE:
+                c = h(OMBRE[nom]); l = LS[gy, gx]
+                # passe ombre : couleur × mélange(1, teinte, reflet) — en jeu, mélange multiplicatif DST_COLOR / ZERO
+                out[y, x, :3] = out[y, x, :3] * (1 - l + l * c); continue
+            if nom == 'eclipse':
+                a, o = eclipse(u)
+                l = LS[gy, gx]
+                out[y, x, :3] = np.clip(out[y, x, :3] * (1 - l * min(.85, o)) + L * a * .9, 0, 1); continue
             c = couleur_u(nom, u)
-            add = GLINT[gy, gx] / 255 if c is None else LUM[gy, gx] * c * .75
-            out[y, x, :3] = np.clip(out[y, x, :3] + add, 0, 1)
+            out[y, x, :3] = np.clip(out[y, x, :3] + L * c * .75, 0, 1)
     return Image.fromarray((out * 255).astype('uint8'), 'RGBA').resize((16 * Z, 16 * Z), Image.NEAREST)
 def cristal(nom, Z=4):
     """Icône du cristal : éclat d'améthyste recoloré (rampe claire -> foncée de la couleur)."""
@@ -51,6 +71,9 @@ def cristal(nom, Z=4):
             if im[y, x, 3] == 0: continue
             l = im[y, x, :3].mean()
             if nom == 'vanilla': continue
-            c = couleur_u(nom, (x + y) / 30) if nom in SPECIAUX else h(TEINTES[nom])
+            if nom == 'eclipse':
+                v = abs(((x + y) / 30 % 1) * 2 - 1) * .9 + .05; c = np.array([v, v, v])
+            else:
+                c = couleur_u(nom, (x + y) / 30) if nom in SPECIAUX else h(TEINTES[nom])
             out[y, x, :3] = np.clip(c * (.35 + l * 1.1) + max(0, l - .75) * 1.2, 0, 1)
     return Image.fromarray((out * 255).astype('uint8'), 'RGBA').resize((16 * Z, 16 * Z), Image.NEAREST)

@@ -11,7 +11,7 @@ def carte(nom, t=.12, cr=True):
     for i, im in enumerate(items):
         x = 4 + i * 72; d.rectangle((x, 4, x + 67, 71), fill=(55, 55, 55)); d.rectangle((x + 2, 6, x + 67, 71), fill=(150, 150, 150))
         c.alpha_composite(im, (x + 2, 6))
-    d.text((6, 78), nom.replace('_', ' ').title(), fill='white', font=F)
+    d.text((6, 78), {'purple': 'Purple - restores the vanilla glint'}.get(nom, nom.replace('_', ' ').title()) + (' (shadow glint)' if nom in OMBRE else ''), fill='white', font=F)
     return c
 def planche():
     W, cols = 2 * 376 + 20, 2
@@ -22,13 +22,12 @@ def planche():
     for i, n in enumerate(noms): p.alpha_composite(carte(n), (10 + (i % cols) * 376, 40 + (i // cols) * 104))
     y0 = 40 + 8 * 104 + 6
     d.text((10, y0), 'Special crystals - gradients that flow with the glint', fill='white', font=FB)
-    for i, n in enumerate(['ember', 'abyss', 'aurora', 'prism']):
+    for i, n in enumerate(['ember', 'abyss', 'aurora', 'eclipse', 'prism']):
         p.alpha_composite(carte(n), (10 + (i % cols) * 376, y0 + 30 + (i // cols) * 104))
-    p.alpha_composite(carte('vanilla', cr=False), (10, y0 + 30 + 2 * 104))
-    d.text((10 + 376, y0 + 30 + 2 * 104 + 30), '<- vanilla glint, for comparison', fill='white', font=F)
+
     p.convert('RGB').save('/home/claude/travail/lot28/glint_crystals.png')
 def anim():
-    noms = ['vanilla', 'red', 'light_blue', 'lime', 'ember', 'abyss', 'aurora', 'prism']
+    noms = ['purple', 'black', 'gray', 'brown', 'red', 'ember', 'abyss', 'aurora', 'eclipse', 'prism']
     im = []
     for k in range(40):
         t = k / 40
