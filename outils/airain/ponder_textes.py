@@ -45,6 +45,37 @@ S={
   ("Bare-hand right-click opens the menu: lines, enamel, frame, font, light, mounting.","Clic droit main nue : le menu. Lignes, émail, cadre, police, lumière, accrochage."),
   ("One Create Display Link per line: stress, speed, stock, trains… Value and bar lines read numbers and percentages.","Une liaison d'affichage de Create par ligne : stress, vitesse, stock, trains… Les lignes valeur et barre lisent nombres et pourcentages."),
   ("Against a wall, hanging under a block or on a post: the board finds its mounting by itself.","Contre un mur, pendu sous un bloc ou sur un pied : le tableau trouve seul son accrochage.")]),
+ 'salle_controle':(("The Control Room","La salle de contrôle"),[
+  ("The control desk spans three blocks. Six sliders, from 0 to 15: click the track, or scroll.","Le pupitre de commande fait trois blocs. Six curseurs, de 0 à 15 : clic sur la glissière, ou molette."),
+  ("Analog receiver: right-click a slider with it, then place it, up to 128 blocks away. It outputs that slider's power.","Récepteur analogique : clic droit avec sur un curseur, puis posez-le, jusqu'à 128 blocs. Il rend la puissance de ce curseur."),
+  ("The indicator light links to a slider the same way, or reads a Display Link, an enamel board line or a redstone signal.","Le voyant d'alerte se lie à un curseur de la même façon, ou lit une liaison d'affichage, une ligne de tableau émaillé ou un signal de redstone."),
+  ("Two thresholds, three states, each with its own colour and effect: normal, warning, alarm. Empty hand: its settings.","Deux seuils, trois états, chacun avec sa couleur et son effet : normal, attention, alarme. Main vide : ses réglages.")]),
+ 'compteur':(("The Cadence Meter","Le compteur de cadence"),[
+  ("The cadence meter sits between a source and its destination: items or fluids go in at the back and straight out at the front.","Le compteur de cadence se place entre une source et sa destination : objets ou fluides entrent à l'arrière et ressortent aussitôt à l'avant."),
+  ("If the destination is full, the meter refuses too: nothing is ever lost.","Si la destination est pleine, le compteur refuse aussi : rien n'est jamais perdu."),
+  ("The window shows the total and the rate per minute; the dial follows the rate. Sneak + right-click: reset the total.","La fenêtre montre le total et la cadence par minute ; le cadran suit la cadence. Accroupi + clic droit : remise à zéro du total."),
+  ("As a Display Link source: per minute, per hour or total. Point it at an indicator light to warn when production drops.","Comme source de liaison d'affichage : par minute, par heure ou total. Pointée sur un voyant d'alerte, elle prévient quand la production baisse.")]),
+ 'relais':(("The Kinetic Relay","Le relais cinétique"),[
+  ("Two kinetic relays. Empty-hand right-click switches between emitter and receiver.","Deux relais cinétiques. Clic droit main vide : émetteur ou récepteur."),
+  ("On the same channel (1 to 99, set on the sides), receivers turn at the emitter's speed, even in another dimension.","Sur le même canal (1 à 99, réglé sur les côtés), les récepteurs tournent à la vitesse de l'émetteur, même dans une autre dimension."),
+  ("The receivers' load weighs on the emitter's network, plus 10 %.","La charge des récepteurs pèse sur le réseau de l'émetteur, plus 10 %.")]),
+ 'mecanique':(("Supercharger and Load Reliever","Surcompresseur et allégeur"),[
+  ("The supercharger sits against a generator: +50 % capacity. One per generator.","Le surcompresseur se pose contre un générateur : +50 % de capacité. Un par générateur."),
+  ("The load reliever goes into a shaft line: −25 % load on the network. Each side counts as its own network.","L'allégeur se glisse dans une ligne d'arbres : −25 % de charge sur le réseau. Chaque côté compte comme un réseau à part."),
+  ("Engineer's goggles show what each one adds.","Les lunettes d'ingénieur montrent ce que chacun apporte.")]),
+ 'banc':(("The Maintenance Bench","Le banc d'entretien"),[
+  ("The maintenance bench is driven by a shaft from below.","Le banc d'entretien est entraîné par un arbre par-dessous."),
+  ("Empty hand: its screen. Item, material and machine oil (1,000 mB per ingot): it repairs, and sharpens for 10 minutes (+10 %).","Main vide : son écran. Objet, matière et huile de machine (1 000 mB par lingot) : il répare, et affûte pour 10 minutes (+10 %)."),
+  ("Three module slots: fine grindstone (−30 % oil), reduction gear (+60 % speed), greaser (pumps oil from a nearby tank).","Trois emplacements de modules : meule fine (−30 % d'huile), réducteur (+60 % de vitesse), graisseur (pompe l'huile d'un réservoir voisin).")]),
+ 'projecteur':(("The Worksite Projector","Le projecteur de chantier"),[
+  ("The worksite projector is driven by a shaft from below.","Le projecteur de chantier est entraîné par un arbre par-dessous."),
+  ("While it turns: light level 15, and no monster spawns within 16 blocks.","Tant qu'il tourne : lumière 15, et aucun monstre n'apparaît à 16 blocs."),
+  ("Wrench: turn its head.","Clé : tourner sa tête.")]),
+ 'echo':(("Echo Machinery","Les machines de l'Écho"),[
+  ("The mechanical sourcelink turns rotation into liquid Echo: shaft on its front face, about 10 mB/s at 128 RPM.","Le sourcelink mécanique change la rotation en Écho liquide : arbre sur sa face avant, environ 10 mB/s à 128 tr/min."),
+  ("Liquid Echo feeds the Echo turbine by pipe: 20 mB/s give 64 RPM and 1,024 stress at its front shaft. Redstone stops it.","L'Écho liquide alimente la turbine d'Écho par tuyau : 20 mB/s donnent 64 tr/min et 1 024 de stress sur l'arbre avant. La redstone l'arrête."),
+  ("The Echo condenser draws source from jars within 6 blocks and turns it into liquid Echo.","Le condenseur d'Écho puise la source des bocaux à 6 blocs et la change en Écho liquide."),
+  ("The Echo diffuser, in front of a fan, draws source from nearby jars: the blast turns amethyst into source gems and sculk into echo shards.","Le diffuseur d'Écho, devant un ventilateur, puise la source des bocaux voisins : le souffle change l'améthyste en gemmes de source et le sculk en éclats d'écho.")]),
 }
 J='''package fr.chatmort.airain.ponder;
 
@@ -63,5 +94,5 @@ for f,i in (('en_us.json',0),('fr_fr.json',1)):
     for k,(h,T) in S.items():
         d[f'airain.ponder.{k}.header']=h[i]
         for n,t in enumerate(T): d[f'airain.ponder.{k}.text_{n+1}']=t[i]
-    json.dump(d,open(L+f,'w'),ensure_ascii=False,indent=1)
+    open(L+f,'w').write(json.dumps(d,ensure_ascii=False,indent=1)+'\n')
 print('textes ponder ok')

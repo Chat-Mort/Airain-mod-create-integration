@@ -5,12 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
-## 2 décembre 2026 — version 1.77.0
+## 2 décembre 2026 — version 1.78.0
 
 **Nouveautés**
 - Compteur de cadence : ce qui entre à l'arrière (tapis, goulotte, entonnoir, bras, tuyau) ressort à l'avant, et bloque si la sortie est pleine. Fenêtre avec le total et la cadence par minute, cadran de cadence ; source de liaison d'affichage (par minute, par heure estimée, total) ; accroupi + clic droit : remise à zéro ; comparateur à 15 tant que ça passe.
 - Fontaine d'airain (3 × 3, posée d'un coup) : bassin de marbre, colonne, vasque d'airain, rideaux d'eau animés à la couleur de l'eau du biome, éclaboussures et murmure de l'eau ; clic droit : l'eau coule ou s'arrête.
 - Livre de l'ingénieur : chapitre « Compteur et fontaine » ; chapitre des ateliers : quête optionnelle « Les halls de l'Empire ».
+- Scènes Ponder (touche W) : salle de contrôle (pupitre, récepteur, voyant et ses trois états), compteur de cadence, relais cinétique, surcompresseur et allégeur, banc d'entretien, projecteur de chantier, machines de l'Écho (sourcelink mécanique, turbine, condenseur, diffuseur).
 
 ---
 
