@@ -125,10 +125,73 @@ public final class Reflets {
 		public StreamCodec<RegistryFriendlyByteBuf, Recette> streamCodec() { return flux; }
 	};
 
-	/** Ligne « Reflet : Braise » sous les objets teintés. */
+	// ---- 1.80 : le nom d'un objet à reflet coloré prend la couleur du reflet, la police impériale et un éclat qui passe
+	private static final net.minecraft.resources.ResourceLocation POLICE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AirainMod.ID, "imperiale");
+	/** Dégradés des noms (un peu plus clairs que ceux du reflet, pour rester lisibles sur le fond sombre). */
+	private static final Map<String, int[]> DEGRADES_NOM = Map.of(
+		"ember", new int[] {0xffd23a, 0xff8a1e, 0xff3b1a, 0xc4202a},
+		"abyss", new int[] {0xb8f4ff, 0x3ab3da, 0x2f6ae8, 0x4a5ee0},
+		"aurora", new int[] {0xffb3e0, 0xf06ac0, 0xc05ae8, 0x8a5cf0});
+
+	private static double tri(double u) { return Math.abs(((u % 1 + 1) % 1) * 2 - 1); }
+
+	private static double[] rgb(int c) { return new double[] {(c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0}; }
+
+	/** Éclaircit une couleur trop sombre pour le fond de la bulle d'aide. */
+	private static double[] lisible(double[] c) {
+		double l = c[0] * .3 + c[1] * .59 + c[2] * .11;
+		if (l < .45) for (int k = 0; k < 3; k++) c[k] += (1 - c[k]) * (.45 - l) * 1.4;
+		return c;
+	}
+
+	/** Couleur de la lettre à la position u (défile avec le temps). */
+	private static double[] couleurNom(String n, double u) {
+		switch (n) {
+			case "black": return new double[] {.33, .33, .37};
+			case "gray": return new double[] {.58, .58, .62};
+			case "prism": return rgb(net.minecraft.util.Mth.hsvToRgb((float) (((u % 1) + 1) % 1), .55f, 1f));
+			case "eclipse": { double v = .3 + .7 * tri(u); return new double[] {v, v, Math.min(1, v * 1.03)}; }
+			default: break;
+		}
+		int[] p = DEGRADES_NOM.get(n);
+		if (p == null) {
+			net.minecraft.world.item.DyeColor d = net.minecraft.world.item.DyeColor.byName(n, net.minecraft.world.item.DyeColor.WHITE);
+			double[] c = rgb(d.getTextureDiffuseColor());
+			for (int k = 0; k < 3; k++) c[k] = c[k] * .8 + .2;
+			return lisible(c);
+		}
+		double x = tri(u) * (p.length - 1);
+		int i = Math.min((int) x, p.length - 2);
+		double f = x - i;
+		double[] a = rgb(p[i]), b = rgb(p[i + 1]);
+		return lisible(new double[] {a[0] * (1 - f) + b[0] * f, a[1] * (1 - f) + b[1] * f, a[2] * (1 - f) + b[2] * f});
+	}
+
+	/** Nom stylé d'un objet à reflet coloré (renommé ou non) ; sinon le nom donné tel quel. Recalculé à chaque image. */
+	public static Component nomReflet(ItemStack s, Component defaut) {
+		String n = s.get(REFLET.get());
+		if (n == null || s.getItem() instanceof Cristal) return defaut;
+		int[] lettres = s.getHoverName().getString().codePoints().toArray();
+		int len = lettres.length;
+		double t = (net.minecraft.Util.getMillis() % 2880L) / 2880.0;
+		double eclat = t * 1.6 * (len + 6) - 3;                 // l'éclat balaie le nom puis marque une pause
+		net.minecraft.network.chat.MutableComponent nom = Component.empty();
+		for (int i = 0; i < len; i++) {
+			double[] c = couleurNom(n, (double) i / Math.max(1, len) * .7 - t * .5);
+			double e = Math.max(0, 1 - Math.abs(i - eclat) / 1.6);
+			int rgb = 0;
+			for (int k = 0; k < 3; k++) rgb = rgb << 8 | (int) Math.round(Math.min(1, Math.max(0, c[k] + (1 - c[k]) * e * .75)) * 255);
+			nom.append(Component.literal(new String(Character.toChars(lettres[i]))).withStyle(net.minecraft.network.chat.Style.EMPTY
+				.withColor(net.minecraft.network.chat.TextColor.fromRgb(rgb)).withFont(POLICE).withItalic(false)));
+		}
+		return nom;
+	}
+
+	/** Nom stylé en tête de la bulle d'aide, et ligne « Reflet : Braise » sous les objets teintés. */
 	public static void infobulle(ItemTooltipEvent e) {
 		String n = e.getItemStack().get(REFLET.get());
 		if (n == null || e.getItemStack().getItem() instanceof Cristal) return;
+		if (!e.getToolTip().isEmpty()) e.getToolTip().set(0, nomReflet(e.getItemStack(), e.getToolTip().get(0)));
 		e.getToolTip().add(Component.translatable("airain.reflet.objet", Component.translatable("airain.reflet.nom." + n))
 			.withStyle(ChatFormatting.DARK_GRAY));
 	}

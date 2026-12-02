@@ -28,6 +28,7 @@
   "RefletTypeMixin",
   "RefletObjetMixin",
   "RefletArmureMixin",
-  "RefletElytresMixin"
+  "RefletElytresMixin",
+  "RefletNomMixin"
  ]
 }
