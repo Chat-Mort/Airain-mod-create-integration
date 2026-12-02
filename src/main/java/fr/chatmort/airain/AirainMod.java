@@ -582,10 +582,9 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Horloge.charger();
 		fr.chatmort.airain.fonderie.Voyant.charger();
 		fr.chatmort.airain.fonderie.Plaque.charger();
-		// 1.77 : compteur de cadence, fontaine d'airain, bustes et piédestal
+		// 1.77 : compteur de cadence, fontaine d'airain
 		fr.chatmort.airain.fonderie.Compteur.charger();
 		fr.chatmort.airain.fonderie.Fontaine.charger();
-		fr.chatmort.airain.fonderie.Statuaire.charger();
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol

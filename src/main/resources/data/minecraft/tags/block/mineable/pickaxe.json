@@ -449,9 +449,6 @@
   "airain:indicator_light",
   "airain:dedication_plaque",
   "airain:cadence_meter",
-  "airain:airain_fountain",
-  "airain:emperor_bust",
-  "airain:priestess_bust",
-  "airain:marble_pedestal"
+  "airain:airain_fountain"
  ]
 }
