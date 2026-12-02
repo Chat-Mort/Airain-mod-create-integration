@@ -160,7 +160,18 @@ const S = [
  {t:"Plaque de dédicace", n:"Nouveau en 1.76.0.", l:[
   ["Raccords","Côte à côte sur le même mur : une seule plaque jusqu'à 4 blocs, la 5e en commence une autre ; clic droit sur n'importe quel morceau ouvre la même plaque."],
   ["Écran","Aperçu fidèle, deux lignes (nombre de lettres selon la largeur), finitions, lettres, filet, coins."],
-  ["Rendu","Lettres gravées lisibles, centrées, sans scintillement ; une seule ligne = plaque plus basse ; tranches propres."]]}
+  ["Rendu","Lettres gravées lisibles, centrées, sans scintillement ; une seule ligne = plaque plus basse ; tranches propres."]]},
+ {t:"Compteur de cadence", n:"Nouveau en 1.77.0.", l:[
+  ["Passage","Tapis, goulotte, entonnoir, bras mécanique et tuyau vers l'arrière : tout ressort à l'avant ; sortie pleine = le compteur bloque, rien n'est perdu."],
+  ["Affichage","Fenêtre (côté droit vu de l'avant) : total et cadence lisibles ; aiguille du cadran qui monte avec la cadence ; pose dans les 6 directions."],
+  ["Liaison et comparateur","Source « Compteur de cadence » : par minute, par heure, total ; voyant d'alerte branché dessus ; comparateur à 15 tant que ça passe ; accroupi + clic droit remet à zéro."]]},
+ {t:"Fontaine d'airain", n:"Nouveau en 1.77.0.", l:[
+  ["Pose et casse","Se pose sur 3 × 3 cases libres (+ le bloc au-dessus du centre), message sinon ; cassée par n'importe quel morceau : tout part et l'objet revient."],
+  ["Eau","Eau animée, couleur du biome, rideaux et jets ; éclaboussures, murmure discret ; clic droit coupe et relance l'eau."],
+  ["Objet","Icône de la fontaine lisible dans l'inventaire et en main."]]},
+ {t:"Bustes et piédestal", n:"Nouveau en 1.77.0.", l:[
+  ["Rendu","Textures nettes (pas d'aspect compressé) sur la couronne, la cuirasse, la redingote, le nimbe et le halo ; tête de marbre propre."],
+  ["Pose","Orientés vers le joueur ; épaulières qui dépassent un peu du bloc ; buste posé sur le piédestal bien aligné."]]}
 ];
 const CLE = "inspection-airain-1.72.1";   // seulement les retours de la 1.72.0
 let etat = {}; try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
