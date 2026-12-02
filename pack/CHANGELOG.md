@@ -12,6 +12,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 - Fontaine d'airain (3 × 3, posée d'un coup) : bassin de marbre, colonne, vasque d'airain, rideaux d'eau animés à la couleur de l'eau du biome, éclaboussures et murmure de l'eau ; clic droit : l'eau coule ou s'arrête.
 - Livre de l'ingénieur : chapitre « Compteur et fontaine » ; chapitre des ateliers : quête optionnelle « Les halls de l'Empire ».
 - Scènes Ponder (touche W) : salle de contrôle (pupitre, récepteur, voyant et ses trois états), compteur de cadence, relais cinétique, surcompresseur et allégeur, banc d'entretien, projecteur de chantier, machines de l'Écho (sourcelink mécanique, turbine, condenseur, diffuseur).
+- Nouveau chapitre annexe « Le réseau ferré de l'Empire » (9 quêtes, après la gare impériale du chapitre IV) : ligne de l'avant-poste, aiguillages et signaux, tableau des départs, train de fret, wagon-citerne, mesure du déchargement (compteur et voyant), voiture impériale (optionnelle), trois gares, réseau impérial.
 
 ---
 

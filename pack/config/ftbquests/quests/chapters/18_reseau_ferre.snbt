@@ -1,0 +1,230 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "18_reseau_ferre"
+	group: "2F4EAC3DE90A7B97"
+	hide_quest_details_until_startable: true
+	icon: { count: 1, id: "create:track_station" }
+	id: "EC90E920B90F3945"
+	order_index: 18
+	quests: [
+		{
+			dependencies: ["72573259B6EDF8F7"]
+			id: "D97546692AEACE05"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "13EE5C657E0D20FA"
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "E021B84D71DF2BED"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["D97546692AEACE05"]
+			id: "EA7C8CDBE7372652"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 3
+					id: "EDF62E9A5E62E197"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "create:track_signal" }
+					count: 4L
+					id: "5C2139E29065F96E"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "create:track_observer" }
+					id: "A73897DB2B2CB9DE"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["EA7C8CDBE7372652"]
+			id: "91FA3D38F7C13E8C"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "B3157D21C56AC7AB"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "create:display_board" }
+					count: 8L
+					id: "61E57F09EE26D3A4"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "create:display_link" }
+					id: "719CA0AF8FB002D0"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["D97546692AEACE05"]
+			id: "B643222AC9AE9C08"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 3
+					id: "8750BBF00524D803"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "create:portable_storage_interface" }
+					count: 2L
+					id: "BC8475752FBEE83D"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["B643222AC9AE9C08"]
+			id: "D794E5D44C756732"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "D93C9CE54D2AB49E"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "create:portable_fluid_interface" }
+					count: 2L
+					id: "23900657504492AE"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "create:fluid_tank" }
+					count: 4L
+					id: "2F015936F6E9D223"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["D794E5D44C756732"]
+			id: "1AF2D16646D278F9"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "6B37A6B2F0DB9B80"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:cadence_meter" }
+					id: "6B7E156326F82DEE"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:indicator_light" }
+					id: "185BE4E50F433FA5"
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["D97546692AEACE05"]
+			id: "C4FE5A9386A6BE97"
+			optional: true
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 3
+					id: "7516D32E80DED50C"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_bench" }
+					count: 4L
+					id: "7D7C990AEE95E0C7"
+					type: "item"
+				}
+				{
+					id: "DF8A4BE0448050D2"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["91FA3D38F7C13E8C", "1AF2D16646D278F9"]
+			id: "8F8FE8756E42CC93"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "3F579C744FC873F9"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "8C0D7CEB15391D8D"
+					type: "checkmark"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["8F8FE8756E42CC93"]
+			id: "1C426313E130B738"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 4
+					id: "651AB1001DC7A302"
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "20FB6A834D1E3711"
+					type: "checkmark"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

@@ -79,6 +79,10 @@
 		"The first machines. And ruins that are strangely clean."
 	]
 	"chapter.7D072E5709492909.title": "&6II&r · The Andesite Age"
+	"chapter.EC90E920B90F3945.chapter_subtitle": [
+		"From the capital to the outposts: a rail network worthy of the Empire."
+	]
+	"chapter.EC90E920B90F3945.title": "&3Side&r · The Empire's Railway"
 	"chapter_group.160174A5E6BB3B2B.title": "The Echo Path"
 	"chapter_group.25F3599C6B050FF2.title": "The Empire"
 	"chapter_group.2F4EAC3DE90A7B97.title": "Side Chapters"
@@ -307,6 +311,11 @@
 		"Diamonds + copper sheets + Forge Seal (not consumed), at the crafting table."
 	]
 	"quest.1AC4C8BD4097E5BF.title": "Diamond Armor"
+	"quest.1AF2D16646D278F9.quest_desc": [
+		"The station master knew, at a glance, if the line was keeping pace."
+		"&8A cadence meter between the platform interface and the warehouse; an indicator light that warns when deliveries slow down.&r"
+	]
+	"quest.1AF2D16646D278F9.title": "Measuring the Unloading"
 	"quest.1B1BDBDB461DC54F.quest_desc": [
 		"A small alchemist at the cauldron. It remembers recipes no one ever taught it."
 	]
@@ -340,6 +349,11 @@
 		"It is forged on a 5 × 5 grid of crafters: you need 21 (the corners stay empty). Link them with the wrench and give them rotation."
 	]
 	"quest.1C331299D7A13876.title": "The Assembly Grid"
+	"quest.1C426313E130B738.quest_desc": [
+		"From the capital to the farthest outpost, the Empire's trains run again."
+		"&8Every outpost you hold is served by train. Tick the box to close the chapter.&r"
+	]
+	"quest.1C426313E130B738.title": "The Imperial Network"
 	"quest.1C5B176D24E37BD9.quest_desc": [
 		"The Empire's engineers never built a machine twice by hand: they drew a plan, and the cannon placed it."
 		"Outpost &6design offices&r sell &6Empire plans&r (windmill, water wheel plant, mill…). Right-click a plan: it becomes a schematic."
@@ -1874,6 +1888,16 @@
 		"&8Build a sample, take its two corners with the card, then right click: it saves the pattern. Held in the chalk line's other hand, the pattern repeats over the whole zone.&r"
 	]
 	"quest.8DD07E6DE1F2A6D5.title": "The Pattern Card"
+	"quest.8F8FE8756E42CC93.quest_desc": [
+		"One line is a road; three stations make a network."
+		"&8At least three stations linked on the same network, each served by a schedule. Tick the box when it runs.&r"
+	]
+	"quest.8F8FE8756E42CC93.title": "Three Stations"
+	"quest.91FA3D38F7C13E8C.quest_desc": [
+		"Every imperial station showed its departures, to the minute."
+		"&8A Display Link on a station shows the next trains and their arrival time on a display board.&r"
+	]
+	"quest.91FA3D38F7C13E8C.title": "Departure Boards"
 	"quest.922142F450C0AA54.quest_desc": [
 		"Every officer had his desk, and every desk its secrets."
 		"&8The table joins in every direction. The desk holds 9 slots, 18 when two are placed side by side.&r"
@@ -1884,11 +1908,21 @@
 		"&8Crafting table: 8 stained glass panes around an airain wire make 8 diamond leaded glass; the stonecutter switches to squares. Neighbouring panes join up.&r"
 	]
 	"quest.AC633F46047656A3.title": "Leaded Glass"
+	"quest.B643222AC9AE9C08.quest_desc": [
+		"Ore at one end, ingots at the other: the train never runs empty."
+		"&8A storage interface on the wagon, another on the platform: the schedule waits until the cargo is loaded or unloaded.&r"
+	]
+	"quest.B643222AC9AE9C08.title": "The Freight Train"
 	"quest.B87A0826AA6DDAE9.quest_desc": [
 		"Trophies on show, armour within reach."
 		"&8The shelf shows 6 items: item in hand to place, empty hand to take back. The wardrobe stores 9 armour sets; a button per column swaps it with what you wear.&r"
 	]
 	"quest.B87A0826AA6DDAE9.title": "Shelf and Wardrobe"
+	"quest.C4FE5A9386A6BE97.quest_desc": [
+		"&7Optional.&r The officers travelled seated, on red leather."
+		"&8Build a passenger carriage with imperial benches, then tick the box.&r"
+	]
+	"quest.C4FE5A9386A6BE97.title": "The Imperial Carriage"
 	"quest.D098BEAE6013069E.quest_desc": [
 		"When the sun goes through it, the floor takes its colours."
 		"&8The whole window is placed at once, from its bottom-left corner on the aimed spot. Its colours fall on the floor in daylight.&r"
@@ -1899,11 +1933,27 @@
 		"&8Driven by a shaft from below: light level 15, and no monster spawns within 16 blocks while it turns. The head turns with a wrench.&r"
 	]
 	"quest.D5D4AA057121419D.title": "The Worksite Projector"
+	"quest.D794E5D44C756732.quest_desc": [
+		"Oil, lava, liquid Echo: the Empire moved its fluids by the tonne."
+		"&8Same principle with tanks and fluid interfaces.&r"
+	]
+	"quest.D794E5D44C756732.title": "The Tank Wagon"
+	"quest.D97546692AEACE05.quest_desc": [
+		"The Empire held its land by its rails: wherever a train stopped, the Empire stayed."
+		"&8Link your base to an outpost by rail, with a station at each end. Tick the box when the first train has made the trip.&r"
+	]
+	"quest.D97546692AEACE05.quest_subtitle": "The Empire's Railway"
+	"quest.D97546692AEACE05.title": "The Outpost Line"
 	"quest.DFAACB8A81D2D815.quest_desc": [
 		"&7Optional.&r A light that warns before the alarm, a clock that tells the hour, a plaque that names the hall."
 		"&8Indicator light: point a display link at it, or right-click an enamel board line or a desk slider with it; two thresholds, three states. Station clock: hangs under a block, comparator = hour. Plaque: side by side up to 4 blocks, right-click to engrave it.&r"
 	]
 	"quest.DFAACB8A81D2D815.title": "Signals"
+	"quest.EA7C8CDBE7372652.quest_desc": [
+		"Two trains, one track: the signal decides who waits."
+		"&8Signals on both sides of every junction, an observer to know when a train goes by. Chain signals in front of crossings avoid deadlocks.&r"
+	]
+	"quest.EA7C8CDBE7372652.title": "Points and Signals"
 	"quest.EDD80618C99078ED.quest_desc": [
 		"From one desk, the engineers ran a whole factory."
 		"&8The desk spans 3 blocks and holds 6 sliders, from 0 to 15 (click the track, or scroll). A receiver linked to a slider gives back its power, up to 128 blocks away: a slab on the floor, a plate on a wall.&r"

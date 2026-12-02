@@ -79,6 +79,10 @@
 		"Les premières machines. Et des ruines étrangement propres."
 	]
 	"chapter.7D072E5709492909.title": "&6II&r · L'Âge de l'Andésite"
+	"chapter.EC90E920B90F3945.chapter_subtitle": [
+		"De la capitale aux avant-postes : un réseau ferré digne de l'Empire."
+	]
+	"chapter.EC90E920B90F3945.title": "&3Annexe&r · Le réseau ferré de l'Empire"
 	"chapter_group.160174A5E6BB3B2B.title": "La voie de l'Écho"
 	"chapter_group.25F3599C6B050FF2.title": "L'Empire"
 	"chapter_group.2F4EAC3DE90A7B97.title": "Annexes"
@@ -307,6 +311,11 @@
 		"Diamants + plaques de cuivre + Sceau de la Forge (non consommé), à l'établi."
 	]
 	"quest.1AC4C8BD4097E5BF.title": "L'armure de diamant"
+	"quest.1AF2D16646D278F9.quest_desc": [
+		"Le chef de gare savait d'un coup d'œil si la ligne tenait la cadence."
+		"&8Un compteur de cadence entre l'interface du quai et l'entrepôt ; un voyant d'alerte qui prévient quand les livraisons ralentissent.&r"
+	]
+	"quest.1AF2D16646D278F9.title": "Mesurer le déchargement"
 	"quest.1B1BDBDB461DC54F.quest_desc": [
 		"Un petit alchimiste au chaudron. Il se souvient de recettes que personne ne lui a apprises."
 	]
@@ -340,6 +349,11 @@
 		"Il se forge sur une grille 5 × 5 d'assembleurs : il en faut 21 (les coins restent vides). Reliez-les à la clé et alimentez-les en rotation."
 	]
 	"quest.1C331299D7A13876.title": "La grille d'assemblage"
+	"quest.1C426313E130B738.quest_desc": [
+		"De la capitale au plus lointain avant-poste, les trains de l'Empire roulent à nouveau."
+		"&8Chaque avant-poste que vous tenez est desservi par le train. Validez pour clore le chapitre.&r"
+	]
+	"quest.1C426313E130B738.title": "Le réseau impérial"
 	"quest.1C5B176D24E37BD9.quest_desc": [
 		"Les ingénieurs de l'Empire ne montaient jamais une machine deux fois à la main : ils dessinaient un plan, et le canon le posait."
 		"Les &6bureaux d'études&r des avant-postes vendent des &6plans de l'Empire&r (moulin à vent, centrale à roues, meunerie…). Clic droit sur un plan : il devient un schéma."
@@ -1874,6 +1888,16 @@
 		"&8Construisez un échantillon, prenez ses deux coins avec la carte, puis clic droit : elle garde le motif. Tenue dans l'autre main du cordeau, la carte répète le motif sur toute la zone.&r"
 	]
 	"quest.8DD07E6DE1F2A6D5.title": "La carte de motif"
+	"quest.8F8FE8756E42CC93.quest_desc": [
+		"Une ligne, c'est une route ; trois gares, c'est un réseau."
+		"&8Au moins trois gares reliées sur le même réseau, chacune desservie par un horaire. Validez quand ça roule.&r"
+	]
+	"quest.8F8FE8756E42CC93.title": "Trois gares"
+	"quest.91FA3D38F7C13E8C.quest_desc": [
+		"Chaque gare impériale affichait ses départs, à la minute près."
+		"&8Une liaison d'affichage sur une gare montre les prochains trains et leur heure d'arrivée sur un tableau d'affichage.&r"
+	]
+	"quest.91FA3D38F7C13E8C.title": "Le tableau des départs"
 	"quest.922142F450C0AA54.quest_desc": [
 		"Chaque officier avait son bureau, et chaque bureau ses secrets."
 		"&8La table se raccorde dans tous les sens. Le bureau garde 9 objets, 18 quand deux sont posés côte à côte.&r"
@@ -1884,11 +1908,21 @@
 		"&8Établi : 8 vitres teintées autour d'un fil d'airain donnent 8 vitraux à losanges ; le tailleur de pierre passe aux carreaux. Les vitraux voisins se raccordent.&r"
 	]
 	"quest.AC633F46047656A3.title": "Les vitraux au plomb"
+	"quest.B643222AC9AE9C08.quest_desc": [
+		"Du minerai à un bout, des lingots à l'autre : le train ne roule jamais à vide."
+		"&8Une interface de stockage sur le wagon, une autre sur le quai : l'horaire attend que la cargaison soit chargée ou déchargée.&r"
+	]
+	"quest.B643222AC9AE9C08.title": "Le train de fret"
 	"quest.B87A0826AA6DDAE9.quest_desc": [
 		"Les trophées en vitrine, les armures à portée de main."
 		"&8L'étagère expose 6 objets : objet en main pour poser, main vide pour reprendre. L'armoire range 9 ensembles d'armure ; un bouton par colonne l'échange avec ce que vous portez.&r"
 	]
 	"quest.B87A0826AA6DDAE9.title": "Étagère et armoire"
+	"quest.C4FE5A9386A6BE97.quest_desc": [
+		"&7Optionnel.&r Les officiers voyageaient assis, sur du cuir rouge."
+		"&8Construisez une voiture de voyageurs avec des bancs impériaux, puis validez.&r"
+	]
+	"quest.C4FE5A9386A6BE97.title": "La voiture impériale"
 	"quest.D098BEAE6013069E.quest_desc": [
 		"Quand le soleil le traverse, le sol prend ses couleurs."
 		"&8Le vitrail se pose d'un coup, depuis son coin inférieur gauche sur l'endroit visé. Ses couleurs tombent sur le sol en plein jour.&r"
@@ -1899,11 +1933,27 @@
 		"&8Entraîné par un arbre par-dessous : lumière 15, et aucun monstre n'apparaît à 16 blocs tant qu'il tourne. La tête se tourne à la clé.&r"
 	]
 	"quest.D5D4AA057121419D.title": "Le projecteur de chantier"
+	"quest.D794E5D44C756732.quest_desc": [
+		"Huile, lave, Écho liquide : l'Empire déplaçait ses fluides à la tonne."
+		"&8Même principe avec des réservoirs et des interfaces de fluides.&r"
+	]
+	"quest.D794E5D44C756732.title": "Le wagon-citerne"
+	"quest.D97546692AEACE05.quest_desc": [
+		"L'Empire tenait ses terres par ses rails : là où un train s'arrêtait, l'Empire restait."
+		"&8Reliez votre base à un avant-poste par le rail, avec une gare à chaque bout. Validez quand le premier train a fait le trajet.&r"
+	]
+	"quest.D97546692AEACE05.quest_subtitle": "Le réseau ferré de l'Empire"
+	"quest.D97546692AEACE05.title": "La ligne de l'avant-poste"
 	"quest.DFAACB8A81D2D815.quest_desc": [
 		"&7Optionnel.&r Un voyant qui prévient avant l'alarme, une horloge qui donne l'heure, une plaque qui nomme la salle."
 		"&8Voyant d'alerte : pointez-y une liaison d'affichage, ou faites un clic droit avec sur une ligne de tableau émaillé ou un curseur de pupitre ; deux seuils, trois états. Horloge de gare : sous un bloc, comparateur = l'heure. Plaque : côte à côte jusqu'à 4 blocs, clic droit pour la graver.&r"
 	]
 	"quest.DFAACB8A81D2D815.title": "Signaux"
+	"quest.EA7C8CDBE7372652.quest_desc": [
+		"Deux trains, une voie : le signal décide qui attend."
+		"&8Des signaux de part et d'autre de chaque embranchement, un observateur pour savoir quand un train passe. Les signaux de chaîne devant les croisements évitent les blocages.&r"
+	]
+	"quest.EA7C8CDBE7372652.title": "Aiguillages et signaux"
 	"quest.EDD80618C99078ED.quest_desc": [
 		"Depuis un seul pupitre, les ingénieurs menaient toute une usine."
 		"&8Le pupitre fait 3 blocs et porte 6 curseurs, de 0 à 15 (clic sur la glissière, ou molette). Un récepteur lié à un curseur rend sa puissance, jusqu'à 128 blocs : dalle au sol, plaque au mur.&r"
