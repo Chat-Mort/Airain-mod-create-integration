@@ -15,6 +15,11 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 - Les cités mécaniques existent maintenant dans les quatre climats (tempéré, désert, froid, savane), comme les avant-postes. Les quêtes de la cité, l'atlas et la charte « Rebâtir » les reconnaissent toutes.
 - Avant-postes et cités ne s'installent plus que sur un plateau : sites trop pentus, dans l'eau ou au niveau de la mer refusés.
 - Les pièces retouchées par Liam (enceintes, tour d'horloge, entrepôt, salles scellées, laboratoire) sont gardées telles quelles.
+- Coup de neuf avec les blocs du mod :
+  - station d'observation n°2 : parquet d'ardoise, suspensions d'airain, bureau, chaises et étagères impériales, manomètre, garde-corps sur le ponton, feu de balisage ;
+  - station des capsules : vitraux au plomb ambrés, appliques murales, chaise impériale ;
+  - dirigeable : rambardes d'airain, hublots en vitrail bleu, suspension, chaise au livre de bord ;
+  - laboratoire : appliques, manomètres près des conduites, chaise au pupitre. Ce sont des ajouts seulement : aucun bloc de la retouche de Liam n'est remplacé.
 - Commandes de test : `/locate structure kubejs:avant_poste_tempere`, `kubejs:cite_mecanique`, `kubejs:cite_mecanique_desert`, `kubejs:cite_mecanique_froid`, `kubejs:cite_mecanique_savane`.
 
 ---
