@@ -1,0 +1,13 @@
+{
+  "type": "airain:orientee",
+  "biomes": "#kubejs:ruines_froid",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "templates": [
+    "kubejs:ruines/conduite_froid"
+  ],
+  "processors": "kubejs:ruine_usure",
+  "toward": "kubejs:cites_mecaniques",
+  "offset_y": -1
+}

@@ -6,6 +6,7 @@ python3 labo.py "$1"
 python3 ruine.py "$1" && python3 ruine_worldgen.py "$1"
 python3 avant_poste.py "$1" && python3 avant_poste_worldgen.py "$1"
 python3 structures_plus.py "$1" | grep retouches
+python3 lot30/generer_ruines.py "$1"            # refonte des ruines isolées : remplace celles de structures_plus et ruine_worldgen
 python3 butin_structures.py "$1"
 python3 cache_refractaire.py "$1"
 python3 echo_structures.py "$1" | grep retouches && python3 echo_contenu.py "$1" > /dev/null

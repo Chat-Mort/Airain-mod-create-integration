@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.84.0
+
+**Nouveautés : les ruines isolées refaites**
+- Ossature et machines en airain patiné, murs et toits dans les matériaux du climat (tempéré : tuf, cuivre oxydé, sapin ; désert : grès, terre cuite, cuivre brûlé par le soleil ; froid : pierre, sapin, neige sur les toits ; savane : briques de boue, acacia, cuivre doré). Chaque ruine existe dans les quatre climats.
+- Atelier en deux tailles : le petit atelier de quartier (fréquent : établi, tour mort, toit à moitié tombé, coffre une fois sur deux) et le grand atelier 12, celui des pages arrachées (plus rare : halle de 33 × 21, cheminée de briques, chaudière froide, grand volant, presse, ouvrier-automate effondré, cave sous une trappe avec le coffre).
+- Réservoir : château d'eau de la voie ferrée, cuve de cuivre tombée et éventrée, flaque de boue, voie envahie, quai. Le coffre du chef de gare contient toujours sa carte, qui mène à l'avant-poste ou à la cité la plus proche.
+- Conduite rompue : pylônes d'airain, conduite de cuivre rompue, vanne et manomètre figés, campement d'un voyageur. Elle est tournée vers la cité mécanique la plus proche : en la suivant, on y arrive. L'ancienne conduite retouchée par Liam reste en climat tempéré.
+- Relais brisé n°9 : pylône de transfert de 24 blocs, bobine éventrée, ligne encore tendue d'un côté et retombée au sol de l'autre, sol froid de calcite et de sculk, poste de contrôle en airain avec le pupitre « Incident » (même livre, la quête « La ligne rompue » le reconnaît) et le coffre. Les cristaux d'Écho qui poussent sur le métal se récoltent : un amas cassé sans toucher de soie donne parfois un fragment de résonance (de quoi aider à apaiser le relais au diapason).
+- Commandes de test : `/locate structure kubejs:ruine_atelier_grand`, `kubejs:ruine_atelier_desert`, `kubejs:ruine_reservoir_froid`, `kubejs:ruine_conduite_savane`, `kubejs:relais_brise`.
+
+---
+
 ## 3 décembre 2026 — version 1.83.0
 
 **Nouveautés**

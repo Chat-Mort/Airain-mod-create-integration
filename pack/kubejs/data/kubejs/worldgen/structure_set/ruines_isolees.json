@@ -2,15 +2,67 @@
   "structures": [
     {
       "structure": "kubejs:ruine_atelier",
-      "weight": 2
+      "weight": 4
+    },
+    {
+      "structure": "kubejs:ruine_atelier_grand",
+      "weight": 1
     },
     {
       "structure": "kubejs:ruine_reservoir",
-      "weight": 1
+      "weight": 2
     },
     {
       "structure": "kubejs:ruine_conduite",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_atelier_desert",
+      "weight": 4
+    },
+    {
+      "structure": "kubejs:ruine_atelier_grand_desert",
       "weight": 1
+    },
+    {
+      "structure": "kubejs:ruine_reservoir_desert",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_conduite_desert",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_atelier_froid",
+      "weight": 4
+    },
+    {
+      "structure": "kubejs:ruine_atelier_grand_froid",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:ruine_reservoir_froid",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_conduite_froid",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_atelier_savane",
+      "weight": 4
+    },
+    {
+      "structure": "kubejs:ruine_atelier_grand_savane",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:ruine_reservoir_savane",
+      "weight": 2
+    },
+    {
+      "structure": "kubejs:ruine_conduite_savane",
+      "weight": 2
     }
   ],
   "placement": {

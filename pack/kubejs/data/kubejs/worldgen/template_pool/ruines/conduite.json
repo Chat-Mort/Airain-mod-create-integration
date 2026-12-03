@@ -5,7 +5,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "kubejs:ruines/conduite_rompue",
+        "location": "kubejs:ruines/conduite_tempere",
         "processors": "kubejs:ruine_usure",
         "projection": "rigid"
       }
