@@ -193,6 +193,20 @@ public class Suites extends SavedData {
 		paliers(p.server);
 	}
 
+	// ---- 1.84 : les cristaux d'Écho du relais brisé se récoltent (pas à la soie, sinon on pourrait les reposer et recommencer)
+	public static void cristal(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) {
+		if (!(e.getLevel() instanceof ServerLevel sl) || e.getPlayer() == null || e.getPlayer().isCreative()) return;
+		boolean amas = e.getState().is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER);
+		if (!amas && !e.getState().is(net.minecraft.world.level.block.Blocks.LARGE_AMETHYST_BUD)) return;
+		var soie = sl.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+		if (net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(soie, e.getPlayer().getMainHandItem()) > 0) return;
+		var relais = sl.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath("kubejs", "relais_brise"));
+		if (relais == null || !sl.structureManager().getStructureWithPieceAt(e.getPos(), relais).isValid()) return;
+		if (sl.random.nextFloat() >= (amas ? 0.4f : 0.15f)) return;
+		net.minecraft.world.level.block.Block.popResource(sl, e.getPos(), new ItemStack(BuiltInRegistries.ITEM.get(FRAGMENT)));
+		sl.playSound(null, e.getPos(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 0.6f);
+	}
+
 	// ---- effets des zones
 	public static void apparition(FinalizeSpawnEvent e) {
 		if (e.getSpawnType() != MobSpawnType.NATURAL || !(e.getEntity() instanceof Enemy)) return;

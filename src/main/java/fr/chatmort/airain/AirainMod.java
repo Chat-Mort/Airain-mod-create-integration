@@ -593,6 +593,8 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.RouageGeant.charger(bus);
 		// 1.83 : giga-structures en voxels (dirigeable échoué, foreuse abyssale, automate titan)
 		fr.chatmort.airain.fonderie.GigaStructures.charger(bus);
+		// 1.84 : ruines tournées vers une structure (la conduite vers la cité la plus proche)
+		fr.chatmort.airain.fonderie.RuineOrientee.charger(bus);
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
@@ -641,6 +643,8 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::mort);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::diapason);
+		// 1.84 : cristaux d'Écho récoltables dans les relais brisés
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::cristal);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::apparition);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::connexion);
