@@ -537,3 +537,150 @@ def tour(NS):
     t.put(3, 13, 3, "minecraft:barrel[facing=up,open=false]")
     t.jigsaw(2, 0, 4, "south", "kubejs:mur", "kubejs:mur", "minecraft:empty", "minecraft:tuff_bricks")
     return t
+
+# =========================================================================== RUES ET ABORDS (maquettes validées le 3 déc. 2026)
+# Mêmes accroches qu'avant (largeur 5, façades à z=3/8 ou 4/14) ; les rues prennent seulement de la hauteur pour les réverbères.
+# Le monde s'est vidé d'un coup au Transfert : travaux interrompus, wagonnets à l'arrêt, ferraille en attente de refonte.
+from style import PAVE
+GRILLE = "airain:weathered_airain_grate[waterlogged=false]"
+RAIL = "minecraft:rail[shape=north_south,waterlogged=false]"
+def tuyau_z(): return "airain:weathered_airain_pipe[up=false,down=false,north=true,south=true,east=false,west=false]"
+
+def reverbere(pc, x, z, r, h=4):
+    """Réverbère impérial du mod : socle en bas, lanterne en haut (états posés à la main, le gabarit ne les recalcule pas)."""
+    e = ETAGES[r.choice((1, 2, 2, 3))]
+    for y in range(1, h + 1):
+        pc.put(x, y, z, "airain:%sairain_lamppost[axis=z,bottom=%s,double=false,top=%s]" % (e, "true" if y == 1 else "false", "true" if y == h else "false"))
+
+def chaussee(pc, r, L, rails):
+    """Pavés au milieu, bordure d'airain ciselé, grille d'égout tous les 6 blocs ; rails de wagonnet au centre."""
+    for x in range(5):
+        for z in range(L):
+            pc.put(x, 0, z, airain(r, "cisele", 0) if x in (0, 4) else (GRILLE if x == 1 and z % 6 == 3 else PAVE()))
+    if rails:
+        for z in range(2, L - 2):
+            if r.random() < .75: pc.put(2, 1, z, RAIL)
+
+def conduite(pc, L):
+    """Conduite d'airain sur consoles le long du trottoir est, une vanne et un manomètre au milieu."""
+    for z in range(1, L - 1): pc.put(4, 2, z, tuyau_z())
+    for z in range(1, L - 1, 4): pc.put(4, 1, z, "airain:weathered_cut_airain_slab[type=top,waterlogged=false]")
+    m = L // 2
+    pc.put(4, 2, m, "airain:weathered_airain_pipe_valve[axis=z,open=false]")
+    pc.put(4, 3, m + 1, "airain:weathered_airain_gauge[face=floor,facing=west]")
+
+def rue(NS, nom, L, rails, tuyau, debut, pas, lampes, pool="rues", pool_bat="batiments"):
+    r = random.Random(hash(nom) & 0xffff)
+    pc = Piece(NS + nom, 5, 6, L, fond=VOID)
+    chaussee(pc, r, L, rails)
+    if tuyau: conduite(pc, L)
+    for k, z in enumerate(lampes):                   # en quinconce ; côté conduite laissé libre
+        reverbere(pc, 4 if (k % 2 and not tuyau) else 0, z, r)
+    pc.jigsaw(2, 1, 0, "north", "kubejs:rue", "kubejs:rue", NS + pool, VOID)
+    pc.jigsaw(2, 1, L - 1, "south", "kubejs:rue", "kubejs:rue", NS + pool, VOID)
+    for z in range(debut, L - 2, pas):
+        pc.jigsaw(0, 1, z, "west", "kubejs:batiment", "kubejs:batiment", NS + pool_bat, VOID)
+        pc.jigsaw(4, 1, z, "east", "kubejs:batiment", "kubejs:batiment", NS + pool_bat, VOID)
+    return pc
+
+def carrefour(NS):
+    r = random.Random(4140)
+    pc = Piece(NS + "carrefour", 5, 6, 5, fond=VOID)
+    for x in range(5):
+        for z in range(5): pc.put(x, 0, z, PAVE())
+    pc.put(2, 0, 2, GRILLE)
+    # poteau indicateur à l'angle nord-ouest : deux flèches en haut, une en bas
+    pc.put(0, 1, 0, "airain:airain_signpost[bottom=true,lower=none,top=false,upper=none]")
+    pc.put(0, 2, 0, "airain:airain_signpost[bottom=false,lower=e,top=true,upper=s]")
+    reverbere(pc, 4, 4, r)
+    for (x, z, f) in ((2, 0, "north"), (2, 4, "south"), (0, 2, "west"), (4, 2, "east")):
+        pc.jigsaw(x, 1, z, f, "kubejs:rue", "kubejs:rue", NS + "rues", VOID)
+    return pc
+
+def barricade(NS):
+    """Rue barrée : les travaux de la conduite se sont arrêtés au Transfert. Barrière rayée, feu de chantier éteint, wagonnet couché."""
+    pc = Piece(NS + "barricade", 5, 4, 3, fond=VOID)
+    for x in range(5):
+        for z in range(3): pc.put(x, 0, z, PAVE())
+    for x in range(5):                               # grillage de chantier d'un trottoir à l'autre
+        pc.put(x, 1, 1, "airain:weathered_airain_mesh_fence[bottom=true,east=%s,frame_east=false,frame_north=false,frame_south=false,"
+               "frame_west=false,north=false,south=false,top=true,waterlogged=false,west=%s]" % ("true" if x < 4 else "false", "true" if x > 0 else "false"))
+    for x in (0, 4): pc.put(x, 2, 1, plaque("north", "danger"))
+    pc.put(2, 2, 1, "airain:airain_beacon_light[lit=false]")
+    for x in (1, 3): pc.put(x, 1, 0, "airain:yellow_hazard_stripes")
+    pc.put(0, 1, 2, "create:weathered_iron_block"); pc.put(1, 1, 2, "create:andesite_casing")
+    pc.put(1, 2, 2, "airain:weathered_cut_airain_slab[type=bottom,waterlogged=false]")
+    for x in (3, 4): pc.put(x, 1, 2, "airain:weathered_airain_pipe[up=false,down=false,north=false,south=false,east=true,west=true]")
+    pc.put(4, 2, 2, "airain:weathered_airain_pipe[up=false,down=false,north=false,south=false,east=true,west=true]")
+    pc.jigsaw(2, 1, 0, "north", "kubejs:rue", "kubejs:rue", "minecraft:empty", AIR)
+    return pc
+
+def abord(NS, nom, sy):
+    pc = Piece(NS + nom, 7, sy, 5, fond=VOID)
+    pc.jigsaw(3, 0, 4, "south", "kubejs:mur", "kubejs:mur", "minecraft:empty", "minecraft:coarse_dirt")
+    return pc
+
+def depot_caisses(NS):
+    """Palettes, barils, marquage de quai, grue de chargement à volant ; une caisse encore au crochet."""
+    pc = abord(NS, "depot_caisses", 7)
+    for x in range(7):
+        for z in range(5):
+            if (x, z) != (3, 4): pc.put(x, 0, z, PAVE())
+    for x in range(1, 6): pc.put(x, 1, 0, "airain:yellow_hazard_stripes")
+    BARIL = "minecraft:barrel[facing=up,open=false]"
+    for (x, z, h, b) in ((0, 4, 2, BARIL), (1, 4, 1, BARIL), (0, 3, 1, "create:andesite_casing"), (2, 4, 3, "create:andesite_casing"),
+                         (3, 4, 2, "create:copper_casing"), (4, 4, 1, "create:andesite_casing"), (1, 2, 1, BARIL), (3, 3, 1, "create:copper_casing")):
+        pc.put(x, 1, z, "minecraft:spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]")
+        for y in range(2, h + 2): pc.put(x, y, z, b)
+    for y in range(1, 6): pc.put(6, y, 4, "create:industrial_iron_block")
+    for z in range(1, 5): pc.put(6, 6, z, airain(random.Random(z), "cut", 6))
+    pc.put(5, 5, 4, "create:hand_crank[facing=west]")
+    pc.put(6, 5, 1, "airain:weathered_airain_chain[axis=y,waterlogged=false]"); pc.put(6, 4, 1, "airain:weathered_airain_chain[axis=y,waterlogged=false]")
+    pc.put(6, 3, 1, "create:copper_casing")
+    pc.put(5, 2, 4, plaque("west", "storage"))
+    return pc
+
+def ferraille(NS):
+    """Automates démontés en attente de refonte : têtes éteintes, un torse dressé, engrenages, tuyaux."""
+    pc = abord(NS, "ferraille", 6)
+    R = random.Random(5)
+    for x in range(7):
+        for z in range(5):
+            pc.put(x, 0, z, R.choice(("minecraft:gravel", "minecraft:coarse_dirt", "minecraft:tuff")))
+            h = max(0, 3 - abs(x - 3) - (4 - z) // 2 + R.randint(-1, 0))
+            for y in range(1, h + 1):
+                pc.put(x, y, z, R.choice(("create:weathered_iron_block", "airain:weathered_airain_block", "airain:oxidized_cut_airain",
+                                          "minecraft:coal_block", GRILLE, "create:industrial_iron_block")))
+    pc.put(1, 1, 1, "create:large_cogwheel[axis=y]"); pc.put(5, 1, 1, "airain:weathered_airain_pipe[up=false,down=false,north=false,south=false,east=true,west=true]")
+    pc.put(6, 1, 1, "airain:weathered_airain_pipe[up=false,down=false,north=false,south=false,east=true,west=true]")
+    pc.put(2, 1, 0, AMPOULE_ETEINTE); pc.put(4, 1, 0, AMPOULE_ETEINTE)                   # deux têtes d'automate éteintes
+    pc.put(3, 4, 4, "create:weathered_iron_block"); pc.put(3, 5, 4, AMPOULE_ETEINTE)         # un torse dressé
+    pc.put(4, 2, 2, "create:shaft[axis=x]"); pc.put(3, 3, 3, "create:cogwheel[axis=z]")
+    pc.put(5, 1, 3, plaque("north", "danger"))
+    return pc
+
+def abri(NS):
+    """Appentis de réparation : toit de tôle, établi d'airain, panneau à outils, enclume, meule, dépôt, suspension."""
+    pc = abord(NS, "abri", 6)
+    r = random.Random(4142)
+    for x in range(7):
+        for z in range(5):
+            pc.put(x, 0, z, PLANCHE if x % 2 else "minecraft:polished_tuff")
+            if z == 4:
+                for y in range(1, 5): pc.put(x, y, z, MUR_SOCLE() if y == 1 else rivete(r, y, 6))
+            if x in (0, 6) and z == 0:
+                for y in range(1, 4): pc.put(x, y, z, airain(r, "cut", y, 6))
+            pc.put(x, 4, z, "airain:weathered_cut_airain_slab[type=bottom,waterlogged=false]" if z < 4 else airain(r, "cut", 4, 6))
+    pc.put(1, 1, 3, "airain:airain_workbench[facing=north]"); pc.put(2, 1, 3, "airain:airain_workbench[facing=north]")
+    pc.put(1, 2, 3, "airain:tool_board[facing=north,left=false,right=true]"); pc.put(2, 2, 3, "airain:tool_board[facing=north,left=true,right=false]")
+    pc.put(3, 1, 3, "minecraft:chipped_anvil[facing=east]"); pc.put(4, 1, 3, "minecraft:grindstone[face=floor,facing=north]")
+    pc.put(5, 1, 3, "minecraft:barrel[facing=up,open=false]"); pc.put(5, 2, 3, "minecraft:barrel[facing=up,open=false]")
+    pc.put(3, 1, 1, "create:depot")
+    pc.put(3, 3, 2, LAMPE); pc.put(4, 2, 3, "airain:weathered_airain_gauge[face=wall,facing=north]")
+    return pc
+
+def rues_et_abords(NS):
+    return [rue(NS, "rue_rails", 13, True, False, 3, 5, (5, 11)), rue(NS, "rue_pavee", 13, False, True, 3, 5, (5, 11)),
+            rue(NS, "rue_courte", 8, True, False, 3, 5, (6,)),
+            rue(NS, "avenue", 19, True, False, 4, 10, (1, 9, 17)), rue(NS, "avenue_pavee", 19, False, True, 4, 10, (1, 9, 17)),
+            carrefour(NS), barricade(NS), depot_caisses(NS), ferraille(NS), abri(NS)]
