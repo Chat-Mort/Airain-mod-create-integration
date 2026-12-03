@@ -58,6 +58,7 @@ public class Fin extends SavedData {
 	public static void commandes(RegisterCommandsEvent e) {
 		e.getDispatcher().register(Commands.literal("airain").requires(s -> s.hasPermission(2))
 			.then(fr.chatmort.airain.chronique.Chronique.commande())
+			.then(fr.chatmort.airain.fonderie.Visite.commande())
 			.then(Commands.literal("fin")
 				.then(Commands.argument("choix", StringArgumentType.word())
 					.suggests((c, b) -> { b.suggest("empire"); b.suggest("echo"); b.suggest("aucun"); return b.buildFuture(); })
