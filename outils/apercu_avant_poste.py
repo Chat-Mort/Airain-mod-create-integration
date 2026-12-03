@@ -35,6 +35,14 @@ POOLS = {  # mêmes poids que avant_poste_worldgen.py ; None = élément vide
  "centres_cite": ([("centre_horloge", 1)], None),
  "salles_cuivre_c": ([("salle_cuivre_c", 1)], None), "salles_laiton_c": ([("salle_laiton_c", 1)], None), "salles_ciel_c": ([("salle_ciel_c", 1)], None),
 }
+# 3 déc. 2026 : les pools sont relus dans le pack (les poids codés plus haut avaient vieilli)
+_PD = os.path.join(HERE, "../pack/kubejs/data/kubejs/worldgen/template_pool/avant_poste/" + CLIMAT)
+if os.path.isdir(_PD):
+    for _f in os.listdir(_PD):
+        _j = json.load(open(os.path.join(_PD, _f)))
+        _el = [((e["element"]["location"].split("/")[-1] if "location" in e["element"] else None), e["weight"]) for e in _j["elements"]]
+        _fb = _j.get("fallback", "minecraft:empty").split("/")[-1]
+        POOLS[_f[:-5]] = (_el, None if _fb in ("minecraft:empty", "empty") else _fb)
 VEC = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 ROT = ["north", "east", "south", "west"]
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east"}
