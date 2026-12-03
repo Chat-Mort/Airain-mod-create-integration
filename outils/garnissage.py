@@ -28,7 +28,9 @@ class Piece:
         self.B = {}
         for b in self.n["blocks"]:
             p = tuple(int(v) for v in b["pos"]); self.B[p] = [pal[int(b["state"])], b.get("nbt")]
-        self.liam = os.path.exists(os.path.join(RETOUCHES, os.path.basename(f)))
+        base = os.path.basename(f)
+        if base.endswith("_c.nbt"): base = base[:-6] + ".nbt"          # copie « cité » d'une pièce de Liam : même règle
+        self.liam = os.path.exists(os.path.join(RETOUCHES, base))
         self.ajouts = 0; self.remplaces = 0
 
     def get(self, p): return self.B.get(tuple(p), [None])[0]
@@ -132,7 +134,7 @@ def vitraux(pc, couleur="orange_diamond_leaded_glass", quoi=("minecraft:glass", 
 
 def manometres(pc, nombre=3):
     """Un manomètre au mur à côté des conduites (tuyaux Create ou d'airain), quelques-uns par pièce."""
-    poses = 0
+    poses = sum(1 for s, _ in pc.B.values() if "airain_gauge" in s)          # déjà garnie : on ne recommence pas
     for p, (s, _) in sorted(pc.B.items()):
         if poses >= nombre: break
         if "fluid_pipe" not in s and "airain_pipe" not in s: continue
@@ -146,7 +148,8 @@ def manometres(pc, nombre=3):
 
 def appliques(pc, pas=6):
     """Appliques murales d'airain le long des murs intérieurs sombres (sous un plafond), espacées de « pas » blocs."""
-    sx, sy, sz = pc.size; posees = []
+    sx, sy, sz = pc.size
+    posees = [p for p, (s, _) in pc.B.items() if "wall_lamp" in s]           # déjà garnie : on garde l'espacement
     for (x, y, z), (s, _) in sorted(pc.B.items()):
         if s not in VIDE or y < 1: continue
         if not (pc.vide((x, y - 1, z)) and pc.plein((x, y - 2, z))): continue      # à hauteur d'homme, un bloc au-dessus du sol
@@ -171,14 +174,24 @@ REGLES = {
     "dirigeable/dirigeable.nbt": lambda pc: (vitraux(pc, "light_blue_square_leaded_glass"), garde_corps(pc, ("minecraft:dark_oak_fence",)), suspensions(pc), chaise_au_pupitre(pc)),
     # retouché par Liam : ajouts seulement
     "ruines/grand_relais.nbt": lambda pc: (manometres(pc, 2), chaise_au_pupitre(pc)),
+    # lot 2 : le relais brisé (Incident), les fronts, et les pièces de Liam dans les avant-postes et les cités (ajouts seulement)
+    "ruines/relais_brise.nbt": lambda pc: (suspensions(pc), chaise_au_pupitre(pc), manometres(pc, 3), appliques(pc, 8)),
+    "fronts/champ_bataille.nbt": lambda pc: (garde_corps(pc, ("minecraft:spruce_fence",)), suspensions(pc), manometres(pc, 2)),
+    "fronts/abri_nether.nbt": lambda pc: (garde_corps(pc, ("minecraft:warped_fence",)), suspensions(pc), chaise_au_pupitre(pc), appliques(pc, 6)),
+    "avant_poste/*/laboratoire_c.nbt": lambda pc: (chaise_au_pupitre(pc), manometres(pc, 2), appliques(pc, 9)),
+    "avant_poste/*/entrepot.nbt": lambda pc: (manometres(pc, 1), appliques(pc, 6)),
+    "avant_poste/*/entrepot_c.nbt": lambda pc: (manometres(pc, 1), appliques(pc, 6)),
 }
 
 
 def main(pack):
     base = os.path.join(pack, "kubejs/data/kubejs/structure")
-    for rel, regle in REGLES.items():
-        f = os.path.join(base, rel)
-        if not os.path.exists(f): print("absente :", rel); continue
+    import glob
+    for motif, regle in REGLES.items():
+      fichiers = sorted(glob.glob(os.path.join(base, motif)))
+      if not fichiers: print("absente :", motif)
+      for f in fichiers:
+        rel = os.path.relpath(f, base)
         pc = Piece(f); regle(pc); pc.ecrire()
         print("garnissage %-28s %s : %d ajouts, %d remplacements" % (rel, "(Liam, ajouts seuls)" if pc.liam else "", pc.ajouts, pc.remplaces))
 
