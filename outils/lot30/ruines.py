@@ -154,13 +154,84 @@ def relais():
     lierre(v)
     return v, sol
 
-for nom, f, titre, sous in [("atelier", atelier, "Nouvel atelier effondré", "36 x 24 blocs : halle d'airain à moitié effondrée, cheminée, volant et presse morts, ouvrier-automate, cave avec coffre"),
+# ======================================================================= RÉSERVOIR (château d'eau de la voie ferrée)
+PAL.update({"tuf": (110, 112, 104), "cuivre": (75, 150, 125), "sapin": (115, 85, 52), "boue": (70, 58, 48), "huile": (30, 28, 32)})
+def reservoir():
+    v = V()
+    # pylône : quatre montants d'airain, croisillons, plate-forme de sapin, échelle
+    for sx in (-3, 3):
+        for sz in (-3, 3):
+            for y in range(1, 15): v[(sx, y, sz)] = "cut"
+            v.boite(sx - 1, sx + 1, 0, 1, sz - 1, sz + 1, "tuf")
+    for y0 in (1, 8):
+        for s in (-3, 3):
+            v.ligne((-3, y0, s), (3, y0 + 6, s), .4, "bloc"); v.ligne((s, y0, -3), (s, y0 + 6, 3), .4, "bloc")
+    v.boite(-4, 4, 15, 15, -4, 4, "sapin")
+    for z in range(-4, 5): v[(-4, 16, z)] = "cisele" if z % 2 == 0 else "sapin"
+    for y in range(1, 15): v[(4, y, 0)] = "sapin"
+    # la manche à eau qui pend encore, et les colliers de la cuve restés en haut
+    v.ligne((0, 15, -4), (0, 9, -8), .5, "laiton")
+    for a in range(0, 360, 10): v.mettre(4.5 * math.cos(math.radians(a)), 16, 4.5 * math.sin(math.radians(a)), "cisele") if a < 200 else None
+    # la cuve tombée : cylindre de cuivre oxydé couché de travers, cerclé d'airain, éventrée
+    cuve = V()
+    cuve.cylindre('x', (0, 0), 4.5, -6, 6, "cuivre", r_in=3.4)
+    for x in (-5, 0, 5): cuve.cylindre('x', (0, 0), 5, x, x, "cisele", r_in=4.4)
+    for (x, y, z) in list(cuve):
+        if x > 1 and y > 0 and z > -1 and _h(x, y, z, 4) < .7: del cuve[(x, y, z)]
+    poser_tourne(v, cuve, (11, 5, 6), tangage=math.radians(8), lacet=math.radians(70))
+    # flaque de boue là où l'eau a coulé, voie ferrée envahie d'herbe et quai de tuf
+    for x in range(-2, 16):
+        for z in range(10, 18):
+            if math.hypot(x - 7, (z - 13) * 1.3) < 6 + 2 * _h(x, z, 0, 3): v[(x, 0, z)] = "boue"
+    for x in range(-12, 18):
+        if _h(x, 0, 3, 5) < .85:
+            if x % 2 == 0:
+                for z in range(-11, -6): v[(x, 0, z)] = "sapin"
+            v[(x, 1, -10)] = "rail"; v[(x, 1, -7)] = "rail"
+    v.boite(-12, 6, 0, 1, -16, -13, "tuf")
+    v.boite(-12, 6, 2, 2, -16, -16, "cuivre")
+    v[(-8, 2, -14)] = "caisse"; v[(-7, 2, -14)] = "caisse"
+    v = patiner(v, sol=0, haut=8, trous=.05)
+    lierre(v, .07)
+    return v
+
+# ======================================================================= CONDUITE (vers le Cœur)
+def conduite():
+    v = V()
+    L = 17
+    # pylônes d'airain tous les 7 blocs, traverse ciselée
+    for x in range(-L, L + 1, 7):
+        for y in range(1, 7): v[(x, y, 0)] = "cut"
+        v.boite(x, x, 7, 7, -2, 2, "cisele"); v.boite(x - 1, x + 1, 0, 0, -1, 1, "tuf")
+    # la conduite de cuivre oxydé, rompue au milieu : un tronçon est tombé en biais
+    for x in range(-L - 3, L + 4):
+        if -3 <= x <= 5: continue
+        for (dy, dz) in ((0, 0), (1, 0), (0, 1), (1, 1)): v[(x, 8 + dy, -1 + dz)] = "cuivre"
+        if x % 7 == 3: v.boite(x, x, 7, 10, -2, 1, "cisele")
+    v.ligne((5, 8, 0), (-2, 1, 3), .9, "cuivre")
+    # vanne (volant de laiton) et manomètre figés près de la rupture
+    for a in range(0, 360, 30): v.mettre(-5, 11 + 1.6 * math.sin(math.radians(a)), 1.6 * math.cos(math.radians(a)), "laiton")
+    v[(-5, 10, 0)] = "fer"; v[(7, 10, -1)] = "verre"; v[(7, 10, 0)] = "laiton"
+    # flaque d'huile séchée sous la rupture, et le feu de camp d'un voyageur à l'abri d'un tronçon
+    for x in range(-4, 7):
+        for z in range(-3, 5):
+            if math.hypot(x - 1, z) < 3.5 + _h(x, z, 0, 2): v[(x, 0, z)] = "huile"
+    v[(12, 1, 3)] = "feu"; v[(11, 1, 4)] = "sapin"; v[(13, 1, 4)] = "sapin"
+    v = patiner(v, sol=0, haut=6, trous=.03)
+    lierre(v, .08)
+    return v
+
+for nom, f, titre, sous in [("reservoir", reservoir, "Nouveau réservoir tombé (château d'eau de la voie ferrée)", "20 x 34 blocs : pylône d'airain et plate-forme de sapin, cuve de cuivre tombée et éventrée, flaque de boue, voie envahie d'herbe, quai de tuf"),
+                            ("conduite", conduite, "Nouvelle conduite rompue (vers le Cœur)", "40 x 9 blocs : pylônes d'airain, conduite de cuivre rompue, tronçon tombé, vanne et manomètre figés, flaque d'huile, feu de camp d'un voyageur"),
+                            ("atelier", atelier, "Nouvel atelier effondré", "36 x 24 blocs : halle d'airain à moitié effondrée, cheminée, volant et presse morts, ouvrier-automate, cave avec coffre"),
                             ("relais", relais, "Nouveau relais brisé (relais de transfert n°9)", "Pylône de transfert de 30 blocs, bobine éventrée, ligne rompue retombée au sol, cristaux de l'Écho sur le métal et sol froid ; poste de contrôle avec le pupitre « Incident »")]:
     r = f(); v, solm = (r if isinstance(r, tuple) else (r, {}))
-    terrain(v, -44, 40, -26, 26, lambda x, z: 0, joueurs=[(-22, 8)],
+    pt = nom in ("reservoir", "conduite")
+    terrain(v, *((-24, 24, -20, 20) if pt else (-44, 40, -26, 26)), lambda x, z: 0, joueurs=[(-10, 6) if pt else (-22, 8)],
             sol_mat=lambda x, z: solm.get((x, z)) or ("gravier" if _h(x, z, 0, 2) < .12 else "herbe"))
-    rendre(V({p: m for p, m in v.items() if p[1] >= 0 or True}), f"ruine_{nom}_1.png", titre, sous=sous + " (point bleu : un joueur)", lacet=(215 if nom == "atelier" else 35), tangage=24, T=7)
+    rendre(V({p: m for p, m in v.items() if p[1] >= 0 or True}), f"ruine_{nom}_1.png", titre, sous=sous + " (point bleu : un joueur)", lacet=(215 if nom == "atelier" else -40 if nom == "reservoir" else 35), tangage=24, T=(11 if nom in ("reservoir", "conduite") else 7))
     # intérieur : toit, haut des murs et mur avant ôtés ; plancher ôté au-dessus de la cave
+    if nom in ("reservoir", "conduite"): continue
     if nom == "atelier":
         coupe = V({p: m for p, m in v.items() if not (p[1] > 8 or (p[2] <= -10 and p[1] > 0 and abs(p[0]) < 18) or (-15 <= p[0] <= -4 and -9 <= p[2] <= 0 and p[1] >= 0))})
     else:   # relais : seul le toit du poste de contrôle est ôté
