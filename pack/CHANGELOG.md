@@ -5,6 +5,15 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.82.0
+
+**Nouveautés**
+- Giga-structure « le rouage géant » : un rouage d'airain de 236 blocs de diamètre, planté au tiers dans le sol et penché, dont le sommet monte environ 165 blocs au-dessus du sol. Jante fracturée, 3 à 5 dents brisées, axe cassé en biseau, trous d'usure, patine qui verdit vers le pied, lierre et chaînes qui pendent, mousse, sillon de terre retournée et morceaux de dents à moitié enterrés autour. Chaque rouage est différent (orientation, inclinaison, fracture, dents cassées).
+- Le moyeu est creux : une brèche sur une face mène à une salle annulaire avec un coffre ; un échafaudage de pillards (pilier, échelle et passerelle) y monte depuis le sol. Un second coffre attend sur la dent intacte la plus haute, avec un cristal de reflet spécial garanti.
+- Rare : au plus un par carré de 1 500 blocs de côté environ (au moins 640 blocs entre deux), en plaines, forêts, taïgas, savanes, déserts, badlands, collines et cerisiers, jamais dans l'eau ni près d'une cité mécanique. Commande pour le trouver en test : `/locate structure kubejs:rouage_geant`.
+
+---
+
 ## 3 décembre 2026 — version 1.81.1
 
 **Nouveautés**
