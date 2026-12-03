@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.82.1
+
+**Corrections**
+- Rouage géant adapté au relief de Tectonic : il sonde 15 points de son emprise et refuse les pentes de plus de 36 blocs, l'eau, et les sites où son sommet dépasserait la limite de construction. Sous le bord le plus bas, de la terre s'amoncelle là où le terrain se dérobe : il ne flotte plus.
+
+---
+
 ## 3 décembre 2026 — version 1.82.0
 
 **Nouveautés**
