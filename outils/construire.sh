@@ -23,4 +23,5 @@ python3 musique.py "$1" > /dev/null
 python3 gen_v2.py "$1" > /dev/null && python3 snbt_check.py "$1/config/ftbquests/quests" | tail -1
 python3 diag_gen.py "$1"
 python3 integrer_interface.py "$1"
+python3 airain_sans_cuivre.py "$1"                # décision du 3 déc. : airain et ardoise du mod à la place du cuivre
 (cd "$(dirname "$0")/immersion" && python3 immersion.py "$1" && python3 progres.py "$1")

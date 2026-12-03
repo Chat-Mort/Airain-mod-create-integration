@@ -6,7 +6,7 @@ os.chdir(os.path.join(ICI, '../lot29'))
 from commun import V, PAL, rendre, _h
 from PIL import Image
 # couleur moyenne approximative de chaque bloc (le premier motif trouvé dans le nom gagne)
-COUL = [("oxidized_cut_copper", (75, 150, 125)), ("oxidized_copper", (85, 165, 140)), ("weathered_c", (100, 145, 110)), ("exposed_c", (165, 120, 95)),
+COUL = [("slate", (66, 70, 82)), ("oxidized_cut_copper", (75, 150, 125)), ("oxidized_copper", (85, 165, 140)), ("weathered_c", (100, 145, 110)), ("exposed_c", (165, 120, 95)),
  ("oxidized_", (143, 19, 35)), ("weathered_", (164, 58, 45)), ("exposed_", (180, 108, 65)), ("airain", (186, 143, 82)),
  ("tuff_bricks", (98, 102, 92)), ("polished_tuff", (120, 124, 115)), ("tuff", (110, 112, 104)), ("cut_sandstone", (222, 206, 150)),
  ("smooth_sandstone", (226, 212, 160)), ("sandstone", (214, 200, 145)), ("orange_terracotta", (162, 84, 38)), ("white_terracotta", (210, 178, 162)),
@@ -25,7 +25,7 @@ def coul(n):
     for k, c in COUL:
         if k in n: return c
     return (255, 0, 255)
-D = json.load(open(os.path.join(ICI, "ruines_pieces.json")))
+D = json.load(open(os.environ.get("APJ", os.path.join(ICI, "ruines_pieces.json"))))
 def monde(nom, coupe=None):
     p = D[nom]; v = V()
     sx, sy, sz = p["size"]; prof = 6 if "atelier_grand" in nom else 0

@@ -20,7 +20,7 @@ ROLE = {"bloc": "airain_block", "cut": "cut_airain", "cisele": "chiseled_airain"
 MAT = {
     "mur": "minecraft:tuff_bricks", "mur2": "minecraft:polished_tuff", "socle": "minecraft:tuff",
     "brique": "minecraft:bricks", "gravats": "minecraft:mossy_cobblestone",
-    "tuile": "minecraft:oxidized_cut_copper", "cuivre": "minecraft:weathered_copper", "cuivre2": "minecraft:oxidized_copper",
+    "tuile": "airain:slate_shingles", "cuivre": "minecraft:weathered_copper", "cuivre2": "minecraft:oxidized_copper",
     "bois": "minecraft:spruce_planks", "poutre": "minecraft:stripped_spruce_log[axis=y]",
     "caisse": "minecraft:barrel[facing=up,open=false]",
     "fer": "create:industrial_iron_block", "fer2": "create:weathered_iron_block", "laiton": "create:brass_block",
@@ -54,7 +54,7 @@ def vers_piece(nom, v, speciaux=None):
 # ------------------------------------------------------------------------------- toit à demi-pente (escaliers et blocs)
 def toit(v, x0, x1, zc, demi, y0, garder=lambda x, z: True, mat="tuile"):
     """Toit à deux pans le long de x, faîtage en z = zc : un escalier puis un bloc, en montant d'un tous les deux."""
-    esc = "=minecraft:oxidized_cut_copper_stairs[facing=%s,half=bottom,shape=straight,waterlogged=false]" if mat == "tuile" else mat
+    esc = "=airain:slate_shingle_stairs[facing=%s,half=bottom,shape=straight,waterlogged=false]" if mat == "tuile" else mat
     for x in range(x0, x1 + 1):
         for z in range(zc - demi, zc + demi + 1):
             if not garder(x, z): continue
