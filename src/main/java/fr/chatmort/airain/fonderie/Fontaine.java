@@ -122,6 +122,7 @@ public final class Fontaine {
 		protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
 			if (!l.isClientSide) {
 				BlockPos c = centre(p, s);
+				if (!l.getBlockState(c).is(this)) return InteractionResult.PASS;   // revue 1.81 : centre absent (fontaine abîmée)
 				boolean v = !l.getBlockState(c).getValue(COULE);
 				for (int part = 0; part <= HAUT; part++) {
 					int[] d = decalage(part); BlockPos q = c.offset(d[0], d[1], d[2]);

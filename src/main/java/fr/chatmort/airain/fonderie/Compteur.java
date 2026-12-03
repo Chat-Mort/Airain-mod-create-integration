@@ -112,6 +112,8 @@ public final class Compteur {
 		public int cadenceO, cadenceF;                         // par minute (synchronisé)
 		private long dernierPassage = -1000;
 		private boolean change;
+		/** Revue 1.81 : compteurs bouclés en cercle (chaque sortie dans l'entrée du suivant) : on refuse au lieu de tourner sans fin. */
+		private boolean enCours;
 		public BE(BlockPos p, BlockState s) { super(BE_TYPE.get(), p, s); }
 
 		Direction avant() { return getBlockState().getValue(FACING); }
@@ -162,10 +164,13 @@ public final class Compteur {
 			@Override
 			public ItemStack insertItem(int i, ItemStack s, boolean simuler) {
 				IItemHandler h = sortieObjets();
-				if (h == null || s.isEmpty()) return s;
-				ItemStack reste = ItemHandlerHelper.insertItemStacked(h, s, simuler);
-				if (!simuler) passage(s.getCount() - reste.getCount(), false);
-				return reste;
+				if (h == null || s.isEmpty() || enCours) return s;
+				enCours = true;
+				try {
+					ItemStack reste = ItemHandlerHelper.insertItemStacked(h, s, simuler);
+					if (!simuler) passage(s.getCount() - reste.getCount(), false);
+					return reste;
+				} finally { enCours = false; }
 			}
 			@Override public ItemStack extractItem(int i, int n, boolean simuler) { return ItemStack.EMPTY; }
 			@Override public int getSlotLimit(int i) { return 64; }
@@ -180,10 +185,13 @@ public final class Compteur {
 			@Override
 			public int fill(FluidStack s, FluidAction a) {
 				IFluidHandler h = sortieFluide();
-				if (h == null || s.isEmpty()) return 0;
-				int n = h.fill(s, a);
-				if (a.execute()) passage(n, true);
-				return n;
+				if (h == null || s.isEmpty() || enCours) return 0;
+				enCours = true;
+				try {
+					int n = h.fill(s, a);
+					if (a.execute()) passage(n, true);
+					return n;
+				} finally { enCours = false; }
 			}
 			@Override public FluidStack drain(FluidStack s, FluidAction a) { return FluidStack.EMPTY; }
 			@Override public FluidStack drain(int n, FluidAction a) { return FluidStack.EMPTY; }
