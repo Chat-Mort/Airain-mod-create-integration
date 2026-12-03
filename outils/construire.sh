@@ -25,4 +25,5 @@ python3 diag_gen.py "$1"
 python3 integrer_interface.py "$1"
 python3 airain_sans_cuivre.py "$1"                # décision du 3 déc. : airain et ardoise du mod à la place du cuivre
 python3 garnissage.py "$1"                        # 3 déc. : coup de neuf avec les blocs du mod (ajouts seulement sur les pièces de Liam)
+python3 lot33/aplomb.py "$1"                       # 3 déc. (soir) : retours du test en jeu, appuis, bandes jaunes, garde-corps, tableaux, boîtes à outils
 (cd "$(dirname "$0")/immersion" && python3 immersion.py "$1" && python3 progres.py "$1")

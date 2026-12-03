@@ -221,9 +221,12 @@ def gare(NS):
             g.put(x, 7, z, ARDOISE if 0 < z < 4 else airain(r, "bloc", 7))
     for x in range(W0 + 3, W0 + 7):
         for y in range(3, 6): g.put(x, y, 4, AIR)                                                       # porte coulissante ouverte
-    for (x, z, f) in ((W0 + 2, 2, "east"), (W0 + 3, 1, "south"), (W0 + 7, 2, "west"), (W0 + 2, 1, "north")):
+    for (x, z, f) in ((W0 + 2, 2, "east"), (W0 + 7, 2, "west")):                     # retour de Liam : moins de boîtes à outils
         g.put(x, 3, z, r.choice(VALISES) % f)
-    g.put(W0 + 2, 4, 2, VALISES[2] % "east")
+    g.put(W0 + 3, 3, 1, "minecraft:barrel[facing=up,open=false]")
+    # le wagon repose sur deux bogies (roues sur la voie) au lieu de flotter au-dessus des rails
+    for x in (W0 + 1, W0 + 2, W0 + 7, W0 + 8):
+        g.put(x, 1, 2, "create:cogwheel[axis=z,waterlogged=false]")
     # la voie principale : une vraie voie de Create, à prolonger jusqu'à sa base
     for x in range(GX):
         for z in range(5, 10): g.put(x, 0, z, "minecraft:gravel")
@@ -285,11 +288,10 @@ def gare(NS):
         g.put(x, 2, 14, "minecraft:tuff_bricks")
         for y in range(3, 6): g.put(x, y, 14, "airain:weathered_airain_bars")
         g.put(x, 6, 14, AMPOULE_ETEINTE)
-    for (x, z, h) in ((8, 12, 2), (9, 12, 1), (10, 13, 1), (14, 12, 3), (15, 12, 2), (15, 13, 1), (21, 13, 2), (26, 12, 2),
-                      (27, 12, 1), (36, 13, 2), (37, 13, 1), (42, 12, 1)):
+    for (x, z, h) in ((9, 12, 1), (15, 12, 2), (36, 13, 1)):                     # retour de Liam : trois piles seulement
         for y in range(2, 2 + h): g.put(x, y, z, r.choice(VALISES) % r.choice(("north", "east", "south", "west")))
     for x in (18, 19, 20): g.put(x, 2, 12, "create:industrial_iron_block" if x != 19 else "create:andesite_casing")
-    g.put(18, 3, 12, VALISES[0] % "east"); g.put(20, 3, 12, VALISES[1] % "west")
+    g.put(18, 3, 12, VALISES[0] % "east")
     # le chemin pavé vers la porte de l'avant-poste
     for z in range(Z1 + 1, GZ):
         for x in range(21, 26):
@@ -339,14 +341,19 @@ def atelier(NS):
     for x in (2, 8):
         for y in (2, 3): a.put(x, y, 0, FENETRE)
     a.put(5, 4, 0, plaque("north", "gear"))
-    # trois sheds : versant vitré vertical au nord, pente d'ardoise qui monte vers le sud
+    # trois sheds (retour de Liam, 3 déc. : le vitrage était en façade, toit à l'envers) : la pente d'ardoise monte
+    # depuis la rue, le vitrage vertical redescend derrière chaque faîtage ; pignons pleins sur les côtés
     for z0, n in ((0, 4), (4, 4), (8, 3)):
         for x in range(S):
             bord = x in (0, S - 1)
-            for y in range(6, 6 + n): a.put(x, y, z0, airain(r, "cut", y) if bord else VERRE)
-            for dz in range(1, n):
-                if z0 + dz < S: a.put(x, 5 + dz, z0 + dz, airain(r, "cut", 5 + dz) if bord else ESC % "south")
-            if z0 + n < S: a.put(x, 5 + n, z0 + n - 1, airain(r, "bloc", 9))          # faîtage contre le vitrage suivant
+            for dz in range(n - 1):                                                       # versant d'ardoise
+                y = 6 + dz
+                a.put(x, y, z0 + dz, airain(r, "cut", y) if bord else ESC % "south")
+                if bord:
+                    for yy in range(6, y): a.put(x, yy, z0 + dz, airain(r, "cut", yy))
+            zv = z0 + n - 1                                                               # vitrage derrière le faîtage
+            for y in range(6, 6 + n - 1): a.put(x, y, zv, airain(r, "cut", y) if bord else VERRE)
+            a.put(x, 6 + n - 1, zv, airain(r, "bloc", 6 + n - 1))                         # faîtage
     # la forge et sa cheminée de briques
     for y in range(1, 12): a.put(9, y, 9, "minecraft:bricks" if y < 11 else airain(r, "bloc", 11))
     a.put(8, 1, 9, "minecraft:blast_furnace[facing=west,lit=false]"); a.put(8, 1, 8, "minecraft:anvil[facing=north]")
@@ -362,7 +369,7 @@ def atelier(NS):
     a.put(6, 2, 5, VALISES[2] % "south"); a.put(5, 1, 2, "minecraft:barrel[facing=up,open=false]")
     a.put(*(9, 1, 2), *coffre("kubejs:chests/avant_poste_atelier", "west"))
     a.put(1, 4, 3, applique("east")); a.put(9, 4, 3, applique("west"))
-    a.put(5, 5, 5, LAMPE) if a.get(5, 6, 5) not in (AIR, VOID) else None
+    a.put(5, 5, 4, LAMPE) if a.get(5, 6, 4) not in (AIR, VOID) else None                # sous le bas du 2e versant
     for x in range(1, S - 1):
         for z in range(1, S - 1):
             if a.get(x, 1, z) == AIR and r.random() < .03: a.put(x, 1, z, MOUSSE)

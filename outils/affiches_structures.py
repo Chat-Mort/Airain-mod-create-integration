@@ -12,7 +12,8 @@ PIECES = ["centre_fontaine", "centre_horloge", "marche", "marche_c", "dortoir", 
 # direction vers laquelle l'affiche regarde : (dx, dz, valeur 2D, sens anti-horaire (dx, dz))
 DIRS = {"sud": (0, 1, 0, (1, 0)), "ouest": (-1, 0, 1, (0, 1)), "nord": (0, -1, 2, (-1, 0)), "est": (1, 0, 3, (0, -1))}
 NON_MUR = ("air", "glass", "pane", "bars", "fence", "door", "trapdoor", "slab", "stairs", "leaves", "sign", "banner", "torch",
-           "lantern", "chain", "rail", "carpet", "button", "lever", "vine", "ladder", "wall", "jigsaw", "structure_void", "water")
+           "lantern", "chain", "rail", "carpet", "button", "lever", "vine", "ladder", "wall", "jigsaw", "structure_void", "water",
+           "cogwheel", "shaft", "pipe", "gauge", "lamp", "railing", "snow")   # 3 déc. : pas d'affiche contre un rouage (elle tombait)
 
 def etat(e):
     s = str(e["Name"])

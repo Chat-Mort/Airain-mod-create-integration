@@ -264,6 +264,7 @@
 		{
 			dependencies: ["4D8740985E9DA2C4"]
 			id: "2B061D0CD4552632"
+			icon: { count: 1, id: "airain:imperial_chair" }
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:sprocket" }
@@ -337,6 +338,7 @@
 		{
 			dependencies: ["4D8740985E9DA2C4"]
 			id: "67D9019808E89854"
+			icon: { count: 1, id: "airain:orange_diamond_leaded_glass" }
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:sprocket" }

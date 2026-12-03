@@ -5,6 +5,23 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.87.0
+
+**Corrections après le premier test en jeu**
+- Blocs du mod bien orientés dans toutes les structures : quand une structure est posée tournée ou en miroir, appliques, garde-corps, horloges, plaques, panneaux, mobilier, tuyaux et poteaux indicateurs tournent maintenant avec elle (même chose pour les schémas de Create).
+- Passe d'aplomb sur toutes les structures du pack : les blocs accrochés sans mur (échelles, pancartes, plaques) reçoivent un appui ou se retournent vers le mur, les bandes jaunes et lignes au sol ne sont plus enfoncées d'un bloc, les garde-corps d'airain bordent le vide au lieu de se dresser en travers, plus rien n'est posé devant les affiches (et plus d'affiche contre un rouage), et pas plus de deux boîtes à outils par petite pièce.
+- Atelier de quartier : le toit en dents de scie est remis à l'endroit (la pente d'ardoise monte depuis la rue, le vitrage redescend derrière chaque faîtage), pignons pleins.
+- Gare hors les murs : le wagon repose sur deux bogies posés sur la voie ; beaucoup moins de valises sur le quai et dans le wagon.
+- Quêtes « Prendre place » et « Les vitraux au plomb » : bonne icône.
+- Monte-charge : cabine de trois blocs de haut, avec un toit plein (on ne passe plus au travers).
+- Pupitre de commande : accroupi + clic sur un curseur le libère (ses récepteurs et voyants se délient). Récepteur posé : clic droit = le curseur auquel il répond (et son nom) ; accroupi = il se délie. Récepteur en main : accroupi + clic droit dans le vide pour l'effacer.
+- Cristaux de reflet nettement plus visibles : couleurs saturées et plus fortes, le gris tire vers l'argent (visible sur une armure claire comme sombre), le noir assombrit avec un liseré clair.
+- Interrupteur à couteau : plus de déclic de levier, seulement le claquement métallique. Panneau à outils : la silhouette peinte ne se voit plus derrière un outil accroché.
+- Grands vitraux : la tache de lumière au sol est retirée.
+- Scènes Ponder : plus de « Format error » (pourcentages), les textes longs ne sortent plus de l'écran, et la scène du banc précise qu'on peut aussi l'entraîner par les côtés avec un rouage ou un grand rouage.
+
+---
+
 ## 3 décembre 2026 — version 1.86.1
 
 **Nouveautés : viaduc, indices des giga-structures, rues refaites**
