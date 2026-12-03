@@ -23,6 +23,10 @@
 		"The Empire is back. It wants its world."
 	]
 	"chapter.35BF15091D15D650.title": "&4VII&r · The Reconquest"
+	"chapter.395A346F87821E51.chapter_subtitle": [
+		"From the capital to the outposts: a rail network worthy of the Empire."
+	]
+	"chapter.395A346F87821E51.title": "&3Side&r · The Empire's Railway"
 	"chapter.3E6DF521B4BEF468.chapter_subtitle": [
 		"The heart of Airain technology. And a hall full of empty capsules."
 	]
@@ -79,10 +83,6 @@
 		"The first machines. And ruins that are strangely clean."
 	]
 	"chapter.7D072E5709492909.title": "&6II&r · The Andesite Age"
-	"chapter.EC90E920B90F3945.chapter_subtitle": [
-		"From the capital to the outposts: a rail network worthy of the Empire."
-	]
-	"chapter.EC90E920B90F3945.title": "&3Side&r · The Empire's Railway"
 	"chapter_group.160174A5E6BB3B2B.title": "The Echo Path"
 	"chapter_group.25F3599C6B050FF2.title": "The Empire"
 	"chapter_group.2F4EAC3DE90A7B97.title": "Side Chapters"
@@ -121,6 +121,11 @@
 		"A press above a running belt, fed by a funnel: sheets pile up on their own. They will go into armour, propellers, chutes and the Empire's orders."
 	]
 	"quest.12774D49FDCC5AA1.title": "Rolling Mill"
+	"quest.12780E8E0497100E.quest_desc": [
+		"Trophies on show, armour within reach."
+		"&8The shelf shows 6 items: item in hand to place, empty hand to take back. The wardrobe stores 9 armour sets; a button per column swaps it with what you wear.&r"
+	]
+	"quest.12780E8E0497100E.title": "Shelf and Wardrobe"
 	"quest.12DA5A8CE065BE11.quest_desc": [
 		"The souls are gone, but the Echo lingers in the brass. A primordial echo block is enough to wake it inside a guardian."
 		"Right-click a guardian bound to a base with a &3primordial echo block&r. One Echo guardian per base."
@@ -150,6 +155,11 @@
 	]
 	"quest.139325E7E48DBC39.quest_subtitle": "Sky Schematic, the End opens"
 	"quest.139325E7E48DBC39.title": "The Soul Forge"
+	"quest.13954EC10870231C.quest_desc": [
+		"Two trains, one track: the signal decides who waits."
+		"&8Signals on both sides of every junction, an observer to know when a train goes by. Chain signals in front of crossings avoid deadlocks.&r"
+	]
+	"quest.13954EC10870231C.title": "Points and Signals"
 	"quest.1430B27303EA7FED.quest_desc": [
 		"A crystal guardian that grows amethyst. The only golem the Empire never built."
 	]
@@ -255,6 +265,16 @@
 	]
 	"quest.17DC1C655AD476A4.quest_subtitle": "Gather every writing"
 	"quest.17DC1C655AD476A4.title": "The Empire's Archives"
+	"quest.17E54AFC6820A9D9.quest_desc": [
+		"One line is a road; three stations make a network."
+		"&8At least three stations linked on the same network, each served by a schedule. Tick the box when it runs.&r"
+	]
+	"quest.17E54AFC6820A9D9.title": "Three Stations"
+	"quest.18118564DD8E8150.quest_desc": [
+		"From one desk, the engineers ran a whole factory."
+		"&8The desk spans 3 blocks and holds 6 sliders, from 0 to 15 (click the track, or scroll). A receiver linked to a slider gives back its power, up to 128 blocks away: a slab on the floor, a plate on a wall.&r"
+	]
+	"quest.18118564DD8E8150.title": "The Control Room"
 	"quest.1859660CF0F6DC08.quest_desc": [
 		"What the foundry brings to Create. At the mechanical crafter, on a fully filled 5 × 5 grid:"
 		"&6Imperial Load Reliever&r: placed in a shaft line, its flywheel removes 25% of the whole network's load (only one counts per network)."
@@ -291,6 +311,11 @@
 	]
 	"quest.195F07572F5878D2.quest_subtitle": "VII · The Beasts of the Echo"
 	"quest.195F07572F5878D2.title": "The Hunter"
+	"quest.1996BCA7AF73C9FB.quest_desc": [
+		"Every tool had its place, drawn on the board."
+		"&8The board holds 3 tools; an empty hook keeps its silhouette. The stool: right click to sit.&r"
+	]
+	"quest.1996BCA7AF73C9FB.title": "Board and Stool"
 	"quest.19F9F56FA350AD47.quest_desc": [
 		"&7Optional.&r Automatons don't bleed: they leak. Their &6machine oil&r powers the maintenance bench."
 		"It repairs like an anvil (same materials, same amounts) but burns oil instead of experience: 1,000 mB, two oil cans, per ingot or per merge."
@@ -376,6 +401,11 @@
 		"Three cannon mounts around the base, facing the approaches. Tick the box when they are in place."
 	]
 	"quest.1CB86E4CE793D650.title": "Fortify the Base"
+	"quest.1CBBAFFF6BAEF988.quest_desc": [
+		"The night belongs to the worksite: where it shines, nothing is born."
+		"&8Driven by a shaft from below: light level 15, and no monster spawns within 16 blocks while it turns. The head turns with a wrench.&r"
+	]
+	"quest.1CBBAFFF6BAEF988.title": "The Worksite Projector"
 	"quest.1CFBD49CF418919F.quest_desc": [
 		"&7The Echo path.&r The Refractory leaders carried one. With it, you almost speak to the lost spirits."
 		"Every page, every glyph tier. Against the Choir of the Lost, you'd better have it."
@@ -563,6 +593,13 @@
 		"And machines cannot feel it: your spells deal &650% more damage&r to the Empire's machines, even the greatest."
 	]
 	"quest.2543479E97C7BC7E.title": "The Primordial Echo"
+	"quest.25746695274A4745.quest_desc": [
+		"&7Optional.&r The Empire's smiths signed their finest blades with a colour of light."
+		"&8At the enchanting apparatus, an amethyst cluster in the centre: two dyes and a source gem make a &6glint crystal&r of that colour; rarer ingredients make the five special ones (Ember, Abyss, Aurora, Eclipse, Prism)."
+		"&8At the smithing table, the crystal goes in the template slot and an enchanted item in the base slot: the glint and the item's name take the crystal's colour. The purple crystal brings back the original glint.&r"
+		"Tick the box once one of your items shines in its own colour."
+	]
+	"quest.25746695274A4745.title": "Glints"
 	"quest.2616FA2DD6124E22.quest_desc": [
 		"The rekindled outposts' canteens ask for bread: guardians don't eat, but their workshops remember those who did."
 		"&7Repeatable.&r Delivered items are consumed."
@@ -661,6 +698,11 @@
 		"Terminals, the throne, the charter and Airain's Core require it."
 	]
 	"quest.2ADCE98DF27075B6.title": "The Airain Gear"
+	"quest.2B061D0CD4552632.quest_desc": [
+		"Walnut, airain and red leather: the council halls."
+		"&8Chair, command armchair (two blocks tall) or bench (joins up): right click to sit.&r"
+	]
+	"quest.2B061D0CD4552632.title": "Taking a Seat"
 	"quest.2B1CA1C84EB763C4.quest_desc": [
 		"Some ruins are &oclean&r. Mechanisms oiled, corridors swept. Maybe the guardians are not malfunctioning…"
 		"&oBut who are they maintaining it for?&r"
@@ -703,6 +745,11 @@
 		"Look up the recipe in EMI, mechanical crafter category. Fill the grid, and Airain's Core will beat again."
 	]
 	"quest.2C3306FF10D176A1.title": "Forge the Core"
+	"quest.2C915D0D5E6E1028.quest_desc": [
+		"When the sun goes through it, the floor takes its colours."
+		"&8The whole window is placed at once, from its bottom-left corner on the aimed spot. Its colours fall on the floor in daylight.&r"
+	]
+	"quest.2C915D0D5E6E1028.title": "A Great Window"
 	"quest.2CB5DA93642E7418.quest_desc": [
 		"The Empire's warehouses were never emptied to be enlarged."
 		"These barrels and chests upgrade in place, with an upgrade kit, without losing their contents. A barrel shows what it holds on its front."
@@ -809,6 +856,11 @@
 		"A mixer fed continuously by funnels, a burner always supplied, and the foundry runs on its own. Crushed and washed ore yields more copper and zinc."
 	]
 	"quest.31D630A6895FF90A.title": "Brass Foundry"
+	"quest.3357717AC2225E00.quest_desc": [
+		"Oil, lava, liquid Echo: the Empire moved its fluids by the tonne."
+		"&8Same principle with tanks and fluid interfaces.&r"
+	]
+	"quest.3357717AC2225E00.title": "The Tank Wagon"
 	"quest.337B0BA5127D891F.quest_desc": [
 		"The imperial bank's vaults were never broken into."
 		"Placed side by side, they merge into one big vault. They don't open by hand: funnels, arms and belts fill and empty them."
@@ -1024,6 +1076,12 @@
 		"&7Engineer's record, optional.&r Lay a whole floor with a printed card and the chalk line. Tick the box when done."
 	]
 	"quest.444EEFA3F1780EE1.title": "A Patterned Floor"
+	"quest.456ED5A80D9209E6.quest_desc": [
+		"The Empire held its land by its rails: wherever a train stopped, the Empire stayed."
+		"&8Link your base to an outpost by rail, with a station at each end. Tick the box when the first train has made the trip.&r"
+	]
+	"quest.456ED5A80D9209E6.quest_subtitle": "The Empire's Railway"
+	"quest.456ED5A80D9209E6.title": "The Outpost Line"
 	"quest.45908562924123FC.quest_desc": [
 		"The Empire's workshops fitted their guardians to the garrison: lanterns for the mines, cannons for the ramparts, boilers for remote posts."
 		"Three slots, one module each:"
@@ -1130,6 +1188,11 @@
 		"Go armed, fed, with something to block a passage and a quick way home. The blazes of its fortresses give the fire that makes brass."
 	]
 	"quest.49E4BA6154AA295A.title": "Into the Nether"
+	"quest.4A53AA38037BE8EE.quest_desc": [
+		"&7Optional.&r A light that warns before the alarm, a clock that tells the hour, a plaque that names the hall."
+		"&8Indicator light: point a display link at it, or right-click an enamel board line or a desk slider with it; two thresholds, three states. Station clock: hangs under a block, comparator = hour. Plaque: side by side up to 4 blocks, right-click to engrave it.&r"
+	]
+	"quest.4A53AA38037BE8EE.title": "Signals"
 	"quest.4A9B3A221345EC1C.quest_desc": [
 		"Place the defense beacon in your base and repel a full Empire assault: five waves, the last one led by two steam centurions."
 		""
@@ -1195,6 +1258,11 @@
 		"Like andesite, copper casing is made by applying the material to stripped wood, by hand or with a deployer. It dresses everything that deals with fluids."
 	]
 	"quest.4FCBF12D61978F2E.title": "Copper Casing"
+	"quest.502C92262DFC51D6.quest_desc": [
+		"&7Optional.&r The officers travelled seated, on red leather."
+		"&8Build a passenger carriage with imperial benches, then tick the box.&r"
+	]
+	"quest.502C92262DFC51D6.title": "The Imperial Carriage"
 	"quest.504C64579D0C97F8.quest_desc": [
 		"&7Engineer's record, optional.&r Fly 10 km with elytra. Rockets, or a jetpack to take off again."
 		"&8The Empire's messengers circled the continent in a day.&r"
@@ -1298,6 +1366,11 @@
 		"&8It fears almost nothing from the front: dodge its axe, then strike its back.&r"
 	]
 	"quest.56C0BFD4CD51AFFC.title": "The Iron Colossus"
+	"quest.57001270FAA91CCC.quest_desc": [
+		"Every imperial station showed its departures, to the minute."
+		"&8A Display Link on a station shows the next trains and their arrival time on a display board.&r"
+	]
+	"quest.57001270FAA91CCC.title": "Departure Boards"
 	"quest.573BB19942AFDDDC.quest_desc": [
 		"The Empire's oil travelled by tank car."
 		"Fluid interfaces work like item ones, for the train's tanks. They too need the Imperial Station Great Work."
@@ -1440,6 +1513,11 @@
 		"&7Optional.&r Imperial lampposts (stack them; the wrench on the head gives one or two lanterns), workshop pendant lamps, red-flame wall lamps. And the beacon light, which spins on a redstone signal."
 	]
 	"quest.610CC2B45BED1276.title": "Lights of the Capital"
+	"quest.615A9CDE48805B8F.quest_desc": [
+		"Every officer had his desk, and every desk its secrets."
+		"&8The table joins in every direction. The desk holds 9 slots, 18 when two are placed side by side.&r"
+	]
+	"quest.615A9CDE48805B8F.title": "Table and Desk"
 	"quest.61675AD339969EEC.quest_desc": [
 		"Wherever you go, machines switch on by themselves. Gears turn with no power."
 		""
@@ -1527,6 +1605,11 @@
 		"&7Optional.&r Landing stairs turn a quarter in climbing one block, with a half-height landing that joins high catwalks. Hangers hang catwalks from the ceiling; the standalone railing edges any block."
 	]
 	"quest.67695976737B0BB5.title": "The Hanging Factory"
+	"quest.67D9019808E89854.quest_desc": [
+		"The stained glass of the Empire's halls and chapels."
+		"&8Crafting table: 8 stained glass panes around an airain wire make 8 diamond leaded glass; the stonecutter switches to squares. Neighbouring panes join up.&r"
+	]
+	"quest.67D9019808E89854.title": "Leaded Glass"
 	"quest.68203257D12F33AA.quest_desc": [
 		"The Empire's first line linked the mine to the forge. The whole network grew from it."
 		"Tracks are made by sequenced assembly. The ruins are far away: link the world."
@@ -1561,6 +1644,11 @@
 		"Magebloom only grows on imbued soil. Its fibres weave the robes of the Arcana."
 	]
 	"quest.6A249B856D1B3472.title": "The Mage's Flower"
+	"quest.6A9D4A4F050A4416.quest_desc": [
+		"A sample laid once, repeated over a whole hall."
+		"&8Build a sample, take its two corners with the card, then right click: it saves the pattern. Held in the chalk line's other hand, the pattern repeats over the whole zone.&r"
+	]
+	"quest.6A9D4A4F050A4416.title": "The Pattern Card"
 	"quest.6ADAF2C48DBFE7D4.quest_desc": [
 		"&7Optional.&r The Empire's palaces displayed their trophies under their founders' banners. Display four different trophies in your base. Tick the box when done."
 		"&8The foundation register also lists your displayed trophies, and banners set to \"by trophies\" are hoisted when a trophy is displayed in their area.&r"
@@ -1722,6 +1810,11 @@
 	]
 	"quest.7530670FBF04DB70.quest_subtitle": "Every writing in the world"
 	"quest.7530670FBF04DB70.title": "The Archivist"
+	"quest.7558AF13872436A5.quest_desc": [
+		"Ore at one end, ingots at the other: the train never runs empty."
+		"&8A storage interface on the wagon, another on the platform: the schedule waits until the cargo is loaded or unloaded.&r"
+	]
+	"quest.7558AF13872436A5.title": "The Freight Train"
 	"quest.757A48365022B721.quest_desc": [
 		"&7Optional.&r In the Empire's halls, the colours fell from the walls to the floor."
 		"The &6wall banner&r is placed against a wall, on its rod. Same cloth settings as the standards; its \"Size\" page picks the length (2 to 4 blocks) and the width."
@@ -1883,94 +1976,9 @@
 		"&8The Empire's record stood at Y 400. Nobody came back down to confirm it.&r"
 	]
 	"quest.7FF957863CC019F2.title": "Above Everything"
-	"quest.8DD07E6DE1F2A6D5.quest_desc": [
-		"A sample laid once, repeated over a whole hall."
-		"&8Build a sample, take its two corners with the card, then right click: it saves the pattern. Held in the chalk line's other hand, the pattern repeats over the whole zone.&r"
-	]
-	"quest.8DD07E6DE1F2A6D5.title": "The Pattern Card"
-	"quest.8F8FE8756E42CC93.quest_desc": [
-		"One line is a road; three stations make a network."
-		"&8At least three stations linked on the same network, each served by a schedule. Tick the box when it runs.&r"
-	]
-	"quest.8F8FE8756E42CC93.title": "Three Stations"
-	"quest.91FA3D38F7C13E8C.quest_desc": [
-		"Every imperial station showed its departures, to the minute."
-		"&8A Display Link on a station shows the next trains and their arrival time on a display board.&r"
-	]
-	"quest.91FA3D38F7C13E8C.title": "Departure Boards"
-	"quest.922142F450C0AA54.quest_desc": [
-		"Every officer had his desk, and every desk its secrets."
-		"&8The table joins in every direction. The desk holds 9 slots, 18 when two are placed side by side.&r"
-	]
-	"quest.922142F450C0AA54.title": "Table and Desk"
-	"quest.AC633F46047656A3.quest_desc": [
-		"The stained glass of the Empire's halls and chapels."
-		"&8Crafting table: 8 stained glass panes around an airain wire make 8 diamond leaded glass; the stonecutter switches to squares. Neighbouring panes join up.&r"
-	]
-	"quest.AC633F46047656A3.title": "Leaded Glass"
-	"quest.B643222AC9AE9C08.quest_desc": [
-		"Ore at one end, ingots at the other: the train never runs empty."
-		"&8A storage interface on the wagon, another on the platform: the schedule waits until the cargo is loaded or unloaded.&r"
-	]
-	"quest.B643222AC9AE9C08.title": "The Freight Train"
-	"quest.B87A0826AA6DDAE9.quest_desc": [
-		"Trophies on show, armour within reach."
-		"&8The shelf shows 6 items: item in hand to place, empty hand to take back. The wardrobe stores 9 armour sets; a button per column swaps it with what you wear.&r"
-	]
-	"quest.B87A0826AA6DDAE9.title": "Shelf and Wardrobe"
-	"quest.C4FE5A9386A6BE97.quest_desc": [
-		"&7Optional.&r The officers travelled seated, on red leather."
-		"&8Build a passenger carriage with imperial benches, then tick the box.&r"
-	]
-	"quest.C4FE5A9386A6BE97.title": "The Imperial Carriage"
-	"quest.D098BEAE6013069E.quest_desc": [
-		"When the sun goes through it, the floor takes its colours."
-		"&8The whole window is placed at once, from its bottom-left corner on the aimed spot. Its colours fall on the floor in daylight.&r"
-	]
-	"quest.D098BEAE6013069E.title": "A Great Window"
-	"quest.D5D4AA057121419D.quest_desc": [
-		"The night belongs to the worksite: where it shines, nothing is born."
-		"&8Driven by a shaft from below: light level 15, and no monster spawns within 16 blocks while it turns. The head turns with a wrench.&r"
-	]
-	"quest.D5D4AA057121419D.title": "The Worksite Projector"
-	"quest.D794E5D44C756732.quest_desc": [
-		"Oil, lava, liquid Echo: the Empire moved its fluids by the tonne."
-		"&8Same principle with tanks and fluid interfaces.&r"
-	]
-	"quest.D794E5D44C756732.title": "The Tank Wagon"
-	"quest.D97546692AEACE05.quest_desc": [
-		"The Empire held its land by its rails: wherever a train stopped, the Empire stayed."
-		"&8Link your base to an outpost by rail, with a station at each end. Tick the box when the first train has made the trip.&r"
-	]
-	"quest.D97546692AEACE05.quest_subtitle": "The Empire's Railway"
-	"quest.D97546692AEACE05.title": "The Outpost Line"
-	"quest.DFAACB8A81D2D815.quest_desc": [
-		"&7Optional.&r A light that warns before the alarm, a clock that tells the hour, a plaque that names the hall."
-		"&8Indicator light: point a display link at it, or right-click an enamel board line or a desk slider with it; two thresholds, three states. Station clock: hangs under a block, comparator = hour. Plaque: side by side up to 4 blocks, right-click to engrave it.&r"
-	]
-	"quest.DFAACB8A81D2D815.title": "Signals"
-	"quest.EA7C8CDBE7372652.quest_desc": [
-		"Two trains, one track: the signal decides who waits."
-		"&8Signals on both sides of every junction, an observer to know when a train goes by. Chain signals in front of crossings avoid deadlocks.&r"
-	]
-	"quest.EA7C8CDBE7372652.title": "Points and Signals"
-	"quest.EDD80618C99078ED.quest_desc": [
-		"From one desk, the engineers ran a whole factory."
-		"&8The desk spans 3 blocks and holds 6 sliders, from 0 to 15 (click the track, or scroll). A receiver linked to a slider gives back its power, up to 128 blocks away: a slab on the floor, a plate on a wall.&r"
-	]
-	"quest.EDD80618C99078ED.title": "The Control Room"
-	"quest.EE6F18DFB7FBE459.quest_desc": [
-		"Every tool had its place, drawn on the board."
-		"&8The board holds 3 tools; an empty hook keeps its silhouette. The stool: right click to sit.&r"
-	]
-	"quest.EE6F18DFB7FBE459.title": "Board and Stool"
-	"quest.FF5727069B0B8A95.quest_desc": [
-		"Walnut, airain and red leather: the council halls."
-		"&8Chair, command armchair (two blocks tall) or bench (joins up): right click to sit.&r"
-	]
-	"quest.FF5727069B0B8A95.title": "Taking a Seat"
 	"task.10BAB075B41EE423.title": "An imperial chair, armchair or bench"
 	"task.10BBCA124564623E.title": "A cache inventory"
+	"task.11FAD6E6ADBDABF2.title": "8 leaded glass of one kind"
 	"task.15624E864CACC031.title": "The deep expedition report"
 	"task.19F4625B777461F4.title": "Four banners raised together"
 	"task.1B426C4864E1D67A.title": "A prospector's letter"
@@ -1996,5 +2004,4 @@
 	"task.6819B23AAE4D8E59.title": "The ship's log"
 	"task.6B9352AA5523AC15.title": "Engineer Vael's report"
 	"task.71ECC9B6560D6FF8.title": "The Council register"
-	"task.8BA184378B0EB16A.title": "8 leaded glass of one kind"
 }

@@ -23,6 +23,10 @@
 		"L'Empire est revenu. Il veut son monde."
 	]
 	"chapter.35BF15091D15D650.title": "&4VII&r · La Reconquête"
+	"chapter.395A346F87821E51.chapter_subtitle": [
+		"De la capitale aux avant-postes : un réseau ferré digne de l'Empire."
+	]
+	"chapter.395A346F87821E51.title": "&3Annexe&r · Le réseau ferré de l'Empire"
 	"chapter.3E6DF521B4BEF468.chapter_subtitle": [
 		"Le cœur de la technologie d'Airain. Et une salle pleine de capsules vides."
 	]
@@ -79,10 +83,6 @@
 		"Les premières machines. Et des ruines étrangement propres."
 	]
 	"chapter.7D072E5709492909.title": "&6II&r · L'Âge de l'Andésite"
-	"chapter.EC90E920B90F3945.chapter_subtitle": [
-		"De la capitale aux avant-postes : un réseau ferré digne de l'Empire."
-	]
-	"chapter.EC90E920B90F3945.title": "&3Annexe&r · Le réseau ferré de l'Empire"
 	"chapter_group.160174A5E6BB3B2B.title": "La voie de l'Écho"
 	"chapter_group.25F3599C6B050FF2.title": "L'Empire"
 	"chapter_group.2F4EAC3DE90A7B97.title": "Annexes"
@@ -121,6 +121,11 @@
 		"Une presse au-dessus d'un tapis qui défile, nourri par entonnoir : les plaques s'empilent seules. Elles serviront pour l'armure, les hélices, les goulottes et les commandes de l'Empire."
 	]
 	"quest.12774D49FDCC5AA1.title": "Laminoir"
+	"quest.12780E8E0497100E.quest_desc": [
+		"Les trophées en vitrine, les armures à portée de main."
+		"&8L'étagère expose 6 objets : objet en main pour poser, main vide pour reprendre. L'armoire range 9 ensembles d'armure ; un bouton par colonne l'échange avec ce que vous portez.&r"
+	]
+	"quest.12780E8E0497100E.title": "Étagère et armoire"
 	"quest.12DA5A8CE065BE11.quest_desc": [
 		"Les âmes sont parties, mais l'Écho reste dans le laiton. Un bloc d'écho primordial suffit à le réveiller dans un gardien."
 		"Clic droit avec un &3bloc d'écho primordial&r sur un gardien rattaché à une base. Un seul gardien d'Écho par base."
@@ -150,6 +155,11 @@
 	]
 	"quest.139325E7E48DBC39.quest_subtitle": "Schéma du Ciel, ouverture de l'End"
 	"quest.139325E7E48DBC39.title": "La forge des âmes"
+	"quest.13954EC10870231C.quest_desc": [
+		"Deux trains, une voie : le signal décide qui attend."
+		"&8Des signaux de part et d'autre de chaque embranchement, un observateur pour savoir quand un train passe. Les signaux de chaîne devant les croisements évitent les blocages.&r"
+	]
+	"quest.13954EC10870231C.title": "Aiguillages et signaux"
 	"quest.1430B27303EA7FED.quest_desc": [
 		"Un gardien de cristal qui fait pousser l'améthyste. Le seul golem que l'Empire n'a jamais construit."
 	]
@@ -255,6 +265,16 @@
 	]
 	"quest.17DC1C655AD476A4.quest_subtitle": "Rassembler tous les écrits"
 	"quest.17DC1C655AD476A4.title": "Les archives de l'Empire"
+	"quest.17E54AFC6820A9D9.quest_desc": [
+		"Une ligne, c'est une route ; trois gares, c'est un réseau."
+		"&8Au moins trois gares reliées sur le même réseau, chacune desservie par un horaire. Validez quand ça roule.&r"
+	]
+	"quest.17E54AFC6820A9D9.title": "Trois gares"
+	"quest.18118564DD8E8150.quest_desc": [
+		"Depuis un seul pupitre, les ingénieurs menaient toute une usine."
+		"&8Le pupitre fait 3 blocs et porte 6 curseurs, de 0 à 15 (clic sur la glissière, ou molette). Un récepteur lié à un curseur rend sa puissance, jusqu'à 128 blocs : dalle au sol, plaque au mur.&r"
+	]
+	"quest.18118564DD8E8150.title": "La salle de contrôle"
 	"quest.1859660CF0F6DC08.quest_desc": [
 		"Ce que la fonderie apporte à Create. Au crafteur mécanique, sur une grille 5 × 5 entièrement remplie :"
 		"&6Allégeur impérial&r : posé dans une ligne d'arbres, son volant d'inertie retire 25 % de la charge de tout le réseau (un seul compte par réseau)."
@@ -291,6 +311,11 @@
 	]
 	"quest.195F07572F5878D2.quest_subtitle": "VII · Les bêtes de l'Écho"
 	"quest.195F07572F5878D2.title": "Le chasseur"
+	"quest.1996BCA7AF73C9FB.quest_desc": [
+		"Chaque outil avait sa place, dessinée sur le panneau."
+		"&8Le panneau tient 3 outils ; un crochet vide garde sa silhouette. Le tabouret : clic droit pour s'asseoir.&r"
+	]
+	"quest.1996BCA7AF73C9FB.title": "Panneau et tabouret"
 	"quest.19F9F56FA350AD47.quest_desc": [
 		"&7Optionnel.&r Les automates ne saignent pas : ils fuient. Leur &6huile de machine&r fait tourner le banc d'entretien."
 		"Il répare comme une enclume (mêmes matériaux, mêmes quantités) mais brûle de l'huile au lieu de l'expérience : 1 000 mB, soit deux burettes, par lingot ou par fusion."
@@ -376,6 +401,11 @@
 		"Trois affûts de canon autour de la base, orientés vers les accès. Validez quand ils sont en place."
 	]
 	"quest.1CB86E4CE793D650.title": "Renforcer la base"
+	"quest.1CBBAFFF6BAEF988.quest_desc": [
+		"La nuit appartient au chantier : là où il éclaire, rien ne naît."
+		"&8Entraîné par un arbre par-dessous : lumière 15, et aucun monstre n'apparaît à 16 blocs tant qu'il tourne. La tête se tourne à la clé.&r"
+	]
+	"quest.1CBBAFFF6BAEF988.title": "Le projecteur de chantier"
 	"quest.1CFBD49CF418919F.quest_desc": [
 		"&7La voie de l'Écho.&r Les chefs réfractaires en portaient un. Avec lui, on parle presque aux esprits perdus."
 		"Toutes les pages, tous les cercles de glyphes. Contre le Chœur des Égarés, mieux vaut l'avoir."
@@ -563,6 +593,13 @@
 		"Et les machines ne le sentent pas : vos sorts infligent &650 % de dégâts en plus&r aux machines de l'Empire, même les plus grandes."
 	]
 	"quest.2543479E97C7BC7E.title": "L'Écho primordial"
+	"quest.25746695274A4745.quest_desc": [
+		"&7Optionnel.&r Les forgerons de l'Empire signaient leurs plus belles lames d'une couleur de lumière."
+		"&8À l'appareil d'enchantement, un amas d'améthyste au centre : deux colorants et une gemme de source donnent un &6cristal de reflet&r de cette couleur ; des ingrédients plus rares donnent les cinq spéciaux (Braise, Abysse, Aurore, Éclipse, Prisme)."
+		"&8À la table de forge, le cristal se pose à la place du gabarit et l'objet enchanté au centre : son reflet et son nom prennent la couleur du cristal. Le cristal violet rend le reflet d'origine.&r"
+		"Validez quand l'un de vos objets brille de sa propre couleur."
+	]
+	"quest.25746695274A4745.title": "Reflets"
 	"quest.2616FA2DD6124E22.quest_desc": [
 		"Les cantines des avant-postes rallumés réclament du pain : les gardiens ne mangent pas, mais leurs ateliers se souviennent de ceux qui mangeaient."
 		"&7Répétable.&r Les objets livrés sont consommés."
@@ -661,6 +698,11 @@
 		"Les bornes, le trône, la charte et le Cœur d'Airain en demandent."
 	]
 	"quest.2ADCE98DF27075B6.title": "L'engrenage d'airain"
+	"quest.2B061D0CD4552632.quest_desc": [
+		"Noyer, airain et cuir rouge : les salles du conseil."
+		"&8Chaise, fauteuil de commandement (deux blocs de haut) ou banc (se raccorde) : clic droit pour s'asseoir.&r"
+	]
+	"quest.2B061D0CD4552632.title": "Prendre place"
 	"quest.2B1CA1C84EB763C4.quest_desc": [
 		"Certaines ruines sont &opropres&r. Les mécanismes sont huilés, les couloirs balayés. Les gardiens ne sont peut-être pas déréglés…"
 		"&oMais pour qui font-ils la maintenance ?&r"
@@ -703,6 +745,11 @@
 		"Consultez la recette dans EMI, catégorie assembleur mécanique. Remplissez la grille, et le Cœur d'Airain battra de nouveau."
 	]
 	"quest.2C3306FF10D176A1.title": "Forger le Cœur"
+	"quest.2C915D0D5E6E1028.quest_desc": [
+		"Quand le soleil le traverse, le sol prend ses couleurs."
+		"&8Le vitrail se pose d'un coup, depuis son coin inférieur gauche sur l'endroit visé. Ses couleurs tombent sur le sol en plein jour.&r"
+	]
+	"quest.2C915D0D5E6E1028.title": "Un grand vitrail"
 	"quest.2CB5DA93642E7418.quest_desc": [
 		"Les entrepôts de l'Empire ne se vidaient jamais pour être agrandis."
 		"Ces tonneaux et coffres montent en gamme sur place, avec un kit d'amélioration, sans perdre leur contenu. Un tonneau affiche ce qu'il contient sur sa face."
@@ -809,6 +856,11 @@
 		"Un mixeur nourri en continu par entonnoirs, un brûleur toujours alimenté, et la fonderie tourne seule. Le minerai broyé et lavé donne plus de cuivre et de zinc."
 	]
 	"quest.31D630A6895FF90A.title": "Fonderie de laiton"
+	"quest.3357717AC2225E00.quest_desc": [
+		"Huile, lave, Écho liquide : l'Empire déplaçait ses fluides à la tonne."
+		"&8Même principe avec des réservoirs et des interfaces de fluides.&r"
+	]
+	"quest.3357717AC2225E00.title": "Le wagon-citerne"
 	"quest.337B0BA5127D891F.quest_desc": [
 		"Les coffres-forts de la banque impériale n'ont jamais été forcés."
 		"Posés côte à côte, ils fusionnent en un seul grand coffre. Ils ne s'ouvrent pas à la main : entonnoirs, bras et tapis les remplissent et les vident."
@@ -1024,6 +1076,12 @@
 		"&7Record d'ingénieur, optionnel.&r Posez tout un sol avec une carte imprimée et le cordeau. Validez quand c'est fait."
 	]
 	"quest.444EEFA3F1780EE1.title": "Un sol à motif"
+	"quest.456ED5A80D9209E6.quest_desc": [
+		"L'Empire tenait ses terres par ses rails : là où un train s'arrêtait, l'Empire restait."
+		"&8Reliez votre base à un avant-poste par le rail, avec une gare à chaque bout. Validez quand le premier train a fait le trajet.&r"
+	]
+	"quest.456ED5A80D9209E6.quest_subtitle": "Le réseau ferré de l'Empire"
+	"quest.456ED5A80D9209E6.title": "La ligne de l'avant-poste"
 	"quest.45908562924123FC.quest_desc": [
 		"Les ateliers de l'Empire équipaient leurs gardiens selon la garnison : lanternes pour les mines, canons pour les remparts, chaudières pour les postes isolés."
 		"Trois emplacements, un module chacun :"
@@ -1130,6 +1188,11 @@
 		"Partez armé, nourri, avec de quoi boucher un passage et rentrer vite. Les blazes de ses forteresses donnent le feu qui fait le laiton."
 	]
 	"quest.49E4BA6154AA295A.title": "Vers le Nether"
+	"quest.4A53AA38037BE8EE.quest_desc": [
+		"&7Optionnel.&r Un voyant qui prévient avant l'alarme, une horloge qui donne l'heure, une plaque qui nomme la salle."
+		"&8Voyant d'alerte : pointez-y une liaison d'affichage, ou faites un clic droit avec sur une ligne de tableau émaillé ou un curseur de pupitre ; deux seuils, trois états. Horloge de gare : sous un bloc, comparateur = l'heure. Plaque : côte à côte jusqu'à 4 blocs, clic droit pour la graver.&r"
+	]
+	"quest.4A53AA38037BE8EE.title": "Signaux"
 	"quest.4A9B3A221345EC1C.quest_desc": [
 		"Posez la balise de défense dans votre base et repoussez un assaut complet de l'Empire : cinq vagues, la dernière menée par deux centurions à vapeur."
 		""
@@ -1195,6 +1258,11 @@
 		"Comme l'andésite, le boîtier de cuivre s'obtient en appliquant le matériau sur du bois écorcé, à la main ou au déployeur. Il habille tout ce qui touche aux fluides."
 	]
 	"quest.4FCBF12D61978F2E.title": "Boîtier de cuivre"
+	"quest.502C92262DFC51D6.quest_desc": [
+		"&7Optionnel.&r Les officiers voyageaient assis, sur du cuir rouge."
+		"&8Construisez une voiture de voyageurs avec des bancs impériaux, puis validez.&r"
+	]
+	"quest.502C92262DFC51D6.title": "La voiture impériale"
 	"quest.504C64579D0C97F8.quest_desc": [
 		"&7Record d'ingénieur, optionnel.&r Parcourez 10 km en élytres. Des fusées, ou un jetpack pour repartir."
 		"&8Les messagers de l'Empire faisaient le tour du continent en une journée.&r"
@@ -1298,6 +1366,11 @@
 		"&8Il ne craint presque rien de face : esquivez sa hache, puis frappez-le dans le dos.&r"
 	]
 	"quest.56C0BFD4CD51AFFC.title": "Le colosse de fer"
+	"quest.57001270FAA91CCC.quest_desc": [
+		"Chaque gare impériale affichait ses départs, à la minute près."
+		"&8Une liaison d'affichage sur une gare montre les prochains trains et leur heure d'arrivée sur un tableau d'affichage.&r"
+	]
+	"quest.57001270FAA91CCC.title": "Le tableau des départs"
 	"quest.573BB19942AFDDDC.quest_desc": [
 		"L'huile de l'Empire voyageait par wagons-citernes."
 		"Les interfaces de fluides font comme celles des objets, pour les réservoirs du train. Elles aussi demandent le Grand Chantier de la gare impériale."
@@ -1440,6 +1513,11 @@
 		"&7Optionnel.&r Réverbères impériaux (empilez-les ; la clé sur la tête donne une ou deux lanternes), suspensions d'atelier, appliques à flamme rouge. Et le gyrophare, qui tourne sur un signal de redstone."
 	]
 	"quest.610CC2B45BED1276.title": "Les lumières de la capitale"
+	"quest.615A9CDE48805B8F.quest_desc": [
+		"Chaque officier avait son bureau, et chaque bureau ses secrets."
+		"&8La table se raccorde dans tous les sens. Le bureau garde 9 objets, 18 quand deux sont posés côte à côte.&r"
+	]
+	"quest.615A9CDE48805B8F.title": "Table et bureau"
 	"quest.61675AD339969EEC.quest_desc": [
 		"Partout où vous passez, des machines s'allument seules. Des engrenages tournent sans force."
 		""
@@ -1527,6 +1605,11 @@
 		"&7Optionnel.&r L'escalier à palier tourne d'un quart de tour en montant d'un bloc, avec un palier à mi-hauteur qui se raccorde aux passerelles hautes. Les suspentes pendent les passerelles au plafond ; la rambarde seule borde n'importe quel bloc."
 	]
 	"quest.67695976737B0BB5.title": "L'usine suspendue"
+	"quest.67D9019808E89854.quest_desc": [
+		"Le verre teinté des halles et des chapelles de l'Empire."
+		"&8Établi : 8 vitres teintées autour d'un fil d'airain donnent 8 vitraux à losanges ; le tailleur de pierre passe aux carreaux. Les vitraux voisins se raccordent.&r"
+	]
+	"quest.67D9019808E89854.title": "Les vitraux au plomb"
 	"quest.68203257D12F33AA.quest_desc": [
 		"La première ligne de l'Empire reliait la mine à la forge. Le reste du réseau en est né."
 		"Les rails se fabriquent par assemblage en séquence. Les ruines sont loin : reliez le monde."
@@ -1561,6 +1644,11 @@
 		"La magebloom ne pousse que sur une terre imprégnée. Ses fibres tissent les robes des Arcanes."
 	]
 	"quest.6A249B856D1B3472.title": "La fleur des mages"
+	"quest.6A9D4A4F050A4416.quest_desc": [
+		"Un échantillon posé une fois, répété sur toute une salle."
+		"&8Construisez un échantillon, prenez ses deux coins avec la carte, puis clic droit : elle garde le motif. Tenue dans l'autre main du cordeau, la carte répète le motif sur toute la zone.&r"
+	]
+	"quest.6A9D4A4F050A4416.title": "La carte de motif"
 	"quest.6ADAF2C48DBFE7D4.quest_desc": [
 		"&7Optionnel.&r Les palais de l'Empire exposaient leurs trophées sous les bannières de leurs fondateurs. Exposez quatre trophées différents dans votre base. Validez quand c'est fait."
 		"&8Le registre des fondations recense aussi vos trophées exposés, et les bannières réglées « selon trophées » se hissent quand un trophée est exposé dans leur zone.&r"
@@ -1722,6 +1810,11 @@
 	]
 	"quest.7530670FBF04DB70.quest_subtitle": "Tous les écrits du monde"
 	"quest.7530670FBF04DB70.title": "L'Archiviste"
+	"quest.7558AF13872436A5.quest_desc": [
+		"Du minerai à un bout, des lingots à l'autre : le train ne roule jamais à vide."
+		"&8Une interface de stockage sur le wagon, une autre sur le quai : l'horaire attend que la cargaison soit chargée ou déchargée.&r"
+	]
+	"quest.7558AF13872436A5.title": "Le train de fret"
 	"quest.757A48365022B721.quest_desc": [
 		"&7Optionnel.&r Dans les halls de l'Empire, les couleurs tombaient des murs jusqu'au sol."
 		"La &6bannière murale&r se pose contre un mur, sur sa tringle. Mêmes réglages de toile que les étendards ; sa page « Taille » choisit la longueur (2 à 4 blocs) et la largeur."
@@ -1883,94 +1976,9 @@
 		"&8Le record de l'Empire tenait à Y 400. Personne n'est redescendu pour le confirmer.&r"
 	]
 	"quest.7FF957863CC019F2.title": "Au-dessus de tout"
-	"quest.8DD07E6DE1F2A6D5.quest_desc": [
-		"Un échantillon posé une fois, répété sur toute une salle."
-		"&8Construisez un échantillon, prenez ses deux coins avec la carte, puis clic droit : elle garde le motif. Tenue dans l'autre main du cordeau, la carte répète le motif sur toute la zone.&r"
-	]
-	"quest.8DD07E6DE1F2A6D5.title": "La carte de motif"
-	"quest.8F8FE8756E42CC93.quest_desc": [
-		"Une ligne, c'est une route ; trois gares, c'est un réseau."
-		"&8Au moins trois gares reliées sur le même réseau, chacune desservie par un horaire. Validez quand ça roule.&r"
-	]
-	"quest.8F8FE8756E42CC93.title": "Trois gares"
-	"quest.91FA3D38F7C13E8C.quest_desc": [
-		"Chaque gare impériale affichait ses départs, à la minute près."
-		"&8Une liaison d'affichage sur une gare montre les prochains trains et leur heure d'arrivée sur un tableau d'affichage.&r"
-	]
-	"quest.91FA3D38F7C13E8C.title": "Le tableau des départs"
-	"quest.922142F450C0AA54.quest_desc": [
-		"Chaque officier avait son bureau, et chaque bureau ses secrets."
-		"&8La table se raccorde dans tous les sens. Le bureau garde 9 objets, 18 quand deux sont posés côte à côte.&r"
-	]
-	"quest.922142F450C0AA54.title": "Table et bureau"
-	"quest.AC633F46047656A3.quest_desc": [
-		"Le verre teinté des halles et des chapelles de l'Empire."
-		"&8Établi : 8 vitres teintées autour d'un fil d'airain donnent 8 vitraux à losanges ; le tailleur de pierre passe aux carreaux. Les vitraux voisins se raccordent.&r"
-	]
-	"quest.AC633F46047656A3.title": "Les vitraux au plomb"
-	"quest.B643222AC9AE9C08.quest_desc": [
-		"Du minerai à un bout, des lingots à l'autre : le train ne roule jamais à vide."
-		"&8Une interface de stockage sur le wagon, une autre sur le quai : l'horaire attend que la cargaison soit chargée ou déchargée.&r"
-	]
-	"quest.B643222AC9AE9C08.title": "Le train de fret"
-	"quest.B87A0826AA6DDAE9.quest_desc": [
-		"Les trophées en vitrine, les armures à portée de main."
-		"&8L'étagère expose 6 objets : objet en main pour poser, main vide pour reprendre. L'armoire range 9 ensembles d'armure ; un bouton par colonne l'échange avec ce que vous portez.&r"
-	]
-	"quest.B87A0826AA6DDAE9.title": "Étagère et armoire"
-	"quest.C4FE5A9386A6BE97.quest_desc": [
-		"&7Optionnel.&r Les officiers voyageaient assis, sur du cuir rouge."
-		"&8Construisez une voiture de voyageurs avec des bancs impériaux, puis validez.&r"
-	]
-	"quest.C4FE5A9386A6BE97.title": "La voiture impériale"
-	"quest.D098BEAE6013069E.quest_desc": [
-		"Quand le soleil le traverse, le sol prend ses couleurs."
-		"&8Le vitrail se pose d'un coup, depuis son coin inférieur gauche sur l'endroit visé. Ses couleurs tombent sur le sol en plein jour.&r"
-	]
-	"quest.D098BEAE6013069E.title": "Un grand vitrail"
-	"quest.D5D4AA057121419D.quest_desc": [
-		"La nuit appartient au chantier : là où il éclaire, rien ne naît."
-		"&8Entraîné par un arbre par-dessous : lumière 15, et aucun monstre n'apparaît à 16 blocs tant qu'il tourne. La tête se tourne à la clé.&r"
-	]
-	"quest.D5D4AA057121419D.title": "Le projecteur de chantier"
-	"quest.D794E5D44C756732.quest_desc": [
-		"Huile, lave, Écho liquide : l'Empire déplaçait ses fluides à la tonne."
-		"&8Même principe avec des réservoirs et des interfaces de fluides.&r"
-	]
-	"quest.D794E5D44C756732.title": "Le wagon-citerne"
-	"quest.D97546692AEACE05.quest_desc": [
-		"L'Empire tenait ses terres par ses rails : là où un train s'arrêtait, l'Empire restait."
-		"&8Reliez votre base à un avant-poste par le rail, avec une gare à chaque bout. Validez quand le premier train a fait le trajet.&r"
-	]
-	"quest.D97546692AEACE05.quest_subtitle": "Le réseau ferré de l'Empire"
-	"quest.D97546692AEACE05.title": "La ligne de l'avant-poste"
-	"quest.DFAACB8A81D2D815.quest_desc": [
-		"&7Optionnel.&r Un voyant qui prévient avant l'alarme, une horloge qui donne l'heure, une plaque qui nomme la salle."
-		"&8Voyant d'alerte : pointez-y une liaison d'affichage, ou faites un clic droit avec sur une ligne de tableau émaillé ou un curseur de pupitre ; deux seuils, trois états. Horloge de gare : sous un bloc, comparateur = l'heure. Plaque : côte à côte jusqu'à 4 blocs, clic droit pour la graver.&r"
-	]
-	"quest.DFAACB8A81D2D815.title": "Signaux"
-	"quest.EA7C8CDBE7372652.quest_desc": [
-		"Deux trains, une voie : le signal décide qui attend."
-		"&8Des signaux de part et d'autre de chaque embranchement, un observateur pour savoir quand un train passe. Les signaux de chaîne devant les croisements évitent les blocages.&r"
-	]
-	"quest.EA7C8CDBE7372652.title": "Aiguillages et signaux"
-	"quest.EDD80618C99078ED.quest_desc": [
-		"Depuis un seul pupitre, les ingénieurs menaient toute une usine."
-		"&8Le pupitre fait 3 blocs et porte 6 curseurs, de 0 à 15 (clic sur la glissière, ou molette). Un récepteur lié à un curseur rend sa puissance, jusqu'à 128 blocs : dalle au sol, plaque au mur.&r"
-	]
-	"quest.EDD80618C99078ED.title": "La salle de contrôle"
-	"quest.EE6F18DFB7FBE459.quest_desc": [
-		"Chaque outil avait sa place, dessinée sur le panneau."
-		"&8Le panneau tient 3 outils ; un crochet vide garde sa silhouette. Le tabouret : clic droit pour s'asseoir.&r"
-	]
-	"quest.EE6F18DFB7FBE459.title": "Panneau et tabouret"
-	"quest.FF5727069B0B8A95.quest_desc": [
-		"Noyer, airain et cuir rouge : les salles du conseil."
-		"&8Chaise, fauteuil de commandement (deux blocs de haut) ou banc (se raccorde) : clic droit pour s'asseoir.&r"
-	]
-	"quest.FF5727069B0B8A95.title": "Prendre place"
 	"task.10BAB075B41EE423.title": "Une chaise, un fauteuil ou un banc impérial"
 	"task.10BBCA124564623E.title": "L'inventaire d'une cache"
+	"task.11FAD6E6ADBDABF2.title": "8 vitraux au plomb d'une même sorte"
 	"task.15624E864CACC031.title": "Le rapport des profondeurs"
 	"task.19F4625B777461F4.title": "Quatre bannières hissées ensemble"
 	"task.1B426C4864E1D67A.title": "La lettre d'un prospecteur"
@@ -1996,5 +2004,4 @@
 	"task.6819B23AAE4D8E59.title": "Le livre de bord"
 	"task.6B9352AA5523AC15.title": "Le rapport de l'ingénieur Vael"
 	"task.71ECC9B6560D6FF8.title": "Le registre du Conseil"
-	"task.8BA184378B0EB16A.title": "8 vitraux au plomb d'une même sorte"
 }

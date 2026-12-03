@@ -5,12 +5,12 @@
 	group: "2F4EAC3DE90A7B97"
 	hide_quest_details_until_startable: true
 	icon: { count: 1, id: "create:track_station" }
-	id: "EC90E920B90F3945"
+	id: "395A346F87821E51"
 	order_index: 18
 	quests: [
 		{
 			dependencies: ["72573259B6EDF8F7"]
-			id: "D97546692AEACE05"
+			id: "456ED5A80D9209E6"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:cog" }
@@ -23,7 +23,7 @@
 			size: 1.5d
 			tasks: [
 				{
-					id: "E021B84D71DF2BED"
+					id: "7CDC3431E24123B8"
 					type: "checkmark"
 				}
 			]
@@ -31,13 +31,13 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["D97546692AEACE05"]
-			id: "EA7C8CDBE7372652"
+			dependencies: ["456ED5A80D9209E6"]
+			id: "13954EC10870231C"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:sprocket" }
 					count: 3
-					id: "EDF62E9A5E62E197"
+					id: "6396073FF1A64548"
 					type: "item"
 				}
 			]
@@ -50,7 +50,7 @@
 				}
 				{
 					item: { count: 1, id: "create:track_observer" }
-					id: "A73897DB2B2CB9DE"
+					id: "15C23425CC8351D8"
 					type: "item"
 				}
 			]
@@ -58,12 +58,12 @@
 			y: -2.0d
 		}
 		{
-			dependencies: ["EA7C8CDBE7372652"]
-			id: "91FA3D38F7C13E8C"
+			dependencies: ["13954EC10870231C"]
+			id: "57001270FAA91CCC"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:cog" }
-					id: "B3157D21C56AC7AB"
+					id: "1A995EC7C73C2211"
 					type: "item"
 				}
 			]
@@ -84,13 +84,13 @@
 			y: -2.0d
 		}
 		{
-			dependencies: ["D97546692AEACE05"]
-			id: "B643222AC9AE9C08"
+			dependencies: ["456ED5A80D9209E6"]
+			id: "7558AF13872436A5"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:sprocket" }
 					count: 3
-					id: "8750BBF00524D803"
+					id: "23ADD32D2E48D132"
 					type: "item"
 				}
 			]
@@ -98,7 +98,7 @@
 				{
 					item: { count: 1, id: "create:portable_storage_interface" }
 					count: 2L
-					id: "BC8475752FBEE83D"
+					id: "17F196A3E9FA5DD5"
 					type: "item"
 				}
 			]
@@ -106,12 +106,12 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["B643222AC9AE9C08"]
-			id: "D794E5D44C756732"
+			dependencies: ["7558AF13872436A5"]
+			id: "3357717AC2225E00"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:cog" }
-					id: "D93C9CE54D2AB49E"
+					id: "2C3315214CE48329"
 					type: "item"
 				}
 			]
@@ -133,7 +133,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["D794E5D44C756732"]
+			dependencies: ["3357717AC2225E00"]
 			id: "1AF2D16646D278F9"
 			rewards: [
 				{
@@ -158,8 +158,8 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["D97546692AEACE05"]
-			id: "C4FE5A9386A6BE97"
+			dependencies: ["456ED5A80D9209E6"]
+			id: "502C92262DFC51D6"
 			optional: true
 			rewards: [
 				{
@@ -177,7 +177,7 @@
 					type: "item"
 				}
 				{
-					id: "DF8A4BE0448050D2"
+					id: "1B69A3FDE2B749DC"
 					type: "checkmark"
 				}
 			]
@@ -185,8 +185,8 @@
 			y: 2.0d
 		}
 		{
-			dependencies: ["91FA3D38F7C13E8C", "1AF2D16646D278F9"]
-			id: "8F8FE8756E42CC93"
+			dependencies: ["57001270FAA91CCC", "1AF2D16646D278F9"]
+			id: "17E54AFC6820A9D9"
 			rewards: [
 				{
 					item: { count: 1, id: "numismatics:cog" }
@@ -197,7 +197,7 @@
 			]
 			tasks: [
 				{
-					id: "8C0D7CEB15391D8D"
+					id: "2D524D6459CD0D19"
 					type: "checkmark"
 				}
 			]
@@ -205,7 +205,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["8F8FE8756E42CC93"]
+			dependencies: ["17E54AFC6820A9D9"]
 			id: "1C426313E130B738"
 			rewards: [
 				{

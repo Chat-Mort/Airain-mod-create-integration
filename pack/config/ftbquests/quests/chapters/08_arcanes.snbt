@@ -722,5 +722,35 @@
 			x: 18.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["135B677FDE010CCD"]
+			id: "25746695274A4745"
+			optional: true
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					id: "5A15CC6257D2FDD5"
+					type: "item"
+				}
+				{
+					item: { count: 1, id: "airain:purple_glint_crystal" }
+					id: "4EC867B08513CB80"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "minecraft:smithing_table" }
+					id: "75FEBFE99BDD7A42"
+					type: "item"
+				}
+				{
+					id: "61835C3E27E4B552"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 1.5d
+		}
 	]
 }

@@ -5,6 +5,20 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.81.1
+
+**Nouveautés**
+- Chapitre des Arcanes : quête optionnelle « Reflets » (après l'appareil d'enchantement) ; récompense : un rouage et un cristal violet.
+- EMI : les 20 cristaux de reflet apparaissent dans les recettes de la table de forge (cristal, objet enchanté, résultat).
+
+**Corrections (revue du code)**
+- Quêtes : 57 identifiants des chapitres « Les ateliers de l'Empire » et « Le réseau ferré de l'Empire » commençaient par 8 à F, que FTB Quests ne sait pas lire (quêtes, tâches ou récompenses cassées) ; tous remplacés. Pense à supprimer `config/ftbquests/quests` avant de copier le nouveau `config`.
+- Compteur de cadence : des compteurs posés en cercle (chaque sortie dans l'entrée du suivant) pouvaient planter le serveur ; ils refusent maintenant l'objet.
+- Fontaine : clic droit sur une fontaine abîmée (centre manquant) sans erreur.
+- Carton de motif : les blocs sans objet (feu, portail, tête de piston…) ne sont plus enregistrés, pour ne pas être reposés gratuitement.
+
+---
+
 ## 3 décembre 2026 — version 1.81.0
 
 **Nouveautés**
