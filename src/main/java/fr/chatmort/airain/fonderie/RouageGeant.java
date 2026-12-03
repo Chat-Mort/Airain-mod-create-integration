@@ -77,15 +77,23 @@ public final class RouageGeant {
 			int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
 			RandomSource r = ctx.random();
 			boolean axeX = r.nextBoolean();
-			// sol : la moyenne de cinq points le long du plan du rouage (le plus bas compte double, pour ne pas flotter)
-			int bas = Integer.MAX_VALUE, somme = 0;
-			for (int k = -2; k <= 2; k++) {
-				int px = axeX ? x + k * 45 : x, pz = axeX ? z : z + k * 45;
-				int h = ctx.chunkGenerator().getFirstOccupiedHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
-				bas = Math.min(bas, h); somme += h;
-			}
-			int sol = (somme + bas) / 6;
-			if (sol <= ctx.chunkGenerator().getSeaLevel()) return Optional.empty();   // pas dans l'eau
+			// relief (Tectonic) : 15 points, 5 le long du plan sur 3 lignes en travers ; sol = moyenne, le plus bas compte double
+			ChunkGenerator g = ctx.chunkGenerator();
+			int bas = Integer.MAX_VALUE, haut = Integer.MIN_VALUE, somme = 0;
+			for (int k = -2; k <= 2; k++)
+				for (int t = -1; t <= 1; t++) {
+					int px = axeX ? x + k * 45 : x + t * 30, pz = axeX ? z + t * 30 : z + k * 45;
+					int h = g.getFirstOccupiedHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
+					// pas dans l'eau : la surface (eau comprise) et le fond doivent coïncider
+					if (h - g.getFirstOccupiedHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState()) > 2) return Optional.empty();
+					bas = Math.min(bas, h); haut = Math.max(haut, h); somme += h;
+				}
+			int sol = (somme + bas) / 16;
+			if (sol <= g.getSeaLevel()) return Optional.empty();
+			// pente trop forte (flanc de montagne) : le rouage flotterait d'un côté
+			if (haut - bas > 36) return Optional.empty();
+			// le sommet ne doit pas être coupé par la limite de construction
+			if (sol + (int) (R_TETE * 2 * (1 - ENFOUI)) + 4 > ctx.heightAccessor().getMaxBuildHeight() - 2) return Optional.empty();
 			BlockPos p = new BlockPos(x, sol, z);
 			long graine = r.nextLong();
 			return Optional.of(new GenerationStub(p, b -> b.addPiece(new Piece(p, axeX, graine))));
@@ -311,7 +319,7 @@ public final class RouageGeant {
 						if (!level.getBlockState(mp).isAir() && level.getBlockState(mp).canBeReplaced()) level.setBlock(mp, Blocks.AIR.defaultBlockState(), 2);
 					}
 					// le rouage, de haut en bas dans la colonne ; on retient le plus haut bloc posé
-					int haut = Integer.MIN_VALUE;
+					int haut = Integer.MIN_VALUE, plusBas = Integer.MIN_VALUE;
 					boolean dessous = false;   // le bloc juste au-dessus était du rouage (pour le lierre)
 					for (int y = yMax; y >= yMin; y--) {
 						double yr = y - cy;
@@ -355,6 +363,15 @@ public final class RouageGeant {
 							}
 						}
 						dessous = true;
+						plusBas = y;
+					}
+					// terre amoncelée sous le bord le plus bas, là où le relief se dérobe : le rouage ne flotte jamais
+					if (plusBas != Integer.MIN_VALUE && plusBas > sol + 1 && plusBas - sol <= 18) {
+						for (int y = sol + 1; y < plusBas; y++) {
+							mp.set(x, y, z);
+							if (!level.getBlockState(mp).canBeReplaced()) continue;
+							level.setBlock(mp, (y == plusBas - 1 ? Blocks.COARSE_DIRT : rd.nextInt(5) == 0 ? Blocks.GRAVEL : Blocks.DIRT).defaultBlockState(), 2);
+						}
 					}
 					debris(level, x, z, A, B, sol, rd, mp);
 				}
