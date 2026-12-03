@@ -239,6 +239,7 @@ public class BancEntretienBlockEntity extends KineticBlockEntity {
 		if (b.is(a.getItem()) && b.isDamageableItem()) {
 			int reste = (max - a.getDamageValue()) + (max - b.getDamageValue()) + max * 12 / 100;
 			repare.setDamageValue(Math.max(0, max - reste));
+			fr.chatmort.airain.enchant.HautsFaits.fusionner(repare, b);   // 1.81 : les hauts faits des deux objets s'additionnent
 		} else {
 			repare.setDamageValue(Math.max(0, a.getDamageValue() - max / 4));
 		}

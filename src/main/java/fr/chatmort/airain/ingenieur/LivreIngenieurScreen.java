@@ -35,7 +35,7 @@ public class LivreIngenieurScreen extends Screen {
 		{{"fondation", "airain:foundation_stone"}, {"registre", "airain:foundation_registry"}, {"grand_etendard", "airain:great_standard"},
 		 {"banniere_murale", "airain:foundation_wall_banner"}, {"gabarit", "airain:banner_template"}, {"socle", "airain:trophy_pedestal"},
 		 {"banc", "airain:maintenance_bench"}, {"modules", "airain:fine_grindstone"}, {"table", "airain:imperial_enchanting_table"},
-		 {"desenchanteur", "airain:disenchanter"}, {"gardien", "airain:guardian_spawn_egg"}, {"modules_gardien", "airain:lantern_module"},
+		 {"desenchanteur", "airain:disenchanter"}, {"equipement", "airain:prism_glint_crystal"}, {"gardien", "airain:guardian_spawn_egg"}, {"modules_gardien", "airain:lantern_module"},
 		 {"balise", "airain:defense_beacon"}},
 		{{"codex", "airain:codex"}, {"chroniques", "airain:chronicles"}, {"reliure", "airain:binder"}, {"schemas", "kubejs:schema_cuivre"},
 		 {"sceau", "kubejs:sceau_forge"}, {"encre", "airain:runic_ink"}, {"plaque_netherite", "kubejs:plaque_netherite"},

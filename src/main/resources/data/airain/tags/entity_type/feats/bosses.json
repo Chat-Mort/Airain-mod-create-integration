@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#c:bosses", "required": false},
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:elder_guardian",
+    "minecraft:warden",
+    {"id": "cataclysm:the_harbinger", "required": false},
+    {"id": "cataclysm:the_prowler", "required": false},
+    {"id": "cataclysm:the_watcher", "required": false},
+    {"id": "cataclysm:netherite_monstrosity", "required": false},
+    {"id": "cataclysm:ender_guardian", "required": false},
+    {"id": "cataclysm:ender_golem", "required": false},
+    {"id": "cataclysm:ignis", "required": false},
+    {"id": "cataclysm:the_leviathan", "required": false},
+    {"id": "cataclysm:ancient_remnant", "required": false},
+    {"id": "cataclysm:maledictus", "required": false},
+    {"id": "cataclysm:scylla", "required": false},
+    {"id": "mowziesmobs:ferrous_wroughtnaut", "required": false},
+    {"id": "mowziesmobs:frostmaw", "required": false},
+    {"id": "mowziesmobs:umvuthi", "required": false},
+    {"id": "ars_nouveau:wilden_boss", "required": false},
+    {"id": "mebahelcreaturesdwarven:dwarven_spider_guardian", "required": false},
+    {"id": "mebahelcreaturesdwarven:dwarven_centurion", "required": false}
+  ]
+}
