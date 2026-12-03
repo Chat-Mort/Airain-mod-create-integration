@@ -5,13 +5,14 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
-## 3 décembre 2026 — version 1.86.0
+## 3 décembre 2026 — version 1.86.1
 
 **Nouveautés : viaduc, indices des giga-structures, rues refaites**
 - Nouvelle giga-structure : le viaduc ferroviaire de la grande ligne. Le mod cherche autour du point la direction où le terrain se creuse le plus entre deux rives, pose le tablier au ras de la rive la plus basse (tranchée sur l'autre), une pile en treillis tous les 48 blocs environ jusqu'au sol, des culées de pierre aux deux bouts. La travée au-dessus du point le plus bas a cédé : la locomotive pend à son attelage, le tender et deux wagons chargés (caisses, lingots, un coffre) sont restés derrière, un wagon gît au fond. Refusé si le creux fait moins de 18 blocs ou la traversée plus de 224. `/locate structure kubejs:viaduc_ferroviaire`
 - Indices visuels sur les giga-structures existantes : trois paratonnerres de fortune câblés aux jambes du titan et une barricade réfractaire en arc devant lui ; œillets de levage, câbles (l'un jusqu'au sol, l'autre rompu) et plaque de matricule « CŒUR / ROUE 7 » sur le moyeu du rouage géant ; nacelle du dirigeable rangée en ordre (postes et sièges, table des cartes, caisses arrimées) ; trois câbles qui filent au fond du puits de la foreuse et un tambour de treuil.
 - Rues des avant-postes et des cités refaites : bordure d'airain ciselé, grilles d'égout, réverbères impériaux en quinconce, conduite sur consoles avec vanne et manomètre, poteau indicateur au carrefour, rue barrée (grillage de chantier, feu éteint, bandes jaunes, tuyaux empilés : les travaux se sont arrêtés au Transfert).
 - Abords contre la muraille refaits : dépôt de caisses (palettes, marquage de quai, grue à manivelle), ferraille d'automates démontés, appentis de réparation (établi d'airain, panneau à outils, enclume, meule, dépôt Create, suspension).
+- Tournée d'inspection : `/airain visite` liste les 39 structures du pack (cliquables) ; `/airain visite <nom>` téléporte au-dessus de la plus proche ; `/airain visite suivante` enchaîne dans l'ordre (avant-postes, cités, stations, ruines, réfractaires, giga-structures, puis l'abri du Nether).
 - Coup de neuf (lot 2) : manomètres au relais brisé, garde-corps d'airain au champ de bataille et à l'abri du Nether, appliques murales dans le laboratoire et l'entrepôt de Liam (ajouts seulement, dans les quatre climats).
 
 ---
