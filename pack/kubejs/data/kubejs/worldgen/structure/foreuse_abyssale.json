@@ -1,0 +1,8 @@
+{
+  "type": "airain:giga",
+  "kind": "drill",
+  "biomes": "#kubejs:foreuses",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.83.0
+
+**Nouveautés**
+- Trois nouvelles giga-structures, construites bloc par bloc comme le rouage géant, chacune tournée au hasard et patinée (le pied rougit, trous d'usure) :
+  - Dirigeable impérial échoué : 190 blocs de long, le nez enfoncé dans le sol, l'enveloppe de toile crevée sur la carcasse d'airain, quatre moteurs (une hélice tordue), empennage dressé ; coffre dans la nacelle de commandement (porte sur le flanc).
+  - Foreuse abyssale : derrick en treillis de 110 blocs couronné d'une roue-rouage, puits de 15 blocs de large jusqu'au fond du monde avec escalier en spirale et anneaux de cuvelage ; tête de forage au fond avec un coffre rare (cristal de reflet spécial) ; salle des chaudières avec un coffre, cheminées, réservoirs.
+  - Automate titan foudroyé : colosse à genoux de 130 blocs, poing au sol, bras arraché gisant à côté, œil qui luit encore, brûlures de foudre ; salle des machines dans le torse (coffre rare), accès par un pilier avec échelle et une trappe dans le dos.
+- Adaptées au relief de Tectonic : site refusé si trop pentu, dans l'eau, ou si le sommet dépasserait la limite de construction (lue dans le monde : 320, ou 640 avec la grande hauteur) ; fondations prolongées jusqu'au sol, terrain dégagé sous les bâtiments, terre amoncelée sous l'épave.
+- Placement : les quatre giga-structures partagent une même grille (au plus une par carré d'environ 1 150 blocs de côté, jamais deux voisines, loin des cités). Commandes de test : `/locate structure kubejs:dirigeable_echoue`, `kubejs:foreuse_abyssale`, `kubejs:titan_foudroye`, `kubejs:rouage_geant`.
+
+---
+
 ## 3 décembre 2026 — version 1.82.1
 
 **Corrections**

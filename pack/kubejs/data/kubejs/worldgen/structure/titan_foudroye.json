@@ -1,0 +1,8 @@
+{
+  "type": "airain:giga",
+  "kind": "titan",
+  "biomes": "#kubejs:rouages_geants",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}
