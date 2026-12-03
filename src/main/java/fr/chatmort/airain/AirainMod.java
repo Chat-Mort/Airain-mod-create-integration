@@ -589,6 +589,8 @@ public class AirainMod {
 		fr.chatmort.airain.enchant.Reflets.charger(bus);
 		// 1.81 : compteur de hauts faits (armes, outils, armures, boucliers) et leurs titres
 		fr.chatmort.airain.enchant.HautsFaits.charger(bus);
+		// 1.82 : giga-structure du rouage géant à moitié enfoui
+		fr.chatmort.airain.fonderie.RouageGeant.charger(bus);
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
