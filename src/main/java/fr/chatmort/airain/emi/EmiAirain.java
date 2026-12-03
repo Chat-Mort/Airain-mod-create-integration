@@ -56,6 +56,14 @@ public class EmiAirain implements EmiPlugin {
 
 		r.addRecipe(new Simple(LAMINOIR, rl("rolling_mill/wire"), EmiStack.of(MetalAirain.LINGOT.get()), EmiStack.of(new ItemStack(Telepherique.FIL.get(), 2)), "airain.emi.laminoir"));
 
+		// 1.81 : les cristaux de reflet à la table de forge (recette spéciale, qu'EMI ne voit pas seul)
+		for (var e : fr.chatmort.airain.enchant.Reflets.CRISTAUX.entrySet()) {
+			String n = e.getKey();
+			boolean violet = n.equals(fr.chatmort.airain.enchant.Reflets.VANILLA);
+			r.addRecipe(new Reflet(rl("smithing/glint/" + n), EmiStack.of(e.getValue().get()),
+				EmiStack.of(exemple(violet ? "ember" : null)), EmiStack.of(exemple(violet ? null : n))));
+		}
+
 		String[][] brume = {{"minecraft:amethyst_shard", "ars_nouveau:source_gem", "1"}, {"minecraft:lapis_lazuli", "ars_nouveau:source_gem", "1"},
 			{"minecraft:amethyst_block", "ars_nouveau:source_gem_block", "1"}, {"minecraft:sculk", "minecraft:echo_shard", "0.25"}};
 		for (String[] b : brume) {
@@ -64,6 +72,30 @@ public class EmiAirain implements EmiPlugin {
 			float c = Float.parseFloat(b[2]);
 			if (c < 1) sortie.setChance(c);
 			r.addRecipe(new Simple(BRUME, rl("echo_mist/" + ResourceLocation.parse(b[0]).getPath()), EmiStack.of(objet(b[0])), sortie, "airain.emi.brume"));
+		}
+	}
+
+	/** 1.81 : un objet enchanté d'exemple (reflet forcé), avec ou sans reflet coloré. */
+	private static ItemStack exemple(String reflet) {
+		ItemStack s = new ItemStack(Items.DIAMOND_SWORD);
+		s.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		if (reflet != null) s.set(fr.chatmort.airain.enchant.Reflets.REFLET.get(), reflet);
+		return s;
+	}
+
+	/** 1.81 : cristal de reflet à la table de forge (cristal à la place du gabarit, objet enchanté, rien en ajout). */
+	static class Reflet extends BasicEmiRecipe {
+		Reflet(ResourceLocation id, EmiStack cristal, EmiStack base, EmiStack sortie) {
+			super(dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.SMITHING, id, 112, 18);
+			inputs.add(cristal); inputs.add(base); outputs.add(sortie);
+		}
+		@Override
+		public void addWidgets(WidgetHolder w) {
+			w.addSlot(inputs.get(0), 0, 0);
+			w.addSlot(inputs.get(1), 18, 0);
+			w.addSlot(EmiStack.EMPTY, 36, 0);
+			w.addTexture(EmiTexture.EMPTY_ARROW, 60, 1);
+			w.addSlot(outputs.get(0), 94, 0).recipeContext(this);
 		}
 	}
 

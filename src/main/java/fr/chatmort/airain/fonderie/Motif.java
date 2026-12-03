@@ -324,6 +324,8 @@ public final class Motif {
 				for (int x = 0; x < sx; x++) {
 					BlockState st = sl.getBlockState(lo.offset(x, y, z));
 					if (st.isAir() || st.getBlock() instanceof LiquidBlock) continue;
+					// revue 1.81 : un bloc sans objet (feu, portail, tête de piston…) serait reposé gratuitement ; seuls le haut d'une porte et la tête d'un lit le sont
+					if (st.getBlock().asItem() == Items.AIR) continue;
 					int i = palette.indexOf(st);
 					if (i < 0) { if (palette.size() == 255) { p.displayClientMessage(Component.translatable("airain.motif.trop_blocs").withStyle(ChatFormatting.RED), true); return; } palette.add(st); i = palette.size() - 1; }
 					cases[(y * sz + z) * sx + x] = (byte) (i + 1);
