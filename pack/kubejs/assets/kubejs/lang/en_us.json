@@ -403,5 +403,11 @@
   "tooltip.kubejs.coeur_eteint.3": "A Great Relay's resonator: set it there, then strike with Ada's tuning fork.",
   "tooltip.kubejs.coeur_eteint.4": "There is only one. The choice will be final.",
   "airain.morgana3.p3": "It knows a single word, the only one I can still promise the Choir.\n\nSoon.\n\n— M. D.",
-  "airain.ruine.carte": "Station Master's Map"
+  "airain.ruine.carte": "Station Master's Map",
+  "airain.ordre.l1": "GENERAL ORDER",
+  "airain.ordre.l2": "Day 412",
+  "airain.ordre.l3": "Everyone to the Core",
+  "airain.ordre.l4": "— the Council",
+  "airain.ordre.affiche": "Departures",
+  "airain.marche.prix": "Prices"
 }

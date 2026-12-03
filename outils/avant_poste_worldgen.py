@@ -65,6 +65,7 @@ for CLIM in BIOMES:
                   el("barricade", 1, "terrain_matching", RUE)], "@fins")
     pool("fins", [el("barricade", 1, "terrain_matching", RUE), VIDE(1)])
     pool("marches", [el("marche", 1)])
+    pool("gares", [el("gare", 1)])                # 3 déc. 2026 : la gare hors les murs, devant la porte nord
     pool("batiments", [el("marche", 1), el("entrepot", 2), el("atelier", 2), el("dortoir", 3), el("kiosque", 1), VIDE(1)], "@petits")
     pool("petits", [el("kiosque", 1), el("chateau_eau", 1)])   # repli : bouche les trous où un grand bâtiment ne rentre pas
     pool("machines", [el("machine_pieces", 2, proc="minecraft:empty"), el("machine_cartographe", 2, proc="minecraft:empty"),
@@ -84,38 +85,44 @@ for CLIM in BIOMES:
 w("kubejs/worldgen/structure_set/avant_postes.json", {"structures": [{"structure": "kubejs:avant_poste_" + c, "weight": 1} for c in BIOMES],
   "placement": {"type": "minecraft:random_spread", "spacing": 44, "separation": 14, "salt": 20251023}})
 # tous les avant-postes de l'Empire (cités comprises) : utilisé par la quête « Signes de vie »
-w("kubejs/tags/worldgen/structure/avant_postes.json", {"values": ["kubejs:avant_poste_" + c for c in BIOMES] + ["kubejs:cite_mecanique"]})
+w("kubejs/tags/worldgen/structure/avant_postes.json", {"values": ["kubejs:avant_poste_" + c for c in BIOMES] + ["kubejs:cite_mecanique" + ("" if c == "tempere" else "_" + c) for c in BIOMES]})
 
 # ---------------------------------------------------------------- les cités mécaniques (tempérées, rares, très grandes)
-CLIM = "tempere"
-pool("enceintes_cite", [el("enceinte_cite_" + v, 1, "terrain_matching", "kubejs:avant_poste_enceinte") for v in "ab"])
-# la cité est remplie au maximum : aucun tirage « vide », et de petites pièces en repli partout
-pool("rues_cite", [el("avenue_c", 4, "terrain_matching", RUE), el("avenue_pavee_c", 3, "terrain_matching", RUE),
-                   el("carrefour_c", 3, "terrain_matching", RUE)])
-pool("batiments_cite", [el("marche_c", 2), el("grand_marche_c", 2), el("stand_tir_c", 2), el("laboratoire_c", 2),
-                        el("entrepot_c", 2), el("atelier_c", 2), el("dortoir_c", 2)], "@petits_cite")
-pool("petits_cite", [el("kiosque_c", 1), el("chateau_eau_c", 1)])
-pool("marches_cite", [el("grand_marche_c", 1), el("marche_c", 1)])
-pool("murs_cite", [el("tour", 1), el("kiosque_c", 2), el("chateau_eau_c", 1)])
-pool("machines_cite", [el("machine_pieces", 1, proc="minecraft:empty"), el("machine_cartographe", 1, proc="minecraft:empty"),
-                       el("machine_plans", 1, proc="minecraft:empty")])
-pool("centres_cite", [el("centre_horloge", 1)])
-pool("abords_cite", [el("entrepot_c", 2), el("atelier_c", 2), el("dortoir_c", 2), el("stand_tir_c", 2), el("laboratoire_c", 2),
-                     el("tour", 1), el("chateau_eau_c", 1), el("depot_caisses", 1), el("abri", 1)], "@abords_petits")
-for p_ in ("cuivre", "laiton", "ciel"):
-    pool("salles_%s_c" % p_, [el("salle_%s_c" % p_, 1, proc="minecraft:empty")])
-w("kubejs/worldgen/structure/cite_mecanique.json", {"type": "minecraft:jigsaw",
-  "biomes": "#kubejs:avant_postes_tempere", "step": "surface_structures", "spawn_overrides": {},
-  "terrain_adaptation": "beard_thin", "start_pool": "kubejs:avant_poste/tempere/enceintes_cite", "size": 10,
-  "start_height": {"absolute": -PROF}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
-  "max_distance_from_center": 80, "use_expansion_hack": False})
-w("kubejs/worldgen/structure_set/cites_mecaniques.json", {"structures": [{"structure": "kubejs:cite_mecanique", "weight": 1}],
+# 3 déc. 2026 : une cité par climat ; la tempérée garde son identifiant d'origine
+def id_cite(c): return "cite_mecanique" if c == "tempere" else "cite_mecanique_" + c
+for CLIM in BIOMES:
+    pool("enceintes_cite", [el("enceinte_cite_" + v, 1, "terrain_matching", "kubejs:avant_poste_enceinte") for v in "ab"])
+    # la cité est remplie au maximum : aucun tirage « vide », et de petites pièces en repli partout
+    pool("rues_cite", [el("avenue_c", 4, "terrain_matching", RUE), el("avenue_pavee_c", 3, "terrain_matching", RUE),
+                       el("carrefour_c", 3, "terrain_matching", RUE)])
+    pool("batiments_cite", [el("marche_c", 2), el("grand_marche_c", 2), el("stand_tir_c", 2), el("laboratoire_c", 2),
+                            el("entrepot_c", 2), el("atelier_c", 2), el("dortoir_c", 2)], "@petits_cite")
+    pool("petits_cite", [el("kiosque_c", 1), el("chateau_eau_c", 1)])
+    pool("marches_cite", [el("grand_marche_c", 1), el("marche_c", 1)])
+    pool("murs_cite", [el("tour", 1), el("kiosque_c", 2), el("chateau_eau_c", 1)])
+    pool("machines_cite", [el("machine_pieces", 1, proc="minecraft:empty"), el("machine_cartographe", 1, proc="minecraft:empty"),
+                           el("machine_plans", 1, proc="minecraft:empty")])
+    pool("centres_cite", [el("centre_horloge", 1)])
+    pool("abords_cite", [el("entrepot_c", 2), el("atelier_c", 2), el("dortoir_c", 2), el("stand_tir_c", 2), el("laboratoire_c", 2),
+                         el("tour", 1), el("chateau_eau_c", 1), el("depot_caisses", 1), el("abri", 1)], "@abords_petits")
+    for p_ in ("cuivre", "laiton", "ciel"):
+        pool("salles_%s_c" % p_, [el("salle_%s_c" % p_, 1, proc="minecraft:empty")])
+    w("kubejs/worldgen/structure/%s.json" % id_cite(CLIM), {"type": "minecraft:jigsaw",
+      "biomes": "#kubejs:avant_postes_%s" % CLIM, "step": "surface_structures", "spawn_overrides": {},
+      "terrain_adaptation": "beard_thin", "start_pool": "kubejs:avant_poste/%s/enceintes_cite" % CLIM, "size": 10,
+      "start_height": {"absolute": -PROF}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
+      "max_distance_from_center": 116, "use_expansion_hack": False})   # 116 : la gare devant la porte de la grande enceinte
+w("kubejs/worldgen/structure_set/cites_mecaniques.json", {"structures": [{"structure": "kubejs:" + id_cite(c), "weight": 1} for c in BIOMES],
   "placement": {"type": "minecraft:random_spread", "spacing": 80, "separation": 30, "salt": 77123401,
                 "exclusion_zone": {"other_set": "kubejs:avant_postes", "chunk_count": 6}}})
+
+# toutes les cités : utilisé par les quêtes (« La cité mécanique », « L'essai 41 », « La ligne impériale »)
+w("kubejs/tags/worldgen/structure/cites_mecaniques.json", {"values": ["kubejs:" + id_cite(c) for c in BIOMES]})
 
 # ---------------------------------------------------------------- ce qui disparaît : villages, cabane de sorcière, igloo
 w("kubejs/tags/worldgen/biome/aucun.json", {"values": []})
 for s in ("village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga", "swamp_hut", "igloo"):
+    if not os.path.exists(os.path.join(VAN, s + ".json")): continue   # données vanilla absentes : le pack garde sa version déjà écrite
     j = json.load(open(os.path.join(VAN, s + ".json")))
     j["biomes"] = "#kubejs:aucun"
     w("minecraft/worldgen/structure/%s.json" % s, j)
@@ -162,6 +169,8 @@ table("laboratoire_essais", (3, 6), [
 # ---------------------------------------------------------------- textes
 TX = {"fr_fr": {
   "airain.avant_poste.place": "Place du Relais",
+  "airain.ordre.l1": "ORDRE GÉNÉRAL", "airain.ordre.l2": "Jour 412", "airain.ordre.l3": "Tous au Cœur", "airain.ordre.l4": "— le Conseil",
+  "airain.ordre.affiche": "Départs", "airain.marche.prix": "Tarifs",
   "airain.machine.pieces": "Pièces détachées", "airain.machine.cartographe": "Cartographe", "airain.machine.plans": "Bureau d'études", "airain.machine.batisseur": "Bâtisseur", "airain.machine.matieres": "Matières", "airain.machine.agriculture": "Agriculture",
   "airain.machine.mecanique": "Mécanique", "airain.machine.create": "Ateliers", "airain.machine.expedition": "Expédition",
   "airain.sceau.cuivre": "Sceau de cuivre", "airain.sceau.laiton": "Sceau de laiton", "airain.sceau.ciel": "Sceau du ciel",
@@ -179,6 +188,8 @@ TX = {"fr_fr": {
   "airain.essais.p3": "Conclusion transmise au Conseil :\n\nun corps de métal ne suffit pas. Il faut un réceptacle plus grand, qui ne s'use pas.\n\nLe projet « Cœur » est approuvé."},
  "en_us": {
   "airain.avant_poste.place": "Relay Square",
+  "airain.ordre.l1": "GENERAL ORDER", "airain.ordre.l2": "Day 412", "airain.ordre.l3": "Everyone to the Core", "airain.ordre.l4": "— the Council",
+  "airain.ordre.affiche": "Departures", "airain.marche.prix": "Prices",
   "airain.machine.pieces": "Spare Parts", "airain.machine.cartographe": "Cartographer", "airain.machine.plans": "Design Office", "airain.machine.batisseur": "Builder", "airain.machine.matieres": "Materials", "airain.machine.agriculture": "Farming",
   "airain.machine.mecanique": "Mechanics", "airain.machine.create": "Workshops", "airain.machine.expedition": "Expedition",
   "airain.sceau.cuivre": "Copper Seal", "airain.sceau.laiton": "Brass Seal", "airain.sceau.ciel": "Sky Seal",
@@ -199,3 +210,20 @@ for code, t in TX.items():
     f = os.path.join(L, code + ".json"); j = json.load(open(f)); j.update(t)
     json.dump(j, open(f, "w"), indent=2, ensure_ascii=False)
 print("ok")
+
+# ---------------------------------------------------------------- 3 déc. 2026 : plateau gardé, sites trop pentus ou dans l'eau refusés
+# Chaque avant-poste et chaque cité passe par le type airain:sondee du mod, qui sonde le relief puis délègue à l'assemblage habituel.
+for nom_, portee_, pente_ in ([("avant_poste_" + c, 40, 16) for c in BIOMES] + [("cite_mecanique" + ("" if c == "tempere" else "_" + c), 60, 20) for c in BIOMES]):
+    f_ = os.path.join(D, "kubejs/worldgen/structure/%s.json" % nom_)
+    j_ = json.load(open(f_))
+    if j_.get("type") == "airain:sondee": continue
+    w("kubejs/worldgen/structure/%s.json" % nom_, {"type": "airain:sondee", "biomes": j_["biomes"], "step": j_["step"],
+      "spawn_overrides": {}, "terrain_adaptation": j_["terrain_adaptation"], "portee": portee_, "pente": pente_, "jigsaw": j_})
+
+# les cités des autres climats rejoignent le prédicat d'ambiance de l'Empire
+f_ = os.path.join(D, "kubejs/predicate/ambiance/empire.json")
+if os.path.exists(f_):
+    j_ = json.load(open(f_)); l_ = j_["predicate"]["structures"]
+    for c in BIOMES:
+        if "kubejs:" + id_cite(c) not in l_: l_.append("kubejs:" + id_cite(c))
+    w("kubejs/predicate/ambiance/empire.json", j_)

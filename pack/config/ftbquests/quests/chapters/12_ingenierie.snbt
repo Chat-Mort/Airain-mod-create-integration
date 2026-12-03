@@ -622,7 +622,7 @@
 			]
 			tasks: [
 				{
-					structure: "kubejs:cite_mecanique"
+					structure: "#kubejs:cites_mecaniques"
 					id: "732F9A880672A80D"
 					type: "structure"
 				}

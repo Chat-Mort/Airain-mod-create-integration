@@ -103,7 +103,7 @@ def assembler(seed):
                             c = Inst(e, r, jx + vx - kx, jz + vz - kz)
                             bx = c.boite()
                             if any(chevauche(bx, p.boite()) for p in places[1:]): continue
-                            if bx[0] < R0[0] or bx[1] < R0[1] or bx[2] > R0[2] or bx[3] > R0[3]: continue   # dans l'enceinte
+                            if pn != "gares" and (bx[0] < R0[0] or bx[1] < R0[1] or bx[2] > R0[2] or bx[3] > R0[3]): continue   # dans l'enceinte (la gare est hors les murs)
                             places.append(c); file.append((c, prof + 1)); fait = True; break
                         if fait: break
                     if fait: break

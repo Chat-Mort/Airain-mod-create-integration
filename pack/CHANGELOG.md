@@ -5,6 +5,20 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.85.0
+
+**Nouveautés : avant-postes et cités refaits**
+- Une gare hors les murs devant la porte nord de chaque avant-poste et de chaque cité : vraie voie Create, voie de garage avec un wagon abandonné, quai bordé de bandes jaunes et noires sous une marquise vitrée, salle des pas perdus avec bancs, valises oubliées et guichet (coffre). L'horloge de gare y est arrêtée à 4 h 12.
+- Place de la fontaine refaite, avec le grand étendard et l'ordre général du Conseil affiché : « Jour 412 — Tous au Cœur ».
+- Dortoir sur deux étages (lits, tonneaux, coffre) et marché sous verrière ; les distributeurs de pièces, de cartes et de plans restent accrochés sur trois côtés du marché.
+- L'horloge de la tour de la cité est arrêtée à 4 h 12 (une horloge de gare figée sous les aiguilles, côté sud) ; un comparateur y lit toujours 4.
+- Les cités mécaniques existent maintenant dans les quatre climats (tempéré, désert, froid, savane), comme les avant-postes. Les quêtes de la cité, l'atlas et la charte « Rebâtir » les reconnaissent toutes.
+- Avant-postes et cités ne s'installent plus que sur un plateau : sites trop pentus, dans l'eau ou au niveau de la mer refusés.
+- Les pièces retouchées par Liam (enceintes, tour d'horloge, entrepôt, salles scellées, laboratoire) sont gardées telles quelles.
+- Commandes de test : `/locate structure kubejs:avant_poste_tempere`, `kubejs:cite_mecanique`, `kubejs:cite_mecanique_desert`, `kubejs:cite_mecanique_froid`, `kubejs:cite_mecanique_savane`.
+
+---
+
 ## 3 décembre 2026 — version 1.84.0
 
 **Nouveautés : les ruines isolées refaites**

@@ -1445,7 +1445,7 @@ quest(cE, "e_manoir", ("La station de capsules", "The Capsule Station"), 6, 1, [
       optional=True,
       desc=D(["Un hall plein de capsules vides, et des câbles qui plongent dans un puits. Descendez lire le rapport de l'ingénieur."],
              ["A hall full of empty capsules, and cables plunging into a shaft. Go down and read the engineer's report."]))
-quest(cE, "e_cite_meca", ("La cité mécanique", "The Mechanical City"), 8, 2, [T_struct("kubejs:cite_mecanique")], [R_coin("cog", 3)], deps=["e_manoir"],
+quest(cE, "e_cite_meca", ("La cité mécanique", "The Mechanical City"), 8, 2, [T_struct("#kubejs:cites_mecaniques")], [R_coin("cog", 3)], deps=["e_manoir"],
       optional=True,
       desc=D(["Rare et immense : une ville entière de l'Empire, sa tour d'horloge, plusieurs marchés et les trois salles scellées."],
              ["Rare and huge: a whole Empire town, its clock tower, several markets and all three sealed rooms."]))
@@ -1568,7 +1568,7 @@ quest(cL, "l_vael", ("Le rapport de Vael", "Vael's Report"), 4, 0, [T_struct("ku
               "Dans le coffre du collecteur, une lettre attend toujours d'être ouverte."],
              ["Go down to the bottom of a capsule station and read engineer Elias Vael's report.",
               "In the collector's chest, a letter is still waiting to be opened."]))
-quest(cL, "l_essai", ("L'essai 41", "Trial 41"), 6, 0, [T_struct("kubejs:cite_mecanique"), lire()],
+quest(cL, "l_essai", ("L'essai 41", "Trial 41"), 6, 0, [T_struct("#kubejs:cites_mecaniques"), lire()],
       [R_coin("cog", 1)], deps=["l_vael"],
       desc=D(["Dans une cité mécanique, trouvez un laboratoire d'essais et lisez le journal de sa salle souterraine."],
              ["In a mechanical city, find a test laboratory and read the journal in its underground room."]))
@@ -1748,7 +1748,7 @@ quest(cE, "h_pavoise", ("Une base pavoisée", "A Bedecked Base"), 10, -3, [T_che
               "Tick the box when done."]))
 titres_taches("h_pavoise", [("Quatre bannières hissées ensemble", "Four banners raised together")])
 
-quest(cT, "t_ligne", ("La ligne impériale", "The Imperial Line"), 0, 3, [T_struct("kubejs:cite_mecanique"), T_check()],
+quest(cT, "t_ligne", ("La ligne impériale", "The Imperial Line"), 0, 3, [T_struct("#kubejs:cites_mecaniques"), T_check()],
       [R_coin("cog", 3), R_xp(500)], deps=["train"],
       desc=D(["Les cités de l'Empire étaient reliées par le rail. Rétablissez une ligne : un train qui relie votre base à une cité mécanique, avec une gare à chaque bout.",
               "Validez après le premier aller-retour."],

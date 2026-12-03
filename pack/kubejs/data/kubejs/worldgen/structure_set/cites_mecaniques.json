@@ -3,6 +3,18 @@
     {
       "structure": "kubejs:cite_mecanique",
       "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_desert",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_froid",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_savane",
+      "weight": 1
     }
   ],
   "placement": {

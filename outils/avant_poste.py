@@ -823,6 +823,12 @@ _rr = random.Random(1805)
 grand_etendard(c, 10, 1, 4, "east", _rr)              # deux étendards de part et d'autre de la fontaine
 grand_etendard(c, 4, 1, 10, "west", _rr)
 
+# ================================================================ REFONTE DU 3 DÉC. 2026 (maquettes lot31 validées) : place, dortoir, marché, gare
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lot31"))
+import nouvelles_pieces as NP
+for neuve in (NP.place(NS, grand_etendard), NP.dortoir(NS), NP.marche(NS), NP.gare(NS)):
+    pieces[:] = [pc_ for pc_ in pieces if pc_.nom != neuve.nom] + [neuve]
+
 # ================================================================ RETOUCHES DE LIAM (avant les copies cité et climats, qui en héritent)
 from pieces import appliquer_retouches
 print("retouches :", appliquer_retouches(pieces, lambda nom: "/tempere/" in nom))
@@ -851,6 +857,11 @@ def bannieres_portails(e):
                 n += 1
     return n
 print("bannières aux portails :", {pc.nom.split("/")[-1]: bannieres_portails(pc) for pc in pieces if "enceinte" in pc.nom})
+# la gare s'accroche devant la porte nord de chaque enceinte (avant-postes et cités)
+for pc_ in pieces:
+    if "enceinte" in pc_.nom: NP.porte_vers_gare(pc_, NS)
+# l'horloge de la cité s'est arrêtée à 4 h 12
+print("horloge figée :", NP.horloge_arretee(next(pc_ for pc_ in pieces if pc_.nom == NS + "centre_horloge")))
 
 # ================================================================ VERSIONS « CITÉ » DES PIÈCES : mêmes blocs, pools plus denses
 CITE_SEULEMENT = {"stand_tir", "laboratoire", "grand_marche", "avenue", "avenue_pavee"}
@@ -929,7 +940,8 @@ def enneiger(pc):
                 if not any(k in s for k in NEIGE_NON) and pc.B[(x, y + 1, z)][0] in (VOID, AIR):
                     pc.B[(x, y + 1, z)] = ("minecraft:snow[layers=%d]" % (1 + (x * 7 + z * 3) % 2), None)
                 break
-tempere = [pc for pc in pieces if "/tempere/" in pc.nom and "cite" not in pc.nom and "horloge" not in pc.nom and pc.nom.split("/")[-1] not in CLONES_CITE]
+# 3 déc. 2026 : les pièces de la cité passent aussi par les climats (cités dans les quatre climats)
+tempere = [pc for pc in pieces if "/tempere/" in pc.nom]
 for clim, table in CLIMATS.items():
     for src in tempere:
         froid = clim == "froid" and "enceinte" not in src.nom      # l'enceinte a déjà de la place au-dessus

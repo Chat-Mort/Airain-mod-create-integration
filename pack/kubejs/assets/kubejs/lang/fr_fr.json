@@ -403,5 +403,11 @@
   "tooltip.kubejs.coeur_eteint.3": "Résonateur d'un Grand Relais : posez-le, puis frappez avec le diapason d'Ada.",
   "tooltip.kubejs.coeur_eteint.4": "Il n'en existe qu'un seul. Le choix sera définitif.",
   "airain.morgana3.p3": "Il ne connaît qu'un mot, le seul que je sache encore promettre au Chœur.\n\nBientôt.\n\n— M. D.",
-  "airain.ruine.carte": "Carte du chef de gare"
+  "airain.ruine.carte": "Carte du chef de gare",
+  "airain.ordre.l1": "ORDRE GÉNÉRAL",
+  "airain.ordre.l2": "Jour 412",
+  "airain.ordre.l3": "Tous au Cœur",
+  "airain.ordre.l4": "— le Conseil",
+  "airain.ordre.affiche": "Départs",
+  "airain.marche.prix": "Tarifs"
 }
