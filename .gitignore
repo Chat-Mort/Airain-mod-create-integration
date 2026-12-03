@@ -9,3 +9,4 @@ outils/ss/
 outils/avant_poste_pieces.json
 outils/mcmeta-data/
 outils/mcmeta-assets/
+__pycache__/
