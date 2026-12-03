@@ -270,7 +270,8 @@ public final class Voyant {
 			BlockPos m = BlockPos.of(lienPupitre.getLong("pupitre"));
 			if (m.distSqr(worldPosition) > (double) Controle.PORTEE * Controle.PORTEE || !level.isLoaded(m) || !(level.getBlockEntity(m) instanceof Controle.PupitreBE be)) return null;
 			int i = lienPupitre.getInt("curseur");
-			return i >= 0 && i < Controle.CURSEURS ? new int[] {be.valeurs[i], i} : null;
+			if (!be.valide(lienPupitre)) { lienPupitre = null; maj(); return null; }          // curseur libéré sur le pupitre
+			return new int[] {be.valeurs[i], i};
 		}
 		void maj() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3); }
 

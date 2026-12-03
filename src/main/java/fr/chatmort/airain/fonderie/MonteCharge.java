@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -61,13 +62,15 @@ import java.util.List;
  * Le monte-charge d'airain : un treuil (rotation de Create) au pied d'un mât à crémaillère (jusqu'à 128 blocs), une cabine
  * qui monte et descend contre le mât. Chaque passerelle basse posée en face du mât (de l'autre côté de la cabine) est un
  * étage ; le pied du mât est le rez-de-chaussée. Les paliers gardent leur rambarde tant que la cabine n'y est pas arrêtée.
- * La cabine fait deux blocs de haut, fermée sauf le côté passerelles (portail en bas). Dans la cabine : clic
+ * La cabine fait trois blocs de haut (retour de Liam, 3 déc. 2026 : deux, c'était étroit), toit plein, fermée sauf le côté passerelles (portail en bas). Dans la cabine : clic
  * droit = étage du dessus, accroupi = étage du dessous ; clic droit maintenu sur le panneau du boîtier (en haut, côté mât)
  * = tableau de Create pour choisir l'étage. Boîtier d'appel : fait venir la cabine à son étage.
  */
 public final class MonteCharge {
 	private MonteCharge() {}
 
+	public static final int HAUTEUR_CABINE = 3;   // bas (plancher, portail), milieu (boîtier), toit plein
+	public static final BooleanProperty TOIT = BooleanProperty.create("roof");
 	public static final int HAUTEUR_MAX = 128;   // 1.74.2 : 32 ne suffisait pas (étage à 44 blocs du treuil chez Liam)
 	static String nom(int i) { return i == 0 ? Component.translatable("airain.ascenseur.rdc").getString() : String.valueOf(i); }
 
@@ -170,9 +173,11 @@ public final class MonteCharge {
 			if (getSpeed() == 0) { if (qui != null) qui.displayClientMessage(Component.translatable("airain.ascenseur.immobile").withStyle(ChatFormatting.RED), true); return; }
 			int a = Math.round(pos), d = o > a ? 1 : -1;
 			for (int y = a + d; y != o + d; y += d) {
-				// 1.55 : la cabine fait deux blocs de haut, on vérifie aussi le bloc du dessus
-				BlockState s = level.getBlockState(colonne(y)), s2 = level.getBlockState(colonne(y + 1));
-				if ((!s.isAir() && !(s.getBlock() instanceof Cabine)) || (!s2.isAir() && !(s2.getBlock() instanceof Cabine))) { if (qui != null) qui.displayClientMessage(Component.translatable("airain.ascenseur.bloque").withStyle(ChatFormatting.RED), true); return; }
+				// la cabine fait trois blocs de haut : les trois cases doivent être libres
+				for (int k = 0; k < HAUTEUR_CABINE; k++) {
+					BlockState s = level.getBlockState(colonne(y + k));
+					if (!s.isAir() && !(s.getBlock() instanceof Cabine)) { if (qui != null) qui.displayClientMessage(Component.translatable("airain.ascenseur.bloque").withStyle(ChatFormatting.RED), true); return; }
+				}
 			}
 			cible = o;
 			BlockPos c = colonne(a);
@@ -184,18 +189,19 @@ public final class MonteCharge {
 		public void monter(Player qui) { int i = etages.indexOf(Math.round(pos)); if (i >= 0 && i + 1 < etages.size()) allerA(etages.get(i + 1), qui); }
 		public void descendre(Player qui) { int i = etages.indexOf(Math.round(pos)); if (i > 0) allerA(etages.get(i - 1), qui); }
 
-		/** Pose la cabine (bas + haut) à l'arrêt ; le boîtier du sélecteur est dans le haut. */
+		/** Pose la cabine (bas, milieu, toit) à l'arrêt ; le boîtier du sélecteur est dans le milieu, à hauteur de main. */
 		private void poserCabine() {
 			BlockPos c = colonne(Math.round(pos));
-			for (BlockPos q : new BlockPos[]{c, c.above()})
-				if (!level.getBlockState(q).isAir() && !(level.getBlockState(q).getBlock() instanceof Cabine)) return;
+			for (int k = 0; k < HAUTEUR_CABINE; k++)
+				if (!level.getBlockState(c.above(k)).isAir() && !(level.getBlockState(c.above(k)).getBlock() instanceof Cabine)) return;
 			BlockState b = CABINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, face);
 			level.setBlock(c, b.setValue(Passerelle.HAUT, false), Block.UPDATE_ALL);
+			level.setBlock(c.above(2), b.setValue(Passerelle.HAUT, true).setValue(TOIT, true), Block.UPDATE_ALL);
 			level.setBlock(c.above(), b.setValue(Passerelle.HAUT, true), Block.UPDATE_ALL);
 			if (level.getBlockEntity(c.above()) instanceof CabineBlockEntity cb) cb.configurer(worldPosition, etages.size(), etageCourant());
 		}
 		private void retirerCabine(BlockPos c) {
-			for (BlockPos q : new BlockPos[]{c.above(), c})
+			for (BlockPos q : new BlockPos[]{c.above(2), c.above(), c})
 				if (level.getBlockState(q).getBlock() instanceof Cabine) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		void demonter() {
@@ -213,8 +219,8 @@ public final class MonteCharge {
 				int h = lire();
 				if (h > 0) {
 					if (pos > h) pos = posAvant = 1;
-					BlockState ici = level.getBlockState(colonne(Math.round(pos))), dessus = level.getBlockState(colonne(Math.round(pos) + 1));
-					if (!(ici.getBlock() instanceof Cabine) || !(dessus.getBlock() instanceof Cabine)) poserCabine();
+					BlockState ici = level.getBlockState(colonne(Math.round(pos))), dessus = level.getBlockState(colonne(Math.round(pos) + 1)), toit = level.getBlockState(colonne(Math.round(pos) + 2));
+					if (!(ici.getBlock() instanceof Cabine) || !(dessus.getBlock() instanceof Cabine) || !(toit.getBlock() instanceof Cabine)) poserCabine();
 					else if (n != etages.size() && level.getBlockEntity(colonne(Math.round(pos) + 1)) instanceof CabineBlockEntity cb) cb.configurer(worldPosition, etages.size(), etageCourant());
 				}
 			}
@@ -236,7 +242,7 @@ public final class MonteCharge {
 		private void porter(float dy) {
 			BlockPos c = colonne(0);
 			double sol = worldPosition.getY() + pos + 3 / 16.0;
-			AABB boite = new AABB(c.getX(), sol - 0.6, c.getZ(), c.getX() + 1, sol + 2, c.getZ() + 1);
+			AABB boite = new AABB(c.getX(), sol - 0.6, c.getZ(), c.getX() + 1, sol + HAUTEUR_CABINE - 0.2, c.getZ() + 1);
 			for (Entity e : level.getEntities((Entity) null, boite)) {
 				if (e.isSpectator() || e.noPhysics) continue;
 				if (level.isClientSide && !(e instanceof Player p && p.isLocalPlayer())) continue;
@@ -276,29 +282,34 @@ public final class MonteCharge {
 
 	// ====================================================================== la cabine (posée par le treuil à l'arrêt ; FACING : son portail)
 	public static class Cabine extends Block implements EntityBlock {
-		private static final java.util.Map<Direction, VoxelShape> FORMES = new java.util.EnumMap<>(Direction.class), FORMES_HAUT = new java.util.EnumMap<>(Direction.class);
+		private static final java.util.Map<Direction, VoxelShape> FORMES = new java.util.EnumMap<>(Direction.class), FORMES_HAUT = new java.util.EnumMap<>(Direction.class),
+			FORMES_TOIT = new java.util.EnumMap<>(Direction.class);
 		static {
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				FORMES.put(d, Shapes.or(Block.box(0, 1, 0, 16, 3, 16), ConduitAir.boiteVers(d, 0, 3, 0, 1, 16, 16), ConduitAir.boiteVers(d, 15, 3, 0, 16, 16, 16), ConduitAir.boiteVers(d, 0, 3, 15, 16, 16, 16)));
 				// haut de la cabine : côtés et paroi du mât ; ouvert côté passerelles pour entrer debout (le toit n'a pas de collision)
 				FORMES_HAUT.put(d, Shapes.or(ConduitAir.boiteVers(d, 0, 0, 0, 1, 16, 16), ConduitAir.boiteVers(d, 15, 0, 0, 16, 16, 16), ConduitAir.boiteVers(d, 0, 0, 15, 16, 16, 16)));
+				// toit : mêmes parois, et une tôle pleine dessus (on ne passe plus au travers)
+				FORMES_TOIT.put(d, Shapes.or(FORMES_HAUT.get(d), Block.box(0, 15, 0, 16, 16, 16)));
 			}
 		}
-		public Cabine(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(Passerelle.HAUT, false)); }
-		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(BlockStateProperties.HORIZONTAL_FACING, Passerelle.HAUT); }
+		public Cabine(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(Passerelle.HAUT, false).setValue(TOIT, false)); }
+		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(BlockStateProperties.HORIZONTAL_FACING, Passerelle.HAUT, TOIT); }
 		@Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-			return (s.getValue(Passerelle.HAUT) ? FORMES_HAUT : FORMES).get(s.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			return (s.getValue(TOIT) ? FORMES_TOIT : s.getValue(Passerelle.HAUT) ? FORMES_HAUT : FORMES).get(s.getValue(BlockStateProperties.HORIZONTAL_FACING));
 		}
+		/** Le bloc du milieu, qui porte le boîtier. */
+		static BlockPos boitier(BlockState s, BlockPos p) { return s.getValue(TOIT) ? p.below() : s.getValue(Passerelle.HAUT) ? p : p.above(); }
 		// ailleurs que sur le panneau : clic droit = étage du dessus, accroupi = étage du dessous
 		@Override
 		protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
-			BlockPos haut = s.getValue(Passerelle.HAUT) ? p : p.above();      // le boîtier est dans le haut
+			BlockPos haut = boitier(s, p);                                    // le boîtier est dans le milieu
 			if (!l.isClientSide && l.getBlockEntity(haut) instanceof CabineBlockEntity cb && cb.treuil() != null) {
 				if (j.isShiftKeyDown()) cb.treuil().descendre(j); else cb.treuil().monter(j);
 			}
 			return InteractionResult.sidedSuccess(l.isClientSide);
 		}
-		@Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return s.getValue(Passerelle.HAUT) ? new CabineBlockEntity(CABINE_BE.get(), p, s) : null; }
+		@Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return s.getValue(Passerelle.HAUT) && !s.getValue(TOIT) ? new CabineBlockEntity(CABINE_BE.get(), p, s) : null; }
 		@Override
 		public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
 			return t == CABINE_BE.get() ? (lv, p, st, be) -> ((CabineBlockEntity) be).tick() : null;

@@ -213,7 +213,8 @@ public final class Controle {
 		protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
 			int[] v = vise(s, p, h.getLocation());
 			if (v == null) return InteractionResult.PASS;
-			if (!l.isClientSide && l.getBlockEntity(maitre(s, p)) instanceof PupitreBE be) be.regler(v[0], v[1], j);
+			// accroupi : le curseur visé est libéré, ses récepteurs et voyants se délient (retour de Liam, 3 déc. 2026)
+			if (!l.isClientSide && l.getBlockEntity(maitre(s, p)) instanceof PupitreBE be) { if (j.isShiftKeyDown()) be.liberer(v[0], j); else be.regler(v[0], v[1], j); }
 			return InteractionResult.sidedSuccess(l.isClientSide);
 		}
 		@Override
@@ -230,6 +231,7 @@ public final class Controle {
 			be.noms[i] = nom; be.pris[i] = true; be.maj();
 			CompoundTag t = new CompoundTag();
 			t.putLong("pupitre", be.getBlockPos().asLong()); t.putString("dim", l.dimension().location().toString()); t.putInt("curseur", i);
+			t.putInt("gen", be.gen[i]);
 			CompoundTag racine = st.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); racine.put("airain_lien", t);
 			if (voyant) racine.putInt("airain_source", Voyant.CURSEUR);
 			st.set(DataComponents.CUSTOM_DATA, CustomData.of(racine));
@@ -243,6 +245,8 @@ public final class Controle {
 		public final int[] valeurs = new int[CURSEURS];
 		public final String[] noms = new String[CURSEURS];
 		public final boolean[] pris = new boolean[CURSEURS];
+		/** Génération de chaque curseur : elle change quand on le libère, les anciens liens ne répondent plus. */
+		public final int[] gen = new int[CURSEURS];
 		public PupitreBE(BlockPos p, BlockState s) { super(PUPITRE_BE.get(), p, s); java.util.Arrays.fill(noms, ""); }
 		int libre() { for (int i = 0; i < CURSEURS; i++) if (!pris[i]) return i; return -1; }
 		void regler(int i, int v, Player j) {
@@ -252,13 +256,21 @@ public final class Controle {
 			}
 			if (j != null) j.displayClientMessage(Component.translatable("airain.pupitre.curseur", i + 1, noms[i].isEmpty() ? "" : " (" + noms[i] + ")", v).withStyle(ChatFormatting.GOLD), true);
 		}
+		void liberer(int i, Player j) {
+			pris[i] = false; noms[i] = ""; gen[i]++; maj();
+			level.playSound(null, worldPosition, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.6f, 0.7f);
+			if (j != null) j.displayClientMessage(Component.translatable("airain.pupitre.libere", i + 1).withStyle(ChatFormatting.GOLD), true);
+		}
+		/** Le lien vise-t-il toujours ce curseur (pas libéré depuis) ? */
+		public boolean valide(CompoundTag lien) { int i = lien.getInt("curseur"); return i >= 0 && i < CURSEURS && lien.getInt("gen") == gen[i]; }
 		void maj() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3); }
 		@Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) {
-			super.saveAdditional(t, r); t.putIntArray("valeurs", valeurs);
+			super.saveAdditional(t, r); t.putIntArray("valeurs", valeurs); t.putIntArray("gen", gen);
 			for (int i = 0; i < CURSEURS; i++) { t.putString("nom" + i, noms[i]); t.putBoolean("pris" + i, pris[i]); }
 		}
 		@Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) {
-			super.loadAdditional(t, r); int[] v = t.getIntArray("valeurs");
+			super.loadAdditional(t, r); int[] v = t.getIntArray("valeurs"), g = t.getIntArray("gen");
+			for (int i = 0; i < CURSEURS; i++) gen[i] = i < g.length ? g[i] : 0;
 			for (int i = 0; i < CURSEURS; i++) { valeurs[i] = i < v.length ? v[i] : 0; noms[i] = t.getString("nom" + i); pris[i] = t.getBoolean("pris" + i); }
 		}
 		@Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { return saveWithoutMetadata(r); }
@@ -291,6 +303,19 @@ public final class Controle {
 			l.add((t.contains("airain_lien") ? Component.translatable("airain.recepteur.lien", t.getCompound("airain_lien").getInt("curseur") + 1)
 				: Component.translatable("airain.recepteur.libre")).withStyle(ChatFormatting.GRAY));
 		}
+		// accroupi + clic droit dans le vide : l'objet oublie son curseur
+		@Override
+		public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level l, Player j, InteractionHand m) {
+			ItemStack st = j.getItemInHand(m);
+			CompoundTag t = st.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+			if (!j.isShiftKeyDown() || !t.contains("airain_lien")) return super.use(l, j, m);
+			if (!l.isClientSide) {
+				t.remove("airain_lien");
+				if (t.isEmpty()) st.remove(DataComponents.CUSTOM_DATA); else st.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+				j.displayClientMessage(Component.translatable("airain.recepteur.delie").withStyle(ChatFormatting.GOLD), true);
+			}
+			return net.minecraft.world.InteractionResultHolder.sidedSuccess(st, l.isClientSide);
+		}
 	}
 	public static class Recepteur extends BaseEntityBlock {
 		public static final MapCodec<Recepteur> CODEC = simpleCodec(Recepteur::new);
@@ -306,6 +331,22 @@ public final class Controle {
 		static boolean mural(BlockState s) { return s.getValue(POSE) == net.minecraft.world.level.block.state.properties.AttachFace.WALL; }
 		/** Côté du bloc qui le porte. */
 		static Direction support(BlockState s) { return mural(s) ? s.getValue(FACING).getOpposite() : Direction.DOWN; }
+		// clic droit main vide : à quel curseur il répond (et son nom) ; accroupi : il se délie
+		@Override
+		protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
+			if (l.isClientSide || !(l.getBlockEntity(p) instanceof RecepteurBE be)) return InteractionResult.sidedSuccess(l.isClientSide);
+			if (j.isShiftKeyDown()) {
+				if (be.lien != null) { be.lien = null; be.setChanged(); l.playSound(null, p, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.6f, 0.7f); }
+				j.displayClientMessage(Component.translatable("airain.recepteur.delie").withStyle(ChatFormatting.GOLD), true);
+			} else if (be.lien == null) {
+				j.displayClientMessage(Component.translatable("airain.recepteur.libre").withStyle(ChatFormatting.GRAY), true);
+			} else {
+				int i = be.lien.getInt("curseur");
+				String nom = l.getBlockEntity(BlockPos.of(be.lien.getLong("pupitre"))) instanceof PupitreBE pb && i >= 0 && i < CURSEURS && !pb.noms[i].isEmpty() ? " (" + pb.noms[i] + ")" : "";
+				j.displayClientMessage(Component.translatable("airain.recepteur.lien", (i + 1) + nom).withStyle(ChatFormatting.GOLD), true);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		@Override
 		public BlockState getStateForPlacement(BlockPlaceContext c) {
 			Direction f = c.getClickedFace();
@@ -351,7 +392,8 @@ public final class Controle {
 				BlockPos m = BlockPos.of(lien.getLong("pupitre"));
 				if (m.distSqr(worldPosition) <= (double) PORTEE * PORTEE && level.isLoaded(m) && level.getBlockEntity(m) instanceof PupitreBE be) {
 					int i = lien.getInt("curseur");
-					if (i >= 0 && i < CURSEURS) v = be.valeurs[i];
+					if (!be.valide(lien)) { lien = null; setChanged(); }                 // curseur libéré depuis : on se délie
+					else v = be.valeurs[i];
 				}
 			}
 			BlockState s = getBlockState();
@@ -401,8 +443,8 @@ public final class Controle {
 			BlockState n = s.cycle(ALLUME);
 			l.setBlock(p, n, 3);
 			boolean on = n.getValue(ALLUME);
-			l.playSound(null, p, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.8f, on ? 0.6f : 0.5f);
-			l.playSound(null, p, on ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.4f, 1.6f);
+			// seul le claquement métallique (retour de Liam : plus de déclic de levier vanilla)
+			l.playSound(null, p, on ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.6f, 1.6f);
 			if (on && l instanceof ServerLevel sl) {
 				Vec3 c = p.getCenter().add(Vec3.atLowerCornerOf(s.getValue(FACING).getOpposite().getNormal()).scale(0.2)).add(0, 0.2, 0);
 				sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 12, 0.2, 0.1, 0.2, 0.25);

@@ -10,7 +10,8 @@
   "VentilateurMixin",
   "SourceMixin",
   "SurcompresseurMixin",
-  "CleCreateMixin"
+  "CleCreateMixin",
+  "RotationBlocsMixin"
  ],
  "injectors": {
   "defaultRequire": 0

@@ -18,7 +18,9 @@ public final class ScenesAirain {
 	private ScenesAirain() {}
 
 	private static void texte(CreateSceneBuilder s, String t, Vec3 ou, int duree, boolean cle) {
-		var o = s.overlay().showText(duree).text(t).placeNearTarget().pointAt(ou);
+		// texte long : place par défaut de Ponder (colonne de droite), sinon il débordait de l'écran (retour de Liam, 3 déc. 2026)
+		var o = s.overlay().showText(duree).text(t).pointAt(ou);
+		if (t.length() <= 60) o.placeNearTarget();
 		if (cle) o.attachKeyFrame();
 		s.idle(duree + 10);
 	}

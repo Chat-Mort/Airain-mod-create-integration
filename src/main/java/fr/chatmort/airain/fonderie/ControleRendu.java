@@ -118,7 +118,8 @@ public final class ControleRendu {
 				double x = (i + 0.5) / 3.0;
 				ms.pushPose();
 				tourner(ms, be.getBlockState());
-				if (!be.traces[i].isEmpty()) {
+				// la silhouette peinte ne se voit que sur un crochet vide (retour de Liam : elle faisait une ombre derrière l'outil)
+				if (!be.traces[i].isEmpty() && be.outils.get(i).isEmpty()) {
 					Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(be.traces[i]));
 					VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(silhouette(it)));
 					var pose = ms.last(); float s = 0.25f, cx = (float) x, cy = 0.47f, z = 14.95f / 16;
