@@ -90,6 +90,32 @@ for _ in range(18):
     x, z = C + r.randint(-9, 9), C + r.randint(-9, 9)
     if pc.get(x, TOP, z) == "minecraft:grass_block[snowy=false]" and pc.get(x, TOP + 1, z) == VOID:
         pc.put(x, TOP + 1, z, r.choice(("minecraft:short_grass", "minecraft:short_grass", "minecraft:fern", "minecraft:dandelion", "minecraft:moss_carpet")))
+# ---- 3 déc. 2026 : coup de neuf avec les blocs du mod (suspensions, mobilier impérial, parquet d'ardoise, ponton d'airain)
+# parquet d'ardoise en chevrons à l'intérieur de la couronne de laiton
+for x in range(S):
+    for z in range(S):
+        if pc.get(x, Y - 1, z) == "minecraft:polished_andesite" and math.hypot(x - C, z - C) <= 5.6:
+            pc.put(x, Y - 1, z, "airain:herringbone_slate")
+pc.put(C, Y - 1, C, "minecraft:polished_andesite")                   # le pied de la lunette reste sur la pierre
+# les deux lanternes deviennent des suspensions d'airain patiné (la chaîne au-dessus reste)
+for (x, z) in ((C - 2, C + 2), (C + 2, C - 2)):
+    pc.put(x, Y + 3, z, "airain:weathered_airain_pendant_lamp")
+# le bureau d'Octave : bureau impérial et sa chaise, face à la coupole ; son fauteuil d'observation sous la lunette
+pc.put(C + 3, Y, C - 1, "airain:imperial_desk[facing=west,part=single]")
+pc.put(C + 2, Y, C - 1, "airain:imperial_chair[facing=east]")
+pc.put(C + 3, Y, C + 3, "airain:imperial_chair[facing=north]")         # devant le pupitre, à la place du tabouret de sapin
+pc.put(C, Y, C + 1, "airain:workshop_stool")
+# ses rayonnages : étagères impériales à la place des bibliothèques
+for z in (C - 4, C - 3):
+    for y in (Y, Y + 1): pc.put(C + 4, y, z, "airain:imperial_shelf[facing=west]")
+# un manomètre au mur, près de la lunette (la coupole tenait sous pression d'air sec)
+pc.put(C - 4, Y + 2, C, "airain:weathered_airain_gauge[face=wall,facing=east]")
+# le ponton : garde-corps d'airain continus, et un feu de balisage en haut du mât pour les dirigeables
+for z in range(C + 7, C + 12):
+    for x in (C - 1, C + 1):
+        pc.put(x, Y, z, "airain:weathered_airain_railing[north=%s,south=%s,east=false,west=false]" % (
+            "true" if z > C + 7 else "false", "true" if z < C + 11 else "false"))
+pc.put(C, Y + 6, C + 11, "airain:airain_beacon_light[lit=false]")
 pc.ecrire(os.path.join(D, "kubejs/structure"))
 
 # ---- génération : haut dans le ciel, rare, au-dessus des plaines et des collines
