@@ -377,6 +377,7 @@ public final class RouageGeant {
 				}
 			echafaudage(level, chunk, mp);
 			coffreSommet(level, chunk, mp, random);
+			levage(level, chunk, mp);
 		}
 
 		/** Morceaux de dents tombés autour, posés de travers, à moitié enterrés. */
@@ -432,6 +433,38 @@ public final class RouageGeant {
 				}
 				coffre = sous;
 			}
+		}
+
+		/** 1.86 : lâché par le convoi aérien. Deux œillets de levage en haut du moyeu (un câble pend jusqu'au sol, l'autre est
+		 *  rompu net) et une plaque de matricule rivetée « CŒUR · ROUE 7 » sur la face, au-dessus de l'alésage. */
+		void levage(WorldGenLevel level, BoundingBox chunk, BlockPos.MutableBlockPos mp) {
+			BlockState oeil = bloc("exposed_chiseled_airain").defaultBlockState(), chaine = Blocks.CHAIN.defaultBlockState();
+			for (int s = -1; s <= 1; s += 2) {
+				double w = surface(s * 10, R_MOYEU - 3) + 1;
+				for (int du = -1; du <= 1; du++)
+					for (int dv = 0; dv <= 1; dv++) {
+						BlockPos q = versMonde(s * 10 + du, R_MOYEU - 3 + dv, w);
+						if (chunk.isInside(q)) level.setBlock(q, oeil, 2);
+					}
+				BlockPos pied = versMonde(s * 10, R_MOYEU - 4, w + 1);
+				if (s < 0) colonne(level, chunk, mp, pied, pied.getY(), chaine);           // celui-ci pend jusqu'au sol
+				else if (chunk.isInside(new BlockPos(pied.getX(), chunk.minY(), pied.getZ())))
+					for (int k = 0; k < 8; k++) { mp.set(pied.getX(), pied.getY() - k, pied.getZ()); if (level.getBlockState(mp).isAir()) level.setBlock(mp, chaine, 2); else break; }
+			}
+			// la plaque : quatre blocs côte à côte, tournés vers l'extérieur de la face
+			Direction face = axeX ? Direction.SOUTH : Direction.EAST;
+			for (int u = -2; u <= 1; u++) {
+				double w = surface(u, R_ALESAGE + 6) + 1;
+				BlockPos q = versMonde(u * (axeX ? -1 : 1), R_ALESAGE + 6, w);
+				if (!chunk.isInside(q) || !level.getBlockState(q).isAir()) continue;
+				level.setBlock(q, Plaque.BLOC.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, face), 2);
+				if (level.getBlockEntity(q) instanceof Plaque.BE be) { be.ligne1 = "CŒUR"; be.ligne2 = "ROUE 7"; be.fini = 2; be.setChanged(); }
+			}
+		}
+		/** La face +w du rouage en (u, v) : dernier w plein en partant de l'extérieur. */
+		double surface(double u, double v) {
+			for (double w = EP_MOYEU / 2.0 + 6; w > -EP_MOYEU; w -= .5) if (role(u, v, w) != VIDE && role(u, v, w) != CREUX) return w;
+			return EP_MOYEU / 2.0;
 		}
 
 		/** Une colonne de blocs du haut vers le sol (s'arrête au premier bloc plein sous le haut), si elle est dans ce chunk. */

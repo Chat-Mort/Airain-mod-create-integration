@@ -43,7 +43,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 1.83 : giga-structures construites en voxels (maquettes outils/lot29 de la branche sauvegarde) :
+ * 1.83 : giga-structures construites en voxels ; 1.86 : viaduc ferroviaire et indices visuels (maquettes outils/lot29 de la branche sauvegarde) :
  * le dirigeable impérial échoué ("airship"), la foreuse abyssale ("drill") et l'automate titan foudroyé ("titan").
  * Chacune est bâtie une fois dans son repère (x long, y haut, z large ; y = 0 au sol), tournée d'un quart de tour au hasard,
  * puis posée chunk par chunk en s'adaptant au relief (Tectonic) : site refusé si trop pentu, dans l'eau ou trop haut ;
@@ -71,6 +71,8 @@ public final class GigaStructures {
 	static final byte ECHELLE = 40, PILIER = 41, COFFRE = 42, COFFRE_RARE = 43;
 	// 1.86 : le viaduc (traverses, rails, pierre des culées, caisses du train)
 	static final byte BOIS = 44, RAIL = 45, PIERRE = 46, CAISSE = 47;
+	// 1.86 : indices visuels des giga (paratonnerres, câbles, barricade réfractaire, nacelle rangée)
+	static final byte PARATONNERRE = 48, CHAINE = 49, SIEGE = 50, CARTE = 51, SACS = 52, PALISSADE = 53, FANION = 54;
 
 	/** Ce que chaque forme demande au terrain. */
 	enum Forme {
@@ -310,6 +312,12 @@ public final class GigaStructures {
 				loc.ligne(p(mx - 8, -6, zc), p(mx - 8 + tord, -6 + 9 * Math.sin(a), zc + 9 * Math.cos(a)), .5, LAITON);
 			}
 		}
+		// la nacelle rangée en ordre (aucun combat) : postes de pilotage et sièges, table des cartes, caisses arrimées
+		final int sol = -RY - 11;
+		for (int z = -3; z <= 3; z += 3) { loc.set(24, sol, z, BOIS); loc.set(23, sol, z, SIEGE); }
+		loc.boite(8, 12, sol, sol, -1, 1, BOIS, false); loc.boite(8, 12, sol + 1, sol + 1, -1, 1, CARTE, false);
+		loc.set(6, sol, 0, SIEGE); loc.set(14, sol, 0, SIEGE);
+		for (int x = -18; x <= -8; x++) { loc.set(x, sol, -5, CAISSE); loc.set(x, sol, 5, CAISSE); if (x % 2 == 0) { loc.set(x, sol + 1, -5, CAISSE); loc.set(x, sol + 1, 5, CAISSE); } }
 		// pose : nez vers +x, plongé de 20° dans le sol
 		Vox v = new Vox();
 		double t = Math.toRadians(-20);
@@ -368,6 +376,11 @@ public final class GigaStructures {
 			}
 		// train de tiges jusqu'à la tête de forage
 		for (int y = fond + 14; y < H + 13; y++) { v.set(0, y, 0, FER); v.set(1, y, 0, FER); }
+		// les câbles du puits filent vers le bas depuis la poulie, comme aux stations de capsules ; tambour de treuil au bord
+		for (int y = fond + 20; y < H + 12; y++) { v.set(-2, y, 2, CHAINE); v.set(2, y, 2, CHAINE); v.set(0, y, -2, CHAINE); }
+		v.cylindre('z', 16, 4, 4, 10, 14, BOIS, -1); v.cylindre('z', 16, 4, 4.4, 9, 9, CISELE, -1); v.cylindre('z', 16, 4, 4.4, 15, 15, CISELE, -1);
+		v.boite(15, 17, 0, 1, 8, 16, CUT, false);
+		v.ligne(p(16, 8, 12), p(3, 22, 2), .3, CHAINE);
 		// cuvelage en anneaux tous les 16 blocs, escalier en spirale (un tour tous les 36 blocs), rampe
 		for (int y = fond; y <= 0; y++) {
 			if (Math.floorMod(y, 16) <= 1)
@@ -510,6 +523,20 @@ public final class GigaStructures {
 				if (r.nextInt(5) < 2) x += r.nextBoolean() ? 1 : -1;
 				for (int z = -24; z < 0; z++) if (v.has(x, y, z)) { v.m.put(Vox.k(x, y, z), CHARBON); break; }
 			}
+		}
+		// abattu par la révolte : trois paratonnerres de fortune câblés à ses jambes, barricade réfractaire en arc devant lui
+		int[][] mats = {{-28, -62, 30, 13, 30, -40}, {48, -66, 34, 13, 26, -40}, {-38, 8, 26, -13, 12, -6}};
+		for (int[] m : mats) {
+			for (int y = 1; y < m[2]; y++) v.set(m[0], y, m[1], FER);
+			v.set(m[0], m[2], m[1], PARATONNERRE);
+			for (int y = 4; y < m[2]; y += 9) v.set(m[0] + 1, y, m[1], PALISSADE);
+			v.ligne(p(m[0], m[2] - 2, m[1]), p(m[3], m[4], m[5]), .3, CHAINE);
+		}
+		for (int x = -40; x <= 60; x++) {
+			int z = -76 + (int) Math.round(4 * Math.sin(x / 9.0)) + (x * x) / 400;
+			v.set(x, 1, z, Math.floorMod(x, 5) == 0 ? BOIS : SACS); v.set(x, 2, z, Math.floorMod(x, 7) == 0 ? BOIS : SACS);
+			if (Math.floorMod(x, 9) == 0) { v.ligne(p(x - 1, 1, z - 2), p(x + 1, 4, z + 2), .3, PALISSADE); v.ligne(p(x + 1, 1, z - 2), p(x - 1, 4, z + 2), .3, PALISSADE); }
+			if (Math.floorMod(x, 33) == 7) { for (int y = 3; y < 8; y++) v.set(x, y, z, PALISSADE); v.set(x + 1, 7, z, FANION); v.set(x + 1, 6, z, FANION); v.set(x + 2, 7, z, FANION); }
 		}
 		patiner(v, graine, 70, .06);
 		// accès : trappe dans le dos, passerelle, pilier et échelle depuis le sol (posés après l'usure)
@@ -731,6 +758,13 @@ public final class GigaStructures {
 					yield s.hasProperty(LadderBlock.FACING) ? s.setValue(LadderBlock.FACING, Direction.SOUTH).rotate(r) : s;
 				}
 				case BOIS -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+				case PARATONNERRE -> Blocks.LIGHTNING_ROD.defaultBlockState();
+				case CHAINE -> Blocks.CHAIN.defaultBlockState();
+				case SIEGE -> RouageGeant.Piece.bloc("imperial_chair").defaultBlockState();
+				case CARTE -> Blocks.WHITE_CARPET.defaultBlockState();
+				case SACS -> Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+				case PALISSADE -> Blocks.SPRUCE_FENCE.defaultBlockState();
+				case FANION -> Blocks.PURPLE_WOOL.defaultBlockState();
 				case PIERRE -> Blocks.STONE_BRICKS.defaultBlockState();
 				case CAISSE -> Blocks.BARREL.defaultBlockState();
 				case RAIL -> Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,
