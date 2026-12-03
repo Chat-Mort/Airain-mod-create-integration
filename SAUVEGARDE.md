@@ -1,7 +1,7 @@
 # Sauvegarde du pack « L'Empire d'Airain »
 
 Branche à part du dépôt du mod : rien ici n'est compilé par la CI (elle ne tourne que sur `main`).
-Dernière sauvegarde : 2 décembre 2026, mod 1.80.0.
+Dernière sauvegarde : 3 décembre 2026, mod 1.81.0.
 
 ## Contenu
 

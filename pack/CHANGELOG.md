@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 3 décembre 2026 — version 1.81.0
+
+**Nouveautés**
+- Compteur de hauts faits : armes, outils, pièces d'armure et boucliers se souviennent de ce qu'ils ont vécu. Armes : créatures vaincues et boss abattus (coup direct, trident lancé, flèche de l'arc ou de l'arbalète tenus ; en coopération, chaque joueur qui a frappé un boss le compte sur l'arme qu'il tient). Outils : blocs extraits, dont minerais (le marteau-pilon compte chaque bloc de sa zone). Armures : dégâts arrêtés par l'armure, répartis sur les pièces portées, et boss affrontés (à 48 blocs à sa mort). Boucliers : coups parés et dégâts arrêtés.
+- Titres sous le nom de l'objet, en police impériale, à la couleur de leur rang (airain terni, airain neuf, or, cramoisi, pourpre) : Sentinelle, Légionnaire, Centurion, Tribun, Légat (victimes) ; Brise-Colosse, Fléau des Titans, Main de l'Empire (boss) ; Terrassier, Sapeur, Foreur, Tunnelier (blocs) ; Garde, Rempart, Bastion, Citadelle (dégâts amortis) ; Régicide pour l'arme qui abat l'Empereur, en dégradé cramoisi-or animé avec un éclat. Un nouveau titre s'annonce au-dessus de la barre, avec un son (fanfare à partir du rang cramoisi).
+- Bulle d'aide : registre « Hauts faits » avec une icône par ligne (épée, crâne, pioche, écrou, bouclier, engrenage, couronne brisée) ; Maj : boss par leur nom et prochain titre avec ce qu'il manque.
+- Banc d'entretien : deux objets identiques fondus additionnent leurs hauts faits.
+- Livre de l'ingénieur : chapitre « Reflets et hauts faits ».
+- Tag `airain:feats/bosses` (inclut `#c:bosses`) : les boss reconnus, que le pack peut compléter.
+
+---
+
 ## 2 décembre 2026 — version 1.80.0
 
 **Nouveautés**
