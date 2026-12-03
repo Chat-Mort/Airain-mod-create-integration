@@ -14,6 +14,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 - L'horloge de la tour de la cité est arrêtée à 4 h 12 (une horloge de gare figée sous les aiguilles, côté sud) ; un comparateur y lit toujours 4.
 - Les cités mécaniques existent maintenant dans les quatre climats (tempéré, désert, froid, savane), comme les avant-postes. Les quêtes de la cité, l'atlas et la charte « Rebâtir » les reconnaissent toutes.
 - Avant-postes et cités ne s'installent plus que sur un plateau : sites trop pentus, dans l'eau ou au niveau de la mer refusés.
+- Refaits aussi, dans les quatre climats : l'atelier de quartier (toit en dents de scie vitré, forge, établis d'airain, presse, tour), le kiosque d'affichage des ordres, le château d'eau (cuve d'airain rivetée encore à moitié pleine, vanne, manomètre), le stand de tir (cabines, ligne de tir, cibles, sacs de sable), le grand marché (verrière en pavillon, lanternon, horloge arrêtée à 4 h 12, six distributeurs aux mêmes places) et la tour de guet (caillebotis, garde-corps, projecteur éteint).
 - Les pièces retouchées par Liam (enceintes, tour d'horloge, entrepôt, salles scellées, laboratoire) sont gardées telles quelles.
 - Coup de neuf avec les blocs du mod :
   - station d'observation n°2 : parquet d'ardoise, suspensions d'airain, bureau, chaises et étagères impériales, manomètre, garde-corps sur le ponton, feu de balisage ;

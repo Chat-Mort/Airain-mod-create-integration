@@ -312,3 +312,228 @@ def horloge_arretee(tour):
     tour.put(12, 12, 15, "airain:cut_airain_slab[type=top,waterlogged=false]")
     tour.put(12, 11, 15, "airain:station_clock[facing=south]", Compound({"id": String("airain:station_clock"), "Figee": Double(4.2)}))
     return True
+
+
+# =========================================================================== PIÈCES DE LA CITÉ (maquettes validées le 3 déc. 2026)
+LAMPE = "airain:weathered_airain_pendant_lamp"
+def applique(face): return "airain:weathered_airain_wall_lamp[facing=%s]" % face
+def plaque(face, picto): return "airain:weathered_airain_sign_plate[facing=%s,level=middle,picto=%s]" % (face, picto)
+def rivete(r, y, haut=12):
+    t = max(0.0, min(1.0, 1 - y / haut)) * .6 + r.random() * .55
+    return "airain:" + ETAGES[3 if t > .8 else 2 if t > .55 else 1 if t > .3 else 0] + "riveted_airain"
+def garde_corps(n, s, e, w):
+    b = lambda v: "true" if v else "false"
+    return "airain:weathered_airain_railing[north=%s,south=%s,east=%s,west=%s]" % (b(n), b(s), b(e), b(w))
+
+# --------------------------------------------------------------------------- l'atelier de quartier
+def atelier(NS):
+    """Toit en dents de scie vitré au nord, forge, établis d'airain, panneaux à outils, presse, tour ; pièces laissées en cours."""
+    r = random.Random(4125)
+    S = 11
+    a = Piece(NS + "atelier", S, 13, S, fond=AIR)
+    for x in range(S):
+        for z in range(S): a.put(x, 0, z, "minecraft:polished_tuff" if (x + z) % 3 else "minecraft:tuff")
+    murs(a, r, 0, S - 1, 0, S - 1, 1, 5, pas=5)
+    for x in (4, 5, 6):
+        for y in (1, 2, 3): a.put(x, y, 0, AIR)                                       # grande porte côté rue
+    for x in (2, 8):
+        for y in (2, 3): a.put(x, y, 0, FENETRE)
+    a.put(5, 4, 0, plaque("north", "gear"))
+    # trois sheds : versant vitré vertical au nord, pente d'ardoise qui monte vers le sud
+    for z0, n in ((0, 4), (4, 4), (8, 3)):
+        for x in range(S):
+            bord = x in (0, S - 1)
+            for y in range(6, 6 + n): a.put(x, y, z0, airain(r, "cut", y) if bord else VERRE)
+            for dz in range(1, n):
+                if z0 + dz < S: a.put(x, 5 + dz, z0 + dz, airain(r, "cut", 5 + dz) if bord else ESC % "south")
+            if z0 + n < S: a.put(x, 5 + n, z0 + n - 1, airain(r, "bloc", 9))          # faîtage contre le vitrage suivant
+    # la forge et sa cheminée de briques
+    for y in range(1, 12): a.put(9, y, 9, "minecraft:bricks" if y < 11 else airain(r, "bloc", 11))
+    a.put(8, 1, 9, "minecraft:blast_furnace[facing=west,lit=false]"); a.put(8, 1, 8, "minecraft:anvil[facing=north]")
+    # établis d'airain contre le mur du fond, panneaux à outils au-dessus, une pièce en cours sur l'établi
+    for x in (2, 3, 4):
+        a.put(x, 1, 9, "airain:airain_workbench[facing=north]")
+        a.put(x, 2, 9, "airain:tool_board[facing=north,left=%s,right=%s]" % ("true" if x > 2 else "false", "true" if x < 4 else "false"))
+    a.put(3, 3, 9, applique("north"))
+    # la presse sur son dépôt, le tour (arbre entre deux boîtiers), caisses et tonneaux
+    a.put(1, 1, 5, "create:depot"); a.put(1, 3, 5, "create:mechanical_press[facing=east]")
+    a.put(1, 1, 7, "create:andesite_casing"); a.put(2, 1, 7, "create:shaft[axis=x,waterlogged=false]"); a.put(3, 1, 7, "create:brass_casing")
+    a.put(6, 1, 5, "minecraft:barrel[facing=up,open=false]"); a.put(7, 1, 5, "minecraft:barrel[facing=up,open=false]")
+    a.put(6, 2, 5, VALISES[2] % "south"); a.put(5, 1, 2, "minecraft:barrel[facing=up,open=false]")
+    a.put(*(9, 1, 2), *coffre("kubejs:chests/avant_poste_atelier", "west"))
+    a.put(1, 4, 3, applique("east")); a.put(9, 4, 3, applique("west"))
+    a.put(5, 5, 5, LAMPE) if a.get(5, 6, 5) not in (AIR, VOID) else None
+    for x in range(1, S - 1):
+        for z in range(1, S - 1):
+            if a.get(x, 1, z) == AIR and r.random() < .03: a.put(x, 1, z, MOUSSE)
+    a.jigsaw(5, 0, 0, "north", "kubejs:batiment", "kubejs:batiment", "minecraft:empty", "minecraft:polished_tuff")
+    a.jigsaw(5, 0, S - 1, "south", "kubejs:mur", "kubejs:mur", NS + "murs", "minecraft:tuff_bricks")
+    return a
+
+# --------------------------------------------------------------------------- le kiosque
+def kiosque(NS):
+    """Colonne d'affichage couverte des ordres et des avis, sous un petit toit d'ardoise, lanterne suspendue."""
+    r = random.Random(4126)
+    k = Piece(NS + "kiosque", 5, 9, 5, fond=AIR)
+    for x in range(5):
+        for z in range(5): k.put(x, 0, z, "minecraft:polished_tuff" if (x + z) % 2 else "minecraft:cobbled_deepslate")
+    for (x, z) in ((0, 0), (4, 0), (0, 4), (4, 4)):
+        for y in range(1, 5): k.put(x, y, z, airain(r, "cut", y))
+    for x in (1, 2, 3):
+        for z in (1, 2, 3):
+            k.put(x, 1, z, airain(r, "cisele", 1))
+            for y in (2, 3, 4): k.put(x, y, z, "minecraft:spruce_planks")
+    for (x, z, f) in ((2, 0, "north"), (2, 4, "south"), (0, 2, "west"), (4, 2, "east")):
+        k.put(*(x, 3, z), *ordre(f))
+    k.put(*(1, 2, 0), *panneau("airain.ordre.affiche", face="north"))
+    for x in range(5):
+        for z in range(5): k.put(x, 5, z, ARDOISE if x in (0, 4) or z in (0, 4) else airain(r, "bloc", 5))
+    for x in (1, 2, 3):
+        for z in (1, 2, 3): k.put(x, 6, z, ARDOISE)
+    k.put(2, 7, 2, airain(r, "bloc", 7)); k.put(2, 8, 2, "create:brass_block")
+    k.put(2, 4, 0, LAMPE) if False else None
+    k.put(3, 4, 4, LAMPE)
+    k.jigsaw(2, 0, 0, "north", "kubejs:batiment", "kubejs:batiment", "minecraft:empty", "minecraft:tuff_bricks")
+    k.jigsaw(2, 0, 4, "south", "kubejs:mur", "kubejs:mur", "minecraft:empty", "minecraft:tuff_bricks")
+    return k
+
+# --------------------------------------------------------------------------- le château d'eau
+def chateau_eau(NS):
+    """Cuve d'airain rivetée sur quatre pieds, encore à moitié pleine ; descente d'eau, vanne et manomètre en bas."""
+    r = random.Random(4127)
+    c = Piece(NS + "chateau_eau", 5, 16, 5, fond=VOID)
+    for x in range(5):
+        for z in range(5): c.put(x, 0, z, "minecraft:polished_tuff")
+    for (x, z) in ((0, 0), (4, 0), (0, 4), (4, 4)):
+        for y in range(1, 13): c.put(x, y, z, airain(r, "cut", y, 12))
+    for y in (3, 6):                                                                  # ceintures du treillis
+        for i in (1, 2, 3):
+            for (x, z) in ((i, 0), (i, 4), (0, i), (4, i)): c.put(x, y, z, "airain:weathered_cut_airain_slab[type=top,waterlogged=false]")
+    for y in range(8, 13):                                                            # la cuve
+        for x in range(5):
+            for z in range(5):
+                if (x, z) in ((0, 0), (4, 0), (0, 4), (4, 4)): continue
+                bord = x in (0, 4) or z in (0, 4)
+                if y == 8: c.put(x, y, z, airain(r, "cisele", y, 12))
+                elif bord: c.put(x, y, z, rivete(r, y))
+                else: c.put(x, y, z, "minecraft:water[level=0]" if y <= 10 else AIR)
+    for x in range(5):
+        for z in range(5): c.put(x, 13, z, ARDOISE if x in (0, 4) or z in (0, 4) else airain(r, "bloc", 13))
+    for x in (1, 2, 3):
+        for z in (1, 2, 3): c.put(x, 14, z, ARDOISE)
+    c.put(2, 15, 2, airain(r, "bloc", 15))
+    for y in range(1, 8): c.put(2, y, 2, "airain:weathered_airain_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
+    c.put(2, 1, 2, "airain:weathered_airain_pipe_valve[axis=y,open=false]")
+    c.put(2, 4, 1, "airain:weathered_airain_gauge[face=wall,facing=north]")
+    c.put(1, 1, 3, "minecraft:barrel[facing=up,open=false]")
+    c.jigsaw(2, 0, 0, "north", "kubejs:batiment", "kubejs:batiment", "minecraft:empty", "minecraft:tuff_bricks")
+    c.jigsaw(2, 0, 4, "south", "kubejs:mur", "kubejs:mur", "minecraft:empty", "minecraft:tuff_bricks")
+    return c
+
+# --------------------------------------------------------------------------- le stand de tir
+def stand_tir(NS):
+    """Trois cabines sous auvent, comptoir, ligne de tir marquée au sol, cibles devant des sacs de sable."""
+    r = random.Random(4128)
+    X1, Z1 = 8, 16
+    s = Piece(NS + "stand_tir", 9, 7, 17, fond=AIR)
+    for x in range(9):
+        for z in range(17): s.put(x, 0, z, "minecraft:polished_tuff" if z < 6 else "minecraft:gravel")
+    murs(s, r, 0, X1, 0, Z1, 1, 4, pas=4)
+    for y in (1, 2, 3): s.put(4, y, 0, AIR)
+    for z in range(6, Z1):
+        for x in (0, X1): s.put(x, 3, z, "airain:weathered_airain_bars")                # claire-voie le long du pas de tir
+    for x in range(9):
+        for z in range(0, 6): s.put(x, 5, z, ARDOISE if x in (0, X1) or z == 0 else "airain:slate_shingle_slab[type=bottom,waterlogged=false]")
+    for x in (3, 6):                                                                    # cloisons des cabines
+        for z in (2, 3, 4):
+            for y in (1, 2): s.put(x, y, z, airain(r, "cut", y))
+    for x in range(1, 8): s.put(x, 1, 5, TABLE); s.put(x, 0, 6, "airain:yellow_hazard_stripes")
+    for x in (2, 5): s.put(x, 4, 3, LAMPE)
+    for (x, f) in ((1, "east"), (7, "west")): s.put(x, 2, 1, "airain:tool_board[facing=south,left=false,right=false]")
+    s.put(*(1, 1, 1), *coffre("kubejs:chests/stand_tir", "south"))
+    s.put(*(4, 3, 1), *panneau("airain.cite.stand_tir", face="south", couleur="white"))
+    s.put(4, 4, 1, plaque("south", "danger"))
+    for x in (2, 4, 6):                                                                 # cibles sur poteaux
+        s.put(x, 1, 14, "minecraft:spruce_fence"); s.put(x, 2, 14, "minecraft:target[power=0]")
+    for x in range(1, 8):
+        for y in (1, 2): s.put(x, y, 15, "minecraft:smooth_sandstone")                  # sacs de sable
+    for x in (1, 7): s.put(x, 1, 10, "minecraft:smooth_sandstone")
+    s.jigsaw(4, 0, 0, "north", "kubejs:batiment", "kubejs:batiment", "minecraft:empty", "minecraft:polished_tuff")
+    s.jigsaw(4, 0, Z1, "south", "kubejs:mur", "kubejs:mur", NS + "murs", "minecraft:tuff_bricks")
+    return s
+
+# --------------------------------------------------------------------------- le grand marché
+def grand_marche(NS):
+    """Halle à verrière en pavillon sur piliers d'airain, lanternon et son horloge arrêtée ; six machines sur trois côtés."""
+    r = random.Random(4129)
+    N = 14
+    g = Piece(NS + "grand_marche", 15, 18, 15, fond=AIR)
+    for x in range(15):
+        for z in range(15):
+            bord = x in (0, N) or z in (0, N)
+            g.put(x, 0, z, "minecraft:tuff_bricks" if bord else ("minecraft:polished_tuff" if (x * 2 + z) % 3 else "minecraft:cobbled_deepslate"))
+    for x in (0, 7, N):
+        for z in (0, 7, N):
+            if (x, z) == (7, 7): continue
+            g.put(x, 1, z, airain(r, "cisele", 1))
+            for y in range(2, 8): g.put(x, y, z, airain(r, "cut", y))
+    for i in range(15):
+        for (x, z) in ((i, 0), (i, N), (0, i), (N, i)): g.put(x, 8, z, airain(r, "bloc", 8))
+    # verrière en pavillon : arêtiers et faîtages d'airain, rives d'ardoise
+    for x in range(15):
+        for z in range(15):
+            m = max(abs(x - 7), abs(z - 7)); k = 7 - m
+            y = 9 + int(k * .55)
+            nervure = x == 7 or z == 7 or x == z or x + z == N
+            g.put(x, y, z, ARDOISE if m == 7 else (airain(r, "bloc", y) if nervure else VERRE))
+    # le lanternon : vitré, coiffé d'ardoise ; l'horloge de la halle arrêtée à 4 h 12
+    for x in range(5, 10):
+        for z in range(5, 10):
+            if x in (5, 9) or z in (5, 9):
+                for y in range(13, 16): g.put(x, y, z, airain(r, "cut", y) if x in (5, 9) and z in (5, 9) else VERRE)
+            g.put(x, 16, z, ARDOISE)
+    g.put(7, 17, 7, "create:brass_block")
+    g.put(7, 14, 4, airain(r, "bloc", 14))
+    g.put(7, 13, 4, "airain:station_clock[facing=north]", Compound({"id": String("airain:station_clock"), "Figee": Double(4.2)}))
+    # étals, balance publique, tableau des prix, suspensions
+    for z in (4, 10):
+        for x in (3, 4, 5, 9, 10, 11): g.put(x, 1, z, TABLE)
+    for (x, z) in ((3, 4), (5, 4), (9, 10), (11, 10)): g.put(x, 2, z, "minecraft:barrel[facing=up,open=false]")
+    for (x, z) in ((4, 10), (10, 4)): g.put(x, 2, z, VALISES[0] % "north")
+    g.put(7, 1, 12, "create:industrial_iron_block"); g.put(7, 2, 12, "create:brass_block"); g.put(7, 3, 12, "minecraft:chain[axis=y,waterlogged=false]")
+    g.put(*(7, 2, 11), *panneau("airain.marche.prix", face="north"))
+    for (x, z) in ((3, 3), (11, 3), (3, 11), (11, 11)):
+        k = 7 - max(abs(x - 7), abs(z - 7)); top = 9 + int(k * .55)
+        for y in range(9, top): g.put(x, y, z, "minecraft:chain[axis=y,waterlogged=false]")
+        g.put(x, 8, z, AMPOULE_ETEINTE) if top > 9 else g.put(x, 8, z, AMPOULE_ETEINTE)
+    for x in range(1, N):
+        for z in range(1, N):
+            if g.get(x, 1, z) == AIR and r.random() < .03: g.put(x, 1, z, MOUSSE)
+    g.jigsaw(7, 0, 0, "north", "kubejs:batiment", "kubejs:batiment", "minecraft:empty", "minecraft:polished_tuff")
+    for (x, z, f) in ((0, 3, "west"), (0, 11, "west"), (N, 3, "east"), (N, 11, "east"), (3, N, "south"), (11, N, "south")):
+        g.jigsaw(x, 0, z, f, "kubejs:machine", "kubejs:machine", NS + "machines", "minecraft:tuff_bricks")
+    return g
+
+# --------------------------------------------------------------------------- la tour de guet
+def tour(NS):
+    """Pylône d'airain adossé à la muraille : plate-forme en caillebotis, garde-corps, projecteur éteint, échelle contre le mur."""
+    r = random.Random(4130)
+    t = Piece(NS + "tour", 5, 16, 5, fond=VOID)
+    for x in range(5):
+        for z in range(5): t.put(x, 0, z, "minecraft:polished_tuff")                    # dalle au pied du pylône
+    for (x, z) in ((0, 0), (4, 0), (0, 4), (4, 4)):
+        for y in range(0, 12): t.put(x, y, z, airain(r, "cut", y, 12))
+    for y in (3, 7):
+        for i in (1, 2, 3):
+            for (x, z) in ((i, 0), (0, i), (4, i)): t.put(x, y, z, "airain:weathered_cut_airain_slab[type=top,waterlogged=false]")
+    for y in range(1, 12): t.put(2, y, 4, "airain:weathered_airain_ladder[facing=north,waterlogged=false]")   # contre la muraille
+    for x in range(5):
+        for z in range(5): t.put(x, 12, z, "airain:weathered_airain_grate[waterlogged=false]")
+    t.put(2, 12, 4, "airain:weathered_airain_trapdoor[facing=north,half=top,open=true,powered=false,waterlogged=false]")
+    rampe = {(x, z) for x in range(5) for z in range(5) if x in (0, 4) or z == 0}         # le côté sud touche la muraille
+    for (x, z) in rampe:
+        t.put(x, 13, z, garde_corps((x, z - 1) in rampe, (x, z + 1) in rampe, (x + 1, z) in rampe, (x - 1, z) in rampe))
+    t.put(2, 13, 2, "create:brass_casing"); t.put(2, 14, 2, "airain:airain_beacon_light[lit=false]")   # projecteur éteint
+    t.put(3, 13, 3, "minecraft:barrel[facing=up,open=false]")
+    t.jigsaw(2, 0, 4, "south", "kubejs:mur", "kubejs:mur", "minecraft:empty", "minecraft:tuff_bricks")
+    return t

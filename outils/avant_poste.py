@@ -826,7 +826,8 @@ grand_etendard(c, 4, 1, 10, "west", _rr)
 # ================================================================ REFONTE DU 3 DÉC. 2026 (maquettes lot31 validées) : place, dortoir, marché, gare
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lot31"))
 import nouvelles_pieces as NP
-for neuve in (NP.place(NS, grand_etendard), NP.dortoir(NS), NP.marche(NS), NP.gare(NS)):
+for neuve in (NP.place(NS, grand_etendard), NP.dortoir(NS), NP.marche(NS), NP.gare(NS),
+              NP.atelier(NS), NP.kiosque(NS), NP.chateau_eau(NS), NP.stand_tir(NS), NP.grand_marche(NS), NP.tour(NS)):
     pieces[:] = [pc_ for pc_ in pieces if pc_.nom != neuve.nom] + [neuve]
 
 # ================================================================ RETOUCHES DE LIAM (avant les copies cité et climats, qui en héritent)
