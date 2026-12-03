@@ -69,6 +69,8 @@ public final class GigaStructures {
 	static final byte BLOC = 1, CUT = 2, CISELE = 3;
 	static final byte FER = 4, LAITON = 5, VERRE = 6, TOILE = 7, TOILE2 = 8, CHARBON = 9, FEU = 10, OEIL = 11, ARDOISE = 12, AIR = 14;
 	static final byte ECHELLE = 40, PILIER = 41, COFFRE = 42, COFFRE_RARE = 43;
+	// 1.86 : le viaduc (traverses, rails, pierre des culées, caisses du train)
+	static final byte BOIS = 44, RAIL = 45, PIERRE = 46, CAISSE = 47;
 
 	/** Ce que chaque forme demande au terrain. */
 	enum Forme {
@@ -88,6 +90,7 @@ public final class GigaStructures {
 
 		@Override
 		protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
+			if (kind.equals("viaduct")) return siteViaduc(ctx);
 			Forme f = Forme.de(kind);
 			ChunkPos c = ctx.chunkPos();
 			int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
@@ -110,7 +113,52 @@ public final class GigaStructures {
 			long graine = r.nextLong();
 			int fond = ctx.heightAccessor().getMinBuildHeight() + 6 - sol;     // la foreuse descend jusque-là
 			BlockPos p = new BlockPos(x, sol, z);
-			return Optional.of(new GenerationStub(p, b -> b.addPiece(Piece.creer(kind, p, rot, graine, fond))));
+			return Optional.of(new GenerationStub(p, b -> b.addPiece(Piece.creer(kind, p, rot, graine, fond, new int[0]))));
+		}
+
+		/** Viaduc : sonde les deux axes autour du point et garde celui où le sol se creuse le plus entre deux rives.
+		 *  Tablier au ras de la rive la plus basse ; refus si le creux fait moins de 18 blocs ou la traversée plus de 224. */
+		Optional<GenerationStub> siteViaduc(GenerationContext ctx) {
+			ChunkPos c = ctx.chunkPos();
+			int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
+			ChunkGenerator g = ctx.chunkGenerator();
+			int[] meilleur = null; int axeM = 0, profM = 0, tabM = 0;
+			for (int axe = 0; axe < 2; axe++) {
+				int[] P = new int[N_V];
+				for (int i = 0; i < N_V; i++) {
+					int t = -DEMI_V + i * PAS_V;
+					P[i] = g.getFirstOccupiedHeight(axe == 0 ? x + t : x, axe == 0 ? z : z + t, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
+				}
+				// le creux doit être près du point (48 blocs)
+				int iF = -1;
+				for (int i = 0; i < N_V; i++) if (Math.abs(-DEMI_V + i * PAS_V) <= 48 && (iF < 0 || P[i] < P[iF])) iF = i;
+				int gauche = Integer.MIN_VALUE, droite = Integer.MIN_VALUE;
+				for (int i = 0; i < iF; i++) gauche = Math.max(gauche, P[i]);
+				for (int i = iF + 1; i < N_V; i++) droite = Math.max(droite, P[i]);
+				if (gauche == Integer.MIN_VALUE || droite == Integer.MIN_VALUE) continue;
+				int tab = Math.min(gauche, droite) - 1;
+				int ia = iF, ib = iF;
+				while (ia > 0 && P[ia] < tab) ia--;
+				while (ib < N_V - 1 && P[ib] < tab) ib++;
+				int a = -DEMI_V + ia * PAS_V, b = -DEMI_V + ib * PAS_V, prof = tab - P[iF];
+				if (prof < 18 || b - a < 60 || b - a > 224) continue;
+				if (tab <= g.getSeaLevel() + 8 || tab + 24 > ctx.heightAccessor().getMaxBuildHeight() - 2) continue;
+				// une rivière au fond, oui ; un lac ou la mer, non
+				int px = axe == 0 ? x + a + (iF - ia) * PAS_V : x, pz = axe == 0 ? z : z + a + (iF - ia) * PAS_V;
+				if (P[iF] - g.getFirstOccupiedHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState()) > 6) continue;
+				if (meilleur == null || prof > profM) {
+					int[] pr = new int[N_V + 3];
+					for (int i = 0; i < N_V; i++) pr[i] = P[i] - tab;
+					pr[N_V] = a; pr[N_V + 1] = b; pr[N_V + 2] = -DEMI_V + iF * PAS_V;
+					meilleur = pr; axeM = axe; profM = prof; tabM = tab;
+				}
+			}
+			if (meilleur == null) return Optional.empty();
+			final int[] profil = meilleur;
+			int rot = axeM == 0 ? 0 : 1;                  // le repère local suit la voie : x du monde, ou z (quart de tour)
+			long graine = ctx.random().nextLong();
+			BlockPos p = new BlockPos(x, tabM, z);
+			return Optional.of(new GenerationStub(p, bd -> bd.addPiece(Piece.creer(kind, p, rot, graine, 0, profil))));
 		}
 
 		@Override public StructureType<?> type() { return TYPE.get(); }
@@ -473,20 +521,152 @@ public final class GigaStructures {
 	}
 
 	// ------------------------------------------------------------------ la pièce : voxels tournés, posés chunk par chunk sur le vrai terrain
+	// ------------------------------------------------------------------ le viaduc ferroviaire (maquette outils/lot32/viaduc_generique.py)
+	static final int DEMI_V = 112, PAS_V = 4, N_V = 2 * DEMI_V / PAS_V + 1;
+
+	/** Sol sous la voie à l'abscisse t, relatif au tablier (interpolé entre deux sondes). */
+	static double solV(int[] pr, double t) {
+		double u = Math.max(0, Math.min(N_V - 1.0001, (t + DEMI_V) / PAS_V));
+		int i = (int) u; double f = u - i;
+		return pr[i] * (1 - f) + pr[Math.min(N_V - 1, i + 1)] * f;
+	}
+
+	/** Un pont de la grande ligne de l'âge d'or. Jour 412 : un train de marchandises reste sur le tablier ; pendant le long sommeil
+	 *  la travée rouillée au-dessus du point le plus bas cède : la locomotive pend à son attelage, deux wagons chargés derrière. */
+	static Vox viaduc(long graine, int[] pr) {
+		final int a = pr[N_V], b = pr[N_V + 1], tf = pr[N_V + 2];
+		Vox v = new Vox();
+		int n = Math.max(2, (int) Math.round((b - a) / 48.0));
+		int[] appuis = new int[n + 1];
+		for (int k = 0; k <= n; k++) appuis[k] = (int) Math.round(a + k * (b - a) / (double) n);
+		int ib = 0;
+		for (int k = 0; k < n; k++) if (appuis[k] <= tf) ib = k;
+		final int pa = appuis[ib], pb = appuis[ib + 1];
+		final double c0 = pa + (pb - pa) * .3, c1 = pa + (pb - pa) * .7;
+		// tablier, poutres latérales en treillis, deux voies sur traverses
+		for (int x = a - 10; x <= b + 10; x++) {
+			for (int z = -7; z <= 7; z++) if (!casse(c0, c1, x, 0, z)) v.m.put(Vox.k(x, 0, z), Math.abs(z) < 7 ? CUT : CISELE);
+			for (int zs = -7; zs <= 7; zs += 14)
+				for (int y = 1; y < 10; y++) {
+					if (casse(c0, c1, x, y, zs)) continue;
+					double ph = Math.floorMod(x, 10) / 10.0;
+					boolean treillis = Math.abs((y - 1) / 8.0 - ph) < .13 || Math.abs((y - 1) / 8.0 - (1 - ph)) < .13;
+					if (y == 1 || y == 9 || Math.floorMod(x, 10) == 0 || treillis)
+						v.m.put(Vox.k(x, y, zs), Math.floorMod(x, 10) == 0 && (y == 1 || y == 9) ? CISELE : BLOC);
+				}
+			for (int zc = -3; zc <= 3; zc += 6) {
+				if (casse(c0, c1, x, 1, zc)) continue;
+				if (Math.floorMod(x, 2) == 0) for (int dz = -2; dz <= 2; dz++) v.m.put(Vox.k(x, 0, zc + dz), BOIS);
+				v.m.put(Vox.k(x, 1, zc - 1), RAIL); v.m.put(Vox.k(x, 1, zc + 1), RAIL);
+			}
+			if (Math.floorMod(x, 10) == 5 && !casse(c0, c1, x, -1, 0)) for (int z = -6; z <= 6; z++) v.m.put(Vox.k(x, -1, z), BLOC);
+		}
+		// culées de pierre sur chaque rive, jusqu'au sol
+		for (int xr : new int[] {a, b})
+			for (int x = xr - 4; x <= xr + 4; x++)
+				for (int y = (int) solV(pr, x) - 2; y < 0; y++)
+					for (int z = -8; z <= 8; z++) v.m.put(Vox.k(x, y, z), Math.floorMod(x + y, 4) != 0 ? PIERRE : ARDOISE);
+		// piles en treillis riveté
+		for (int k = 1; k < n; k++) {
+			final int px = appuis[k];
+			final int pied = (int) solV(pr, px) - 3, H = -pied;
+			if (H < 4) continue;
+			for (int y = pied; y < 0; y++) {
+				double t = -y / (double) H, hx = 4 + 5 * t, hz = 7 + 6 * t;
+				for (int sx = -1; sx <= 1; sx += 2)
+					for (int sz = -1; sz <= 1; sz += 2)
+						for (int dx = 0; dx <= 1; dx++)
+							for (int dz = 0; dz <= 1; dz++) v.set(px + sx * (hx - dx), y, sz * (hz - dz), CUT);
+				if (Math.floorMod(-y, 12) == 0) {
+					for (int x = (int) (px - hx); x <= (int) (px + hx); x++) { v.m.put(Vox.k(x, y, (int) -hz), CISELE); v.m.put(Vox.k(x, y, (int) hz), CISELE); }
+					for (int z = (int) -hz; z <= (int) hz; z++) { v.m.put(Vox.k((int) (px - hx), y, z), CISELE); v.m.put(Vox.k((int) (px + hx), y, z), CISELE); }
+				}
+			}
+			for (int y0 = 0; y0 > pied; y0 -= 12) {
+				int y1 = Math.max(pied, y0 - 12);
+				double t0 = -y0 / (double) H, t1 = -y1 / (double) H;
+				double ax0 = 4 + 5 * t0, az0 = 7 + 6 * t0, ax1 = 4 + 5 * t1, az1 = 7 + 6 * t1;
+				for (int sz = -1; sz <= 1; sz += 2) {
+					v.ligne(p(px - ax0, y0, sz * az0), p(px + ax1, y1, sz * az1), .5, BLOC);
+					v.ligne(p(px + ax0, y0, sz * az0), p(px - ax1, y1, sz * az1), .5, BLOC);
+				}
+				for (int sx = -1; sx <= 1; sx += 2) {
+					v.ligne(p(px + sx * ax0, y0, -az0), p(px + sx * ax1, y1, az1), .5, BLOC);
+					v.ligne(p(px + sx * ax0, y0, az0), p(px + sx * ax1, y1, -az1), .5, BLOC);
+				}
+			}
+			v.boite(px - 11, px + 11, pied - 4, pied, -15, 15, ARDOISE, false);
+			// contrefiches sous le tablier
+			for (int s = -1; s <= 1; s += 2) {
+				v.ligne(p(px + s * 5, -10, -6), p(px + s * 14, -1, -6), .5, BLOC);
+				v.ligne(p(px + s * 5, -10, 6), p(px + s * 14, -1, 6), .5, BLOC);
+			}
+		}
+		// arcs entre deux piles (pas contre les rives), aussi bas que le terrain le permet
+		for (int k = 1; k + 1 < n; k++) {
+			int p0 = appuis[k], p1 = appuis[k + 1];
+			double d = Math.min(30, -Math.max(solV(pr, p0), solV(pr, p1)) - 4);
+			if (d < 8) continue;
+			for (int zs = -6; zs <= 6; zs += 12)
+				for (int s = 0; s <= 100; s++) {
+					double t = s / 100.0, x = p0 + (p1 - p0) * t;
+					double y = -d + (d - 4) * (1 - (2 * t - 1) * (2 * t - 1));
+					if (casse(c0, c1, x, y, zs) || (p0 == pa && c0 - 6 < x && x < c1 + 6)) continue;
+					for (int dy = 0; dy < 4; dy++)
+						for (int dz = 0; dz <= 1; dz++) v.set(x, y + dy, zs + (zs < 0 ? -dz : dz), dy == 1 ? CUT : BLOC);
+					if (s % 10 == 5) for (int y2 = (int) y + 3; y2 < 0; y2++) v.set(x, y2, zs, FER);
+				}
+		}
+		// moignons qui pendent sous la brèche
+		v.ligne(p(c0 - 1, -2, -6), p(c0 + 5, -14, -6), 1, BLOC); v.ligne(p(c1 + 1, -2, 6), p(c1 - 5, -16, 6), 1, BLOC);
+		// la locomotive pend au bord de la brèche, retenue par l'attelage
+		Vox loco = new Vox();
+		loco.cylindre('x', 4, 0, 3, -18, 0, FER, -1);
+		for (int x : new int[] {-17, -12, -6}) loco.cylindre('x', 4, 0, 3.4, x, x, CISELE, -1);
+		loco.cylindre('y', -15, 0, 1.2, 7, 10, FER, -1); loco.cylindre('y', -15, 0, 1.8, 10, 11, LAITON, -1);
+		loco.cylindre('y', -8, 0, 1.3, 7, 8, LAITON, -1);
+		loco.boite(1, 7, 0, 10, -4, 4, BLOC, true); loco.boite(1, 7, 11, 11, -5, 5, CUT, false);
+		loco.boite(-19, 7, -1, 0, -3, 3, FER, false);
+		for (int x : new int[] {-15, -9, -3, 3}) for (int z : new int[] {-4, 4}) loco.cylindre('z', x, -2, 2.4, z, z, FER, -1);
+		loco.boite(8, 9, 0, 1, -1, 1, FER, false);
+		int ic0 = (int) c0;
+		v.poserTourne(loco, ic0 + 3, -10, -3, Math.toRadians(106), 0);
+		v.ligne(p(c0 - 2, 1, -3), p(c0 + 1, -2, -3), .5, FER);
+		Vox tender = new Vox();
+		tender.boite(-6, 6, 0, 6, -4, 4, BLOC, true); tender.boite(-5, 5, 6, 6, -3, 3, CHARBON, false);
+		v.poserTourne(tender, ic0 - 8, 3, -3, Math.toRadians(-12), 0);
+		// deux wagons encore chargés derrière : caisses, puis lingots ; un coffre dans le premier
+		for (int k = 0; k < 2; k++) {
+			int x0 = ic0 - 24 - k * 16;
+			v.boite(x0 - 6, x0 + 6, 2, 3, -6, 0, FER, false);
+			v.boite(x0 - 5, x0 + 5, 4, 6, -5, -1, k == 0 ? CAISSE : LAITON, false);
+		}
+		v.m.put(Vox.k(ic0 - 24, 7, -3), COFFRE);
+		// un wagon tombé au fond, couché
+		Vox wag = new Vox(); wag.boite(-8, 8, 0, 6, -4, 4, BLOC, true);
+		v.poserTourne(wag, tf + 6, (int) solV(pr, tf) + 3, 10, Math.toRadians(18), Math.toRadians(35));
+		patiner(v, graine, 50, .12);
+		return v;
+	}
+	static boolean casse(double c0, double c1, double x, double y, double z) {
+		return c0 + 2 * Math.sin(y * 1.7 + z * .9) < x && x < c1 + 2 * Math.sin(y * 1.3 - z * .7);
+	}
+
 	public static class Piece extends StructurePiece {
 		final String kind;
 		final BlockPos centre;
 		final int rot, fond;
 		final long graine;
+		final int[] profil;          // viaduc : sol sous la voie, rives et point bas (vide pour les autres)
 		private Vox vox;
 
-		private Piece(String kind, BlockPos centre, int rot, long graine, int fond, Vox vox, BoundingBox bb) {
+		private Piece(String kind, BlockPos centre, int rot, long graine, int fond, int[] profil, Vox vox, BoundingBox bb) {
 			super(PIECE.get(), 0, bb);
-			this.kind = kind; this.centre = centre; this.rot = rot; this.graine = graine; this.fond = fond; this.vox = vox;
+			this.kind = kind; this.centre = centre; this.rot = rot; this.graine = graine; this.fond = fond; this.profil = profil; this.vox = vox;
 		}
 
-		static Piece creer(String kind, BlockPos centre, int rot, long graine, int fond) {
-			Vox v = construire(kind, graine, fond);
+		static Piece creer(String kind, BlockPos centre, int rot, long graine, int fond, int[] profil) {
+			Vox v = construire(kind, graine, fond, profil);
 			int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y0 = Integer.MAX_VALUE, y1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
 			for (long k : v.m.keySet()) {
 				int[] w = tourner(rot, Vox.kx(k), Vox.kz(k));
@@ -495,24 +675,27 @@ public final class GigaStructures {
 			}
 			BoundingBox bb = new BoundingBox(centre.getX() + x0, centre.getY() + y0 - 1, centre.getZ() + z0,
 				centre.getX() + x1, centre.getY() + y1, centre.getZ() + z1);
-			return new Piece(kind, centre, rot, graine, fond, v, bb);
+			return new Piece(kind, centre, rot, graine, fond, profil, v, bb);
 		}
 
 		/** Rechargement : la boîte vient de la sauvegarde, les voxels seront refaits seulement si un chunk reste à poser. */
 		Piece(CompoundTag t) {
 			super(PIECE.get(), t);
 			kind = t.getString("kind"); centre = BlockPos.of(t.getLong("centre")); rot = t.getInt("rot"); graine = t.getLong("graine"); fond = t.getInt("fond");
+			profil = t.getIntArray("profil");
 		}
 
 		@Override
 		protected void addAdditionalSaveData(StructurePieceSerializationContext ctx, CompoundTag t) {
 			t.putString("kind", kind); t.putLong("centre", centre.asLong()); t.putInt("rot", rot); t.putLong("graine", graine); t.putInt("fond", fond);
+			t.putIntArray("profil", profil);
 		}
 
-		static Vox construire(String kind, long graine, int fond) {
-			return switch (kind) { case "airship" -> dirigeable(graine); case "drill" -> foreuse(graine, fond); default -> titan(graine); };
+		static Vox construire(String kind, long graine, int fond, int[] profil) {
+			return switch (kind) { case "airship" -> dirigeable(graine); case "drill" -> foreuse(graine, fond);
+				case "viaduct" -> viaduc(graine, profil); default -> titan(graine); };
 		}
-		synchronized Vox vox() { if (vox == null) vox = construire(kind, graine, fond); return vox; }
+		synchronized Vox vox() { if (vox == null) vox = construire(kind, graine, fond, profil); return vox; }
 
 		/** Quart de tour : mêmes conventions que Rotation (CLOCKWISE_90 : (x, z) -> (-z, x)). */
 		static int[] tourner(int rot, int x, int z) {
@@ -547,6 +730,11 @@ public final class GigaStructures {
 					BlockState s = RouageGeant.Piece.bloc("exposed_airain_ladder").defaultBlockState();
 					yield s.hasProperty(LadderBlock.FACING) ? s.setValue(LadderBlock.FACING, Direction.SOUTH).rotate(r) : s;
 				}
+				case BOIS -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+				case PIERRE -> Blocks.STONE_BRICKS.defaultBlockState();
+				case CAISSE -> Blocks.BARREL.defaultBlockState();
+				case RAIL -> Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,
+					rot % 2 == 0 ? net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST : net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH);
 				case COFFRE, COFFRE_RARE -> Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH).rotate(r);
 				default -> Blocks.STONE.defaultBlockState();
 			};
@@ -555,7 +743,7 @@ public final class GigaStructures {
 		@Override
 		public void postProcess(WorldGenLevel level, StructureManager sm, ChunkGenerator gen, RandomSource random, BoundingBox chunk, ChunkPos cp, BlockPos pivot) {
 			Vox v = vox();
-			boolean epave = kind.equals("airship");
+			boolean epave = kind.equals("airship"), viaduc = kind.equals("viaduct");
 			int cx = centre.getX(), cy = centre.getY(), cz = centre.getZ();
 			int x0 = chunk.minX(), z0 = chunk.minZ();
 			int yMin = level.getMinBuildHeight() + 1, yMax = level.getMaxBuildHeight() - 1;
@@ -612,6 +800,7 @@ public final class GigaStructures {
 							level.setBlock(mp.set(x0 + i, y, z0 + j), (y == bas[i][j] - 1 ? Blocks.COARSE_DIRT : rd.nextInt(5) == 0 ? Blocks.GRAVEL : Blocks.DIRT).defaultBlockState(), 2);
 					} else {
 						if (bas[i][j] > cy + 2) continue;                       // seulement ce qui touchait le sol prévu
+						if (viaduc && ecart > 12) continue;                     // viaduc : piles et culées seulement, pas sous le tablier
 						BlockState s = etat(matBas[i][j] == COFFRE || matBas[i][j] == COFFRE_RARE ? CUT : matBas[i][j]);
 						for (int y = bas[i][j] - 1; y > sol[i][j] && y >= yMin; y--) level.setBlock(mp.set(x0 + i, y, z0 + j), s, 2);
 					}
