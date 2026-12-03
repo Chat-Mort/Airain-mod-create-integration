@@ -50,7 +50,8 @@ public final class Horloge {
 	/** Heure du jeu (0 h = minuit) : le jour commence à 6 h. */
 	public static double heures(long jour) { return ((jour % 24000L) / 1000.0 + 6) % 24; }
 	/** Heure lue sur le cadran, de 1 à 12. */
-	public static int cadran(Level l) { int h = (int) heures(l.getDayTime()) % 12; return h == 0 ? 12 : h; }
+	public static int cadran(Level l) { return cadran(heures(l.getDayTime())); }
+	public static int cadran(double heures) { int h = (int) heures % 12; return h == 0 ? 12 : h; }
 
 	public static class Gare extends BaseEntityBlock {
 		public static final MapCodec<Gare> CODEC = simpleCodec(Gare::new);
@@ -78,7 +79,10 @@ public final class Horloge {
 			return d == Direction.UP && !s.canSurvive(l, p) ? Blocks.AIR.defaultBlockState() : s;
 		}
 		@Override protected boolean hasAnalogOutputSignal(BlockState s) { return true; }
-		@Override protected int getAnalogOutputSignal(BlockState s, Level l, BlockPos p) { return cadran(l); }
+		// une horloge figée donne toujours la même heure au comparateur
+		@Override protected int getAnalogOutputSignal(BlockState s, Level l, BlockPos p) {
+			return l.getBlockEntity(p) instanceof BE be && be.figee >= 0 ? cadran(be.figee) : cadran(l);
+		}
 		@Override
 		public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
 			return l.isClientSide ? null : createTickerHelper(t, BE_TYPE.get(), (lv, p, st, be) -> be.tick());
@@ -87,10 +91,30 @@ public final class Horloge {
 
 	public static class BE extends BlockEntity {
 		private int derniere = -1;
+		/** 1.85 : heure figée (en heures, 4.2 = 4 h 12), -1 si l'horloge marche. Posée par les gabarits de la cité et des gares. */
+		public double figee = -1;
 		public BE(BlockPos p, BlockState s) { super(BE_TYPE.get(), p, s); }
+
+		// l'heure figée est gardée avec le bloc et envoyée au client pour le dessin des aiguilles
+		@Override
+		protected void saveAdditional(net.minecraft.nbt.CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
+			super.saveAdditional(t, r);
+			if (figee >= 0) t.putDouble("Figee", figee);
+		}
+		@Override
+		protected void loadAdditional(net.minecraft.nbt.CompoundTag t, net.minecraft.core.HolderLookup.Provider r) {
+			super.loadAdditional(t, r);
+			figee = t.contains("Figee") ? t.getDouble("Figee") : -1;
+		}
+		@Override
+		public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider r) { return saveWithoutMetadata(r); }
+		@Override
+		public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+			return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+		}
 		/** Toutes les secondes : le comparateur est prévenu quand l'heure du cadran change. */
 		void tick() {
-			if (level == null || level.getGameTime() % 20 != 0) return;
+			if (level == null || level.getGameTime() % 20 != 0 || figee >= 0) return;
 			int h = cadran(level);
 			if (h != derniere) { derniere = h; level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock()); }
 		}

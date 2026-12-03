@@ -41,7 +41,7 @@ public class Atlas extends SavedData {
 
 	/** Catégorie d'icône d'une structure. */
 	static String type(String id) {
-		if (id.startsWith("kubejs:avant_poste") || id.equals("kubejs:cite_mecanique")) return id.contains("refractaire") ? "camp" : "poste";
+		if (id.startsWith("kubejs:avant_poste") || id.startsWith("kubejs:cite_mecanique")) return id.contains("refractaire") ? "camp" : "poste";
 		if (id.contains("refractaire") || id.equals("kubejs:abri_nether") || id.equals("kubejs:sanctuaire_refractaire")) return "camp";
 		if (id.equals("kubejs:relais_brise") || id.equals("kubejs:grand_relais")) return "relais";
 		if (id.startsWith("kubejs:station")) return "station";

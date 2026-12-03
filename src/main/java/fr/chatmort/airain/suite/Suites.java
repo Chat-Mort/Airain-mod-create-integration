@@ -81,7 +81,7 @@ public class Suites extends SavedData {
 	public static InteractionResult charte(ServerPlayer p, ItemStack pile) {
 		if (!Fin.de(p.server).empire()) { p.displayClientMessage(Component.translatable("airain.suite.pas_empire"), true); return InteractionResult.FAIL; }
 		if (!Fin.couronne(p)) { p.displayClientMessage(Component.translatable("airain.suite.couronne"), true); return InteractionResult.FAIL; }
-		StructureStart st = structure(p, id -> (id.startsWith("kubejs:avant_poste_") && !id.contains("refractaire")) || id.equals("kubejs:cite_mecanique"));
+		StructureStart st = structure(p, id -> (id.startsWith("kubejs:avant_poste_") && !id.contains("refractaire")) || id.startsWith("kubejs:cite_mecanique"));
 		if (st == null) { p.displayClientMessage(Component.translatable("airain.suite.hors_poste"), true); return InteractionResult.FAIL; }
 		Suites s = de(p.server);
 		String dim = p.level().dimension().location().toString();

@@ -18,7 +18,8 @@ public class HorlogeRendu implements BlockEntityRenderer<Horloge.BE> {
 	public void render(Horloge.BE be, float pt, PoseStack ms, MultiBufferSource buf, int lum, int ov) {
 		if (be.getLevel() == null) return;
 		BlockState s = be.getBlockState();
-		double h = Horloge.heures(be.getLevel().getDayTime()) + pt / 1000.0;
+		// figée : les aiguilles restent sur l'heure gravée dans le gabarit (4 h 12 dans la cité)
+		double h = be.figee >= 0 ? be.figee : Horloge.heures(be.getLevel().getDayTime()) + pt / 1000.0;
 		float aH = (float) ((h % 12) * 30), aM = (float) ((h % 1) * 360);
 		VertexConsumer vc = buf.getBuffer(RenderType.cutout());
 		for (int face = 0; face < 2; face++) {

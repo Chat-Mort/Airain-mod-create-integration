@@ -595,6 +595,8 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.GigaStructures.charger(bus);
 		// 1.84 : ruines tournées vers une structure (la conduite vers la cité la plus proche)
 		fr.chatmort.airain.fonderie.RuineOrientee.charger(bus);
+		// 1.85 : avant-postes et cités sur plateau seulement (pentes et eau refusées)
+		fr.chatmort.airain.fonderie.StructureSondee.charger(bus);
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
 		// 1.59 : charpente métallique d'airain et marquages au sol
