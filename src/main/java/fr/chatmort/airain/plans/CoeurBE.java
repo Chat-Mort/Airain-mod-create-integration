@@ -127,6 +127,7 @@ public abstract class CoeurBE extends BlockEntity {
 					BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(manque)).getName(),
 					manqueOu.getX(), manqueOu.getY(), manqueOu.getZ()).withStyle(ChatFormatting.GRAY));
 		}
+		if (!complet) CoeurItem.aide(machine, t);
 		for (Component c : t) p.sendSystemMessage(c);
 	}
 

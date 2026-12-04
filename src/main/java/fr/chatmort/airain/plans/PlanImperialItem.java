@@ -40,6 +40,7 @@ public class PlanImperialItem extends Item {
 	public void appendHoverText(ItemStack s, TooltipContext c, List<Component> l, TooltipFlag f) {
 		l.add(Component.translatable("airain.plan_imperial." + machine.id + ".auteur").withStyle(ChatFormatting.GOLD));
 		l.add(Component.translatable("airain.plan_imperial." + machine.id + ".note").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		CoeurItem.aide(machine, l);
 		l.add(Component.translatable("airain.plan_imperial.aide").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

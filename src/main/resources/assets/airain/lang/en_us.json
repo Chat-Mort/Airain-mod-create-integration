@@ -2746,5 +2746,16 @@
  "airain.plan_imperial.refinery.auteur": "The Sky Workshop",
  "airain.plan_imperial.refinery.note": "\"Guaranteed yield: one oil can per two shovelfuls.\" In pencil, another hand: \"Without oil, their guardians stop. Burn the refineries. Ada\"",
  "airain.plan_imperial.marshalling_yard.auteur": "The line's stationmaster",
- "airain.plan_imperial.marshalling_yard.note": "\"Day 412: every track set for the Heart. Nothing left to sort.\""
+ "airain.plan_imperial.marshalling_yard.note": "\"Day 412: every track set for the Heart. Nothing left to sort.\"",
+ "airain.machine.washery.aide1": "Feed ore into the core (block, raw or crushed): 3 ingots each, into the barrel.",
+ "airain.machine.washery.aide2": "Both fans in the west wall must spin; their speed sets the pace.",
+ "airain.machine.casting_hall.aide1": "Pipe the blast furnace pour into the core. Valves: red ingots, yellow blocks, blue tank.",
+ "airain.machine.casting_hall.aide2": "Sneak + right-click the core: tank target, filled first. Drain the tank from the core.",
+ "airain.machine.mint.aide1": "Airain blocks into the core: one cog every 2 minutes, into the vault barrel.",
+ "airain.machine.mint.aide2": "Both presses must be spinning.",
+ "airain.machine.refinery.aide1": "Coal blocks and water into the core, superheated blaze burner below: 250 mB of oil every 15 s.",
+ "airain.machine.refinery.aide2": "Pump the oil from the core.",
+ "airain.machine.marshalling_yard.aide1": "Signal box within 24 blocks of a Create station. A train stopping there heads to its cargo's station, then resumes its schedule.",
+ "airain.machine.marshalling_yard.aide2": "Name your destination stations: Ore, Wood, Stone, Food, Misc.",
+ "airain.machine.marshalling_yard.aide3": "(or in French: Minerai, Bois, Pierre, Vivres, Divers)"
 }
