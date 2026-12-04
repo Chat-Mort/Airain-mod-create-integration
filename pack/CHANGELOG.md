@@ -5,6 +5,19 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.88.0
+
+**Nouvelle giga-structure : la Roue relevée** (le rouage géant reste tel quel, à part)
+- Une roue du Cœur de 260 blocs de diamètre, tombée pendant son transport, que l'Empire avait commencé à relever : déjà soulevée d'un côté, penchée, patinée au pied, cinq dents cassées.
+- Au-dessus, le portique de relevage : deux tours en treillis d'airain évasées de 320 blocs, une double poutre-caisson au sommet avec un tablier d'ardoise praticable d'une tour à l'autre, deux chariots (un câble tendu jusqu'à l'œillet de la jante, l'autre rompu qui pend dans le vide).
+- Dans une tour, le mât de l'ascenseur à crémaillère avec une échelle et un palier tous les 32 blocs. Au sommet de l'autre, la cabine du grutier (coffre, plaque « GRUE 2 · ARRÊT J.412 »).
+- Au pied, le camp de chantier abandonné : quatre baraques (le chef de chantier avec son coffre et l'ordre « JOUR 412 · TOUS AU CŒUR » à côté de la porte, le dortoir, l'atelier, le magasin) et deux treuils à vapeur éteints.
+- Le moyeu est creux comme celui du rouage géant : échafaudage jusqu'à la brèche, coffre au fond. Plaque « CŒUR · ROUE 3 ».
+- La plus haute structure du monde : environ 330 blocs. Posée en diagonale pour tenir dans la portée d'une structure. Plaines, forêts, taïga, savane, désert et badlands.
+- `/locate structure kubejs:roue_relevee`, et `roue_relevee` dans la tournée `/airain visite`.
+
+---
+
 ## 3 décembre 2026 — version 1.87.0
 
 **Corrections après le premier test en jeu**

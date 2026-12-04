@@ -5,6 +5,10 @@
       "weight": 1
     },
     {
+      "structure": "kubejs:roue_relevee",
+      "weight": 1
+    },
+    {
       "structure": "kubejs:dirigeable_echoue",
       "weight": 1
     },
