@@ -5,6 +5,12 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.90.1
+
+**Mode d'emploi des machines**
+- Au survol d'un plan impérial ou d'un cœur de machine : deux lignes qui disent comment la machine marche.
+- Gare de triage : les noms à donner aux gares de destination (Minerai, Bois, Pierre, Vivres, Divers) sont écrits au survol du plan et du cœur, et rappelés au clic droit sur le cœur tant que la machine est incomplète.
+
 ## 4 décembre 2026 — version 1.90.0
 
 **Les plans impériaux : cinq machines de l'Empire à rebâtir**
