@@ -2,7 +2,7 @@ package fr.chatmort.airain.pack;
 
 import net.neoforged.bus.api.IEventBus;
 
-/** Tout ce que faisait KubeJS dans le pack, désormais dans le mod (2.0). */
+/** Tout ce que faisait KubeJS dans le pack, désormais dans le mod (1.92). */
 public final class Pack {
 	private Pack() {}
 

@@ -586,7 +586,7 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Compteur.charger();
 		fr.chatmort.airain.fonderie.Fontaine.charger();
 		fr.chatmort.airain.plans.Plans.charger();          // 1.90 : plans impériaux
-		fr.chatmort.airain.pack.Pack.charger(bus);         // 2.0 : tout ce que faisait KubeJS (objets kubejs:, données, règles, assauts…)
+		fr.chatmort.airain.pack.Pack.charger(bus);         // 1.92 : tout ce que faisait KubeJS (objets kubejs:, données, règles, assauts…)
 		// 1.79 : cristaux de reflet (couleur du reflet d'enchantement, posés à la table de forge)
 		fr.chatmort.airain.enchant.Reflets.charger(bus);
 		// 1.81 : compteur de hauts faits (armes, outils, armures, boucliers) et leurs titres
