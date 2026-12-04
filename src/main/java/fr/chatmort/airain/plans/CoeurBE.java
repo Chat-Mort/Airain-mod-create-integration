@@ -108,12 +108,22 @@ public abstract class CoeurBE extends BlockEntity {
 		Component nom = Component.translatable("airain.machine." + machine.id);
 		for (ServerPlayer p : proches)
 			p.sendSystemMessage(Component.translatable("airain.machine.homologuee", nom, machine.serie, equipe).withStyle(ChatFormatting.GOLD));
+		for (ServerPlayer p : proches) etape(p);
 		l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
 		setChanged();
 	}
 
+	/** Étape de quête « machine homologuée » (FTB Quests, via KubeJS). */
+	private void etape(ServerPlayer p) {
+		var srv = p.getServer();
+		srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput().withPermission(4),
+			"kubejs stages add " + p.getGameProfile().getName() + " airain_machine_" + machine.id);
+	}
+
 	/** Clic droit à main nue : l'état de la machine. */
 	public void afficher(Player p) {
+		// celui qui n'était pas là à l'homologation valide sa quête en consultant le cœur
+		if (homologue && p instanceof ServerPlayer sp) etape(sp);
 		List<Component> t = new ArrayList<>();
 		t.add(Component.translatable("airain.machine." + machine.id).withStyle(ChatFormatting.GOLD)
 			.append(Component.literal(" " + machine.serie).withStyle(ChatFormatting.GRAY)));
