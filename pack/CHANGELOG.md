@@ -5,7 +5,7 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
-## 4 décembre 2026 — version 2.0.0
+## 4 décembre 2026 — version 1.92.0
 
 **Plus de KubeJS : tout est dans le mod**
 - À la mise à jour : retirer les mods KubeJS et Rhino, supprimer le dossier `kubejs` de l'instance, puis supprimer `config/ftbquests/quests` avant de copier le nouveau `config`.

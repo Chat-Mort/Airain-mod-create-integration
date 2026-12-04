@@ -59,7 +59,7 @@ Le pack « Airain-Interface-HD » est rangé dans le mod lui-même (`src/main/re
 Les scripts qui l'ont généré (maquettes `gui_neuf`) n'ont pas été sauvegardés et sont perdus : une retouche de l'interface
 se fait désormais directement sur les images du pack, ou en réécrivant le générateur de la pièce concernée.
 
-## Depuis la 2.0 : plus de dossier `kubejs`
+## Depuis la 1.92 : plus de dossier `kubejs`
 
 Les anciens fichiers de `pack/kubejs` sont dans le dépôt du mod :
 - données (structures, butins, recettes, prédicats, tags…) : `src/main/resources/resourcepacks/airain_donnees/data/`, pack intégré toujours actif, au-dessus des autres mods ;

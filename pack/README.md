@@ -30,7 +30,7 @@ Ce qui change à chaque version : voir `CHANGELOG.md`.
 2. Copie `config`, `defaultconfigs` et `schematics` à la racine de l'instance (le dossier qui contient `mods`),
    et mets `mods/airain-X.jar` (le mod du pack) dans le dossier `mods`. Supprime l'ancienne version du `.jar` s'il y en a une.
    Si une ancienne version du pack y est déjà, **supprime d'abord** `config/ftbquests/quests`.
-   Depuis la 2.0, **KubeJS n'est plus utilisé** : tout est dans le mod. Retire les mods KubeJS et Rhino, et supprime le dossier `kubejs` de l'instance.
+   Depuis la 1.92, **KubeJS n'est plus utilisé** : tout est dans le mod. Retire les mods KubeJS et Rhino, et supprime le dossier `kubejs` de l'instance.
 
 3. Serveur : mêmes mods sauf ceux marqués « Client », plus `airain-X.jar`, et la même copie de `config`, `defaultconfigs` et `schematics` (les plans de l'Empire, lus par le canon à schémas).
 
