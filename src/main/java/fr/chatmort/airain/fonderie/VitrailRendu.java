@@ -88,7 +88,7 @@ public class VitrailRendu implements BlockEntityRenderer<GrandVitrail.BE> {
 		ms.translate(-0.5, 0, -0.5);
 		ms.scale(1 / 16f, 1 / 16f, 1 / 16f);
 		VertexConsumer vc = buf.getBuffer(RenderType.cutout());
-		var cad = sprite("cut_airain"), mou = sprite("airain_block"), riv = sprite("chiseled_airain");
+		net.minecraft.client.renderer.texture.TextureAtlasSprite cad = sprite("cut_airain"), mou = sprite("airain_block"), riv = sprite("chiseled_airain");
 		int c = 0xFFFFFF;
 		// montants (gauche, droite) : moulure sur le pixel extérieur, cadre sur les deux suivants
 		if (g) { stockage(ms, vc, mou, 0, 0, 5, 1, 16, 11, c, lum); stockage(ms, vc, cad, 1, b ? 1 : 0, 6, 3, t ? 15 : 16, 10, c, lum); }
