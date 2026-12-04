@@ -5,6 +5,20 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.90.0
+
+**Les plans impériaux : cinq machines de l'Empire à rebâtir**
+- Cinq plans à trouver, chacun avec la note de son ingénieur. Clic droit sur un plan : il donne le schéma de la machine pour le canon à schémas (le plan est gardé). Le plan sert ensuite à fabriquer le cœur de la machine.
+- Le cœur compare la construction au schéma toutes les 2 secondes : il faut 90 % des blocs et toutes les pièces actives. Clic droit à main nue sur le cœur : état de la machine, ou le bloc qui manque et où. La première fois qu'elle est complète, la machine est homologuée et annonce les noms de l'équipe.
+- **Lavoir n°3** (coffre du chauffeur, dans la foreuse) : chaque minerai versé dans le cœur (bloc, brut ou concassé) donne 3 lingots, parfois une pépite d'airain. Les deux ventilateurs du mur doivent tourner ; les lingots vont au tonneau.
+- **Forge à vapeur** (coffres d'atelier des cités mécaniques) : la coulée d'airain entre dans le répartiteur et part vers trois sorties, chacune avec sa vanne : rouge pour les lingots, jaune pour les blocs, bleu pour la réserve liquide (soutirée au cœur). Accroupi + clic droit : la consigne de la réserve (0 à 16 000 mB), remplie en priorité.
+- **Presse de la Monnaie** (coffres d'entrepôt des cités mécaniques) : un bloc d'airain devient un engrenage de Numismatics toutes les 2 minutes, tant que les deux balanciers tournent.
+- **Raffinerie** (coffre de la nacelle du dirigeable) : 1 bloc de charbon + 250 mB d'eau donnent 250 mB d'huile de machine toutes les 15 secondes, brûleur à blaze surchauffé.
+- **Gare de triage** (coffre du premier wagon, sur le viaduc) : un train arrêté à une gare de Create à moins de 24 blocs du poste est envoyé vers la gare qui porte le nom de sa cargaison (Minerai, Bois, Pierre, Vivres, Divers, ou en anglais), puis reprend son horaire.
+- Les schémas sont dans `schematics/` (airain_plan_*.nbt). L'eau du bassin du lavoir est à verser à la main si le canon ne la pose pas.
+
+---
+
 ## 4 décembre 2026 — version 1.89.0
 
 **Lot 2 des retours (maquettes validées)**
