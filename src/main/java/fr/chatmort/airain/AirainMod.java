@@ -591,6 +591,7 @@ public class AirainMod {
 		fr.chatmort.airain.enchant.HautsFaits.charger(bus);
 		// 1.82 : giga-structure du rouage géant à moitié enfoui
 		fr.chatmort.airain.fonderie.RouageGeant.charger(bus);
+		fr.chatmort.airain.fonderie.RoueRelevee.charger(bus);
 		// 1.83 : giga-structures en voxels (dirigeable échoué, foreuse abyssale, automate titan)
 		fr.chatmort.airain.fonderie.GigaStructures.charger(bus);
 		// 1.84 : ruines tournées vers une structure (la conduite vers la cité la plus proche)

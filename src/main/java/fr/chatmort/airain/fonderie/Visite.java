@@ -46,7 +46,7 @@ public final class Visite {
 		"ruine_reservoir", "ruine_reservoir_desert", "ruine_reservoir_froid", "ruine_reservoir_savane",
 		"ruine_conduite", "ruine_conduite_desert", "ruine_conduite_froid", "ruine_conduite_savane",
 		"avant_poste_refractaire", "sanctuaire_refractaire", "cache_refractaire", "champ_bataille",
-		"rouage_geant", "titan_foudroye", "dirigeable_echoue", "foreuse_abyssale", "viaduc_ferroviaire",
+		"rouage_geant", "roue_relevee", "titan_foudroye", "dirigeable_echoue", "foreuse_abyssale", "viaduc_ferroviaire",
 		"abri_nether"};
 	static final String CLE = "airain_visite";
 
