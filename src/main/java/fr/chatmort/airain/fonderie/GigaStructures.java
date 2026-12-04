@@ -70,7 +70,7 @@ public final class GigaStructures {
 	static final byte FER = 4, LAITON = 5, VERRE = 6, TOILE = 7, TOILE2 = 8, CHARBON = 9, FEU = 10, OEIL = 11, ARDOISE = 12, AIR = 14;
 	static final byte ECHELLE = 40, PILIER = 41, COFFRE = 42, COFFRE_RARE = 43;
 	// 1.90 : coffres qui gardent un plan impérial (en plus d'un tirage du trésor)
-	static final byte PLAN_LAVOIR = 44, PLAN_RAFFINERIE = 45, PLAN_TRIAGE = 46;
+	static final byte PLAN_LAVOIR = 60, PLAN_RAFFINERIE = 61, PLAN_TRIAGE = 62;
 	static boolean coffre(byte c) { return c == COFFRE || c == COFFRE_RARE || c == PLAN_LAVOIR || c == PLAN_RAFFINERIE || c == PLAN_TRIAGE; }
 	static ResourceKey<LootTable> table(byte c) {
 		String t = switch (c) { case COFFRE_RARE -> "chests/rouage_sommet"; case PLAN_LAVOIR -> "chests/plan_lavoir";
