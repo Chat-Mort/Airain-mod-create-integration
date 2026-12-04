@@ -113,11 +113,9 @@ public abstract class CoeurBE extends BlockEntity {
 		setChanged();
 	}
 
-	/** Étape de quête « machine homologuée » (FTB Quests, via KubeJS). */
+	/** Étape de quête « machine homologuée » (FTB Quests). */
 	private void etape(ServerPlayer p) {
-		var srv = p.getServer();
-		srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput().withPermission(4),
-			"kubejs stages add " + p.getGameProfile().getName() + " airain_machine_" + machine.id);
+		fr.chatmort.airain.pack.DonneesPack.etape(p, "airain_machine_" + machine.id);
 	}
 
 	/** Clic droit à main nue : l'état de la machine. */

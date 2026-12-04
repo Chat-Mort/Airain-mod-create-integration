@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "kubejs:rouage_geant",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:roue_relevee",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:dirigeable_echoue",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:foreuse_abyssale",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:titan_foudroye",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:viaduc_ferroviaire",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 28,
+    "salt": 91827364,
+    "exclusion_zone": {
+      "other_set": "kubejs:cites_mecaniques",
+      "chunk_count": 10
+    }
+  }
+}

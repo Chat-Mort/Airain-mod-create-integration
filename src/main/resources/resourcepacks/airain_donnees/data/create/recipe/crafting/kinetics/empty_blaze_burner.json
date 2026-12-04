@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IAI",
+    "KI "
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "A": {
+      "tag": "c:netherracks"
+    },
+    "K": {
+      "item": "kubejs:schema_laiton"
+    }
+  },
+  "result": {
+    "id": "create:empty_blaze_burner",
+    "count": 1
+  }
+}

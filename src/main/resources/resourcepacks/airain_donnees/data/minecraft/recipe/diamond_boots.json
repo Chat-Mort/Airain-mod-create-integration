@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DCD",
+    "DKD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "K": {
+      "item": "kubejs:sceau_forge"
+    }
+  },
+  "result": {
+    "id": "minecraft:diamond_boots",
+    "count": 1
+  }
+}

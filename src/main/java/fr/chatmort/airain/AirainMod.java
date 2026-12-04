@@ -49,7 +49,7 @@ public class AirainMod {
 	public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
 	public static final DeferredRegister<net.minecraft.world.item.CreativeModeTab> ONGLETS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
-	/** Regroupement des items mod + KubeJS dans un seul onglet créa */
+	/** Regroupement des items airain: et kubejs: dans un seul onglet créa */
 	public static final DeferredHolder<net.minecraft.world.item.CreativeModeTab, net.minecraft.world.item.CreativeModeTab> ONGLET = ONGLETS.register("empire",
 		() -> net.minecraft.world.item.CreativeModeTab.builder()
 			.title(Component.translatable("itemGroup.airain.empire"))
@@ -586,6 +586,7 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.Compteur.charger();
 		fr.chatmort.airain.fonderie.Fontaine.charger();
 		fr.chatmort.airain.plans.Plans.charger();          // 1.90 : plans impériaux
+		fr.chatmort.airain.pack.Pack.charger(bus);         // 2.0 : tout ce que faisait KubeJS (objets kubejs:, données, règles, assauts…)
 		// 1.79 : cristaux de reflet (couleur du reflet d'enchantement, posés à la table de forge)
 		fr.chatmort.airain.enchant.Reflets.charger(bus);
 		// 1.81 : compteur de hauts faits (armes, outils, armures, boucliers) et leurs titres

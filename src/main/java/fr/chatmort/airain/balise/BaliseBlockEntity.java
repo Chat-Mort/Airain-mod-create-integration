@@ -57,6 +57,13 @@ public class BaliseBlockEntity extends BlockEntity {
 
 	public boolean alerte() { return alerte; }
 
+	/** Allume ou éteint l'alerte (sirène, phare, faisceaux) pendant un assaut. */
+	public void alerter(boolean on) {
+		if (alerte == on) return;
+		alerte = on; setChanged();
+		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+	}
+
 	public void tickServeur() {
 		if (sacree && alerte && level instanceof net.minecraft.server.level.ServerLevel sl && level.getGameTime() % 100 == 0) foudroyer(sl);
 		if (level == null || lumierePosee == alerte && level.getGameTime() % 40 != 0) return;

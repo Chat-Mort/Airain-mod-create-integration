@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PK",
+    "S "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:iron_bars"
+    },
+    "S": {
+      "item": "create:copper_casing"
+    },
+    "K": {
+      "item": "kubejs:schema_cuivre"
+    }
+  },
+  "result": {
+    "id": "create:item_drain",
+    "count": 1
+  }
+}

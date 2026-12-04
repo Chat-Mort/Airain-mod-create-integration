@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create:cogwheel"
+    },
+    {
+      "item": "create:fluid_pipe"
+    },
+    {
+      "item": "kubejs:schema_cuivre"
+    }
+  ],
+  "result": {
+    "id": "create:mechanical_pump",
+    "count": 1
+  }
+}

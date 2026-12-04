@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * La balise de défense : une tour-phare à sirène de 3 x 3 blocs de base et 8 de haut. Ce bloc-ci est le cœur, au centre
  * du socle (il porte le block entity et l'objet) ; les autres cases sont des {@link BalisePartieBlock}.
- * La logique des assauts reste dans le script KubeJS (airain_balise.js), qui allume l'alerte par « data merge ».
+ * La logique des assauts est dans pack/Assaut.java, qui allume l'alerte de la tour.
  */
 public class BaliseBlock extends Block implements EntityBlock {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;

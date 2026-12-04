@@ -146,8 +146,7 @@ public final class ChoixFinal {
 				q.sendSystemMessage(Component.translatable(r).withStyle(v.equals("empire") ? ChatFormatting.GOLD : ChatFormatting.AQUA, ChatFormatting.ITALIC));
 			Fin.recompenser(q, v);
 			for (String etape : new String[] {"airain_fin", "airain_fin_" + v})          // quêtes « Le choix final » et la fin choisie
-				s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput().withPermission(4),
-					"kubejs stages add " + q.getGameProfile().getName() + " " + etape);
+				fr.chatmort.airain.pack.DonneesPack.etape(q, etape);
 		}
 		return true;
 	}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TK",
+    "P "
+  ],
+  "key": {
+    "T": {
+      "item": "create:copper_casing"
+    },
+    "P": {
+      "item": "minecraft:dried_kelp"
+    },
+    "K": {
+      "item": "kubejs:schema_cuivre"
+    }
+  },
+  "result": {
+    "id": "create:spout",
+    "count": 1
+  }
+}

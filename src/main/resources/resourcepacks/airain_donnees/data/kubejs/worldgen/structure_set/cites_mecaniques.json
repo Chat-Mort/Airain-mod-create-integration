@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "kubejs:cite_mecanique",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_desert",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_froid",
+      "weight": 1
+    },
+    {
+      "structure": "kubejs:cite_mecanique_savane",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 80,
+    "separation": 30,
+    "salt": 77123401,
+    "exclusion_zone": {
+      "other_set": "kubejs:avant_postes",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "mechanical_love": {
+    "sounds": [
+      {
+        "name": "kubejs:music/mechanical_love",
+        "stream": true
+      }
+    ]
+  },
+  "epilogue": {
+    "sounds": [
+      {
+        "name": "kubejs:music/epilogue",
+        "stream": true
+      }
+    ]
+  }
+}

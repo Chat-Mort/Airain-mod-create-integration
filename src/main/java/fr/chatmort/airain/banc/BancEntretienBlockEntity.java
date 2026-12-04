@@ -327,7 +327,7 @@ public class BancEntretienBlockEntity extends KineticBlockEntity {
 
 	// ------------------------------------------------------------------ interactions à la main
 	public boolean utiliserObjet(Player player, InteractionHand hand, ItemStack tenu) {
-		// Burette d'huile (objet de KubeJS)
+		// Burette d'huile (kubejs:huile_machine)
 		if (BURETTE_ID.equals(BuiltInRegistries.ITEM.getKey(tenu.getItem()))) {
 			Fluid huile = BuiltInRegistries.FLUID.get(HUILE_ID);
 			if (huile == Fluids.EMPTY)

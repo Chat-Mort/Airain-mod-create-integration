@@ -73,12 +73,9 @@ public final class GardienModules {
 		sl.sendParticles(ParticleTypes.WAX_ON, g.getX(), g.getY() + 1.8, g.getZ(), 10, 0.5, 0.6, 0.5, 0.1);
 	}
 
-	/** Étape de quête (FTB Quests, via KubeJS). */
+	/** Étape de quête (FTB Quests). */
 	static void etape(Player p, String etape) {
-		if (!(p instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-		var srv = sp.getServer();
-		srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput().withPermission(4),
-			"kubejs stages add " + sp.getGameProfile().getName() + " " + etape);
+		if (p instanceof net.minecraft.server.level.ServerPlayer sp) fr.chatmort.airain.pack.DonneesPack.etape(sp, etape);
 	}
 
 	static void demonter(GardienEntity g, Player p) {

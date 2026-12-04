@@ -42,6 +42,7 @@ public class AirainClient {
 			net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
 		// flou derrière les menus mis à 0 une fois, au premier écran titre (monde net derrière le menu pause)
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.FlouMenus::ecran);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pack.Infobulles::infobulle);   // 2.0 : infobulles ex-KubeJS
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::brouillard);   // 1.71.3
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.ControleRendu::molette);   // 1.74 : molette du pupitre
 		// livre de recettes vanilla retiré (EMI le remplace) : son bouton se posait sur les gravures de l'inventaire et des fours
@@ -90,6 +91,11 @@ public class AirainClient {
 				  @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("airain", "block/molten_airain_still"); }
 				  @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("airain", "block/molten_airain_flow"); }
 			  }, fr.chatmort.airain.fonderie.MetalAirain.TYPE.get());
+			  e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {   // l'huile (2.0, ex-KubeJS)
+				  @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kubejs", "block/huile_still"); }
+				  @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kubejs", "block/huile_flow"); }
+				  @Override public int getTintColor() { return 0xFF7A5226; }
+			  }, fr.chatmort.airain.pack.ObjetsPack.HUILE_TYPE.get());
 			  e.registerItem(fr.chatmort.airain.gardien.CouronneModele.EXTENSION, AirainMod.COURONNE.get());
 			  e.registerItem(fr.chatmort.airain.gardien.CouronneModele.EXTENSION_CASQUE, AirainMod.CASQUE_COURONNE.get(), AirainMod.CASQUE_COURONNE_SACREE.get());
 			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(0), AirainMod.CASQUE_IMPERIAL.get());

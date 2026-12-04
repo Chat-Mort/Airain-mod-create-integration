@@ -227,18 +227,16 @@ public class Suites extends SavedData {
 				p.serverLevel().sendParticles(p, ParticleTypes.END_ROD, true, p.getX(), p.getY() + 2, p.getZ(), 6, 6, 3, 6, 0.01);
 	}
 
-	/** Les étapes de quête (KubeJS stages) selon le nombre de zones, pour tous les joueurs. */
+	/** Les étapes de quête (étiquettes lues par FTB Quests) selon le nombre de zones, pour tous les joueurs. */
 	static void paliers(MinecraftServer srv) {
 		Suites s = de(srv);
 		for (ServerPlayer p : srv.getPlayerList().getPlayers()) donner(srv, p, s);
 	}
 
 	static void donner(MinecraftServer srv, ServerPlayer p, Suites s) {
-		var src = srv.createCommandSourceStack().withSuppressedOutput().withPermission(4);
 		for (String type : new String[] {"poste", "relais"})
 			for (int pal : PALIERS)
-				if (s.nombre(type) >= pal)
-					srv.getCommands().performPrefixedCommand(src, "kubejs stages add " + p.getGameProfile().getName() + " airain_" + type + "_" + pal);
+				if (s.nombre(type) >= pal) fr.chatmort.airain.pack.DonneesPack.etape(p, "airain_" + type + "_" + pal);
 	}
 
 	public static void connexion(PlayerEvent.PlayerLoggedInEvent e) {

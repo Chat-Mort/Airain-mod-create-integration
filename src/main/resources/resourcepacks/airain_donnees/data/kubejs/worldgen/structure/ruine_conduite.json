@@ -1,0 +1,14 @@
+{
+  "type": "airain:orientee",
+  "biomes": "#kubejs:ruines_tempere",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "templates": [
+    "kubejs:ruines/conduite_tempere",
+    "kubejs:ruines/conduite_rompue"
+  ],
+  "processors": "kubejs:ruine_usure",
+  "toward": "kubejs:cites_mecaniques",
+  "offset_y": -1
+}

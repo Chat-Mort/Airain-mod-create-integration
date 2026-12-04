@@ -1,0 +1,12 @@
+{
+  "values": [
+    "kubejs:avant_poste_tempere",
+    "kubejs:avant_poste_desert",
+    "kubejs:avant_poste_froid",
+    "kubejs:avant_poste_savane",
+    "kubejs:cite_mecanique",
+    "kubejs:cite_mecanique_desert",
+    "kubejs:cite_mecanique_froid",
+    "kubejs:cite_mecanique_savane"
+  ]
+}
