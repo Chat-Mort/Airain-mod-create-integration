@@ -1,6 +1,7 @@
 # Plans décoratifs (préparation de la 2.0) : quatre grands ensembles déjà entièrement décorés, à imprimer au canon à schémas.
 #   place_imperiale (49 × 49), gare_imperiale (65 × 29), esplanade_fondation (25 × 57), jardin_hiver (33 × 33).
-# Pas de cœur ni de machine : ce sont des schémas d'ambiance, donc pas de copie dans le mod (data/airain/plans).
+# Pas de cœur ni de machine : pas de copie dans data/airain/plans. 1.92.1 : copie dans le mod comme structure
+# (data/airain/structure/decor/X.nbt), posée par /place template airain:decor/X ~ ~ ~
 # Toutes les tailles sont impaires pour avoir une vraie case centrale. Couche y = 0 : fondation pleine ; y = 1 : le sol.
 # Écrit : pack/schematics/airain_decor_X.nbt (client) et pack/schematics/uploaded/airain/ (serveur).
 import sys, os, shutil, math
@@ -9,6 +10,7 @@ from pieces import Piece, AIR
 
 PACK = "/home/user/sv/pack/schematics"
 SORTIE = "/mnt/project-files/modpack/schemas_decor"
+MOD = "/home/user/airain-mod-create-integration/src/main/resources/data/airain/structure/decor"
 
 # ---------------------------------------------------------------- matériaux (steampunk : marbre, ardoise, airain, fer)
 FOND = "airain:slate_bricks"
@@ -49,6 +51,8 @@ class Ensemble:
         for d in (PACK + "/uploaded/airain", SORTIE):
             os.makedirs(d, exist_ok=True)
             shutil.copy(f, d)
+        os.makedirs(MOD, exist_ok=True)
+        shutil.copy(f, MOD + "/%s.nbt" % self.nom)
         print(self.nom, n, "blocs")
 
 

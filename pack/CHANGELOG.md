@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.92.1
+
+**Plans décoratifs (maquettes à essayer)**
+- Quatre grands ensembles déjà décorés, intégrés au mod : place impériale (49 × 49), gare impériale (65 × 29), esplanade de la Fondation (25 × 57), jardin d'hiver (33 × 33).
+- Pour en faire apparaître un (opérateur, en créatif) : `/place template airain:decor/place_imperiale ~ ~ ~` (ou `gare_imperiale`, `esplanade_fondation`, `jardin_hiver`). Le coin nord-ouest se pose sur ta case ; l'ensemble s'étend vers l'est et le sud.
+- Les mêmes ensembles restent disponibles comme schémas Create (`airain_decor_…`).
+
 ## 4 décembre 2026 — version 1.92.0
 
 **Plus de KubeJS : tout est dans le mod**
