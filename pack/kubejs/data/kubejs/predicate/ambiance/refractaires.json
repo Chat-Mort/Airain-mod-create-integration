@@ -1,8 +1,0 @@
-{
-  "condition": "minecraft:location_check",
-  "predicate": {
-    "structures": [
-      "kubejs:avant_poste_refractaire"
-    ]
-  }
-}

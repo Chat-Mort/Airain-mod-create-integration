@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": {
-    "kubejs:huile_machine": {
-      "burn_time": 1600
-    }
-  }
-}

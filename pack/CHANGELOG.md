@@ -5,6 +5,21 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 2.0.0
+
+**Plus de KubeJS : tout est dans le mod**
+- À la mise à jour : retirer les mods KubeJS et Rhino, supprimer le dossier `kubejs` de l'instance, puis supprimer `config/ftbquests/quests` avant de copier le nouveau `config`.
+- Les objets du pack gardent leur identifiant (`kubejs:schema_cuivre`, `kubejs:ferraille`, l'huile…) : les mondes, quêtes, coffres et réservoirs existants restent valides.
+- Structures, butins, recettes et textures sont dans le jar ; les données passent par un pack intégré toujours actif, au-dessus des autres mods, comme avant.
+- Les scripts sont réécrits en Java : portails et Grands Chantiers, salles scellées, distributeurs protégés, créatures bannies, laboratoire de départ, sons d'ambiance, voie de l'Écho (Chœur, Wither, Cœur brisé), patrouilles, assauts de la balise, équipement par paliers, infobulles et diagnostic.
+- Les données de partie gardées par KubeJS (laboratoire posé, réveils, rayon et victoires des balises, Cœur brisé déjà tombé) sont reprises au premier lancement. Les étapes de quête restent valides.
+- Le diagnostic prévient en jeu si KubeJS est encore installé.
+
+**Optimisation**
+- Les scripts lançaient des commandes chaque seconde pour chaque joueur (sons d'ambiance, journal, balise) : ce travail se fait maintenant directement, sans passer par l'interpréteur JavaScript ni par les commandes.
+- Les bannières de fondation ne relisent plus leur zone qu'une fois par seconde au lieu de vingt.
+- Les anciennes textures d'interface de KubeJS, cachées par l'interface HD, sont retirées.
+
 ## 4 décembre 2026 — version 1.91.0
 
 **Les quêtes des plans impériaux**

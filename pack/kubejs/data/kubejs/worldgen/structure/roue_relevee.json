@@ -1,7 +1,0 @@
-{
-  "type": "airain:raised_wheel",
-  "biomes": "#kubejs:roues_relevees",
-  "step": "surface_structures",
-  "spawn_overrides": {},
-  "terrain_adaptation": "none"
-}

@@ -1,8 +1,0 @@
-{
-  "type": "airain:giga",
-  "kind": "viaduct",
-  "biomes": "#kubejs:viaducs",
-  "step": "surface_structures",
-  "spawn_overrides": {},
-  "terrain_adaptation": "none"
-}

@@ -1,8 +1,0 @@
-{
-  "type": "airain:giga",
-  "kind": "airship",
-  "biomes": "#kubejs:rouages_geants",
-  "step": "surface_structures",
-  "spawn_overrides": {},
-  "terrain_adaptation": "none"
-}

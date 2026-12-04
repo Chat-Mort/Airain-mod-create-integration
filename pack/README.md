@@ -27,11 +27,12 @@ Ce qui change à chaque version : voir `CHANGELOG.md`.
 
 1. Dans Prism Launcher, crée une instance **Minecraft 1.21.1 + NeoForge** et installe les mods de la liste.
 
-2. Copie `config`, `defaultconfigs`, `kubejs` et `schematics` à la racine de l'instance (le dossier qui contient `mods`),
-   et mets `mods/airain-1.46.1.jar` (le mod du pack : banc d'entretien) dans le dossier `mods`. Supprime l'ancienne version du `.jar` s'il y en a une.
-   Si une ancienne version du pack y est déjà, **supprime d'abord** `config/ftbquests/quests` et `kubejs`.
+2. Copie `config`, `defaultconfigs` et `schematics` à la racine de l'instance (le dossier qui contient `mods`),
+   et mets `mods/airain-X.jar` (le mod du pack) dans le dossier `mods`. Supprime l'ancienne version du `.jar` s'il y en a une.
+   Si une ancienne version du pack y est déjà, **supprime d'abord** `config/ftbquests/quests`.
+   Depuis la 2.0, **KubeJS n'est plus utilisé** : tout est dans le mod. Retire les mods KubeJS et Rhino, et supprime le dossier `kubejs` de l'instance.
 
-3. Serveur : mêmes mods sauf ceux marqués « Client », plus `airain-1.46.1.jar`, et la même copie de `config`, `defaultconfigs`, `kubejs` et `schematics` (les plans de l'Empire, lus par le canon à schémas).
+3. Serveur : mêmes mods sauf ceux marqués « Client », plus `airain-X.jar`, et la même copie de `config`, `defaultconfigs` et `schematics` (les plans de l'Empire, lus par le canon à schémas).
 
 4. Mémoire du serveur (`user_jvm_args.txt`) :
    - `-Xmx8G` sur une machine de 16 Go ;
@@ -41,7 +42,7 @@ Ce qui change à chaque version : voir `CHANGELOG.md`.
 5. Pas de prégénération : Chunky est retiré, car il plante à la création du monde avec Distant Horizons. Distant Horizons génère lui-même le paysage lointain, en tâche de fond.
 
 6. Écran d'accueil et interface (chez chaque joueur) :
-   - Le logo, l'écran de chargement, les phrases d'accueil, les boutons et les fenêtres en laiton sont déjà dans `kubejs` : rien à activer.
+   - Le logo, l'écran de chargement, les phrases d'accueil, les boutons et les fenêtres en laiton sont déjà dans le mod : rien à activer.
    - Pour l'image de fond de l'accueil, installe **FancyMenu** (client). L'image est fournie dans `config/fancymenu/assets/fond_accueil.png`.
    - Dans Options › Accessibility, active **Monochrome Logo** : sans ça, l'écran de chargement garde son fond rouge et le logo paraît délavé.
 
@@ -118,9 +119,9 @@ Coche au fur et à mesure. **Repars d'un monde neuf pour la vraie partie.**
 
 ### Démarrage
 
-- [ ] **Diagnostic** : en entrant dans le monde, aucun message rouge « [Airain] … identifiant(s) manquant(s) ».
+- [ ] **Diagnostic** : en entrant dans le monde, aucun message rouge « [Airain] … souci(s) dans cette installation ».
   S'il y en a un, il liste les objets, créatures ou structures que le pack utilise mais qui n'existent pas dans ton installation (mod absent ou retiré). Envoie-moi la liste.
-  Si tout va bien, `logs/kubejs/server.log` contient « [Airain] Diagnostic : les … identifiants du pack existent tous ».
+  Si tout va bien, `logs/latest.log` contient « [Airain] Diagnostic : les … identifiants du pack existent tous ».
 
 - [ ] **Bannières** : aux portails des avant-postes et des cités, sur les places, dans les marchés et sous les cadrans de l'horloge, la Roue couronnée (laiton sur noir, bordure cuivre).
   Dans les camps réfractaires et au sanctuaire, l'Éclat d'Écho (violet sur noir). Les quatre motifs se tissent aussi au métier à tisser, sans objet de motif.

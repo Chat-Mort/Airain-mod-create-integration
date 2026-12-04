@@ -7,7 +7,7 @@ Dernière sauvegarde : 3 décembre 2026, mod 1.83.0.
 
 | Dossier | Ce que c'est |
 |---|---|
-| `pack/` | Le pack complet tel qu'il est livré : `kubejs`, `config` (quêtes FTB), `defaultconfigs`, `mods` (jar du mod), `schematics`, `README.md`, `CHANGELOG.md` (notes de version, à compléter à chaque livraison ; README et CHANGELOG restent sur GitHub, hors des zips livrés). |
+| `pack/` | Le pack complet tel qu'il est livré : `config` (quêtes FTB), `defaultconfigs`, `mods` (jar du mod), `schematics`, `README.md`, `CHANGELOG.md` (notes de version, à compléter à chaque livraison ; README et CHANGELOG restent sur GitHub, hors des zips livrés). |
 | `outils/` | Les scripts qui fabriquent le pack (générateurs de quêtes, structures, textures, modèles, aperçus) et leurs données. |
 
 Le mod lui-même (code Java, ressources) est sur la branche `main`.
@@ -32,7 +32,7 @@ Le mod lui-même (code Java, ressources) est sur la branche `main`.
 | `titres/plaques.py` | Plaques des titres de section (police du jeu). |
 | `ecrits.py <pack>` | Écrits ajoutés le 5 novembre (Elias, Héléna, Ferrand, Morgana III, Ada) : textes dans `ecrits_textes.py`, quêtes dans `ecrits_quetes.py`. |
 | `carnet.py <pack>` | Pages du carnet de l'apprentie (butins + textes). |
-| `musique.py <pack>` | Musiques du pack (`kubejs/assets/minecraft/sounds.json`). |
+| `musique.py <pack>` | Musiques du pack (`assets/minecraft/sounds.json` du mod). |
 | `musique_audio.sh <pack>` | Prépare les morceaux de `musique_in/` (sources) : volume -19 LUFS et fondu d'entrée de 2,5 s. |
 | `echo_contenu.py`, `echo_structures.py`, `avant_poste.py`, `structures_plus.py`, `ruine.py`… | Contenu et structures (NBT) du pack. |
 | `borne/`, `trone/`, `balise7/` | Modèles 3D en voxels et leurs aperçus ; `borne/integrer.py` écrit les modèles des bornes dans le mod. |
@@ -45,7 +45,7 @@ Le mod lui-même (code Java, ressources) est sur la branche `main`.
 - Les sources d'autres mods décompressées pour étude (Create, Gunsmith, FTB, etc.).
 - `avant_poste_pieces.json` : cache régénéré par `avant_poste.py`.
 - Le zip livré (`empire-airain-pack.zip`, le même pour les joueurs et le serveur) : se refait depuis `pack/` avec
-  `zip -qr ../empire-airain-pack.zip kubejs config defaultconfigs mods schematics`.
+  `zip -qr ../empire-airain-pack.zip config defaultconfigs mods schematics`.
 
 - Les clones de dépôts externes (`ars`, `cj`, `kjsc`, `kjsrc`, `mcmeta-reg`, `sb`, `simproj`, `ss`) : sources d'autres mods et registres de Minecraft, à recloner si besoin.
 - Ordre des générateurs de ressources : passerelles_ressources, ateliers_ressources, atelier_ressources, puis mecanismes_ressources en dernier (il ajoute la condition « retracted » aux passerelles).
@@ -58,3 +58,11 @@ Le mod lui-même (code Java, ressources) est sur la branche `main`.
 Le pack « Airain-Interface-HD » est rangé dans le mod lui-même (`src/main/resources/resourcepacks/interface_hd` sur `main`).
 Les scripts qui l'ont généré (maquettes `gui_neuf`) n'ont pas été sauvegardés et sont perdus : une retouche de l'interface
 se fait désormais directement sur les images du pack, ou en réécrivant le générateur de la pièce concernée.
+
+## Depuis la 2.0 : plus de dossier `kubejs`
+
+Les anciens fichiers de `pack/kubejs` sont dans le dépôt du mod :
+- données (structures, butins, recettes, prédicats, tags…) : `src/main/resources/resourcepacks/airain_donnees/data/`, pack intégré toujours actif, au-dessus des autres mods ;
+- textures, langues, sons : `src/main/resources/assets/` ;
+- les scripts sont réécrits en Java dans `fr.chatmort.airain.pack`.
+Les générateurs de `outils/` qui écrivaient dans `pack/kubejs/data` ou `pack/kubejs/assets` doivent viser ces dossiers du mod.
