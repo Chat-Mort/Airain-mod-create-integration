@@ -70,7 +70,7 @@ public class RaffinerieBE extends CoeurBE {
 			for (BlockPos p : ou(g, nom("create:blaze_burner")))
 				if (!BlazeBurnerBlock.getHeatLevelOf(l.getBlockState(p)).isAtLeast(HeatLevel.SEETHING)) chaud = false;
 		}
-		Fluid f = BuiltInRegistries.FLUID.get(HUILE);
+		Fluid f = fr.chatmort.airain.pack.ObjetsPack.HUILE.get();
 		if (!chaud || f == Fluids.EMPTY || charbon.getStackInSlot(0).isEmpty() || eau.getFluidAmount() < DOSE
 			|| huile.fill(new FluidStack(f, DOSE), IFluidHandler.FluidAction.SIMULATE) < DOSE) return;
 		if (++progres < CYCLE) return;

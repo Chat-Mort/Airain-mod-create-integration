@@ -114,6 +114,8 @@ public class FondationBlockEntity extends BlockEntity {
 		if (level == null || !(grand() || murale())) return;
 		if (apparence.selonPresence() && level instanceof ServerLevel sl) {
 			// toutes les bannières d'une zone lisent le même état, mis à jour au même tick : elles bougent ensemble
+			// (la présence n'est recalculée qu'une fois par seconde : inutile de relire la zone à chaque tick)
+			if (level.getGameTime() % 20 != 1) return;
 			FondationRegistre reg = FondationRegistre.de(sl.getServer());
 			FondationRegistre.Fondation f = reg.zone(level.dimension().location(), worldPosition.getX() + 0.5, worldPosition.getZ() + 0.5);
 			boolean bas = f != null && !reg.occupee(f.dim(), f.pos());
