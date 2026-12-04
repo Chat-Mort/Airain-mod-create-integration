@@ -38,6 +38,29 @@ public final class ControleRendu {
 		ms.translate(0.5, 0, 0.5); ms.mulPose(Axis.YP.rotationDegrees(-y0)); ms.translate(-0.5, 0, -0.5);
 	}
 
+	// ------------------------------------------------------------------ 1.89 : repère d'appairage
+	/** Couleur de chaque curseur (rouge, jaune, bleu, vert, violet, turquoise). */
+	public static final int[] COULEURS = {0xD63C32, 0xE6AA28, 0x3C8CDC, 0x50AA5A, 0x9B59B6, 0x2EC4C4};
+	/** Points d'un dé pour 1 à 6 (positions sur une grille 3 × 3, de 0 à 8). */
+	private static final int[][] DE = {{4}, {0, 8}, {0, 4, 8}, {0, 2, 6, 8}, {0, 2, 4, 6, 8}, {0, 2, 3, 5, 6, 8}};
+
+	/** Pastille émaillée de la couleur du curseur i, avec i + 1 points comme un dé. Repère local : carré de 4 px en (x, y),
+	 *  posé sur le plan z = 0 et tourné vers -z (épaisseur vers +z). */
+	public static void pastille(PoseStack ms, MultiBufferSource buf, int i, int lum) {
+		if (i < 0 || i >= COULEURS.length) return;
+		VertexConsumer vc = buf.getBuffer(RenderType.cutout());
+		var sp = Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
+			.apply(ResourceLocation.fromNamespaceAndPath("airain", "block/polished_white_marble"));
+		ms.pushPose();
+		ms.scale(1 / 16f, 1 / 16f, 1 / 16f);
+		fr.chatmort.airain.stockage.CasierRendu.boite(ms, vc, sp, 0, 0, 0, 4, 4, 0.5f, COULEURS[i], lum);
+		for (int k : DE[i]) {
+			float x = 0.6f + (k % 3) * 1.1f, y = 0.6f + (k / 3) * 1.1f;
+			fr.chatmort.airain.stockage.CasierRendu.boite(ms, vc, sp, x, y, -0.25f, x + 0.7f, y + 0.7f, 0, 0xFFFFFF, lum);
+		}
+		ms.popPose();
+	}
+
 	// ------------------------------------------------------------------ pupitre
 	public static class Pupitre implements BlockEntityRenderer<Controle.PupitreBE> {
 		public Pupitre(BlockEntityRendererProvider.Context c) {}
@@ -54,7 +77,8 @@ public final class ControleRendu {
 				ms.translate(0, 10 / 16f, 0.5 / 16f); ms.mulPose(Axis.XP.rotationDegrees(-22.5f)); ms.translate(0, -10 / 16f, -0.5 / 16f);
 				if (v > 0) CachedBuffers.partial(AirainPartials.VOYANT_PUPITRE, s).light(0xF000F0).renderInto(ms, vc);
 				ms.translate(0, 0, -v * 8 / 15f / 16f);
-				CachedBuffers.partial(AirainPartials.MANETTE_PUPITRE, s).light(lum).renderInto(ms, vc);
+				int col = COULEURS[i];   // 1.89 : chaque manette a la couleur de son curseur
+				CachedBuffers.partial(AirainPartials.MANETTE_PUPITRE, s).light(lum).color(col >> 16 & 255, col >> 8 & 255, col & 255, 255).renderInto(ms, vc);
 				ms.popPose();
 			}
 		}
@@ -92,6 +116,16 @@ public final class ControleRendu {
 				CachedBuffers.partial(AirainPartials.AIGUILLE_RECEPTEUR, s).light(lum).renderInto(ms, buf.getBuffer(RenderType.cutout()));
 			}
 			ms.popPose();
+			// 1.89 : pastille du curseur lié, en haut à droite de la plaque (murale) ou dans un coin du dessus (dalle)
+			int c = be.curseurLie();
+			if (c >= 0) {
+				ms.pushPose();
+				tourner(ms, s);
+				if (Controle.Recepteur.mural(s)) ms.translate(9.5f / 16, 14.5f / 16, 13.1f / 16);   // étiquette dressée sur le cadre, à droite du bouton
+				else { ms.translate(11.5f / 16, 5 / 16f, 11.5f / 16); ms.mulPose(Axis.XP.rotationDegrees(90)); ms.translate(0, 0, -0.5f / 16); }
+				pastille(ms, buf, c, lum);
+				ms.popPose();
+			}
 		}
 	}
 

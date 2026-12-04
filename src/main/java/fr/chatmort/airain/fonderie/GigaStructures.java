@@ -73,11 +73,13 @@ public final class GigaStructures {
 	static final byte BOIS = 44, RAIL = 45, PIERRE = 46, CAISSE = 47;
 	// 1.86 : indices visuels des giga (paratonnerres, câbles, barricade réfractaire, nacelle rangée)
 	static final byte PARATONNERRE = 48, CHAINE = 49, SIEGE = 50, CARTE = 51, SACS = 52, PALISSADE = 53, FANION = 54;
+	// 1.89 : chaufferie de la foreuse (lampe suspendue, échelle contre une chaudière tournée vers le nord)
+	static final byte LAMPE = 55, ECHELLE_N = 56;
 
 	/** Ce que chaque forme demande au terrain. */
 	enum Forme {
 		// portée du sondage, pente tolérée, hauteur du sommet au-dessus du sol
-		AIRSHIP(80, 30, 100), DRILL(40, 16, 136), TITAN(55, 20, 134);
+		AIRSHIP(80, 20, 100), DRILL(40, 16, 136), TITAN(55, 20, 134);
 		final int portee, pente, sommet;
 		Forme(int portee, int pente, int sommet) { this.portee = portee; this.pente = pente; this.sommet = sommet; }
 		static Forme de(String k) { return switch (k) { case "airship" -> AIRSHIP; case "drill" -> DRILL; default -> TITAN; }; }
@@ -106,7 +108,7 @@ public final class GigaStructures {
 					if (h - g.getFirstOccupiedHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState()) > 2) return Optional.empty();
 					bas = Math.min(bas, h); haut = Math.max(haut, h); somme += h;
 				}
-			int sol = (somme + bas) / 26;
+			int sol = (somme + bas) / 26;   // ajusté pour l'épave plus bas
 			if (sol <= g.getSeaLevel() || haut - bas > f.pente) return Optional.empty();
 			// la limite de construction est lue dans le monde (320, ou 640 avec la grande hauteur de Tectonic)
 			if (sol + f.sommet > ctx.heightAccessor().getMaxBuildHeight() - 2) return Optional.empty();
@@ -114,6 +116,16 @@ public final class GigaStructures {
 			int rot = r.nextInt(4);
 			long graine = r.nextLong();
 			int fond = ctx.heightAccessor().getMinBuildHeight() + 6 - sol;     // la foreuse descend jusque-là
+			if (f == Forme.AIRSHIP) {
+				// 1.89 : le nez de l'épave est planté dans le sol ; on cale la hauteur sur le terrain le plus bas sous l'avant
+				int nez = Integer.MAX_VALUE;
+				for (int lx = 50; lx <= 90; lx += 10)
+					for (int lz = -12; lz <= 12; lz += 12) {
+						int[] w = Piece.tourner(rot, lx, lz);
+						nez = Math.min(nez, g.getFirstOccupiedHeight(x + w[0], z + w[1], Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState()));
+					}
+				sol = Math.min(sol, nez) - 3;
+			}
 			BlockPos p = new BlockPos(x, sol, z);
 			return Optional.of(new GenerationStub(p, b -> b.addPiece(Piece.creer(kind, p, rot, graine, fond, new int[0]))));
 		}
@@ -407,6 +419,25 @@ public final class GigaStructures {
 		for (int x = 28; x < 47; x += 4) for (int y : new int[] {6, 7, 8, 11, 12, 13}) v.set(x, y, -12, VERRE);
 		v.boite(36, 38, 1, 4, 12, 12, AIR, false);
 		v.set(30, 1, 8, COFFRE);
+		// 1.89 : la chaufferie meublée, arrêtée le jour 412 (maquette lot29/foreuse_chaufferie.py)
+		for (int cx = 32; cx <= 42; cx += 10) {
+			v.cylindre('z', cx, 6, 4.5, -7, 7, BLOC, -1);                              // chaudière couchée
+			for (int z = -5; z <= 5; z += 5) v.cylindre('z', cx, 6, 5, z, z, CISELE, -1);
+			v.boite(cx - 3, cx + 3, 1, 5, -9, -8, FER, false);                         // foyer en fonte, éteint
+			for (int x = cx - 2; x <= cx + 2; x++) for (int y = 2; y <= 3; y++) v.set(x, y, -10, (x + y) % 2 != 0 ? CHARBON : FER);
+			v.cylindre('y', cx, 0, 2, 11, 16, BLOC, -1);                               // carneau vers la cheminée
+			v.boite(cx - 3, cx + 3, 1, 1, -7, 7, CISELE, false);                       // berceau
+			v.set(cx, 11, -3, LAITON);                                                 // soupape
+		}
+		v.boite(35, 39, 9, 9, -6, 6, CUT, false);                                      // passerelle entre les dômes
+		for (int y = 1; y <= 9; y++) { v.set(37, y, 8, PILIER); v.set(37, y, 7, ECHELLE_N); }   // échelle contre un poteau
+		for (int x = 27; x <= 46; x++)                                                 // soute à charbon contre le mur nord
+			for (int y = 1; y <= 3 - Math.abs(x - 37) / 7; y++) { v.set(x, y, 10, CHARBON); v.set(x, y, 11, CHARBON); }
+		v.ligne(p(27, 14, 0), p(46, 14, 0), 1, LAITON);                                // conduite de vapeur au plafond
+		for (int cx = 32; cx <= 42; cx += 10) v.ligne(p(cx, 11, 0), p(cx, 14, 0), .8, LAITON);
+		v.set(28, 1, -6, BOIS); v.set(28, 2, -6, CARTE); v.set(29, 1, -6, SIEGE);         // poste du chauffeur, feuille de quart
+		v.set(46, 1, -10, CAISSE); v.set(46, 1, -9, CAISSE); v.set(45, 1, -10, CAISSE); v.set(46, 1, 9, CAISSE); v.set(46, 2, -10, CAISSE);
+		for (int x = 30; x <= 44; x += 7) { v.set(x, 15, -4, CHAINE); v.set(x, 14, -4, LAMPE); }
 		for (int cx = 32; cx <= 42; cx += 10) { v.cylindre('y', cx, 0, 2.5, 19, 44, BLOC, -1); v.cylindre('y', cx, 0, 3.2, 44, 46, CISELE, -1); }
 		for (int cz = -30; cz <= 30; cz += 60) {
 			int sg = cz > 0 ? 1 : -1;
@@ -423,51 +454,100 @@ public final class GigaStructures {
 	}
 
 	// ------------------------------------------------------------------ l'automate titan foudroyé
-	static void membre(Vox v, double[] p0, double[] p1, double r, int joint) {
-		v.ligne(p0, p1, r, BLOC);
-		double L = Vox.dist(p0, p1); int n = (int) (L / 8);
-		for (int k = 1; k < n; k++) {
-			double t = (double) k / n;
-			double[] c = p(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, p0[2] + (p1[2] - p0[2]) * t);
-			v.ligne(c, p(c[0] + (p1[0] - p0[0]) / L, c[1] + (p1[1] - p0[1]) / L, c[2] + (p1[2] - p0[2]) / L), r + .8, CISELE);
-		}
-		if (joint > 0) v.ellipsoide((int) p1[0], (int) p1[1], (int) p1[2], joint, joint, joint, CISELE, 0);
+	// 1.89 : plus aucune sphère (Liam : « bonhomme de neige ») ; carrosserie de machine à pans coupés (maquette lot29/titan_v2.py)
+	static boolean octo(double i, double j, double r) { return Math.max(Math.abs(i), Math.max(Math.abs(j), (Math.abs(i) + Math.abs(j)) / Math.sqrt(2))) <= r + .3; }
+
+	/** Membre à section octogonale entre p0 et p1, frettes ciselées tous les 8 blocs. */
+	static void poutre(Vox v, double[] p0, double[] p1, double r, byte m) {
+		double[] d = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
+		double L = Vox.dist(p0, p1);
+		double[] a = {d[0] / L, d[1] / L, d[2] / L};
+		double[] up = Math.abs(a[1]) < .9 ? new double[] {0, 1, 0} : new double[] {1, 0, 0};
+		double[] e1 = {a[1] * up[2] - a[2] * up[1], a[2] * up[0] - a[0] * up[2], a[0] * up[1] - a[1] * up[0]};
+		double n1 = Math.sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]);
+		e1[0] /= n1; e1[1] /= n1; e1[2] /= n1;
+		double[] e2 = {a[1] * e1[2] - a[2] * e1[1], a[2] * e1[0] - a[0] * e1[2], a[0] * e1[1] - a[1] * e1[0]};
+		int[] lo = new int[3], hi = new int[3];
+		for (int i = 0; i < 3; i++) { lo[i] = (int) Math.floor(Math.min(p0[i], p1[i]) - r - 2); hi[i] = (int) Math.ceil(Math.max(p0[i], p1[i]) + r + 2); }
+		for (int x = lo[0]; x <= hi[0]; x++)
+			for (int y = lo[1]; y <= hi[1]; y++)
+				for (int z = lo[2]; z <= hi[2]; z++) {
+					double qx = x - p0[0], qy = y - p0[1], qz = z - p0[2];
+					double t = qx * a[0] + qy * a[1] + qz * a[2];
+					if (t < -1 || t > L + 1) continue;
+					double i = qx * e1[0] + qy * e1[1] + qz * e1[2], j = qx * e2[0] + qy * e2[1] + qz * e2[2];
+					boolean frette = (t % 8) < 1.2 && t > 0 && t < L - 2;
+					if (octo(i, j, r)) {
+						boolean arete = !octo(i, j, r - 1) && Math.round(t) % 4 == 0 && Math.abs(Math.abs(i) - Math.abs(j)) < 1;
+						v.m.put(Vox.k(x, y, z), frette || arete ? CISELE : m);
+					} else if (frette && octo(i, j, r + 1)) v.m.put(Vox.k(x, y, z), CISELE);
+				}
 	}
-	/** z de la surface avant du torse (ellipsoïde centré en (0, 76, -2), demi-axes 27, 28, 19). */
-	static double avantTorse(double x, double y) { return -2 - 19 * Math.sqrt(Math.max(0, 1 - (x / 27) * (x / 27) - ((y - 76) / 28) * ((y - 76) / 28))); }
+
+	/** Articulation : un axe le long de x et deux flasques, au lieu d'une boule. */
+	static void charniere(Vox v, double cx, double cy, double cz, double r, int larg) {
+		int x0 = (int) Math.round(cx);
+		v.cylindre('x', cy, cz, r, x0 - larg, x0 + larg, CISELE, -1);
+		v.cylindre('x', cy, cz, r * .45, x0 - larg - 2, x0 + larg + 2, LAITON, -1);
+		for (int s = -1; s <= 1; s += 2) v.cylindre('x', cy, cz, r + 1.5, Math.min(x0 + s * (larg - 1), x0 + s * larg), Math.max(x0 + s * (larg - 1), x0 + s * larg), BLOC, -1);
+	}
+
+	/** Demi-largeur (x) et demi-profondeur (z) du torse à la hauteur y : chaudière à pans, évasée vers les épaules. */
+	static double torseX(double y) { return 21 + 9 * (y - 54) / 46; }
+	static double torseZ(double y) { return 15 + 4 * (y - 54) / 46; }
+	/** z de la face avant du torse. */
+	static double avantTorse(double y) { return -2 - torseZ(y) - 1; }
 
 	static Vox titan(long graine) {
 		Vox v = new Vox();
-		// bassin
+		// bassin : caisson, charnières de hanches
 		v.boite(-19, 19, 38, 52, -11, 11, BLOC, false);
 		v.boite(-20, 20, 50, 53, -12, 12, CISELE, false);
-		for (int s = -1; s <= 1; s += 2) v.ellipsoide(s * 13, 45, 0, 9, 9, 9, CISELE, 0);
-		// jambe droite : genou levé, pied à plat devant
-		membre(v, p(13, 45, 0), p(13, 42, -38), 8, 9);
-		membre(v, p(13, 42, -38), p(13, 7, -42), 7, 0);
+		for (int s = -1; s <= 1; s += 2) charniere(v, s * 13, 45, 0, 8, 7);
+		// jambe droite : genou levé, pied à plat devant ; vérin de laiton sur la cuisse
+		poutre(v, p(13, 45, 0), p(13, 42, -38), 7.5, BLOC); charniere(v, 13, 42, -38, 8, 7);
+		poutre(v, p(13, 42, -38), p(13, 7, -42), 6.5, BLOC);
 		v.boite(5, 21, 0, 7, -56, -32, BLOC, false); v.boite(5, 21, 7, 9, -40, -32, CISELE, false);
+		v.ligne(p(22, 47, -4), p(22, 42, -30), 1.6, LAITON);
 		// jambe gauche : genou au sol, tibia couché vers l'arrière, orteils pliés
-		membre(v, p(-13, 45, 0), p(-13, 8, -8), 8, 9);
-		membre(v, p(-13, 8, -8), p(-13, 7, 34), 7, 0);
+		poutre(v, p(-13, 45, 0), p(-13, 8, -8), 7.5, BLOC); charniere(v, -13, 8, -8, 8, 7);
+		poutre(v, p(-13, 8, -8), p(-13, 7, 34), 6.5, BLOC);
 		v.boite(-21, -5, 0, 14, 34, 42, BLOC, false);
-		// torse : chaudière bombée creuse, ceintures ciselées
-		v.ellipsoide(0, 76, -2, 27, 28, 19, BLOC, .14);
-		v.cylindre('y', 0, 0, 17, 50, 58, BLOC, -1);
-		for (int y = 64; y <= 88; y += 12) {
-			double rr = 27.6 * Math.sqrt(Math.max(0, 1 - ((y - 76) / 28.0) * ((y - 76) / 28.0)));
-			v.cylindre('y', 0, -2, rr + .6, y, y, CISELE, rr - 1.2);
+		v.ligne(p(-22, 43, -2), p(-22, 12, -10), 1.6, LAITON);
+		// torse : chaudière à pans coupés, creuse (la salle des machines), trois ceintures rivetées
+		for (int y = 54; y <= 100; y++) {
+			double rx = torseX(y), rz = torseZ(y);
+			double ep = 2.2 / Math.max(rx, rz);
+			for (int x = -(int) rx - 2; x <= (int) rx + 2; x++)
+				for (int z = -(int) rz - 4; z <= (int) rz + 2; z++) {
+					double X = x / rx, Z = (z + 2) / rz, f = Math.max(Math.abs(X), Math.max(Math.abs(Z), (Math.abs(X) + Math.abs(Z)) / 1.42));
+					if (f <= 1 && (f > 1 - ep || y == 54 || y == 100)) v.m.put(Vox.k(x, y, z), BLOC);   // fond et dessus fermés
+				}
 		}
-		// hublots et grille du foyer qui rougeoie encore
-		int[][] hublots = {{-12, 86}, {12, 86}, {0, 92}};
+		for (int y = 64; y <= 88; y += 12) {
+			double rx = torseX(y) + .9, rz = torseZ(y) + .9;
+			for (int x = -(int) rx - 1; x <= (int) rx + 1; x++)
+				for (int z = -(int) rz - 3; z <= (int) rz + 1; z++) {
+					double X = x / rx, Z = (z + 2) / rz, f = Math.max(Math.abs(X), Math.max(Math.abs(Z), (Math.abs(X) + Math.abs(Z)) / 1.42));
+					if (f > .9 && f <= 1) v.m.put(Vox.k(x, y, z), CISELE);
+				}
+		}
+		v.cylindre('y', 0, 0, 17, 50, 54, BLOC, -1);
+		// col : collerette octogonale
+		for (int y = 100; y < 104; y++)
+			for (int x = -10; x <= 10; x++)
+				for (int z = -8; z <= 12; z++) if (octo(x, z - 2, 9) && !octo(x, z - 2, 6)) v.m.put(Vox.k(x, y, z), CISELE);
+		// hublots carrés rivetés et grille du foyer qui rougeoie encore
+		int[][] hublots = {{-12, 86}, {12, 86}, {0, 93}};
 		for (int[] h : hublots)
 			for (int dx = -4; dx <= 4; dx++)
 				for (int dy = -4; dy <= 4; dy++) {
-					double r = Math.hypot(dx, dy), z = avantTorse(h[0] + dx, h[1] + dy) - 1;
-					if (r < 2.6) v.set(h[0] + dx, h[1] + dy, z + 1, VERRE);
-					else if (r < 4.2) v.set(h[0] + dx, h[1] + dy, z, CISELE);
+					double z = avantTorse(h[1] + dy);
+					if (Math.max(Math.abs(dx), Math.abs(dy)) <= 2) v.set(h[0] + dx, h[1] + dy, z + 1, VERRE);
+					else v.set(h[0] + dx, h[1] + dy, z, CISELE);
 				}
 		for (int dx = -7; dx <= 7; dx++)
-			for (int dy = 60; dy < 70; dy++) v.set(dx, dy, avantTorse(dx, dy), dx % 2 == 0 && dy % 3 != 0 ? FEU : FER);
+			for (int dy = 60; dy < 70; dy++) v.set(dx, dy, avantTorse(dy) + 1, dx % 2 == 0 && dy % 3 != 0 ? FEU : FER);
 		// salle des machines : plancher, chaudière verticale, deux grands rouages, passerelle annulaire, coffre rare
 		v.cylindre('y', 0, -2, 16, 57, 57, CUT, -1);
 		v.cylindre('y', 0, 2, 5.5, 58, 96, LAITON, -1); v.cylindre('y', 0, 2, 6.2, 58, 60, CISELE, -1);
@@ -485,34 +565,44 @@ public final class GigaStructures {
 		for (int a = 0; a < 360; a += 3)
 			for (int r = 19; r <= 21; r++) v.set(r * Math.cos(Math.toRadians(a)), 76, -2 + r * Math.sin(Math.toRadians(a)) * .68, CUT);
 		v.set(6, 58, -8, COFFRE_RARE);
-		// épaules ; bras droit posé, le poing au sol
-		for (int s = -1; s <= 1; s += 2) v.ellipsoide(s * 31, 96, -1, 11, 10, 11, CISELE, 0);
-		membre(v, p(31, 96, -1), p(38, 64, -12), 7, 8);
-		membre(v, p(38, 64, -12), p(40, 14, -30), 6.5, 0);
+		// épaules : plaques étagées (spalières) et charnières
+		int[][] plaques = {{12, 4}, {10, 3}, {8, 3}};
+		for (int s = -1; s <= 1; s += 2) {
+			for (int k = 0; k < 3; k++) {
+				int w = plaques[k][0], h = plaques[k][1], y0 = 98 + k * 3;
+				v.boite(s * 31 - w, s * 31 + w, y0, y0 + h - 1, -1 - w, -1 + w, k == 1 ? CISELE : BLOC, false);
+			}
+			charniere(v, s * 31, 92, -1, 7, 6);
+		}
+		// bras droit posé, le poing au sol
+		poutre(v, p(31, 92, -1), p(38, 64, -12), 6.5, BLOC); charniere(v, 38, 64, -12, 7, 6);
+		poutre(v, p(38, 64, -12), p(40, 14, -30), 6, BLOC);
 		v.boite(32, 48, 0, 14, -38, -22, BLOC, false); v.boite(32, 48, 14, 16, -38, -22, CISELE, false);
 		for (int k = 0; k < 4; k++) v.boite(32 + k * 4, 34 + k * 4, 0, 4, -40, -38, CISELE, false);
+		v.ligne(p(44, 88, -2), p(45, 66, -10), 1.4, LAITON);
 		// bras gauche arraché : moignon déchiqueté, câbles qui pendent, le bras gisant à côté
 		for (int k = 0; k < 14; k++) {
 			double a = k * 2 * Math.PI / 14;
-			v.ligne(p(-35, 96 + 4 * Math.sin(a), -1 + 4 * Math.cos(a)), p(-40 - 3 * (k % 3), 94 + 6 * Math.sin(a), -1 + 6 * Math.cos(a)), .6, CISELE);
+			v.ligne(p(-35, 92 + 4 * Math.sin(a), -1 + 4 * Math.cos(a)), p(-40 - 3 * (k % 3), 90 + 6 * Math.sin(a), -1 + 6 * Math.cos(a)), .6, CISELE);
 		}
-		for (int z = -3; z <= 4; z += (z == -3 ? 4 : 3)) v.ligne(p(-38, 92, z), p(-41, 70 + z * 2, z - 2), .4, FER);
+		for (int z = -3; z <= 4; z += (z == -3 ? 4 : 3)) v.ligne(p(-38, 88, z), p(-41, 66 + z * 2, z - 2), .4, FER);
 		Vox bras = new Vox();
-		bras.ligne(p(0, 0, 0), p(34, 0, 0), 7, BLOC); bras.ellipsoide(34, 0, 0, 8, 8, 8, CISELE, 0);
-		bras.ligne(p(34, 0, 0), p(66, 0, -6), 6.5, BLOC); bras.boite(64, 80, -7, 7, -14, 2, BLOC, false);
+		poutre(bras, p(0, 0, 0), p(34, 0, 0), 6.5, BLOC); charniere(bras, 34, 0, 0, 7, 6);
+		poutre(bras, p(34, 0, 0), p(66, 0, -6), 6, BLOC); bras.boite(64, 80, -7, 7, -14, 2, BLOC, false);
 		v.poserTourne(bras, -60, 6, 20, Math.toRadians(-4), Math.toRadians(-120));
-		// tête affaissée : casque bombé, crête, un œil qui luit encore
-		v.cylindre('y', 0, 2, 7, 100, 106, CISELE, -1);
-		v.ellipsoide(0, 115, -4, 12, 12, 12, BLOC, 0);
-		v.boite(-1, 1, 115, 128, -4, 8, CISELE, false);
-		for (int dx = -9; dx <= 9; dx++)
-			for (int dy = 112; dy <= 113; dy++) {
-				double z = -4 - 12 * Math.sqrt(Math.max(0, 1 - (dx / 12.0) * (dx / 12.0) - ((dy - 115) / 12.0) * ((dy - 115) / 12.0)));
-				v.set(dx, dy, z, dx >= 3 && dx <= 7 ? OEIL : CHARBON);
-			}
+		// tête affaissée : cabine rivetée à pans coupés, visière en fente (un œil luit encore), crête
+		for (int y = 104; y < 126; y++) {
+			double t = (y - 104) / 22.0, r = t < .75 ? 11 : 11 - (t - .75) * 20;
+			for (int x = -12; x <= 12; x++)
+				for (int z = -17; z <= 8; z++) if (octo(x, z + 4, r)) v.m.put(Vox.k(x, y, z), y <= 105 ? CISELE : BLOC);
+		}
+		for (int x = -9; x <= 9; x++)
+			for (int y = 114; y <= 115; y++)
+				for (int z = -17; z < 0; z++) if (v.has(x, y, z)) { v.m.put(Vox.k(x, y, z), x >= 3 && x <= 7 ? OEIL : CHARBON); break; }
+		v.boite(-1, 1, 122, 130, -6, 6, CISELE, false);
 		// dos : deux cheminées et conduites
 		for (int s = -1; s <= 1; s += 2) {
-			v.cylindre('y', s * 10, 16, 3.5, 80, 132, BLOC, -1); v.cylindre('y', s * 10, 16, 4.2, 128, 132, CISELE, -1);
+			v.cylindre('y', s * 10, 18, 3.5, 80, 132, BLOC, -1); v.cylindre('y', s * 10, 18, 4.2, 128, 132, CISELE, -1);
 			v.ligne(p(s * 6, 66, 17), p(s * 18, 54, 12), 1.5, LAITON);
 		}
 		// la foudre : deux brûlures noires qui descendent du crâne sur la poitrine
@@ -757,6 +847,15 @@ public final class GigaStructures {
 					BlockState s = RouageGeant.Piece.bloc("exposed_airain_ladder").defaultBlockState();
 					yield s.hasProperty(LadderBlock.FACING) ? s.setValue(LadderBlock.FACING, Direction.SOUTH).rotate(r) : s;
 				}
+				case ECHELLE_N -> {
+					BlockState s = RouageGeant.Piece.bloc("exposed_airain_ladder").defaultBlockState();
+					yield s.hasProperty(LadderBlock.FACING) ? s.setValue(LadderBlock.FACING, Direction.NORTH).rotate(r) : s;
+				}
+				case LAMPE -> {
+					BlockState s = RouageGeant.Piece.bloc("exposed_airain_lantern").defaultBlockState();
+					yield s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING)
+						? s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true) : s;
+				}
 				case BOIS -> Blocks.SPRUCE_PLANKS.defaultBlockState();
 				case PARATONNERRE -> Blocks.LIGHTNING_ROD.defaultBlockState();
 				case CHAINE -> Blocks.CHAIN.defaultBlockState();
@@ -829,7 +928,7 @@ public final class GigaStructures {
 					if (bas[i][j] == Integer.MAX_VALUE || bas[i][j] <= sol[i][j] + 1) continue;
 					int ecart = bas[i][j] - sol[i][j];
 					if (epave) {
-						if (ecart > 8) continue;
+						if (ecart > 4) continue;
 						for (int y = sol[i][j] + 1; y < bas[i][j]; y++)
 							level.setBlock(mp.set(x0 + i, y, z0 + j), (y == bas[i][j] - 1 ? Blocks.COARSE_DIRT : rd.nextInt(5) == 0 ? Blocks.GRAVEL : Blocks.DIRT).defaultBlockState(), 2);
 					} else {

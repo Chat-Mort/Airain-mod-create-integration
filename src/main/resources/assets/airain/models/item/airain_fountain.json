@@ -1,5 +1,5 @@
 {
- "parent": "airain:block/airain_fountain_off",
+ "parent": "airain:block/airain_fountain_item",
  "display": {
   "gui": {
    "rotation": [

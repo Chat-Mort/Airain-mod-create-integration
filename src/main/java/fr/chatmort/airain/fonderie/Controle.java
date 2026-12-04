@@ -336,7 +336,7 @@ public final class Controle {
 		protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
 			if (l.isClientSide || !(l.getBlockEntity(p) instanceof RecepteurBE be)) return InteractionResult.sidedSuccess(l.isClientSide);
 			if (j.isShiftKeyDown()) {
-				if (be.lien != null) { be.lien = null; be.setChanged(); l.playSound(null, p, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.6f, 0.7f); }
+				if (be.lien != null) { be.lien = null; be.maj(); l.playSound(null, p, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.6f, 0.7f); }
 				j.displayClientMessage(Component.translatable("airain.recepteur.delie").withStyle(ChatFormatting.GOLD), true);
 			} else if (be.lien == null) {
 				j.displayClientMessage(Component.translatable("airain.recepteur.libre").withStyle(ChatFormatting.GRAY), true);
@@ -378,7 +378,7 @@ public final class Controle {
 		@Override
 		public void setPlacedBy(Level l, BlockPos p, BlockState s, LivingEntity e, ItemStack st) {
 			CompoundTag t = st.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-			if (l.getBlockEntity(p) instanceof RecepteurBE be && t.contains("airain_lien")) { be.lien = t.getCompound("airain_lien"); be.setChanged(); }
+			if (l.getBlockEntity(p) instanceof RecepteurBE be && t.contains("airain_lien")) { be.lien = t.getCompound("airain_lien"); be.maj(); }
 		}
 	}
 	public static class RecepteurBE extends BlockEntity {
@@ -392,7 +392,7 @@ public final class Controle {
 				BlockPos m = BlockPos.of(lien.getLong("pupitre"));
 				if (m.distSqr(worldPosition) <= (double) PORTEE * PORTEE && level.isLoaded(m) && level.getBlockEntity(m) instanceof PupitreBE be) {
 					int i = lien.getInt("curseur");
-					if (!be.valide(lien)) { lien = null; setChanged(); }                 // curseur libéré depuis : on se délie
+					if (!be.valide(lien)) { lien = null; maj(); }                       // curseur libéré depuis : on se délie
 					else v = be.valeurs[i];
 				}
 			}
@@ -403,6 +403,12 @@ public final class Controle {
 				level.updateNeighborsAt(worldPosition.relative(Recepteur.support(s)), s.getBlock());   // le bloc porteur aussi
 			}
 		}
+		/** 1.89 : le client voit le lien (pastille de couleur du curseur). */
+		void maj() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3); }
+		/** Numéro du curseur lié (0 à 5), ou -1. */
+		public int curseurLie() { return lien == null ? -1 : lien.getInt("curseur"); }
+		@Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { return saveWithoutMetadata(r); }
+		@Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 		@Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); if (lien != null) t.put("lien", lien); }
 		@Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); lien = t.contains("lien") ? t.getCompound("lien") : null; }
 		// l'objet cassé garde son appairage

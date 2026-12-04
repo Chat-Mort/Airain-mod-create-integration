@@ -25,10 +25,10 @@
    "model": "airain:block/airain_fountain_part"
   },
   "flowing=true,part=4": {
-   "model": "airain:block/airain_fountain"
+   "model": "airain:block/airain_fountain_part"
   },
   "flowing=false,part=4": {
-   "model": "airain:block/airain_fountain_off"
+   "model": "airain:block/airain_fountain_part"
   },
   "flowing=true,part=5": {
    "model": "airain:block/airain_fountain_part"

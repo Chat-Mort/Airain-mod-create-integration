@@ -161,6 +161,7 @@ public class AirainClient {
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Compteur.BE_TYPE.get(), fr.chatmort.airain.fonderie.CompteurRendu::new);   // 1.77
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.TETE_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.TeteRendu::new);
 		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.LaminoirRendu::new);
+		event.registerBlockEntityRenderer(fr.chatmort.airain.fonderie.Fontaine.BE_TYPE.get(), fr.chatmort.airain.fonderie.FontaineRendu::new);
 		event.registerEntityRenderer(fr.chatmort.airain.fonderie.Telepherique.NACELLE.get(), fr.chatmort.airain.fonderie.TelepheriqueRendus.NacelleRendu::new);
 		event.registerEntityRenderer(AirainMod.GARDIEN.get(), fr.chatmort.airain.gardien.GardienRenderer::new);
 		event.registerEntityRenderer(AirainMod.ASSISE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

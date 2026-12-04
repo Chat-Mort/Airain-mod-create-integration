@@ -44,5 +44,14 @@ public class VoyantRendu implements BlockEntityRenderer<Voyant.BE> {
 			.light(e > 0.05f ? LightTexture.FULL_BRIGHT : lum).color(c >> 16 & 255, c >> 8 & 255, c & 255, 255)
 			.renderInto(ms, buf.getBuffer(RenderType.cutout()));
 		ms.popPose();
+		// 1.89 : pastille du curseur lié, au coin de la platine
+		if (be.lienPupitre != null) {
+			ms.pushPose();
+			ControleRendu.tourner(ms, s);
+			if (Voyant.Bloc.mural(s)) ms.translate(11.8f / 16, 12.2f / 16, 15.4f / 16);
+			else { ms.translate(11.8f / 16, 0, 11.8f / 16); ms.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90)); ms.translate(0, 0, -0.5f / 16); }
+			ControleRendu.pastille(ms, buf, be.lienPupitre.getInt("curseur"), lum);
+			ms.popPose();
+		}
 	}
 }

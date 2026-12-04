@@ -32,6 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
+ * 1.89 : redessinée en code (FontaineRendu), tout en octogone ; les modèles de blocs sont vides.
  * 1.77 : fontaine d'airain (3 × 3). Posée d'un coup ; le bloc central porte tout le modèle (bassin, colonne, vasque),
  * les huit autres et celui au-dessus du centre ne servent qu'à occuper la place. Clic droit : l'eau coule ou s'arrête.
  * Parties : 0 à 8 au sol (x + 3 z, centre = 4), 9 au-dessus du centre.
@@ -45,6 +46,13 @@ public final class Fontaine {
 
 	public static final DeferredBlock<Bloc> BLOC = AirainMod.BLOCKS.register("airain_fountain", () -> new Bloc(BlockBehaviour.Properties.of()
 		.mapColor(MapColor.QUARTZ).strength(2.5f, 6f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops()));
+
+	public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.world.level.block.entity.BlockEntityType<BE>> BE_TYPE =
+		AirainMod.BLOCK_ENTITIES.register("airain_fountain", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(BE::new, BLOC.get()).build(null));
+	/** Bloc-entité du centre : aucune donnée, il sert seulement au rendu. */
+	public static class BE extends net.minecraft.world.level.block.entity.BlockEntity {
+		public BE(BlockPos p, BlockState s) { super(BE_TYPE.get(), p, s); }
+	}
 
 	public static void charger() { AirainMod.ITEMS.register("airain_fountain", () -> new Objet(BLOC.get(), new Item.Properties())); }
 
@@ -78,7 +86,7 @@ public final class Fontaine {
 		}
 	}
 
-	public static class Bloc extends Block {
+	public static class Bloc extends Block implements net.minecraft.world.level.block.EntityBlock {
 		public static final MapCodec<Bloc> CODEC = simpleCodec(Bloc::new);
 		private static final VoxelShape[] FORMES = new VoxelShape[10];
 		static {
@@ -96,6 +104,8 @@ public final class Fontaine {
 		}
 		public Bloc(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(PART, CENTRE).setValue(COULE, true)); }
 		@Override protected MapCodec<? extends Block> codec() { return CODEC; }
+		/** 1.89 : seul le centre porte un bloc-entité, qui dessine toute la fontaine (FontaineRendu). */
+		@Override public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos p, BlockState s) { return s.getValue(PART) == CENTRE ? new BE(p, s) : null; }
 		@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(PART, COULE); }
 		@Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORMES[s.getValue(PART)]; }
 
