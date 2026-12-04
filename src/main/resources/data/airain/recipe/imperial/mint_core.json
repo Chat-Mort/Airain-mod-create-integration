@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SOS",
+  "SPS",
+  "SMS"
+ ],
+ "key": {
+  "O": {
+   "item": "minecraft:gold_block"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "M": {
+   "item": "create:precision_mechanism"
+  },
+  "P": {
+   "item": "airain:imperial_plan_mint"
+  }
+ },
+ "result": {
+  "id": "airain:mint_core",
+  "count": 1
+ }
+}

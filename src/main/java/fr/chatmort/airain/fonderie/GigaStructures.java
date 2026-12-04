@@ -69,6 +69,14 @@ public final class GigaStructures {
 	static final byte BLOC = 1, CUT = 2, CISELE = 3;
 	static final byte FER = 4, LAITON = 5, VERRE = 6, TOILE = 7, TOILE2 = 8, CHARBON = 9, FEU = 10, OEIL = 11, ARDOISE = 12, AIR = 14;
 	static final byte ECHELLE = 40, PILIER = 41, COFFRE = 42, COFFRE_RARE = 43;
+	// 1.90 : coffres qui gardent un plan impérial (en plus d'un tirage du trésor)
+	static final byte PLAN_LAVOIR = 44, PLAN_RAFFINERIE = 45, PLAN_TRIAGE = 46;
+	static boolean coffre(byte c) { return c == COFFRE || c == COFFRE_RARE || c == PLAN_LAVOIR || c == PLAN_RAFFINERIE || c == PLAN_TRIAGE; }
+	static ResourceKey<LootTable> table(byte c) {
+		String t = switch (c) { case COFFRE_RARE -> "chests/rouage_sommet"; case PLAN_LAVOIR -> "chests/plan_lavoir";
+			case PLAN_RAFFINERIE -> "chests/plan_raffinerie"; case PLAN_TRIAGE -> "chests/plan_triage"; default -> "chests/giga_tresor"; };
+		return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("kubejs", t));
+	}
 	// 1.86 : le viaduc (traverses, rails, pierre des culées, caisses du train)
 	static final byte BOIS = 44, RAIL = 45, PIERRE = 46, CAISSE = 47;
 	// 1.86 : indices visuels des giga (paratonnerres, câbles, barricade réfractaire, nacelle rangée)
@@ -338,7 +346,7 @@ public final class GigaStructures {
 		// le coffre de la nacelle, posé après la rotation pour ne jamais être doublé ni perdu
 		double xl = 0, yl = -RY - 11;
 		int cx = (int) Math.round(xl * Math.cos(t) - yl * Math.sin(t)), cy = (int) Math.round(xl * Math.sin(t) + yl * Math.cos(t)) + py;
-		v.set(cx, cy - 1, 0, CUT); v.set(cx, cy, 0, COFFRE); v.set(cx, cy + 1, 0, AIR);
+		v.set(cx, cy - 1, 0, CUT); v.set(cx, cy, 0, PLAN_RAFFINERIE); v.set(cx, cy + 1, 0, AIR);
 		patiner(v, graine, 70, .05);
 		return v;
 	}
@@ -418,7 +426,7 @@ public final class GigaStructures {
 		v.boite(26, 48, 1, 16, -12, 12, BLOC, true); v.boite(25, 49, 17, 18, -13, 13, CUT, false);
 		for (int x = 28; x < 47; x += 4) for (int y : new int[] {6, 7, 8, 11, 12, 13}) v.set(x, y, -12, VERRE);
 		v.boite(36, 38, 1, 4, 12, 12, AIR, false);
-		v.set(30, 1, 8, COFFRE);
+		v.set(30, 1, 8, PLAN_LAVOIR);                 // le poste du chauffeur garde le plan du lavoir
 		// 1.89 : la chaufferie meublée, arrêtée le jour 412 (maquette lot29/foreuse_chaufferie.py)
 		for (int cx = 32; cx <= 42; cx += 10) {
 			v.cylindre('z', cx, 6, 4.5, -7, 7, BLOC, -1);                              // chaudière couchée
@@ -758,7 +766,7 @@ public final class GigaStructures {
 			v.boite(x0 - 6, x0 + 6, 2, 3, -6, 0, FER, false);
 			v.boite(x0 - 5, x0 + 5, 4, 6, -5, -1, k == 0 ? CAISSE : LAITON, false);
 		}
-		v.m.put(Vox.k(ic0 - 24, 7, -3), COFFRE);
+		v.m.put(Vox.k(ic0 - 24, 7, -3), PLAN_TRIAGE);     // le plan de la gare de triage, dans le premier wagon
 		// un wagon tombé au fond, couché
 		Vox wag = new Vox(); wag.boite(-8, 8, 0, 6, -4, 4, BLOC, true);
 		v.poserTourne(wag, tf + 6, (int) solV(pr, tf) + 3, 10, Math.toRadians(18), Math.toRadians(35));
@@ -868,7 +876,7 @@ public final class GigaStructures {
 				case CAISSE -> Blocks.BARREL.defaultBlockState();
 				case RAIL -> Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE,
 					rot % 2 == 0 ? net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST : net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH);
-				case COFFRE, COFFRE_RARE -> Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH).rotate(r);
+				case COFFRE, COFFRE_RARE, PLAN_LAVOIR, PLAN_RAFFINERIE, PLAN_TRIAGE -> Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH).rotate(r);
 				default -> Blocks.STONE.defaultBlockState();
 			};
 		}
@@ -897,7 +905,7 @@ public final class GigaStructures {
 				int i = wx - x0, j = wz - z0;
 				if (i < 0 || i > 15 || j < 0 || j > 15 || wy < yMin || wy > yMax) continue;
 				byte c = e.getValue();
-				if (epave && wy <= sol[i][j] && c != COFFRE) continue;       // l'épave s'enfonce dans le terrain
+				if (epave && wy <= sol[i][j] && !coffre(c)) continue;       // l'épave s'enfonce dans le terrain
 				ici.add(new long[] {wx, wy, wz, c});
 				if (c == AIR) continue;
 				if (wy < bas[i][j]) { bas[i][j] = wy; matBas[i][j] = c; }
@@ -920,7 +928,7 @@ public final class GigaStructures {
 				byte c = (byte) q[3];
 				mp.set((int) q[0], (int) q[1], (int) q[2]);
 				level.setBlock(mp, etat(c), 2);
-				if (c == COFFRE || c == COFFRE_RARE) RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(graine ^ mp.asLong()), mp.immutable(), c == COFFRE ? TRESOR : RARE);
+				if (coffre(c)) RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(graine ^ mp.asLong()), mp.immutable(), table(c));
 			}
 			// sous ce qui flotte : fondations prolongées jusqu'au sol (colosse, foreuse), terre amoncelée (épave)
 			for (int i = 0; i < 16; i++)
@@ -934,7 +942,7 @@ public final class GigaStructures {
 					} else {
 						if (bas[i][j] > cy + 2) continue;                       // seulement ce qui touchait le sol prévu
 						if (viaduc && ecart > 12) continue;                     // viaduc : piles et culées seulement, pas sous le tablier
-						BlockState s = etat(matBas[i][j] == COFFRE || matBas[i][j] == COFFRE_RARE ? CUT : matBas[i][j]);
+						BlockState s = etat(coffre(matBas[i][j]) ? CUT : matBas[i][j]);
 						for (int y = bas[i][j] - 1; y > sol[i][j] && y >= yMin; y--) level.setBlock(mp.set(x0 + i, y, z0 + j), s, 2);
 					}
 				}

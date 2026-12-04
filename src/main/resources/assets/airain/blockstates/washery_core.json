@@ -1,0 +1,2 @@
+{"variants": {"facing=north": {"model": "airain:block/washery_core"}, "facing=east": {"model": "airain:block/washery_core", "y": 90},
+ "facing=south": {"model": "airain:block/washery_core", "y": 180}, "facing=west": {"model": "airain:block/washery_core", "y": 270}}}

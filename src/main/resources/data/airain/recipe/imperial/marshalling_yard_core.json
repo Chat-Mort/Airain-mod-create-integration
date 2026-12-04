@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SMS",
+  "SPS",
+  "SCS"
+ ],
+ "key": {
+  "M": {
+   "item": "create:precision_mechanism"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "C": {
+   "item": "airain:station_clock"
+  },
+  "P": {
+   "item": "airain:imperial_plan_marshalling_yard"
+  }
+ },
+ "result": {
+  "id": "airain:marshalling_yard_core",
+  "count": 1
+ }
+}

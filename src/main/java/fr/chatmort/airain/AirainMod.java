@@ -585,6 +585,7 @@ public class AirainMod {
 		// 1.77 : compteur de cadence, fontaine d'airain
 		fr.chatmort.airain.fonderie.Compteur.charger();
 		fr.chatmort.airain.fonderie.Fontaine.charger();
+		fr.chatmort.airain.plans.Plans.charger();          // 1.90 : plans impériaux
 		// 1.79 : cristaux de reflet (couleur du reflet d'enchantement, posés à la table de forge)
 		fr.chatmort.airain.enchant.Reflets.charger(bus);
 		// 1.81 : compteur de hauts faits (armes, outils, armures, boucliers) et leurs titres
@@ -784,6 +785,7 @@ public class AirainMod {
 		// 1.58 : laminoir (lingots dedans, fil dehors)
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, fr.chatmort.airain.fonderie.Telepherique.LAMINOIR_BE.get(), (be, side) -> be.acces);
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, DESENCH_BE.get(), (be, side) -> be.reservoir);
+		fr.chatmort.airain.plans.Plans.capacites(event);   // 1.90 : cœurs des plans impériaux
 	}
 
 	/** La table d'enchantement vanilla ne s'ouvre plus : c'est la table de l'Empire qui enchante. */

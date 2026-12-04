@@ -1,0 +1,2 @@
+{"variants": {"facing=north": {"model": "airain:block/mint_core"}, "facing=east": {"model": "airain:block/mint_core", "y": 90},
+ "facing=south": {"model": "airain:block/mint_core", "y": 180}, "facing=west": {"model": "airain:block/mint_core", "y": 270}}}

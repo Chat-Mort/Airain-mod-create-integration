@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BSB",
+  "GPG",
+  "BSB"
+ ],
+ "key": {
+  "B": {
+   "item": "kubejs:huile_machine"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "G": {
+   "item": "airain:airain_gear"
+  },
+  "P": {
+   "item": "airain:imperial_plan_refinery"
+  }
+ },
+ "result": {
+  "id": "airain:refinery_core",
+  "count": 1
+ }
+}

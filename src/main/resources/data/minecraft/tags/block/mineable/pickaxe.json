@@ -449,6 +449,11 @@
   "airain:indicator_light",
   "airain:dedication_plaque",
   "airain:cadence_meter",
-  "airain:airain_fountain"
+  "airain:airain_fountain",
+  "airain:washery_core",
+  "airain:casting_hall_core",
+  "airain:mint_core",
+  "airain:refinery_core",
+  "airain:marshalling_yard_core"
  ]
 }

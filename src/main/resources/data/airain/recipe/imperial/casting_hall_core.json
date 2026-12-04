@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SGS",
+  "SPS",
+  "SMG"
+ ],
+ "key": {
+  "G": {
+   "item": "airain:airain_gear"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "M": {
+   "item": "create:precision_mechanism"
+  },
+  "P": {
+   "item": "airain:imperial_plan_casting_hall"
+  }
+ },
+ "result": {
+  "id": "airain:casting_hall_core",
+  "count": 1
+ }
+}

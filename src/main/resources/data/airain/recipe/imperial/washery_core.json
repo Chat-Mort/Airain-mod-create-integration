@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GSG",
+  "SPS",
+  "GMG"
+ ],
+ "key": {
+  "G": {
+   "item": "airain:airain_gear"
+  },
+  "S": {
+   "item": "airain:airain_sheet"
+  },
+  "M": {
+   "item": "create:precision_mechanism"
+  },
+  "P": {
+   "item": "airain:imperial_plan_washery"
+  }
+ },
+ "result": {
+  "id": "airain:washery_core",
+  "count": 1
+ }
+}
