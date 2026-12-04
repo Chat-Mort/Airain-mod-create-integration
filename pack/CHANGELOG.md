@@ -5,6 +5,18 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.89.0
+
+**Lot 2 des retours (maquettes validées)**
+- Fontaine d'airain refaite en entier et dessinée en code : socle de marbre noir, margelle de marbre blanc cerclée d'airain, fond fermé, eau qui suit l'octogone, colonne cannelée, vasque et quatre filets d'eau. Plus de textures étirées, manquantes ou superposées, et on ne voit plus le dessous à travers l'eau.
+- Grand vitrail : un vrai cadre d'airain en épaisseur sur tout le pourtour, avec moulure et rivets ; de profil, on voit un châssis et plus une feuille. Le dessin ne change pas.
+- Repère d'appairage : chaque curseur du pupitre a sa couleur (rouge, jaune, bleu, vert, violet, turquoise). Le récepteur ou le voyant lié porte une pastille émaillée de cette couleur, avec autant de points qu'un dé (1 à 6) ; elle disparaît quand le lien est défait.
+- Titan foudroyé : plus aucune sphère. Torse en chaudière à pans coupés, membres en poutres-caissons, charnières aux articulations, épaules en plaques étagées, tête en cabine rivetée à visière. Même pose, même foudre, même salle des machines.
+- Foreuse abyssale : la chaufferie est meublée (deux chaudières couchées sous les cheminées, foyers éteints, soute à charbon, conduite de vapeur, passerelle, poste du chauffeur, tonneaux, lampes).
+- Dirigeable échoué : l'avant est planté dans le sol (hauteur calée sur le terrain le plus bas sous le nez, sites moins pentus), et plus de colonnes de terre sous la coque.
+
+---
+
 ## 4 décembre 2026 — version 1.88.0
 
 **Nouvelle giga-structure : la Roue relevée** (le rouage géant reste tel quel, à part)
