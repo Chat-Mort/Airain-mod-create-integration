@@ -137,11 +137,18 @@ def page(k):
     return {"type": "minecraft:item", "name": "minecraft:written_book", "functions": [
         {"function": "minecraft:set_written_book_pages", "mode": "replace_all", "pages": [{"translate": k}]},
         {"function": "minecraft:set_name", "name": {"translate": "airain.ruine.titre", "italic": False}}]}
+# 1.90 : dans les cités mécaniques seulement, un coffre sur trois garde un plan impérial
+PLANS_CITE = {"avant_poste_atelier": "casting_hall", "avant_poste_entrepot": "mint"}
 def table(nom, rolls, entrees, pages=None, chance=0.5):
     pools = [{"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": entrees}]
     if pages:
         pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": chance}],
                       "entries": [page(k) for k in pages]})
+    if nom in PLANS_CITE:
+        pools.append({"rolls": 1, "conditions": [
+            {"condition": "minecraft:location_check", "predicate": {"structures": "#kubejs:cites_mecaniques"}},
+            {"condition": "minecraft:random_chance", "chance": 0.35}],
+            "entries": [{"type": "minecraft:item", "name": "airain:imperial_plan_" + PLANS_CITE[nom]}]})
     w("kubejs/loot_table/chests/%s.json" % nom, {"type": "minecraft:chest", "pools": pools})
 table("avant_poste_entrepot", (4, 7), [
     n("minecraft:spruce_log", 4, 12, 3), n("minecraft:oak_planks", 8, 24, 2), n("minecraft:coal", 4, 12, 3),
