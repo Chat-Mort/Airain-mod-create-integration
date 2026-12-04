@@ -51,6 +51,10 @@
 		"Les machines de l'Empire, en défi facultatif."
 	]
 	"chapter.5F04DE91C92B78B2.title": "&3Annexe&r · Bestiaire"
+	"chapter.60CB86742EA2EB0E.chapter_subtitle": [
+		"Cinq machines de l'Empire à retrouver et rebâtir."
+	]
+	"chapter.60CB86742EA2EB0E.title": "&3Annexe&r · Les plans impériaux"
 	"chapter.61CC052BF462CBD1.chapter_subtitle": [
 		"Cartographier ce que l'Empire a laissé derrière lui."
 	]
@@ -190,6 +194,12 @@
 		"Ses marchés vendent contre des pièces, et son laboratoire d'essais cache un journal."
 	]
 	"quest.14B5ABF61C3CBA18.title": "La cité mécanique"
+	"quest.14F220254645B14B.quest_desc": [
+		"Les ingénieurs de l'Empire ont laissé leurs plans là où ils travaillaient."
+		"&8Dans un wagon du grand viaduc. Clic droit sur le plan pour le schéma, puis fabriquez le cœur de la machine avec.&r"
+	]
+	"quest.14F220254645B14B.quest_subtitle": "Plans impériaux"
+	"quest.14F220254645B14B.title": "La gare de triage"
 	"quest.14FF93BAA2E7DE34.quest_desc": [
 		"Le condenseur change la source des jarres en Écho liquide, qui coule dans les tuyaux, et l'inverse. C'est lui qui nourrit la turbine depuis vos jarres. Un bec verseur s'en sert aussi pour imprégner les objets un par un."
 	]
@@ -655,6 +665,12 @@
 		"&7Optionnel.&r Le laitier sort par le trou de coulée (entonnoir). Broyé, il donne de la poudre de cendres ; remis au gueulard, il sert de fondant."
 	]
 	"quest.2862CA0C1EA07E8C.title": "Rien ne se perd"
+	"quest.2904A06B06625029.quest_desc": [
+		"Les ingénieurs de l'Empire ont laissé leurs plans là où ils travaillaient."
+		"&8Dans les coffres d'atelier et d'entrepôt des cités mécaniques, où les trésoriers l'avaient rangé. Clic droit sur le plan pour le schéma, puis fabriquez le cœur de la machine avec.&r"
+	]
+	"quest.2904A06B06625029.quest_subtitle": "Plans impériaux"
+	"quest.2904A06B06625029.title": "La Monnaie impériale"
 	"quest.299A3CC737A4A7C2.quest_desc": [
 		"&7Optionnel.&r Quand l'Empereur entrait dans une cité, toutes ses bannières montaient ensemble."
 		"Grands étendards et bannières murales ont un réglage « Hissage » :"
@@ -815,6 +831,11 @@
 		"Un réseau d'au moins deux lignes, avec des signaux pour éviter les collisions. Validez quand deux trains circulent sans se gêner."
 	]
 	"quest.2F130DA613E8FEE3.title": "Deux lignes"
+	"quest.302002DCCC3D7284.quest_desc": [
+		"Bâtissez la machine d'après le schéma et posez son cœur : elle est homologuée dès qu'elle est complète."
+		"&8Lingots, blocs ou réserve : trois vannes, plus de tuyaux à casser. Celui qui a raté l'homologation valide cette quête par un clic droit sur le cœur.&r"
+	]
+	"quest.302002DCCC3D7284.title": "Diriger la coulée"
 	"quest.303C4600D2F40D99.quest_desc": [
 		"Sans papier, pas de cartes, pas de livres, pas de cartouches."
 		"Des pistons coupent la canne au-dessus du premier bloc, déclenchés par des observateurs ; elle repousse seule. Un tapis sous la rangée ramasse la récolte."
@@ -903,6 +924,11 @@
 		"Les tuyaux mènent les fluides, mais ne poussent rien seuls : il leur faut une pompe. Une clé sur un tuyau droit y pose une fenêtre ; un tuyau peut aussi recevoir une vanne."
 	]
 	"quest.3683E03BE02A53FF.title": "Tuyauterie"
+	"quest.36FD9984A90D6A89.quest_desc": [
+		"Cinq machines que le Cœur avait englouties, rendues à la vie par vos mains."
+		"&8Validez pour clore le chapitre.&r"
+	]
+	"quest.36FD9984A90D6A89.title": "Les ateliers de l'Empire"
 	"quest.370DB6CD983FF0CC.quest_desc": [
 		"Sur les murs d'une ruine noyée, répétées des centaines de fois :"
 		"&o« Nous dormons dans le métal. »&r"
@@ -1238,6 +1264,12 @@
 		"Certaines armes n'ont jamais été fabriquées en série : on les trouve dans les coffres des donjons et des forteresses. Mettez la main sur une arme unique de Simply Swords, puis validez."
 	]
 	"quest.4DA9AA29C115DD53.title": "Une arme unique"
+	"quest.4DB1AD8A1A06C0A7.quest_desc": [
+		"Les ingénieurs de l'Empire ont laissé leurs plans là où ils travaillaient."
+		"&8Dans la nacelle du dirigeable échoué. Clic droit sur le plan pour le schéma, puis fabriquez le cœur de la machine avec.&r"
+	]
+	"quest.4DB1AD8A1A06C0A7.quest_subtitle": "Plans impériaux"
+	"quest.4DB1AD8A1A06C0A7.title": "La raffinerie du ciel"
 	"quest.4DC2044202540975.quest_desc": [
 		"&7Optionnel.&r Les entrepôts de l'Empire se lisaient d'un regard. Un objet par casier, 32 piles, rangé sur sa palette ; les casiers voisins forment un seul inventaire qui range tout seul : un entonnoir sur n'importe quel casier suffit."
 		"Clic droit pour déposer (deux fois vite : tout ce que vous portez de cet objet), clic gauche pour prendre une pile, accroupi pour une seule. La clé réserve un casier à son objet. Renforts I à IV : jusqu'à 5 120 piles. Cassé, le casier garde son contenu."
@@ -1390,6 +1422,12 @@
 		"Des enveloppes au-dessus d'un brûleur à air chaud réglable : la portance. Plus le brûleur chauffe, plus on monte."
 	]
 	"quest.57F64A3976275B83.title": "Le ballon"
+	"quest.58AC9B995DCE6334.quest_desc": [
+		"Les ingénieurs de l'Empire ont laissé leurs plans là où ils travaillaient."
+		"&8Dans les coffres d'atelier et d'entrepôt des cités mécaniques. Clic droit sur le plan pour le schéma, puis fabriquez le cœur de la machine avec.&r"
+	]
+	"quest.58AC9B995DCE6334.quest_subtitle": "Plans impériaux"
+	"quest.58AC9B995DCE6334.title": "La forge à vapeur de Ferrand"
 	"quest.58D982FE0CA0F710.quest_desc": [
 		"Dans une salle souterraine fermée, une armure vide, plus grande qu'un homme, tient encore sa hache. Elle attend un ordre depuis des siècles."
 		"&8Frappez-la dans le dos, quand elle se fige après un coup.&r"
@@ -1489,6 +1527,11 @@
 		"Une presse sur un tapis, comme pour le fer. Ces plaques serviront aux tuyaux, à l'équipement de plongée et à l'armure de diamant."
 	]
 	"quest.5F56E688DC1454DE.title": "Feuilles de cuivre"
+	"quest.5F7BCF4EBAF66E6B.quest_desc": [
+		"Bâtissez la machine d'après le schéma et posez son cœur : elle est homologuée dès qu'elle est complète."
+		"&8Blocs de charbon et eau sur un brûleur surchauffé : l'huile dont le banc d'entretien a besoin. Celui qui a raté l'homologation valide cette quête par un clic droit sur le cœur.&r"
+	]
+	"quest.5F7BCF4EBAF66E6B.title": "De l'huile sans piller"
 	"quest.60587825C7B0D2F7.quest_desc": [
 		"Les automates sont faits d'airain. Leur ferraille et leurs rouages brisés, versés au gueulard, redeviennent de l'airain en fusion : il suffit d'un brûleur chauffé."
 		"Le métal sort par le trou de coulée : un tuyau, un bassin et une presse en font des lingots."
@@ -1554,6 +1597,11 @@
 		"Le boulet &6perforant&r traverse les blocs, l'obus à &6shrapnels&r crible une zone d'éclats, l'obus &6fumigène&r masque un assaut. Les obus demandent une fusée pour éclater."
 	]
 	"quest.64437A5B515F64EC.title": "Obus spéciaux"
+	"quest.64B58930E1F4D134.quest_desc": [
+		"Bâtissez la machine d'après le schéma et posez son cœur : elle est homologuée dès qu'elle est complète."
+		"&8Trois lingots par minerai, quelle que soit sa forme. Les deux ventilateurs doivent tourner. Celui qui a raté l'homologation valide cette quête par un clic droit sur le cœur.&r"
+	]
+	"quest.64B58930E1F4D134.title": "Laver le minerai"
 	"quest.6581B56BF39E0D5F.quest_desc": [
 		"&7Optionnel.&r Si le cœur du Gardien des enfers offert par le Cœur d'Airain est perdu, le Gardien des enfers (le Wither) en donne un autre."
 		"&8Invoquez-le loin de la base, sous terre de préférence : il détruit tout autour de lui.&r"
@@ -1591,6 +1639,11 @@
 		"Complétez cette quête en mode édition pour débloquer un joueur coincé par un bug."
 	]
 	"quest.66FAEDF5BE60EEE3.title": "Secours : chapitre VI"
+	"quest.67167DDFF3A21B15.quest_desc": [
+		"Bâtissez la machine d'après le schéma et posez son cœur : elle est homologuée dès qu'elle est complète."
+		"&8Nommez vos gares de destination Minerai, Bois, Pierre, Vivres et Divers (ou Ore, Wood, Stone, Food, Misc). La gare envoie chaque train vers celle de sa cargaison. Celui qui a raté l'homologation valide cette quête par un clic droit sur le cœur.&r"
+	]
+	"quest.67167DDFF3A21B15.title": "Trier les trains"
 	"quest.671D029F4D599454.quest_desc": [
 		"Un ventilateur, de l'eau, du feu : la moitié des ateliers de l'Empire tenait là-dedans."
 		"Soufflé à travers l'eau : lavage. À travers le feu : cuisson. À travers la lave : fonte. Les objets doivent passer devant, au sol ou sur un tapis."
@@ -1884,6 +1937,11 @@
 		"Complétez cette quête en mode édition pour débloquer un joueur coincé par un bug."
 	]
 	"quest.7A269F052587CB1A.title": "Secours : chapitre II"
+	"quest.7AD13F2CEC5502A3.quest_desc": [
+		"Bâtissez la machine d'après le schéma et posez son cœur : elle est homologuée dès qu'elle est complète."
+		"&8Un bloc d'airain, un engrenage, toutes les deux minutes. Les deux balanciers doivent tourner. Celui qui a raté l'homologation valide cette quête par un clic droit sur le cœur.&r"
+	]
+	"quest.7AD13F2CEC5502A3.title": "Refrapper la monnaie"
 	"quest.7B1C7507CD43B59E.quest_desc": [
 		"Briser, soigner, éclairer. « Morgana disait qu'on juge un mage à son premier sort de soin. »"
 	]
@@ -1931,6 +1989,12 @@
 		"&8Le détecteur demande un bloc de minerai de redstone intact (pioche Toucher de soie) ; la foreuse, des plaques renforcées (obsidienne broyée aux roues).&r"
 	]
 	"quest.7D7CCDE15946F46E.title": "Les gisements infinis"
+	"quest.7E098FE0E8E2EBB0.quest_desc": [
+		"Les ingénieurs de l'Empire ont laissé leurs plans là où ils travaillaient."
+		"&8Dans la grande foreuse, là où le projet Cœur creusait son minerai. Clic droit sur le plan pour le schéma, puis fabriquez le cœur de la machine avec.&r"
+	]
+	"quest.7E098FE0E8E2EBB0.quest_subtitle": "Plans impériaux"
+	"quest.7E098FE0E8E2EBB0.title": "Lavoir n°3"
 	"quest.7E1047D9247BDB41.quest_desc": [
 		"Une plaque de netherite, et au centre, serti dans l'or, le cœur d'un Gardien des enfers."
 		"Posez la plaque sur un dépôt ou un tapis, et faites-y enfoncer le &6Cœur du Gardien des enfers&r par un &6déployeur&r."

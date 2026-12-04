@@ -51,6 +51,10 @@
 		"The Empire's machines, as optional challenges."
 	]
 	"chapter.5F04DE91C92B78B2.title": "&3Side&r · Bestiary"
+	"chapter.60CB86742EA2EB0E.chapter_subtitle": [
+		"Five machines of the Empire, to find and rebuild."
+	]
+	"chapter.60CB86742EA2EB0E.title": "&3Side&r · The Imperial Plans"
 	"chapter.61CC052BF462CBD1.chapter_subtitle": [
 		"Mapping what the Empire left behind."
 	]
@@ -190,6 +194,12 @@
 		"Its markets sell for coins, and its trial laboratory hides a journal."
 	]
 	"quest.14B5ABF61C3CBA18.title": "The Mechanical City"
+	"quest.14F220254645B14B.quest_desc": [
+		"The Empire's engineers left their plans where they worked."
+		"&8In a wagon on the great viaduct. Right-click the plan for the schematic, then craft the machine's core with it.&r"
+	]
+	"quest.14F220254645B14B.quest_subtitle": "Imperial Plans"
+	"quest.14F220254645B14B.title": "The Marshalling Yard"
 	"quest.14FF93BAA2E7DE34.quest_desc": [
 		"The condenser turns the source of jars into liquid Echo, which flows through pipes, and back. It feeds the turbine from your jars. A spout also uses it to imbue items one by one."
 	]
@@ -655,6 +665,12 @@
 		"&7Optional.&r Slag comes out of the taphole (funnel). Crushed, it gives cinder flour; put back into the throat, it serves as flux."
 	]
 	"quest.2862CA0C1EA07E8C.title": "Nothing Is Wasted"
+	"quest.2904A06B06625029.quest_desc": [
+		"The Empire's engineers left their plans where they worked."
+		"&8In the workshop and warehouse chests of the mechanical cities, where the treasurers kept it. Right-click the plan for the schematic, then craft the machine's core with it.&r"
+	]
+	"quest.2904A06B06625029.quest_subtitle": "Imperial Plans"
+	"quest.2904A06B06625029.title": "The Imperial Mint"
 	"quest.299A3CC737A4A7C2.quest_desc": [
 		"&7Optional.&r When the Emperor entered a city, all its banners rose together."
 		"Great standards and wall banners have a \"Hoisting\" setting:"
@@ -815,6 +831,11 @@
 		"A network of at least two lines, with signals to avoid collisions. Tick the box when two trains run without getting in each other's way."
 	]
 	"quest.2F130DA613E8FEE3.title": "Two Lines"
+	"quest.302002DCCC3D7284.quest_desc": [
+		"Build the machine from the schematic and place its core: it is certified once complete."
+		"&8Ingots, blocks or reserve: three valves, no more broken pipes. Whoever missed the certification completes this quest by right-clicking the core.&r"
+	]
+	"quest.302002DCCC3D7284.title": "Steer the Pour"
 	"quest.303C4600D2F40D99.quest_desc": [
 		"No paper, no maps, no books, no cartridges."
 		"Pistons cut the cane above the first block, triggered by observers; it grows back on its own. A belt under the row collects the harvest."
@@ -903,6 +924,11 @@
 		"Pipes carry fluids but push nothing on their own: they need a pump. A wrench on a straight pipe adds a window; a pipe can also take a valve."
 	]
 	"quest.3683E03BE02A53FF.title": "Plumbing"
+	"quest.36FD9984A90D6A89.quest_desc": [
+		"Five machines the Heart had swallowed, running again by your hands."
+		"&8Tick the box to close the chapter.&r"
+	]
+	"quest.36FD9984A90D6A89.title": "The Empire's Workshops"
 	"quest.370DB6CD983FF0CC.quest_desc": [
 		"On the walls of a drowned ruin, repeated hundreds of times:"
 		"&o\"We sleep in the metal.\"&r"
@@ -1238,6 +1264,12 @@
 		"Some weapons were never mass-produced: they are found in the chests of dungeons and fortresses. Get your hands on a unique Simply Swords weapon, then tick the box."
 	]
 	"quest.4DA9AA29C115DD53.title": "A Unique Weapon"
+	"quest.4DB1AD8A1A06C0A7.quest_desc": [
+		"The Empire's engineers left their plans where they worked."
+		"&8In the gondola of the fallen airship. Right-click the plan for the schematic, then craft the machine's core with it.&r"
+	]
+	"quest.4DB1AD8A1A06C0A7.quest_subtitle": "Imperial Plans"
+	"quest.4DB1AD8A1A06C0A7.title": "The Sky Refinery"
 	"quest.4DC2044202540975.quest_desc": [
 		"&7Optional.&r The Empire's warehouses could be read at a glance. One item per bay, 32 stacks, stored on its pallet; neighbouring bays form a single self-sorting inventory: one funnel on any bay is enough."
 		"Right-click to deposit (twice quickly: everything you carry of that item), left-click to take a stack, sneak for a single one. The wrench reserves a bay for its item. Reinforcements I to IV: up to 5,120 stacks. Broken, a bay keeps its contents."
@@ -1390,6 +1422,12 @@
 		"Envelopes above an adjustable hot-air burner: lift. The hotter the burner, the higher you go."
 	]
 	"quest.57F64A3976275B83.title": "The Balloon"
+	"quest.58AC9B995DCE6334.quest_desc": [
+		"The Empire's engineers left their plans where they worked."
+		"&8In the workshop and warehouse chests of the mechanical cities. Right-click the plan for the schematic, then craft the machine's core with it.&r"
+	]
+	"quest.58AC9B995DCE6334.quest_subtitle": "Imperial Plans"
+	"quest.58AC9B995DCE6334.title": "Ferrand's Steam Forge"
 	"quest.58D982FE0CA0F710.quest_desc": [
 		"In a sealed underground hall, an empty suit of armor, taller than a man, still holds its axe. It has waited centuries for an order."
 		"&8Strike its back when it freezes after a blow.&r"
@@ -1489,6 +1527,11 @@
 		"A press over a belt, like for iron. These sheets go into pipes, diving gear and diamond armour."
 	]
 	"quest.5F56E688DC1454DE.title": "Copper Sheets"
+	"quest.5F7BCF4EBAF66E6B.quest_desc": [
+		"Build the machine from the schematic and place its core: it is certified once complete."
+		"&8Coal blocks and water over a superheated burner: the oil the maintenance bench needs. Whoever missed the certification completes this quest by right-clicking the core.&r"
+	]
+	"quest.5F7BCF4EBAF66E6B.title": "Oil Without Looting"
 	"quest.60587825C7B0D2F7.quest_desc": [
 		"The automatons are made of airain. Their scrap and broken cogs, poured into the throat, turn back into molten airain: a heated burner is enough."
 		"The metal comes out of the taphole: a pipe, a basin and a press turn it into ingots."
@@ -1554,6 +1597,11 @@
 		"&6Armour-piercing&r shot goes through blocks, the &6shrapnel&r shell riddles an area, the &6smoke&r shell hides an assault. Shells need a fuze to burst."
 	]
 	"quest.64437A5B515F64EC.title": "Special Shells"
+	"quest.64B58930E1F4D134.quest_desc": [
+		"Build the machine from the schematic and place its core: it is certified once complete."
+		"&8Three ingots for every ore, whatever its form. The two fans must turn. Whoever missed the certification completes this quest by right-clicking the core.&r"
+	]
+	"quest.64B58930E1F4D134.title": "Wash Your Ore"
 	"quest.6581B56BF39E0D5F.quest_desc": [
 		"&7Optional.&r If the Infernal Guardian Core given by Airain's Core is lost, the Infernal Guardian (the Wither) gives another."
 		"&8Summon it far from your base, preferably underground: it destroys everything around it.&r"
@@ -1591,6 +1639,11 @@
 		"Complete this quest in edit mode to unblock a player stuck because of a bug."
 	]
 	"quest.66FAEDF5BE60EEE3.title": "Rescue: chapter VI"
+	"quest.67167DDFF3A21B15.quest_desc": [
+		"Build the machine from the schematic and place its core: it is certified once complete."
+		"&8Name your destination stations Ore, Wood, Stone, Food and Misc (Minerai, Bois, Pierre, Vivres, Divers). The yard sends each train to the one that matches its cargo. Whoever missed the certification completes this quest by right-clicking the core.&r"
+	]
+	"quest.67167DDFF3A21B15.title": "Sort the Trains"
 	"quest.671D029F4D599454.quest_desc": [
 		"A fan, water, fire: half the Empire's workshops came down to that."
 		"Blowing through water: washing. Through fire: smoking. Through lava: smelting. Items must pass in front of it, on the ground or on a belt."
@@ -1884,6 +1937,11 @@
 		"Complete this quest in edit mode to unblock a player stuck because of a bug."
 	]
 	"quest.7A269F052587CB1A.title": "Rescue: chapter II"
+	"quest.7AD13F2CEC5502A3.quest_desc": [
+		"Build the machine from the schematic and place its core: it is certified once complete."
+		"&8One airain block, one cog, every two minutes. The two presses must turn. Whoever missed the certification completes this quest by right-clicking the core.&r"
+	]
+	"quest.7AD13F2CEC5502A3.title": "Strike Coin Again"
 	"quest.7B1C7507CD43B59E.quest_desc": [
 		"Break, heal, light. \"Morgana used to say you judge a mage by their first healing spell.\""
 	]
@@ -1931,6 +1989,12 @@
 		"&8The finder needs an intact redstone ore block (Silk Touch pickaxe); the drilling machine needs sturdy sheets (obsidian crushed by the wheels).&r"
 	]
 	"quest.7D7CCDE15946F46E.title": "Infinite Veins"
+	"quest.7E098FE0E8E2EBB0.quest_desc": [
+		"The Empire's engineers left their plans where they worked."
+		"&8In the great drill, where the Heart project dug for its ore. Right-click the plan for the schematic, then craft the machine's core with it.&r"
+	]
+	"quest.7E098FE0E8E2EBB0.quest_subtitle": "Imperial Plans"
+	"quest.7E098FE0E8E2EBB0.title": "Washery No. 3"
 	"quest.7E1047D9247BDB41.quest_desc": [
 		"A netherite plate and, set in gold at its centre, the core of an Infernal Guardian."
 		"Put the plate on a depot or a belt, and have a &6deployer&r press the &6Infernal Guardian Core&r into it."

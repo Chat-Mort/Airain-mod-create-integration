@@ -1,0 +1,244 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "19_plans_imperiaux"
+	group: "2F4EAC3DE90A7B97"
+	hide_quest_details_until_startable: true
+	icon: { count: 1, id: "airain:imperial_plan_casting_hall" }
+	id: "60CB86742EA2EB0E"
+	order_index: 19
+	quests: [
+		{
+			dependencies: []
+			id: "7E098FE0E8E2EBB0"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "318D0E0CEBD628D8"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_plan_washery" }
+					id: "30FFA7E04EC1F4A4"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["7E098FE0E8E2EBB0"]
+			id: "64B58930E1F4D134"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "6E42B109A96A9D5E"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					stage: "airain_machine_washery"
+					id: "54863D86365AE48E"
+					type: "gamestage"
+				}
+			]
+			x: 3.0d
+			y: -4.0d
+		}
+		{
+			dependencies: []
+			id: "58AC9B995DCE6334"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "3D12098267273562"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_plan_casting_hall" }
+					id: "3DDE5504604D0BFC"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["58AC9B995DCE6334"]
+			id: "302002DCCC3D7284"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "1CBC6D59DA4FD8CF"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					stage: "airain_machine_casting_hall"
+					id: "264939011409975A"
+					type: "gamestage"
+				}
+			]
+			x: 3.0d
+			y: -2.0d
+		}
+		{
+			dependencies: []
+			id: "2904A06B06625029"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "7FE42E6594163A6C"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_plan_mint" }
+					id: "1CD5896875C4F64B"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2904A06B06625029"]
+			id: "7AD13F2CEC5502A3"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "6E41394A0C581A09"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					stage: "airain_machine_mint"
+					id: "456217BA8C4081F8"
+					type: "gamestage"
+				}
+			]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: []
+			id: "4DB1AD8A1A06C0A7"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "792DF912F179C0FB"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_plan_refinery" }
+					id: "352B077B4FB046AC"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["4DB1AD8A1A06C0A7"]
+			id: "5F7BCF4EBAF66E6B"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "2410812148224821"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					stage: "airain_machine_refinery"
+					id: "27F3767B6AAF2407"
+					type: "gamestage"
+				}
+			]
+			x: 3.0d
+			y: 2.0d
+		}
+		{
+			dependencies: []
+			id: "14F220254645B14B"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:sprocket" }
+					count: 2
+					id: "4F5E302865DD037F"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					item: { count: 1, id: "airain:imperial_plan_marshalling_yard" }
+					id: "7A5A8AE732579D1F"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["14F220254645B14B"]
+			id: "67167DDFF3A21B15"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 2
+					id: "2E5B769715E016F6"
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					stage: "airain_machine_marshalling_yard"
+					id: "307E2D956B806619"
+					type: "gamestage"
+				}
+			]
+			x: 3.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["64B58930E1F4D134", "302002DCCC3D7284", "7AD13F2CEC5502A3", "5F7BCF4EBAF66E6B", "67167DDFF3A21B15"]
+			id: "36FD9984A90D6A89"
+			rewards: [
+				{
+					item: { count: 1, id: "numismatics:cog" }
+					count: 4
+					id: "55E0DA7C74AF6F39"
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "558F92E91DA4501F"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+	]
+}

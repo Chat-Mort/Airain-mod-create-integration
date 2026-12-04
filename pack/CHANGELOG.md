@@ -5,6 +5,13 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 4 décembre 2026 — version 1.91.0
+
+**Les quêtes des plans impériaux**
+- Nouveau chapitre annexe « Les plans impériaux » : pour chaque machine, une quête pour trouver le plan (avec l'endroit où le chercher), puis une quête pour homologuer la machine. Une quête finale quand les cinq tournent.
+- L'homologation valide la quête pour les joueurs présents ; celui qui était absent la valide par un clic droit sur le cœur.
+- À la mise à jour : supprimer `config/ftbquests/quests` avant de copier le nouveau `config`.
+
 ## 4 décembre 2026 — version 1.90.1
 
 **Mode d'emploi des machines**
