@@ -5,6 +5,17 @@ Une entrée par jour, la plus récente en haut. Les numéros sont ceux du mod du
 
 ---
 
+## 5 décembre 2026 — version 1.93.0
+
+**La Forge à vapeur devient le magasin d'airain**
+- Le plan impérial « Forge à vapeur » est refait en vraie usine : halle à toit en dents de scie, deux cheminées qui fument, chaufferie à moteur à vapeur de Create, château d'eau, quai de chargement, salle de contrôle en mezzanine, passerelles suspendues, et une moitié magasin avec trois allées doubles de racks.
+- Seule la machine compte pour l'homologation (122 blocs : répartiteur, deux volants, banc de coulée, presse, réservoir). Le bâtiment autour est libre : modifiez-le à votre goût.
+- Volant bleu : remplit le réservoir de Create jusqu'à la consigne (accroupi + clic droit sur le répartiteur, jusqu'à 64 000 mB). Le métal s'y soutire avec une pompe, pour les becs verseurs.
+- Volant jaune : la forge coule les 43 pièces tout en airain (lingots, blocs, passerelles, charpente, tuyauterie, serrurerie, et le rouage d'airain pour 2 lingots) qui manquent dans les racks réservés de l'usine, le moins rempli d'abord, au prix exact de leur recette. Chaque pièce part sur le tapis et l'entonnoir la range. La presse doit tourner (vapeur).
+- Le tapis ne s'imprime pas au canon : tendez une courroie entre les deux arbres posés par le schéma. Réservez chaque rack à son élément avec la clé de Create.
+- Correction : le cœur du plan portait un mauvais identifiant, la forge ne pouvait pas être homologuée.
+- Pour voir l'usine en créatif : `/place template airain:plans/forge_usine ~ ~ ~`.
+
 ## 4 décembre 2026 — version 1.92.1
 
 **Plans décoratifs (maquettes à essayer)**
