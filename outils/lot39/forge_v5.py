@@ -11,11 +11,12 @@ from pieces import Piece, AIR
 
 SORTIE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "/mnt/project-files/modpack/maquettes/forge_v5"
 SX, SY, SZ = 47, 31, 30
-U = Piece("airain_plan_casting_hall_v5", SX, SY, SZ)
+OFF = 2                                            # v5 : cour élargie au nord (le couronnement des cheminées était coupé)
+U = Piece("airain_plan_casting_hall_v5", SX, SY, SZ + OFF)
 MACH = set()                                       # cases de la machine (vérifiées)
 
 def put(x, y, z, s, m=False):
-    U.put(x, y, z, s)
+    U.put(x, y, z + OFF, s)
     if m: MACH.add((x, y, z))
     elif (x, y, z) in MACH and s != AIR: raise SystemExit('décor sur la machine en %s : %s' % ((x, y, z), s))
     else: MACH.discard((x, y, z))
@@ -23,7 +24,7 @@ def box(x0, y0, z0, x1, y1, z1, s, m=False):
     for x in range(min(x0, x1), max(x0, x1) + 1):
         for y in range(min(y0, y1), max(y0, y1) + 1):
             for z in range(min(z0, z1), max(z0, z1) + 1): put(x, y, z, s, m)
-def get(x, y, z): return U.get(x, y, z)
+def get(x, y, z): return U.get(x, y, z + OFF)
 
 BRIQUE = "airain:fire_bricks"
 SOCLE = "airain:slate_bricks"
@@ -42,10 +43,10 @@ ROUGE, JAUNE, BLEU = "minecraft:red_concrete", "minecraft:yellow_concrete", "min
 
 # ------------------------------------------------------------------------------------------------ emprise
 X0, X1, Z0, Z1, H = 5, 39, 5, 21, 10          # halle : murs de x 5..39, z 5..21, corniche en y 11
-box(0, 0, 0, SX - 1, 0, SZ - 1, "minecraft:gravel")                       # cour de l'usine
+box(0, 0, -OFF, SX - 1, 0, SZ - 1, "minecraft:gravel")                       # cour de l'usine
 box(X0, 0, Z0, X1, 0, Z1, "airain:herringbone_slate")
 box(X0 + 1, 0, Z0 + 1, X1 - 1, 0, Z1 - 1, "airain:herringbone_slate")
-box(0, 1, 0, SX - 1, SY - 1, SZ - 1, AIR)
+box(0, 1, -OFF, SX - 1, SY - 1, SZ - 1, AIR)
 
 # ------------------------------------------------------------------------------------------------ murs, socle, pilastres
 for x in range(X0, X1 + 1):
@@ -199,6 +200,11 @@ put(X1 + 3, 2, Z0 + 3, "minecraft:barrel[facing=up,open=false]")
 for x in range(A0 + 1, A1):
     for z in range(B0, B1):
         for y in range(1, 7): put(x, y, z, AIR)
+# v5 : porte de la chaufferie dans le mur ouest, perron d'ardoise
+put(A0, 1, B0 + 3, "airain:airain_door[facing=east,half=lower,hinge=left,open=false,powered=false]")
+put(A0, 2, B0 + 3, "airain:airain_door[facing=east,half=upper,hinge=left,open=false,powered=false]")
+put(A0, 3, B0 + 3, CISELE); put(A0 - 1, 0, B0 + 3, "airain:small_slate_tiles")
+put(A0 - 1, 3, B0 + 2, "airain:airain_wall_lamp[facing=west]")
 TX, TZ = A0 + 4, B0 + 2                                   # chaudière : réservoir 3 × 3 × 2 sur trois brûleurs
 for dx in (-1, 0, 1):
     for dz in (-1, 0, 1):
@@ -236,7 +242,7 @@ put(CX, 1, CZ - 4, tuyau("south", "east"), m=True)
 for x in range(CX + 1, CX + 5):
     for z in (ZM - 1, ZM, ZM + 1):
         put(x, 1, z, "airain:cut_airain", m=True)
-    U.put(x, 1, ZM, "airain:molten_airain"); MACH.discard((x, 1, ZM))
+    U.put(x, 1, ZM + OFF, "airain:molten_airain"); MACH.discard((x, 1, ZM))
 put(CX + 1, 1, ZM, tuyau("west", "east"), m=True)
 PX = CX + 6
 box(PX - 1, 1, ZM - 1, PX + 1, 1, ZM + 1, NEUF_RIVET, m=True)
@@ -453,23 +459,24 @@ for x in range(EX - 2, EX + 3): put(x, 12, Z1 + 2, "airain:enamel_board") if get
 DIRS = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 def nom(b): return (b or "").split("[")[0]
 for (x, y, z), (s0, n0) in list(U.B.items()):
+    z -= OFF
     if nom(s0) == "airain:airain_catwalk":
         c = {}
         for d, (dx, dz) in DIRS.items():
             v = get(x + dx, y, z + dz)
             c[d] = "railing" if v in (AIR, None) else "none"
-        U.put(x, y, z, "airain:airain_catwalk[top=false,solid=false,retracted=false,%s]" % ",".join("%s=%s" % kv for kv in c.items()))
+        U.put(x, y, z + OFF, "airain:airain_catwalk[top=false,solid=false,retracted=false,%s]" % ",".join("%s=%s" % kv for kv in c.items()))
     elif nom(s0) == "airain:airain_rack":
         f = s0.split("facing=")[1].split("]")[0].split(",")[0]
         dr = {"north": "west", "south": "east", "east": "north", "west": "south"}[f]       # droite de celui qui regarde
         op = {"north": "south", "south": "north", "east": "west", "west": "east"}
         def rack(d): dx, dz = DIRS[d]; return nom(get(x + dx, y, z + dz)) == "airain:airain_rack"
-        U.put(x, y, z, "airain:airain_rack[facing=%s,left_end=%s,right_end=%s,top=%s]" % (f, str(not rack(op[dr])).lower(), str(not rack(dr)).lower(), str(nom(get(x, y + 1, z)) != "airain:airain_rack").lower()))
+        U.put(x, y, z + OFF, "airain:airain_rack[facing=%s,left_end=%s,right_end=%s,top=%s]" % (f, str(not rack(op[dr])).lower(), str(not rack(dr)).lower(), str(nom(get(x, y + 1, z)) != "airain:airain_rack").lower()))
 
 # ================================================================================================ écriture
 os.makedirs(SORTIE, exist_ok=True)
 print("usine", U.ecrire(SORTIE), "blocs")
 xs = [p[0] for p in MACH]; ys = [p[1] for p in MACH]; zs = [p[2] for p in MACH]
 M = Piece("casting_hall_machine_v5", max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, max(zs) - min(zs) + 1)
-for (x, y, z) in MACH: M.put(x - min(xs), y - min(ys), z - min(zs), U.get(x, y, z))
+for (x, y, z) in MACH: M.put(x - min(xs), y - min(ys), z - min(zs), get(x, y, z))
 print("machine", M.ecrire(SORTIE), "blocs vérifiés")
