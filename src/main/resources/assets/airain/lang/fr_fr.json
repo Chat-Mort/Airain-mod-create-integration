@@ -2749,7 +2749,7 @@
  "airain.plan_imperial.marshalling_yard.note": "« Jour 412 : toutes les voies réglées sur le Cœur. Plus rien à trier. »",
  "airain.machine.washery.aide1": "Versez le minerai dans le cœur (bloc, brut ou concassé) : 3 lingots chacun, au tonneau.",
  "airain.machine.washery.aide2": "Les deux ventilateurs du mur ouest doivent tourner ; leur vitesse règle la cadence.",
- "airain.machine.casting_hall.aide1": "Branchez la coulée du haut-fourneau sur le cœur. Volant bleu : la réserve (réservoir de Create), remplie en priorité jusqu'à la consigne.",
+ "airain.machine.casting_hall.aide1": "La forge puise seule dans les hauts-fourneaux de l'usine (28 blocs autour du cœur), sans tuyau ; on peut aussi brancher une coulée sur le cœur. Volant bleu : la réserve (réservoir de Create), remplie en priorité jusqu'à la consigne.",
  "airain.machine.casting_hall.aide2": "Volant jaune : la forge coule les pièces tout en airain qui manquent dans les casiers réservés de l'usine, au prix de leur recette. La presse doit tourner.",
  "airain.machine.mint.aide1": "Blocs d'airain dans le cœur : un engrenage toutes les 2 minutes, au tonneau du coffre-fort.",
  "airain.machine.mint.aide2": "Les deux balanciers (presses) doivent tourner.",

@@ -2749,7 +2749,7 @@
  "airain.plan_imperial.marshalling_yard.note": "\"Day 412: every track set for the Heart. Nothing left to sort.\"",
  "airain.machine.washery.aide1": "Feed ore into the core (block, raw or crushed): 3 ingots each, into the barrel.",
  "airain.machine.washery.aide2": "Both fans in the west wall must spin; their speed sets the pace.",
- "airain.machine.casting_hall.aide1": "Pipe the blast furnace pour into the core. Blue valve: the tank (a Create fluid tank), filled first up to the target.",
+ "airain.machine.casting_hall.aide1": "The hall draws by itself from the factory's blast furnaces (28 blocks around the core), no pipes needed; a pour can also be piped into the core. Blue valve: the tank (a Create fluid tank), filled first up to the target.",
  "airain.machine.casting_hall.aide2": "Yellow valve: the hall casts the all-airain pieces missing from the factory's reserved racks, at their recipe cost. The press must turn.",
  "airain.machine.mint.aide1": "Airain blocks into the core: one cog every 2 minutes, into the vault barrel.",
  "airain.machine.mint.aide2": "Both presses must be spinning.",

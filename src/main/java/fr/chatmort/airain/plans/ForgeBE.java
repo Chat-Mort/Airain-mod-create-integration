@@ -70,6 +70,7 @@ public class ForgeBE extends CoeurBE {
 	private String dernier = "";
 	private boolean arret;
 	private final List<BlockPos> casiers = new ArrayList<>();
+	private final List<BlockPos> fourneaux = new ArrayList<>();
 	/** Pièces parties sur le tapis et pas encore rangées : objet -> {nombre, tick du dernier départ}. */
 	private final Map<String, long[]> enRoute = new HashMap<>();
 
@@ -114,6 +115,16 @@ public class ForgeBE extends CoeurBE {
 		minuterie = Math.max(0, minuterie - 5);
 		long t = l.getGameTime();
 		enRoute.values().removeIf(v -> t - v[1] > 400);                      // au bout de 20 s, la pièce est rangée
+		// 0. (1.93.3) la coulée vient toute seule des hauts-fourneaux de l'usine : pas besoin de tuyaux
+		if (--rescan <= 0) { rescan = 20; chercherCasiers(l); }
+		for (BlockPos p : fourneaux) {
+			if (entree.getSpace() <= 0) break;
+			if (!(l.getBlockEntity(p) instanceof fr.chatmort.airain.fonderie.HautFourneauBlockEntity f) || !f.forme()) continue;
+			FluidStack s = f.cuve.drain(Math.min(250, entree.getSpace()), IFluidHandler.FluidAction.SIMULATE);
+			if (s.isEmpty()) continue;
+			int pris = entree.fill(s, IFluidHandler.FluidAction.EXECUTE);
+			if (pris > 0) f.cuve.drain(pris, IFluidHandler.FluidAction.EXECUTE);
+		}
 		if (entree.getFluidAmount() == 0) return;
 		// 1. la réserve jusqu'à sa consigne
 		if (ouverte(l, g, BLEU)) {
@@ -136,7 +147,6 @@ public class ForgeBE extends CoeurBE {
 		boolean tourne = pb instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() != 0;
 		if (arret != !tourne) { arret = !tourne; setChanged(); }
 		if (arret) return;
-		if (--rescan <= 0) { rescan = 20; chercherCasiers(l); }
 		CasierBlockEntity cible = null; String id = null; double mieux = 1;
 		for (BlockPos p : casiers) {
 			if (!(l.getBlockEntity(p) instanceof CasierBlockEntity c) || !c.reserve() || c.modele().isEmpty()) continue;
@@ -180,13 +190,15 @@ public class ForgeBE extends CoeurBE {
 
 	/** Les casiers de l'usine (cherchés dans les chunks autour du cœur). */
 	private void chercherCasiers(ServerLevel l) {
-		casiers.clear();
+		casiers.clear(); fourneaux.clear();
 		ChunkPos c = new ChunkPos(worldPosition);
 		for (int dx = -2; dx <= 2; dx++)
 			for (int dz = -2; dz <= 2; dz++) {
 				if (!l.hasChunk(c.x + dx, c.z + dz)) continue;
 				for (BlockEntity be : l.getChunk(c.x + dx, c.z + dz).getBlockEntities().values())
-					if (be instanceof CasierBlockEntity && be.getBlockPos().closerThan(worldPosition, RAYON)) casiers.add(be.getBlockPos());
+					if (!be.getBlockPos().closerThan(worldPosition, RAYON)) continue;
+					else if (be instanceof CasierBlockEntity) casiers.add(be.getBlockPos());
+					else if (be instanceof fr.chatmort.airain.fonderie.HautFourneauBlockEntity) fourneaux.add(be.getBlockPos());
 			}
 	}
 
