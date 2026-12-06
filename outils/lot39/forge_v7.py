@@ -295,7 +295,7 @@ PX = CX + 6
 box(PX - 1, 1, ZM - 1, PX + 1, 1, ZM + 1, NEUF_RIVET, m=True)
 put(PX, 2, ZM, "create:depot", m=True)
 for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-    for y in range(2, 6): put(PX + dx, y, ZM + dz, PILIER, m=True)
+    for y in range(2, 6): put(PX + dx, y, ZM + dz, "airain:airain_pillar[axis=y]", m=True)
 box(PX - 1, 6, ZM - 1, PX + 1, 6, ZM + 1, "airain:chiseled_airain", m=True)
 put(PX, 4, ZM, "create:mechanical_press[facing=east]", m=True)      # v6 : arbre d'axe x, entraîné par le côté est
 # --- volant BLEU (sud) : la réserve, vrai réservoir de Create
