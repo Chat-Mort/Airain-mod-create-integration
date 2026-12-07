@@ -1844,7 +1844,7 @@
  "airain.ingenieur.materiaux.court": "Materials",
  "airain.ingenieur.materiaux.titre": "Materials of the Empire",
  "airain.ingenieur.materiaux.histoire": "The marble and slate of the capitals.",
- "airain.ingenieur.materiaux.usage": "## Mixer\n@minecraft:calcite 8 calcite, diorite or limestone\n@minecraft:gold_nugget + 1 gold nugget\n@airain:white_marble → 8 white marble\n@minecraft:blackstone Blackstone, deepslate, basalt\n@airain:black_marble → black marble\n## Press\n@minecraft:cobbled_deepslate Cobbled deepslate → slate\n@minecraft:gilded_blackstone Gilded blackstone → black marble\n## Stonecutter\n@airain:polished_white_marble Polished, bricks, pillar, chiseled\n@airain:slate_shingles Slate shingles\n@airain:slate_bricks Bricks, small tiles, cut slate\n@airain:chiseled_slate Herringbone, chiseled, pillar\n- Stairs, slabs, walls\n## Crafting table\n@airain:marble_tiles 2 white + 2 black: tiles",
+ "airain.ingenieur.materiaux.usage": "## Mixer\n@minecraft:calcite 8 calcite, diorite or limestone\n@minecraft:gold_nugget + 1 gold nugget\n@airain:white_marble → 8 white marble\n@minecraft:blackstone Blackstone, deepslate, basalt\n@airain:black_marble → black marble\n## Press\n@minecraft:cobbled_deepslate Cobbled deepslate → slate\n@minecraft:gilded_blackstone Gilded blackstone → black marble\n## Stonecutter\n@airain:polished_white_marble Polished, bricks, pillar, chiseled\n@airain:slate_shingles Slate shingles\n@airain:slate_bricks Bricks, small tiles, cut slate\n@airain:chiseled_slate Herringbone, chiseled, pillar\n@airain:chiseled_fire_bricks Fire bricks: polished, tiles, chiseled, pillar\n- Stairs, slabs, walls\n## Crafting table\n@airain:marble_tiles 2 white + 2 black: tiles\n## Furnace\n@airain:cracked_fire_bricks Fire bricks → cracked",
  "block.airain.airain_cable_station": "Cable Car Station",
  "block.airain.airain_pylon": "Airain Pylon",
  "block.airain.airain_pylon_head": "Pylon Head",
@@ -2759,5 +2759,18 @@
  "airain.machine.marshalling_yard.aide2": "Name your destination stations: Ore, Wood, Stone, Food, Misc.",
  "airain.machine.marshalling_yard.aide3": "(or in French: Minerai, Bois, Pierre, Vivres, Divers)",
  "airain.machine.forge.arret": "Stopped: the press is not turning (steam?).",
- "airain.machine.forge.dernier": "Last piece cast: %s"
+ "airain.machine.forge.dernier": "Last piece cast: %s",
+ "block.airain.fire_brick_stairs": "Fire Brick Stairs",
+ "block.airain.fire_brick_slab": "Fire Brick Slab",
+ "block.airain.fire_brick_wall": "Fire Brick Wall",
+ "block.airain.polished_fire_bricks": "Polished Fire Bricks",
+ "block.airain.polished_fire_brick_stairs": "Polished Fire Brick Stairs",
+ "block.airain.polished_fire_brick_slab": "Polished Fire Brick Slab",
+ "block.airain.fire_brick_tiles": "Fire Brick Tiles",
+ "block.airain.fire_brick_tile_stairs": "Fire Brick Tile Stairs",
+ "block.airain.fire_brick_tile_slab": "Fire Brick Tile Slab",
+ "block.airain.fire_brick_tile_wall": "Fire Brick Tile Wall",
+ "block.airain.cracked_fire_bricks": "Cracked Fire Bricks",
+ "block.airain.chiseled_fire_bricks": "Chiseled Fire Bricks",
+ "block.airain.fire_brick_pillar": "Fire Brick Pillar"
 }

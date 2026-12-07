@@ -8,6 +8,8 @@
   "airain:slate_wall",
   "airain:slate_brick_wall",
   "airain:small_slate_tile_wall",
-  "airain:cut_slate_wall"
+  "airain:cut_slate_wall",
+  "airain:fire_brick_wall",
+  "airain:fire_brick_tile_wall"
  ]
 }

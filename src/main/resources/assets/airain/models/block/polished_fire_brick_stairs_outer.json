@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "airain:block/polished_fire_bricks",
+  "top": "airain:block/polished_fire_bricks",
+  "side": "airain:block/polished_fire_bricks"
+ }
+}

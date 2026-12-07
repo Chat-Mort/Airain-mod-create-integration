@@ -7,7 +7,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -72,7 +71,7 @@ public final class BlocsAirain {
 		// blocs pleins
 		for (String n : new String[] {"airain_block", "cut_airain", "riveted_airain", "chiseled_airain"})
 			famille(n, (s, c, p) -> c ? new Block(p) : new WeatheringCopperFullBlock(ETATS[s], p), id, false);
-		famille("airain_pillar", (s, c, p) -> c ? new RotatedPillarBlock(p) : new Patine.Pilier(ETATS[s], p), id, false);
+		famille("airain_pillar", (s, c, p) -> c ? new Materiaux.Colonne(p, "airain_pillar") : new Patine.Pilier(ETATS[s], p), id, false);
 		// escaliers et dalles (lisse et taillé) : l'escalier reprend l'état du bloc plein du même stade
 		for (String[] es : new String[][] {{"airain_stairs", "airain_block"}, {"cut_airain_stairs", "cut_airain"}}) {
 			final String base = es[1];

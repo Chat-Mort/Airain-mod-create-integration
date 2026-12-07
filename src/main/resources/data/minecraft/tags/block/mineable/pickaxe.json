@@ -454,6 +454,19 @@
   "airain:casting_hall_core",
   "airain:mint_core",
   "airain:refinery_core",
-  "airain:marshalling_yard_core"
+  "airain:marshalling_yard_core",
+  "airain:polished_fire_bricks",
+  "airain:fire_brick_tiles",
+  "airain:cracked_fire_bricks",
+  "airain:chiseled_fire_bricks",
+  "airain:fire_brick_stairs",
+  "airain:fire_brick_slab",
+  "airain:fire_brick_wall",
+  "airain:polished_fire_brick_stairs",
+  "airain:polished_fire_brick_slab",
+  "airain:fire_brick_tile_stairs",
+  "airain:fire_brick_tile_slab",
+  "airain:fire_brick_tile_wall",
+  "airain:fire_brick_pillar"
  ]
 }

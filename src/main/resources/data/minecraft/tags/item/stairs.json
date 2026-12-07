@@ -27,6 +27,9 @@
   "airain:slate_shingle_stairs",
   "airain:slate_brick_stairs",
   "airain:small_slate_tile_stairs",
-  "airain:cut_slate_stairs"
+  "airain:cut_slate_stairs",
+  "airain:fire_brick_stairs",
+  "airain:polished_fire_brick_stairs",
+  "airain:fire_brick_tile_stairs"
  ]
 }

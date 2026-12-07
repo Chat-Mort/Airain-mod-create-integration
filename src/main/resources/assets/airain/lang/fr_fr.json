@@ -1844,7 +1844,7 @@
  "airain.ingenieur.materiaux.court": "Matériaux",
  "airain.ingenieur.materiaux.titre": "Les matériaux de l'Empire",
  "airain.ingenieur.materiaux.histoire": "Le marbre et l'ardoise des capitales.",
- "airain.ingenieur.materiaux.usage": "## Mélangeur\n@minecraft:calcite 8 calcite, diorite ou calcaire\n@minecraft:gold_nugget + 1 pépite d'or\n@airain:white_marble → 8 marbres blancs\n@minecraft:blackstone Roche noire, deepslate, basalte\n@airain:black_marble → marbre noir\n## Presse\n@minecraft:cobbled_deepslate Deepslate pavée → ardoise\n@minecraft:gilded_blackstone Roche dorée → marbre noir\n## Tailleur de pierre\n@airain:polished_white_marble Poli, briques, colonne, ciselé\n@airain:slate_shingles Tuiles d'ardoise\n@airain:slate_bricks Briques, petites dalles, taillée\n@airain:chiseled_slate Chevrons, ciselée, colonne\n- Escaliers, dalles, murets\n## Établi\n@airain:marble_tiles 2 blancs + 2 noirs : carrelage",
+ "airain.ingenieur.materiaux.usage": "## Mélangeur\n@minecraft:calcite 8 calcite, diorite ou calcaire\n@minecraft:gold_nugget + 1 pépite d'or\n@airain:white_marble → 8 marbres blancs\n@minecraft:blackstone Roche noire, deepslate, basalte\n@airain:black_marble → marbre noir\n## Presse\n@minecraft:cobbled_deepslate Deepslate pavée → ardoise\n@minecraft:gilded_blackstone Roche dorée → marbre noir\n## Tailleur de pierre\n@airain:polished_white_marble Poli, briques, colonne, ciselé\n@airain:slate_shingles Tuiles d'ardoise\n@airain:slate_bricks Briques, petites dalles, taillée\n@airain:chiseled_slate Chevrons, ciselée, colonne\n@airain:chiseled_fire_bricks Briques réfractaires : polies, carreaux, ciselées, colonne\n- Escaliers, dalles, murets\n## Établi\n@airain:marble_tiles 2 blancs + 2 noirs : carrelage\n## Four\n@airain:cracked_fire_bricks Briques réfractaires → fendues",
  "block.airain.airain_cable_station": "Gare de téléphérique",
  "block.airain.airain_pylon": "Pylône d'airain",
  "block.airain.airain_pylon_head": "Tête de pylône",
@@ -2759,5 +2759,18 @@
  "airain.machine.marshalling_yard.aide2": "Nommez vos gares de destination : Minerai, Bois, Pierre, Vivres, Divers.",
  "airain.machine.marshalling_yard.aide3": "(ou en anglais : Ore, Wood, Stone, Food, Misc)",
  "airain.machine.forge.arret": "À l'arrêt : la presse ne tourne pas (vapeur ?).",
- "airain.machine.forge.dernier": "Dernière pièce coulée : %s"
+ "airain.machine.forge.dernier": "Dernière pièce coulée : %s",
+ "block.airain.fire_brick_stairs": "Escalier en briques réfractaires",
+ "block.airain.fire_brick_slab": "Dalle en briques réfractaires",
+ "block.airain.fire_brick_wall": "Muret en briques réfractaires",
+ "block.airain.polished_fire_bricks": "Réfractaire poli",
+ "block.airain.polished_fire_brick_stairs": "Escalier en réfractaire poli",
+ "block.airain.polished_fire_brick_slab": "Dalle en réfractaire poli",
+ "block.airain.fire_brick_tiles": "Carreaux réfractaires",
+ "block.airain.fire_brick_tile_stairs": "Escalier en carreaux réfractaires",
+ "block.airain.fire_brick_tile_slab": "Dalle en carreaux réfractaires",
+ "block.airain.fire_brick_tile_wall": "Muret en carreaux réfractaires",
+ "block.airain.cracked_fire_bricks": "Briques réfractaires fendues",
+ "block.airain.chiseled_fire_bricks": "Réfractaire ciselé",
+ "block.airain.fire_brick_pillar": "Colonne réfractaire"
 }

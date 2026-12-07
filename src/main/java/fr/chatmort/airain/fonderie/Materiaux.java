@@ -62,6 +62,23 @@ public final class Materiaux {
 		bloc("herringbone_slate", () -> new Block(pierre(MapColor.DEEPSLATE, SoundType.DEEPSLATE_TILES)));
 		bloc("chiseled_slate", () -> new Block(pierre(MapColor.DEEPSLATE, SoundType.DEEPSLATE_TILES)));
 		bloc("slate_pillar", () -> new Colonne(pierre(MapColor.DEEPSLATE, SoundType.DEEPSLATE_TILES)));
+		// 1.94 : la brique réfractaire déclinée comme le marbre (le bloc fire_bricks reste celui du haut-fourneau)
+		bloc("fire_brick_stairs", () -> new StairBlock(Fourneau.BRIQUES.get().defaultBlockState(), refractaire()));
+		bloc("fire_brick_slab", () -> new SlabBlock(refractaire()));
+		bloc("fire_brick_wall", () -> new WallBlock(refractaire().forceSolidOn()));
+		for (String[] f : new String[][] {{"polished_fire_bricks", "polished_fire_brick", ""}, {"fire_brick_tiles", "fire_brick_tile", "mur"}}) {
+			DeferredBlock<Block> b = bloc(f[0], () -> new Block(refractaire()));
+			bloc(f[1] + "_stairs", () -> new StairBlock(b.get().defaultBlockState(), refractaire()));
+			bloc(f[1] + "_slab", () -> new SlabBlock(refractaire()));
+			if (!f[2].isEmpty()) bloc(f[1] + "_wall", () -> new WallBlock(refractaire().forceSolidOn()));
+		}
+		bloc("cracked_fire_bricks", () -> new Block(refractaire()));
+		bloc("chiseled_fire_bricks", () -> new Block(refractaire()));
+		bloc("fire_brick_pillar", () -> new Colonne(refractaire()));
+	}
+
+	private static BlockBehaviour.Properties refractaire() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).requiresCorrectToolForDrops().strength(3.5f, 9f).sound(SoundType.NETHER_BRICKS);
 	}
 
 	/**
@@ -71,7 +88,10 @@ public final class Materiaux {
 	public static class Colonne extends RotatedPillarBlock {
 		public static final net.minecraft.world.level.block.state.properties.BooleanProperty FIN_POS = net.minecraft.world.level.block.state.properties.BooleanProperty.create("positive_end"),
 				FIN_NEG = net.minecraft.world.level.block.state.properties.BooleanProperty.create("negative_end");
-		public Colonne(BlockBehaviour.Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(FIN_POS, true).setValue(FIN_NEG, true)); }
+		/** Colonnes qui se raccordent entre elles (ex. les huit colonnes d'airain, de stades différents) ; null = ce bloc seul. */
+		private final String groupe;
+		public Colonne(BlockBehaviour.Properties p) { this(p, null); }
+		public Colonne(BlockBehaviour.Properties p, String groupe) { super(p); this.groupe = groupe; registerDefaultState(defaultBlockState().setValue(FIN_POS, true).setValue(FIN_NEG, true)); }
 		@Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, net.minecraft.world.level.block.state.BlockState> b) { super.createBlockStateDefinition(b); b.add(FIN_POS, FIN_NEG); }
 		private net.minecraft.world.level.block.state.BlockState raccords(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.LevelReader l, net.minecraft.core.BlockPos p) {
 			net.minecraft.core.Direction.Axis a = s.getValue(AXIS);
@@ -79,7 +99,7 @@ public final class Materiaux {
 					.setValue(FIN_NEG, !meme(s, l.getBlockState(p.relative(net.minecraft.core.Direction.fromAxisAndDirection(a, net.minecraft.core.Direction.AxisDirection.NEGATIVE)))));
 		}
 		// même bloc, même axe : la colonne continue
-		private boolean meme(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.block.state.BlockState v) { return v.is(this) && v.getValue(AXIS) == s.getValue(AXIS); }
+		private boolean meme(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.block.state.BlockState v) { return (v.is(this) || groupe != null && v.getBlock() instanceof Colonne c && groupe.equals(c.groupe)) && v.getValue(AXIS) == s.getValue(AXIS); }
 		@Override public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext c) { return raccords(super.getStateForPlacement(c), c.getLevel(), c.getClickedPos()); }
 		@Override
 		protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState s, net.minecraft.core.Direction d, net.minecraft.world.level.block.state.BlockState v, net.minecraft.world.level.LevelAccessor l, net.minecraft.core.BlockPos p, net.minecraft.core.BlockPos np) {

@@ -28,6 +28,9 @@
   "airain:marble_tile_slab",
   "airain:slate_brick_slab",
   "airain:small_slate_tile_slab",
-  "airain:cut_slate_slab"
+  "airain:cut_slate_slab",
+  "airain:fire_brick_slab",
+  "airain:polished_fire_brick_slab",
+  "airain:fire_brick_tile_slab"
  ]
 }

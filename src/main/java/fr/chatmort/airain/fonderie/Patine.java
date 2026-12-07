@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
@@ -22,9 +21,10 @@ public final class Patine {
 	private Patine() {}
 
 	// ---- pilier
-	public static class Pilier extends RotatedPillarBlock implements WeatheringCopper {
+	// 1.94 : la colonne d'airain se raccorde à ses voisines, quel que soit leur stade ou leur cire
+	public static class Pilier extends Materiaux.Colonne implements WeatheringCopper {
 		private final WeatherState etat;
-		public Pilier(WeatherState etat, Properties p) { super(p); this.etat = etat; }
+		public Pilier(WeatherState etat, Properties p) { super(p, "airain_pillar"); this.etat = etat; }
 		@Override protected void randomTick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) { changeOverTime(s, l, p, r); }
 		@Override protected boolean isRandomlyTicking(BlockState s) { return WeatheringCopper.getNext(s.getBlock()).isPresent(); }
 		@Override public WeatherState getAge() { return etat; }
