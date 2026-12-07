@@ -299,7 +299,7 @@ box(CX - 1, 4, CZ - 1, CX + 1, 4, CZ + 1, "airain:chiseled_airain", m=True)
 for y in (2, 3, 4): put(CX, y, CZ, AIR)
 # --- volant JAUNE (nord) : les moules
 ZM = 8
-put(CX, 1, CZ - 2, tuyau("north", "south"), m=True); put(CX, 1, CZ - 3, vanne("z"), m=True); put(CX, 0, CZ - 3, JAUNE, m=True)
+put(CX, 1, CZ - 2, tuyau("north", "south"), m=True); put(CX, 1, CZ - 3, tuyau("north", "south"))
 put(CX, 1, CZ - 4, tuyau("south", "east"), m=True)
 # banc de coulée : bassin d'airain, coulée visible, qui passe sous la presse
 for x in range(CX + 1, CX + 5):
@@ -315,7 +315,7 @@ for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
 box(PX - 1, 6, ZM - 1, PX + 1, 6, ZM + 1, "airain:chiseled_airain", m=True)
 put(PX, 4, ZM, "create:mechanical_press[facing=east]", m=True)      # v6 : arbre d'axe x, entraîné par le côté est
 # --- volant BLEU (sud) : la réserve, vrai réservoir de Create
-put(CX, 1, CZ + 2, tuyau("north", "south"), m=True); put(CX, 1, CZ + 3, vanne("z"), m=True); put(CX, 0, CZ + 3, BLEU, m=True)
+put(CX, 1, CZ + 2, tuyau("north", "south"), m=True); put(CX, 1, CZ + 3, tuyau("north", "south"))
 put(CX, 1, CZ + 4, tuyau("north", "east"), m=True)
 RX, RZ = CX + 4, CZ + 4
 for x in range(CX + 1, RX - 1): put(x, 1, CZ + 4, tuyau("east", "west"), m=True)
@@ -595,7 +595,7 @@ for (x, y, z), (s0, n0) in list(U.B.items()):
 os.makedirs(SORTIE, exist_ok=True)
 print("usine", U.ecrire(SORTIE), "blocs")
 # v9 : seuls les blocs qui servent sont vérifiés (cœur, volants et leur béton, presse, dépôt, réservoir) ; le reste est libre
-UTILES = ("airain:casting_hall_core", "airain:airain_pipe_valve", JAUNE, BLEU, "create:mechanical_press", "create:depot", "create:fluid_tank")
+UTILES = ("airain:casting_hall_core", "create:mechanical_press", "create:depot", "create:fluid_tank")    # 1.93.7 : plus de volants
 MACH = {p for p in MACH if nom(get(*p)) in UTILES}
 xs = [p[0] for p in MACH]; ys = [p[1] for p in MACH]; zs = [p[2] for p in MACH]
 M = Piece("casting_hall_machine_v9", max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, max(zs) - min(zs) + 1)

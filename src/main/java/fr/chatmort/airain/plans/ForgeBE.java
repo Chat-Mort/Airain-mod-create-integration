@@ -88,7 +88,7 @@ public class ForgeBE extends CoeurBE {
 	public ForgeBE(BlockPos pos, BlockState st) { super(Plans.BE.get(Machine.FORGE).get(), Machine.FORGE, pos, st); }
 
 	@Override protected boolean cle(Gabarit.Case c) {
-		return c.nom().equals("airain:airain_pipe_valve") || c.nom().equals("create:mechanical_press") || c.nom().equals("airain:" + machine.coeur());
+		return c.nom().equals("create:mechanical_press") || c.nom().equals("airain:" + machine.coeur());
 	}
 
 	/** Le volant de cette couleur est-il ouvert ? (un volant absent compte comme fermé) */
@@ -127,7 +127,7 @@ public class ForgeBE extends CoeurBE {
 		}
 		if (entree.getFluidAmount() == 0) return;
 		// 1. la réserve jusqu'à sa consigne
-		if (ouverte(l, g, BLEU)) {
+		{                                                                   // 1.93.7 : plus de volants, la réserve passe toujours en premier
 			IFluidHandler r = reservoir(l, g);
 			if (r != null) {
 				int dedans = 0;
@@ -141,7 +141,7 @@ public class ForgeBE extends CoeurBE {
 			}
 		}
 		// 2. les moules
-		if (!ouverte(l, g, JAUNE) || minuterie > 0) return;
+		if (minuterie > 0) return;
 		BlockPos presse = premier(g, "create:mechanical_press");
 		BlockEntity pb = presse == null ? null : l.getBlockEntity(presse);
 		boolean tourne = pb instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() != 0;
