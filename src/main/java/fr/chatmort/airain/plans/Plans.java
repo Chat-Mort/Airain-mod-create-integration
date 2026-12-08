@@ -58,7 +58,6 @@ public final class Plans {
 		e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BE.get(Machine.LAVOIR).get(), (be, side) -> ((LavoirBE) be).acces);
 		e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BE.get(Machine.FORGE).get(), (be, side) -> ((ForgeBE) be).acces);
 		e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BE.get(Machine.PRESSE).get(), (be, side) -> ((PresseBE) be).acces);
-		e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BE.get(Machine.RAFFINERIE).get(), (be, side) -> ((RaffinerieBE) be).charbon());
 		e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BE.get(Machine.RAFFINERIE).get(), (be, side) -> ((RaffinerieBE) be).acces);
 	}
 

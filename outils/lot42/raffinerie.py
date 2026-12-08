@@ -8,7 +8,7 @@
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lot41'))
 from commun import *
-from pieces import VOID
+from pieces import VOID, Piece
 def vide(v): return v in (AIR, VOID, None)
 
 SORTIE = sys.argv[1] if len(sys.argv) > 1 else "/tmp/raffinerie"
@@ -94,6 +94,22 @@ def rendus(m, nom, garder, titre, legendes, notes_coupe=()):
         can.paste(im, (x, 100 + (H - im.height) // 2)); x += im.width + 40
     can.save(os.path.join(SORTIE, nom + ".png"))
     print(nom, n, "blocs ; vérifiés", len(m.machine), sorted({m.P.get(*p).split("[")[0] for p in m.machine}))
+
+
+def fichiers_mod(m, id_plan, nom_schema, nom_structure):
+    """Gabarit du mod (data/airain/plans/<id>.nbt : la machine vérifiée seule), schéma de l'usine pour le canon
+    (<SORTIE>/schematics/<nom_schema>.nbt et uploaded/airain) et structure airain:plans/<nom_structure>."""
+    import shutil
+    RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "data", "airain")
+    xs = [p[0] for p in m.machine]; ys = [p[1] for p in m.machine]; zs = [p[2] for p in m.machine]
+    M = Piece(id_plan, max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, max(zs) - min(zs) + 1)
+    for (x, y, z) in m.machine: M.put(x - min(xs), y - min(ys), z - min(zs), m.P.get(x, y, z))
+    print("gabarit", M.ecrire(os.path.join(RES, "plans")), "blocs vérifiés")
+    sch = os.path.join(SORTIE, "schematics"); os.makedirs(os.path.join(sch, "uploaded", "airain"), exist_ok=True)
+    m.P.nom = nom_schema; m.P.ecrire(sch)
+    shutil.copy(os.path.join(sch, nom_schema + ".nbt"), os.path.join(sch, "uploaded", "airain", nom_schema + ".nbt"))
+    os.makedirs(os.path.join(RES, "structure", "plans"), exist_ok=True)
+    shutil.copy(os.path.join(sch, nom_schema + ".nbt"), os.path.join(RES, "structure", "plans", nom_structure + ".nbt"))
 
 # =====================================================================================================================
 def maquette_a():
@@ -191,14 +207,16 @@ def maquette_b():
         m.put(x, 7, ZL, "create:gearbox[axis=y]"); m.put(x, 6, ZL, arbre("y")); m.put(x, 5, ZL, arbre("y"))
     # trois alambics ; un seul cœur au milieu, que les trois bassins servent
     for i, x in enumerate((12, 24, 36)):
-        m.put(x, 1, ZL, "create:blaze_burner[blaze=seething,facing=north]", True)
-        m.put(x, 2, ZL, "create:basin[facing=down]", True); m.put(x, 3, ZL, AIR)
-        m.put(x, 4, ZL, "create:mechanical_mixer", True)
+        v = x == 24                                                       # seul l'alambic collé au cœur est vérifié
+        m.put(x, 1, ZL, "create:blaze_burner[blaze=seething,facing=north]", v)
+        m.put(x, 2, ZL, "create:basin[facing=down]", v); m.put(x, 3, ZL, AIR)
+        m.put(x, 4, ZL, "create:mechanical_mixer", v)
         m.box(x - 5, 1, ZL, x - 1, 1, ZL, "airain:cut_airain")
         tremie_charbon(m, x - 5, 2, ZL, 4)
         # cuve propre à l'alambic, dehors contre la façade sud, et tuyau qui traverse le mur
-        cuve(m, x - 1, 1, 22, 2, 6)
+        cuve(m, x - 1, 1, 22, 2, 6, verif=False)
         tuyau(m, [(x, 2, ZL + 1), (x, 2, 21)])
+        m.put(x, 2, ZL + 2, "create:mechanical_pump[facing=south]")      # la pompe tire l'huile du bassin vers la cuve
         m.box(x - 2, 0, 22, x + 1, 0, 24, "airain:cut_airain")
         # cheminée de brique qui perce le toit
         for y in range(1, 21):
@@ -226,6 +244,7 @@ def maquette_b():
     rendus(m, "raffinerie_b", garder, "B. Halle des alambics",
            ("Vue d'ensemble : trois cheminées, trois cuves en façade", "Côté nord : bief et roues à aubes", "Coupe : trois alambics sur un arbre commun, un seul cœur"),
            notes_coupe=((24, 2, ZL - 1, "cœur"),))
+    if "--mod" in sys.argv: fichiers_mod(m, "refinery", "airain_plan_refinery", "raffinerie_usine")
 
 # =====================================================================================================================
 def maquette_c():
