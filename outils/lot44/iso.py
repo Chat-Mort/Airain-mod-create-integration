@@ -94,7 +94,7 @@ def textures(nom_complet):
         if haut is None and t:
             for v in t.values():
                 if isinstance(v, str) and not v.startswith("#"):
-                    haut = haut or tex_ref(v)
+                    if haut is None: haut = tex_ref(v)
         for c in cands:
             haut = haut if haut is not None else png(f"{MOD}/textures/block/{c}.png")
             cote = cote if cote is not None else png(f"{MOD}/textures/block/{c}.png")

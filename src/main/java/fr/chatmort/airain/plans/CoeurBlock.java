@@ -5,7 +5,9 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -54,9 +56,20 @@ public class CoeurBlock extends BaseEntityBlock {
 	protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos p, Player j, BlockHitResult h) {
 		if (!l.isClientSide && l.getBlockEntity(p) instanceof CoeurBE c) {
 			if (j.isShiftKeyDown() && c instanceof ForgeBE f) f.changerConsigne(j);
+			else if (j.isShiftKeyDown() && c instanceof TriageBE t) t.retirerFiche(j);
 			else c.afficher(j);
 		}
 		return InteractionResult.sidedSuccess(l.isClientSide);
+	}
+
+	/** Gare de triage : un filtre de Create renommé, glissé dans le tableau d'aiguillage, devient une fiche. */
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack st, BlockState s, Level l, BlockPos p, Player j, InteractionHand main, BlockHitResult h) {
+		if (st.getItem() instanceof com.simibubi.create.content.logistics.filter.FilterItem && l.getBlockEntity(p) instanceof TriageBE t) {
+			if (!l.isClientSide) t.ajouterFiche(j, st);
+			return ItemInteractionResult.sidedSuccess(l.isClientSide);
+		}
+		return super.useItemOn(st, s, l, p, j, main, h);
 	}
 
 	@Override

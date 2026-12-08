@@ -82,7 +82,7 @@ def tableau(m, x, y, z, face, larg=4, coeur_derriere=True):
     for i in range(larg):
         for dy in (0, 1):
             px, pz = (x + i, z) if ax else (x, z + i)
-            m.put(px, y + dy, pz, "create:display_board[facing=%s,waterlogged=false]" % face, True)
+            m.put(px, y + dy, pz, "create:display_board[down=%s,horizontal_facing=%s,up=%s,waterlogged=false]" % (str(dy == 1).lower(), OPP[face], str(dy == 0).lower()), True)
     mx, mz = (x + larg // 2, z) if ax else (x, z + larg // 2)
     m.put(mx + dd[0], y, mz + dd[1], "airain:marshalling_yard_core[facing=%s]" % face, True)
     sx, sz = (x + larg // 2 - 1, z) if ax else (x, z + larg // 2 - 1)
@@ -175,16 +175,13 @@ def maquette_a():
         ligne(m, [(round(p[0]), round(p[1])) for p in pts], 1)
         hx, hz = round(PX + (bout + 1) * c), round(PZ + (bout + 1) * s)
         heurtoir(m, hx, 1, hz)
-        # quai : tonneaux sur deux rangs de chaque côté au fond de la baie, interfaces collées à la voie
-        for rr in range(R0 + 5, bout):
+        # voie de remise : trottoirs de part et d'autre, établi d'entretien au fond (pas de stockage : la gare aiguille)
+        for rr in range(R0 + 2, bout):
             for t in (-2, 2):
-                x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c)
-                if rr % 4 == 1: m.put(x, 1, z, "create:portable_storage_interface[facing=%s,waterlogged=false]" % ("south" if t < 0 else "north"))
-                else: m.put(x, 0, z, "minecraft:smooth_stone")
-            for t in (-3, -4, 3, 4):
-                x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c)
-                if vide(m.get(x, 1, z)) or m.get(x, 1, z) == "minecraft:polished_andesite":
-                    m.put(x, 1, z, tonneau("up")); m.put(x, 2, z, tonneau("up"))
+                x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c); m.put(x, 0, z, "minecraft:smooth_stone")
+        for t in (-3, 3):
+            x = round(PX + (bout - 1) * c - t * s); z = round(PZ + (bout - 1) * s + t * c)
+            m.put(x, 1, z, "airain:maintenance_bench[facing=%s]" % ("north" if t > 0 else "south")) if t > 0 else m.put(x, 1, z, "airain:tool_board[facing=south]")
         gx, gz = round(PX + (R0 + 3) * c - 2 * s), round(PZ + (R0 + 3) * s + 2 * c); gare(m, gx, 1, gz, "east")
         m.put(round(PX + (R0 + 1) * c - 3 * s), 4, round(PZ + (R0 + 1) * s + 3 * c), "airain:airain_sign_plate[facing=west]")
         # cheminée d'évacuation au-dessus du fond de la voie
@@ -252,7 +249,8 @@ def maquette_a():
     # le poste vérifié : tableau des départs dans la face sud de la tour, face à la voie d'arrivée ; cœur derrière
     coeur = tableau(m, TX0 + 1, 2, TZ1 + 1, "south")
     for y in (2, 3): m.put(TX0 + 1, y, TZ1, AIR) if False else None
-    m.put(TX0 + 2, 3, TZ1, arbre("x")); m.put(TX0 + 1, 3, TZ1, "create:andesite_encased_shaft[axis=x]")
+    for z in range(TZ0, TZ1): m.put(TX0 + 2, 3, z, arbre("z"))
+    m.put(TX0 + 2, 3, TZ0 - 1, "create:cogwheel[axis=z]")
     m.put(TX1, 1, TZ0 + 3, AIR); m.put(TX1, 2, TZ0 + 3, AIR)                                   # porte est
     for y in range(1, 15): m.put(TX0 + 1, y, TZ0 + 1, "minecraft:ladder[facing=south,waterlogged=false]")
     # gare d'arrivée sur la voie, signaux, train qui arrive et train à quai
@@ -262,9 +260,9 @@ def maquette_a():
     c, s = math.cos(math.radians(-25)), math.sin(math.radians(-25))
     def garder(x, y, z, s_): return y <= 1 or (z <= PZ and y <= H) or (x <= 12 and z <= TZ1 + 1 and y < 15 and z < TZ0 + 4)
     R.rendus(m, "gare_a", garder, "A. La rotonde",
-             ("Vue d'ensemble : la halle en croissant, une baie par quai", "Côté cour : portes des baies, tour du poste", "Coupe : tour du poste, pivot, quais et tonneaux"),
+             ("Vue d'ensemble : la halle en croissant, une baie par quai", "Côté cour : portes des baies, tour du poste", "Coupe : tour du poste, pivot, voies de remise"),
              notes_coupe=((coeur[0], 3, coeur[2], "cœur + tableau des départs"), (12, 2, PZ - 2, "gare d'arrivée"),
-                          (round(PX + 30 * math.cos(math.radians(-50))) - 3, 3, round(PZ + 30 * math.sin(math.radians(-50))), "quai : tonneaux")))
+                          (round(PX + 30 * math.cos(math.radians(-50))), 2, round(PZ + 30 * math.sin(math.radians(-50))), "voie de remise")))
     if "--mod" in sys.argv: R.fichiers_mod(m, "marshalling_yard", "airain_plan_marshalling_yard", "gare_usine")
     return m
 

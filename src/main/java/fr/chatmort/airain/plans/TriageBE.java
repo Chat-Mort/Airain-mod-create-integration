@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.content.logistics.filter.FilterItem;
+import com.simibubi.create.content.logistics.filter.FilterItemStack;
+import com.simibubi.create.content.trains.display.FlapDisplayBlockEntity;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.EdgePointType;
@@ -22,6 +25,11 @@ import com.simibubi.create.content.trains.station.StationBlockEntity;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +37,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,12 +49,16 @@ import net.neoforged.neoforge.items.IItemHandler;
  * Gare de triage (le chef de gare) : quand un train s'arrête à une gare de Create proche du poste (24 blocs),
  * le tableau d'aiguillage lit son chargement et l'envoie à la gare qui porte le nom de sa cargaison dominante :
  * « Minerai » / « Ore », « Bois » / « Wood », « Pierre » / « Stone », « Vivres » / « Food », sinon « Divers » / « Misc ».
+ * 1.98 (la rotonde) : des fiches d'aiguillage réglées en jeu passent avant ces catégories : un filtre de Create
+ * (liste, attributs…) renommé à l'enclume du nom d'une gare, glissé dans le tableau (9 fiches au plus). Chaque objet
+ * du train va à la première fiche qui l'accepte, sinon à sa catégorie ; la plus grosse part décide de la gare (une gare
+ * introuvable sur le réseau est sautée). Le départ s'affiche sur le tableau d'affichage de Create collé au cœur.
  * Le détour est glissé dans l'horaire du train juste après la gare de triage (il attend d'être déchargé, puis reprend
  * son horaire) ; au passage suivant, l'ancien détour est remplacé. Un train sans horaire, vide, ou dont la gare
  * de cargaison n'existe pas, n'est pas touché.
  */
 public class TriageBE extends CoeurBE {
-	public static final int RAYON = 24;
+	public static final int RAYON = 24, FICHES = 9;
 	static final String MARQUE = "AirainTriage";
 
 	enum Cargaison {
@@ -61,10 +74,12 @@ public class TriageBE extends CoeurBE {
 	private final List<BlockPos> gares = new ArrayList<>();
 	private final Map<UUID, Long> traites = new HashMap<>();
 	private String dernier = "";
+	private final List<ItemStack> fiches = new ArrayList<>();
+	private final List<String> departs = new ArrayList<>();
 
 	public TriageBE(BlockPos pos, BlockState st) { super(Plans.BE.get(Machine.TRIAGE).get(), Machine.TRIAGE, pos, st); }
 
-	@Override protected boolean cle(Gabarit.Case c) { return c.nom().equals("airain:" + machine.coeur()); }
+	@Override protected boolean cle(Gabarit.Case c) { return c.nom().equals("airain:" + machine.coeur()) || c.nom().equals("create:display_board"); }
 
 	@Override
 	protected void travailler(ServerLevel l, Gabarit g) {
@@ -100,10 +115,8 @@ public class TriageBE extends CoeurBE {
 		if (sch == null || rt.paused || rt.state != ScheduleRuntime.State.POST_TRANSIT) return;
 		Long deja = traites.get(train.id);
 		if (deja != null && l.getGameTime() - deja < 200) return;
-		Cargaison c = cargaison(train);
-		if (c == null) return;
-		String cible = gare(train.graph, c);
-		if (cible == null || cible.equalsIgnoreCase(gs.name)) return;
+		String cible = destination(l, train, gs.name);
+		if (cible == null) return;
 		traites.put(train.id, l.getGameTime());
 
 		// l'horaire du train, sans nos anciens détours, avec le nouveau juste après l'arrêt actuel
@@ -133,15 +146,18 @@ public class TriageBE extends CoeurBE {
 		rt.setSchedule(neuf, rt.isAutoSchedule);
 
 		dernier = train.name.getString() + " → " + cible;
+		afficherDepart(l, train.name.getString(), cible);
 		setChanged();
 		for (ServerPlayer p : l.getPlayers(p -> p.distanceToSqr(worldPosition.getCenter()) < 64 * 64))
 			p.displayClientMessage(Component.translatable("airain.machine.triage.aiguille", train.name, cible).withStyle(ChatFormatting.GOLD), true);
 	}
 
-	/** La cargaison dominante du train, ou null s'il est vide. */
-	private static Cargaison cargaison(Train train) {
-		int[] n = new int[Cargaison.values().length];
-		int total = 0;
+	/** La gare où envoyer ce train : la plus grosse part de son chargement, fiches d'abord, puis catégories ; null s'il est vide
+	 *  ou si aucune gare ne convient (une gare introuvable sur le réseau, ou la gare où il est déjà, est sautée). */
+	private String destination(ServerLevel l, Train train, String ici) {
+		List<FilterItemStack> filtres = new ArrayList<>();
+		for (ItemStack f : fiches) filtres.add(FilterItemStack.of(f));
+		Map<String, Integer> parts = new HashMap<>();          // clé : « fiche:Nom » ou « cat:MINERAI »
 		for (Carriage car : train.carriages) {
 			if (car.storage == null) continue;
 			IItemHandler inv = car.storage.getAllItems();
@@ -149,14 +165,75 @@ public class TriageBE extends CoeurBE {
 			for (int i = 0; i < inv.getSlots(); i++) {
 				ItemStack s = inv.getStackInSlot(i);
 				if (s.isEmpty()) continue;
-				n[sorte(s).ordinal()] += s.getCount();
-				total += s.getCount();
+				String cle = null;
+				for (int k = 0; k < filtres.size() && cle == null; k++)
+					if (filtres.get(k).test(l, s)) cle = "fiche:" + nomFiche(fiches.get(k));
+				if (cle == null) cle = "cat:" + sorte(s).name();
+				parts.merge(cle, s.getCount(), Integer::sum);
 			}
 		}
-		if (total == 0) return null;
-		int m = 0;
-		for (int i = 1; i < n.length; i++) if (n[i] > n[m]) m = i;
-		return Cargaison.values()[m];
+		List<Map.Entry<String, Integer>> ordre = new ArrayList<>(parts.entrySet());
+		ordre.sort((a, b) -> b.getValue() - a.getValue());
+		for (Map.Entry<String, Integer> e : ordre) {
+			String k = e.getKey(), nom;
+			if (k.startsWith("fiche:")) nom = gareNommee(train.graph, k.substring(6));
+			else nom = gare(train.graph, Cargaison.valueOf(k.substring(4)));
+			if (nom != null && !nom.equalsIgnoreCase(ici)) return nom;
+		}
+		return null;
+	}
+
+	static String nomFiche(ItemStack f) { return f.has(DataComponents.CUSTOM_NAME) ? f.getHoverName().getString().trim() : ""; }
+
+	/** Le nom exact d'une gare qui porte ce nom (sans tenir compte des majuscules) sur le réseau du train, ou null. */
+	private static String gareNommee(TrackGraph graphe, String nom) {
+		if (nom.isEmpty()) return null;
+		for (TrackGraph g : graphes(graphe))
+			for (GlobalStation s : g.getPoints(EdgePointType.STATION))
+				if (s.name != null && s.name.equalsIgnoreCase(nom)) return s.name;
+		return null;
+	}
+
+	private static List<TrackGraph> graphes(TrackGraph graphe) {
+		List<TrackGraph> graphes = new ArrayList<>();
+		if (graphe != null) graphes.add(graphe);
+		else graphes.addAll(Create.RAILWAYS.trackNetworks.values());
+		return graphes;
+	}
+
+	// ------------------------------------------------------------------ tableau des départs (tableau d'affichage de Create collé au cœur)
+	private void afficherDepart(ServerLevel l, String train, String cible) {
+		String t = train.length() > 8 ? train.substring(0, 8) : train;
+		departs.add(0, t + " > " + cible);
+		while (departs.size() > 8) departs.remove(departs.size() - 1);
+		BlockPos p = worldPosition.relative(getBlockState().getValue(CoeurBlock.FACING));
+		if (!(l.getBlockEntity(p) instanceof FlapDisplayBlockEntity flap)) return;
+		FlapDisplayBlockEntity ctrl = flap.getController();
+		if (ctrl == null) return;
+		int n = ctrl.getLines().size();
+		for (int i = 0; i < n; i++) ctrl.applyTextManually(i, i < departs.size() ? Component.literal(departs.get(i)) : null);
+	}
+
+	// ------------------------------------------------------------------ fiches d'aiguillage
+	/** Clic droit avec un filtre de Create : il devient une fiche (son nom donne la gare). */
+	public void ajouterFiche(Player p, ItemStack main) {
+		if (!(main.getItem() instanceof FilterItem)) return;
+		String nom = nomFiche(main);
+		if (nom.isEmpty()) { p.displayClientMessage(Component.translatable("airain.machine.triage.fiche_sans_nom").withStyle(ChatFormatting.RED), true); return; }
+		if (fiches.size() >= FICHES) { p.displayClientMessage(Component.translatable("airain.machine.triage.fiche_pleine", FICHES).withStyle(ChatFormatting.RED), true); return; }
+		fiches.add(main.copyWithCount(1));
+		if (!p.getAbilities().instabuild) main.shrink(1);
+		p.displayClientMessage(Component.translatable("airain.machine.triage.fiche_ajoutee", nom, fiches.size()).withStyle(ChatFormatting.GOLD), true);
+		setChanged();
+	}
+
+	/** Accroupi, main nue : reprendre la dernière fiche glissée. */
+	public void retirerFiche(Player p) {
+		if (fiches.isEmpty()) { afficher(p); return; }
+		ItemStack f = fiches.remove(fiches.size() - 1);
+		p.displayClientMessage(Component.translatable("airain.machine.triage.fiche_retiree", nomFiche(f)).withStyle(ChatFormatting.GRAY), true);
+		if (!p.getInventory().add(f)) p.drop(f, false);
+		setChanged();
 	}
 
 	private static Cargaison sorte(ItemStack s) {
@@ -169,10 +246,7 @@ public class TriageBE extends CoeurBE {
 
 	/** Le nom exact de la gare de cette cargaison sur le réseau du train (en français ou en anglais), ou null. */
 	private static String gare(TrackGraph graphe, Cargaison c) {
-		List<TrackGraph> graphes = new ArrayList<>();
-		if (graphe != null) graphes.add(graphe);
-		else graphes.addAll(Create.RAILWAYS.trackNetworks.values());
-		for (TrackGraph g : graphes)
+		for (TrackGraph g : graphes(graphe))
 			for (GlobalStation s : g.getPoints(EdgePointType.STATION))
 				if (s.name != null && (s.name.equalsIgnoreCase(c.fr) || s.name.equalsIgnoreCase(c.en))) return s.name;
 		return null;
@@ -181,9 +255,35 @@ public class TriageBE extends CoeurBE {
 	@Override
 	protected void etat(List<Component> t) {
 		t.add(Component.translatable("airain.machine.triage.etat", gares.size()).withStyle(ChatFormatting.GRAY));
+		if (fiches.isEmpty()) t.add(Component.translatable("airain.machine.triage.sans_fiche").withStyle(ChatFormatting.GRAY));
+		for (int i = 0; i < fiches.size(); i++)
+			t.add(Component.translatable("airain.machine.triage.fiche", i + 1, fiches.get(i).getHoverName(), nomFiche(fiches.get(i))).withStyle(ChatFormatting.GRAY));
 		if (!dernier.isEmpty()) t.add(Component.translatable("airain.machine.triage.dernier", dernier).withStyle(ChatFormatting.DARK_GRAY));
 		t.add(Component.translatable("airain.machine.triage.aide").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
-	@Override public List<ItemStack> contenu() { return List.of(); }
+	@Override public List<ItemStack> contenu() { List<ItemStack> l = new ArrayList<>(); for (ItemStack f : fiches) l.add(f.copy()); return l; }
+
+	@Override
+	protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) {
+		super.saveAdditional(t, r);
+		ListTag l = new ListTag();
+		for (ItemStack f : fiches) l.add(f.save(r));
+		t.put("fiches", l);
+		ListTag d = new ListTag();
+		for (String s : departs) d.add(net.minecraft.nbt.StringTag.valueOf(s));
+		t.put("departs", d);
+		t.putString("dernier", dernier);
+	}
+	@Override
+	protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) {
+		super.loadAdditional(t, r);
+		fiches.clear();
+		ListTag l = t.getList("fiches", Tag.TAG_COMPOUND);
+		for (int i = 0; i < l.size(); i++) ItemStack.parse(r, l.getCompound(i)).ifPresent(fiches::add);
+		departs.clear();
+		ListTag d = t.getList("departs", Tag.TAG_STRING);
+		for (int i = 0; i < d.size(); i++) departs.add(d.getString(i));
+		dernier = t.getString("dernier");
+	}
 }
