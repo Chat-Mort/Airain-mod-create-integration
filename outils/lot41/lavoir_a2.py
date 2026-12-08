@@ -7,7 +7,7 @@
 #  - plus de tapis de sortie : le cœur range lui-même chaque lingot dans le tonneau de son métal (mur de 16 tonneaux)
 #  - façades : gouttières, plaques, horloge, lampes ; intérieur : passerelle, établi, bureau, marquages
 from commun import *
-SORTIE = sys.argv[1] if len(sys.argv) > 1 else "/tmp/lavoir2"
+SORTIE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "/tmp/lavoir2"
 SX, SY, SZ = 53, 34, 26
 m = Maquette("airain_plan_washery", SX, SY, SZ)
 DS, PL, PO = "minecraft:deepslate_bricks", "minecraft:spruce_planks", log("minecraft:stripped_dark_oak_log")
@@ -223,3 +223,16 @@ def toit_seul(x, y, z, s):
     return True
 coupe(m, SORTIE, "lavoir_a2_dessus", toit_seul)
 print("A2", m.ecrire(SORTIE, "airain_plan_washery"), "blocs ; vérifiés", len(m.machine))
+
+# ================================================================ fichiers du mod
+# Le gabarit (data/airain/plans/washery.nbt) ne garde que la machine : cœur, ventilateurs, eau du bassin, tonneaux.
+# L'usine entière : schéma du canon (airain_plan_washery.nbt, dans le pack) et structure airain:plans/lavoir_usine.
+if "--mod" in sys.argv:
+    import shutil
+    RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "data", "airain")
+    xs = [p[0] for p in m.machine]; ys = [p[1] for p in m.machine]; zs = [p[2] for p in m.machine]
+    M = Piece("washery", max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, max(zs) - min(zs) + 1)
+    for (x, y, z) in m.machine: M.put(x - min(xs), y - min(ys), z - min(zs), m.P.get(x, y, z))
+    print("machine", M.ecrire(os.path.join(RES, "plans")), "blocs vérifiés")
+    os.makedirs(os.path.join(RES, "structure", "plans"), exist_ok=True)
+    shutil.copy(os.path.join(SORTIE, "airain_plan_washery.nbt"), os.path.join(RES, "structure", "plans", "lavoir_usine.nbt"))

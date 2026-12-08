@@ -15,6 +15,7 @@ class Maquette:
         x += self.dx
         self.P.put(x, y, z, s)
         if m: self.machine.add((x, y, z))
+        else: self.machine.discard((x, y, z))
     def box(self, x0, y0, z0, x1, y1, z1, s, m=False):
         for x in range(min(x0, x1), max(x0, x1) + 1):
             for y in range(min(y0, y1), max(y0, y1) + 1):

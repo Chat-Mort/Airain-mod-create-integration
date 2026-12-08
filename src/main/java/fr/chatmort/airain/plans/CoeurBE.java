@@ -81,6 +81,9 @@ public abstract class CoeurBE extends BlockEntity {
 	}
 	public static Predicate<Gabarit.Case> nom(String n) { return c -> c.nom().equals(n); }
 
+	/** Le bloc posé à cet endroit tient-il la place de cette case du schéma ? Par défaut, il faut le même bloc. */
+	protected boolean conforme(ServerLevel l, BlockPos p, Gabarit.Case c, String ici) { return ici.equals(c.nom()); }
+
 	private void verifier(ServerLevel l, Gabarit g) {
 		int ok = 0; boolean toutesCles = true; String premier = ""; BlockPos ou = null;
 		Rotation r = rotation(g);
@@ -88,7 +91,7 @@ public abstract class CoeurBE extends BlockEntity {
 			BlockPos p = worldPosition.offset(c.pos().subtract(g.coeur).rotate(r));
 			if (!l.isLoaded(p)) return;                      // un bout de la machine est hors des chunks chargés : on attend
 			String ici = Gabarit.normal(BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).toString());
-			if (ici.equals(c.nom())) { ok++; continue; }
+			if (conforme(l, p, c, ici)) { ok++; continue; }
 			if (cle(c)) toutesCles = false;
 			if (ou == null || cle(c)) { premier = c.nom(); ou = p; }
 		}

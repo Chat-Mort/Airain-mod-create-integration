@@ -29,8 +29,11 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Lavoir n°3 : chaque minerai versé (bloc, brut ou concassé) donne 3 lingots, et parfois une pépite d'airain.
- * Il faut que les ventilateurs du schéma tournent : leur vitesse règle la cadence. Les lingots vont dans le tonneau
- * du schéma ; s'il est plein, ils attendent dans le cœur (on peut les reprendre à l'entonnoir).
+ * Il faut que les ventilateurs du schéma tournent : leur vitesse règle la cadence.
+ * 1.95 : les lingots sont triés par métal dans le mur de tonneaux du schéma. Chaque lingot va au tonneau qui contient déjà
+ * ce métal (lingot, pépite ou bloc : les tonneaux à compression de Sophisticated Storage marchent), sinon au premier
+ * tonneau vide. N'importe quel contenant tient la place d'un tonneau. S'il n'y a plus de place, les lingots attendent
+ * dans le cœur (on peut les reprendre à l'entonnoir).
  */
 public class LavoirBE extends CoeurBE {
 	public static final int TRAVAIL = 100, LINGOTS = 3;
@@ -74,6 +77,47 @@ public class LavoirBE extends CoeurBE {
 		return out.is(LINGOTS_TAG) ? new ItemStack(out.getItem()) : ItemStack.EMPTY;
 	}
 
+	/** Tonneaux du schéma : n'importe quel contenant fait l'affaire (tonneau vanilla, Sophisticated Storage…). */
+	@Override protected boolean conforme(ServerLevel l, BlockPos p, Gabarit.Case c, String ici) {
+		if (c.nom().equals("minecraft:barrel")) return l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, p, null) != null;
+		return super.conforme(l, p, c, ici);
+	}
+
+	private static final Map<Item, String> METAUX = new HashMap<>();
+	/** Le métal d'un objet (« iron » pour le lingot, la pépite, le bloc et le minerai de fer), ou son identifiant à défaut. */
+	static String metal(ItemStack s) {
+		return METAUX.computeIfAbsent(s.getItem(), it -> {
+			for (TagKey<Item> t : (Iterable<TagKey<Item>>) s.getTags()::iterator) {
+				if (!t.location().getNamespace().equals("c")) continue;
+				String p = t.location().getPath();
+				for (String pre : new String[]{"ingots/", "nuggets/", "storage_blocks/"})
+					if (p.startsWith(pre) && p.length() > pre.length()) return p.substring(pre.length());
+			}
+			return BuiltInRegistries.ITEM.getKey(it).toString();
+		});
+	}
+
+	/** Range une pile : d'abord dans les tonneaux qui ont déjà ce métal, puis dans un tonneau vide. Rend le reste. */
+	private ItemStack ranger(ServerLevel l, List<BlockPos> tonneaux, ItemStack s) {
+		String m = metal(s);
+		List<IItemHandler> vides = new ArrayList<>();
+		for (BlockPos t : tonneaux) {
+			IItemHandler h = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, t, null);
+			if (h == null) continue;
+			boolean vide = true, meme = false;
+			for (int i = 0; i < h.getSlots(); i++) {
+				ItemStack d = h.getStackInSlot(i);
+				if (d.isEmpty()) continue;
+				vide = false;
+				if (metal(d).equals(m)) { meme = true; break; }
+			}
+			if (meme) { s = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s, false); if (s.isEmpty()) return s; }
+			else if (vide) vides.add(h);
+		}
+		for (IItemHandler h : vides) { s = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s, false); if (s.isEmpty()) return s; }
+		return s;
+	}
+
 	@Override protected boolean cle(Gabarit.Case c) {
 		return c.nom().equals("create:encased_fan") || c.nom().equals("minecraft:barrel") || c.nom().equals("minecraft:water") || c.nom().equals("airain:" + machine.coeur());
 	}
@@ -84,12 +128,12 @@ public class LavoirBE extends CoeurBE {
 			vitesse = 0;
 			for (BlockPos p : ou(g, nom("create:encased_fan")))
 				if (l.getBlockEntity(p) instanceof KineticBlockEntity k) vitesse += (int) Math.abs(k.getSpeed());
-			// les lingots qui attendent partent au tonneau
-			for (BlockPos t : ou(g, nom("minecraft:barrel")))
-				for (int i = 0; i < sortie.getSlots(); i++) {
-					ItemStack s = sortie.getStackInSlot(i);
-					if (!s.isEmpty()) sortie.setStackInSlot(i, verser(l, t, s, false));
-				}
+			// les lingots qui attendent partent aux tonneaux, triés par métal
+			List<BlockPos> tonneaux = ou(g, nom("minecraft:barrel"));
+			for (int i = 0; i < sortie.getSlots(); i++) {
+				ItemStack s = sortie.getStackInSlot(i);
+				if (!s.isEmpty()) sortie.setStackInSlot(i, ranger(l, tonneaux, s.copy()));
+			}
 		}
 		ItemStack m = entree.getStackInSlot(0);
 		if (m.isEmpty() || vitesse == 0) { progres = 0; return; }
