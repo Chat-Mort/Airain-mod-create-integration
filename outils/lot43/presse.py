@@ -132,6 +132,7 @@ def maquette_a():
     R.rendus(m, "presse_a", garder, "A. Chambre forte",
              ("Vue d'ensemble : tambour cerclé, porte ronde ouverte", "Côté nord : chaudière et cheminée", "Coupe : tonneaux, tapis, balancier, cœur, caisse"),
              notes_coupe=((CX - 5, 2, CZ, "blocs d'airain"), (CX, 3, CZ, "presse"), (CX + 2, 2, CZ + 1, "cœur et caisse")))
+    if "--mod" in sys.argv: R.fichiers_mod(m, "mint", "airain_plan_mint", "presse_usine")
 
 # =====================================================================================================================
 def maquette_b():
