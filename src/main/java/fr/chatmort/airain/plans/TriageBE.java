@@ -17,7 +17,8 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.schedule.Schedule;
 import com.simibubi.create.content.trains.schedule.ScheduleEntry;
 import com.simibubi.create.content.trains.schedule.ScheduleRuntime;
-import com.simibubi.create.content.trains.schedule.condition.IdleCargoCondition;
+import com.simibubi.create.content.trains.schedule.condition.ScheduledDelay;
+import com.simibubi.create.content.trains.schedule.condition.TimedWaitCondition;
 import com.simibubi.create.content.trains.schedule.condition.ScheduleWaitCondition;
 import com.simibubi.create.content.trains.schedule.destination.DestinationInstruction;
 import com.simibubi.create.content.trains.station.GlobalStation;
@@ -30,15 +31,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,30 +42,23 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * Gare de triage (le chef de gare) : quand un train s'arrête à une gare de Create proche du poste (24 blocs),
- * le tableau d'aiguillage lit son chargement et l'envoie à la gare qui porte le nom de sa cargaison dominante :
- * « Minerai » / « Ore », « Bois » / « Wood », « Pierre » / « Stone », « Vivres » / « Food », sinon « Divers » / « Misc ».
- * 1.98 (la rotonde) : des fiches d'aiguillage réglées en jeu passent avant ces catégories : un filtre de Create
- * (liste, attributs…) renommé à l'enclume du nom d'une gare, glissé dans le tableau (9 fiches au plus). Chaque objet
- * du train va à la première fiche qui l'accepte, sinon à sa catégorie ; la plus grosse part décide de la gare (une gare
- * introuvable sur le réseau est sautée). Le départ s'affiche sur le tableau d'affichage de Create collé au cœur.
- * Le détour est glissé dans l'horaire du train juste après la gare de triage (il attend d'être déchargé, puis reprend
- * son horaire) ; au passage suivant, l'ancien détour est remplacé. Un train sans horaire, vide, ou dont la gare
- * de cargaison n'existe pas, n'est pas touché.
+ * Gare de triage (le chef de gare), 1.98 : la rotonde. Quand un train s'arrête à une gare de Create proche du poste
+ * (24 blocs), le tableau d'aiguillage lit son chargement et l'envoie vers une gare de sortie, choisie par les fiches
+ * d'aiguillage réglées en jeu : un filtre de Create (liste, attributs…) renommé à l'enclume du nom d'une gare, glissé
+ * dans le tableau (9 fiches au plus). Chaque objet du train va à la première fiche qui l'accepte ; la plus grosse part
+ * décide. Ce qu'aucune fiche n'accepte (ou un train vide) part vers la gare « Toutes directions » / « All directions »,
+ * pour qu'aucun train ne reste bloqué. Une gare introuvable sur le réseau est sautée ; sans gare du tout, le train garde
+ * son horaire.
+ * Les gares de sortie sont des gares de passage : le détour est glissé dans l'horaire juste après l'arrêt actuel, avec
+ * un départ immédiat, puis le train reprend son horaire depuis cette voie. Des rotondes à la suite affinent ainsi la
+ * destination ; à chaque passage, l'ancien détour est remplacé. Le départ s'affiche sur le tableau d'affichage de
+ * Create collé devant le cœur.
  */
 public class TriageBE extends CoeurBE {
 	public static final int RAYON = 24, FICHES = 9;
 	static final String MARQUE = "AirainTriage";
 
-	enum Cargaison {
-		MINERAI("Minerai", "Ore"), BOIS("Bois", "Wood"), PIERRE("Pierre", "Stone"), VIVRES("Vivres", "Food"), DIVERS("Divers", "Misc");
-		final String fr, en;
-		Cargaison(String fr, String en) { this.fr = fr; this.en = en; }
-	}
-	static TagKey<Item> t(String ns, String p) { return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ns, p)); }
-	static final TagKey<Item> ORES = t("c", "ores"), RAW = t("c", "raw_materials"), CRUSHED = t("create", "crushed_raw_materials"),
-		INGOTS = t("c", "ingots"), STONES = t("c", "stones"), COBBLE = t("c", "cobblestones"), GRAVEL = t("c", "gravels"),
-		SANDS = t("c", "sands"), FOODS = t("c", "foods");
+	static final String TOUTES = "Toutes directions", ALL = "All directions";
 
 	private final List<BlockPos> gares = new ArrayList<>();
 	private final Map<UUID, Long> traites = new HashMap<>();
@@ -132,8 +121,9 @@ public class TriageBE extends CoeurBE {
 		DestinationInstruction d = new DestinationInstruction();
 		d.getData().putString("Text", cible);
 		d.getData().putBoolean(MARQUE, true);
-		IdleCargoCondition attente = new IdleCargoCondition();
-		attente.getData().putInt("Value", 5);
+		ScheduledDelay attente = new ScheduledDelay();           // gare de passage : départ immédiat
+		attente.getData().putInt("Value", 0);
+		attente.getData().putInt("TimeUnit", TimedWaitCondition.TimeUnit.TICKS.ordinal());
 		List<List<ScheduleWaitCondition>> conditions = new ArrayList<>();
 		List<ScheduleWaitCondition> une = new ArrayList<>();
 		une.add(attente);
@@ -152,12 +142,12 @@ public class TriageBE extends CoeurBE {
 			p.displayClientMessage(Component.translatable("airain.machine.triage.aiguille", train.name, cible).withStyle(ChatFormatting.GOLD), true);
 	}
 
-	/** La gare où envoyer ce train : la plus grosse part de son chargement, fiches d'abord, puis catégories ; null s'il est vide
-	 *  ou si aucune gare ne convient (une gare introuvable sur le réseau, ou la gare où il est déjà, est sautée). */
+	/** La gare où envoyer ce train : la plus grosse part de son chargement selon les fiches, ce qui n'en a pas allant
+	 *  vers « Toutes directions » ; null si aucune gare ne convient (une gare introuvable, ou celle où il est déjà, est sautée). */
 	private String destination(ServerLevel l, Train train, String ici) {
 		List<FilterItemStack> filtres = new ArrayList<>();
 		for (ItemStack f : fiches) filtres.add(FilterItemStack.of(f));
-		Map<String, Integer> parts = new HashMap<>();          // clé : « fiche:Nom » ou « cat:MINERAI »
+		Map<String, Integer> parts = new HashMap<>();          // clé : « fiche:Nom » ou « toutes »
 		for (Carriage car : train.carriages) {
 			if (car.storage == null) continue;
 			IItemHandler inv = car.storage.getAllItems();
@@ -168,19 +158,22 @@ public class TriageBE extends CoeurBE {
 				String cle = null;
 				for (int k = 0; k < filtres.size() && cle == null; k++)
 					if (filtres.get(k).test(l, s)) cle = "fiche:" + nomFiche(fiches.get(k));
-				if (cle == null) cle = "cat:" + sorte(s).name();
+				if (cle == null) cle = "toutes";
 				parts.merge(cle, s.getCount(), Integer::sum);
 			}
 		}
+		if (parts.isEmpty()) parts.put("toutes", 0);              // train vide : toutes directions
 		List<Map.Entry<String, Integer>> ordre = new ArrayList<>(parts.entrySet());
 		ordre.sort((a, b) -> b.getValue() - a.getValue());
 		for (Map.Entry<String, Integer> e : ordre) {
 			String k = e.getKey(), nom;
 			if (k.startsWith("fiche:")) nom = gareNommee(train.graph, k.substring(6));
-			else nom = gare(train.graph, Cargaison.valueOf(k.substring(4)));
+			else { nom = gareNommee(train.graph, TOUTES); if (nom == null) nom = gareNommee(train.graph, ALL); }
 			if (nom != null && !nom.equalsIgnoreCase(ici)) return nom;
 		}
-		return null;
+		String nom = gareNommee(train.graph, TOUTES);              // toutes les gares des fiches manquent : toutes directions
+		if (nom == null) nom = gareNommee(train.graph, ALL);
+		return nom != null && !nom.equalsIgnoreCase(ici) ? nom : null;
 	}
 
 	static String nomFiche(ItemStack f) { return f.has(DataComponents.CUSTOM_NAME) ? f.getHoverName().getString().trim() : ""; }
@@ -236,21 +229,7 @@ public class TriageBE extends CoeurBE {
 		setChanged();
 	}
 
-	private static Cargaison sorte(ItemStack s) {
-		if (s.is(ORES) || s.is(RAW) || s.is(CRUSHED) || s.is(ItemTags.COALS)) return Cargaison.MINERAI;
-		if (s.is(ItemTags.LOGS) || s.is(ItemTags.PLANKS)) return Cargaison.BOIS;
-		if (s.is(STONES) || s.is(COBBLE) || s.is(GRAVEL) || s.is(SANDS)) return Cargaison.PIERRE;
-		if (s.is(FOODS)) return Cargaison.VIVRES;
-		return Cargaison.DIVERS;
-	}
 
-	/** Le nom exact de la gare de cette cargaison sur le réseau du train (en français ou en anglais), ou null. */
-	private static String gare(TrackGraph graphe, Cargaison c) {
-		for (TrackGraph g : graphes(graphe))
-			for (GlobalStation s : g.getPoints(EdgePointType.STATION))
-				if (s.name != null && (s.name.equalsIgnoreCase(c.fr) || s.name.equalsIgnoreCase(c.en))) return s.name;
-		return null;
-	}
 
 	@Override
 	protected void etat(List<Component> t) {

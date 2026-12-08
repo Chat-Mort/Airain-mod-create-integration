@@ -129,7 +129,8 @@ def maquette_a():
     SX, SY, SZ = 62, 30, 72
     m = Maquette("gare_a", SX, SY, SZ); sol(m, SX, SZ)
     PX, PZ, R0, R1, AMAX = 16, 36, 22, 38, 62
-    ANG = (-50, -25, 0, 25, 50)
+    ANG = (-50, -30, -10, 10, 30, 50)
+    SORTIES = ("Sortie 1", "Sortie 2", "Sortie 3", "Sortie 4", "Sortie 5", "Toutes directions")
     def polaire(x, z): return math.hypot(x - PX, z - PZ), math.degrees(math.atan2(z - PZ, x - PX))
     # la halle : dalle, murs, piliers, toit à lanterneau circulaire
     H = 10
@@ -159,31 +160,32 @@ def maquette_a():
                 m.put(x, H, z, "airain:riveted_airain")
                 if round(a) % 6 in (1, 2, 3):
                     for y in (5, 6, 7, 8): m.put(x, y, z, "airain:yellow_square_leaded_glass")
-    # chaque baie : porte cintrée sur le mur intérieur, voie, heurtoir, quai et tonneaux, cheminée
-    for i, (ang, nom) in enumerate(zip(ANG, QUAIS)):
+    # chaque baie : voie traversante (gare de sortie = gare de passage), porte cintrée côté cour et portail côté campagne
+    for i, (ang, nom) in enumerate(zip(ANG, SORTIES)):
         c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        for t in range(-3, 4):                                         # baie de porte de 7, cintrée
-            for rr in (R0 - 0.5, R0, R0 + 0.5):
-                x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c)
-                for y in range(1, 9 - (1 if abs(t) == 3 else 0) - (1 if abs(t) >= 2 else 0)): m.put(x, y, z, AIR)
-                m.put(x, 9 - (1 if abs(t) == 3 else 0) - (1 if abs(t) >= 2 else 0), z, "airain:riveted_airain")
-        for t in (-4, 4):
-            for y in range(1, H + 1):
-                x = round(PX + R0 * c - t * s); z = round(PZ + R0 * s + t * c); m.put(x, y, z, "minecraft:stone_bricks")
-        bout = R1 - 3
-        pts = [(PX + 2 * c, PZ + 2 * s), (PX + bout * c, PZ + bout * s)]
+        for r_mur in (R0, R1):
+            for t in range(-2, 3):                                     # baie de 5, cintrée
+                for rr in (r_mur - 0.5, r_mur, r_mur + 0.5):
+                    x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c)
+                    hp = 8 - (1 if abs(t) == 2 else 0)
+                    for y in range(1, hp): m.put(x, y, z, AIR)
+                    m.put(x, hp, z, "airain:riveted_airain")
+            for t in (-3, 3):
+                for y in range(1, H + 1):
+                    x = round(PX + r_mur * c - t * s); z = round(PZ + r_mur * s + t * c); m.put(x, y, z, "minecraft:stone_bricks")
+        pts = [(PX + 2 * c, PZ + 2 * s), (PX + 60 * c, PZ + 60 * s)]
         ligne(m, [(round(p[0]), round(p[1])) for p in pts], 1)
-        hx, hz = round(PX + (bout + 1) * c), round(PZ + (bout + 1) * s)
-        heurtoir(m, hx, 1, hz)
-        # voie de remise : trottoirs de part et d'autre, établi d'entretien au fond (pas de stockage : la gare aiguille)
-        for rr in range(R0 + 2, bout):
+        for rr in range(R0 + 2, R1 - 1):
             for t in (-2, 2):
                 x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c); m.put(x, 0, z, "minecraft:smooth_stone")
-        for t in (-3, 3):
-            x = round(PX + (bout - 1) * c - t * s); z = round(PZ + (bout - 1) * s + t * c)
-            m.put(x, 1, z, "airain:maintenance_bench[facing=%s]" % ("north" if t > 0 else "south")) if t > 0 else m.put(x, 1, z, "airain:tool_board[facing=south]")
-        gx, gz = round(PX + (R0 + 3) * c - 2 * s), round(PZ + (R0 + 3) * s + 2 * c); gare(m, gx, 1, gz, "east")
+        # gare de sortie (de passage) au milieu de la baie, plaque et poteau indicateur à l'entrée
+        gx, gz = round(PX + (R0 + 8) * c - 2 * s), round(PZ + (R0 + 8) * s + 2 * c); gare(m, gx, 1, gz, "east")
         m.put(round(PX + (R0 + 1) * c - 3 * s), 4, round(PZ + (R0 + 1) * s + 3 * c), "airain:airain_sign_plate[facing=west]")
+        if nom == "Toutes directions":
+            for rr in range(R0 + 2, R1 - 1):
+                for t in (-2, 2):
+                    x = round(PX + rr * c - t * s); z = round(PZ + rr * s + t * c); m.put(x, 0, z, "airain:yellow_hazard_stripes")
+        signal(m, round(PX + (R0 - 3) * c + 2 * s), 1, round(PZ + (R0 - 3) * s - 2 * c))
         # cheminée d'évacuation au-dessus du fond de la voie
         cx, cz = round(PX + 34 * c), round(PZ + 34 * s)
         for y in range(H + 1, H + 7): m.put(cx, y, cz, "airain:airain_pipe" if y < H + 6 else "airain:riveted_airain")
@@ -191,7 +193,7 @@ def maquette_a():
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)): m.put(cx + dx, H + 6, cz + dz, "airain:cut_airain_slab[type=bottom,waterlogged=false]")
         for k in range(1, 4): m.put(round(PX + (R0 + 4 * k) * c), H - 1, round(PZ + (R0 + 4 * k) * s), "airain:airain_pendant_lamp")
     # nervures du toit entre les baies
-    for ang in (-62, -37.5, -12.5, 12.5, 37.5, 62):
+    for ang in (-62, -40, -20, 0, 20, 40, 62):
         c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
         for rr in range(R0, R1 + 1):
             x, z = round(PX + rr * c), round(PZ + rr * s)
@@ -209,7 +211,7 @@ def maquette_a():
         for z in range(SZ):
             r, a = polaire(x, z)
             if 5 < r < R0 - 0.5 and abs(a) <= AMAX and m.get(x, 0, z) == GRASS: m.put(x, 0, z, "minecraft:coarse_dirt")
-    for ang in (-37.5, -12.5, 12.5, 37.5):
+    for ang in (-40, -20, 0, 20, 40):
         c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang)); lampadaire(m, round(PX + 14 * c), 1, round(PZ + 14 * s), 5)
     # la tour du poste d'aiguillage, au nord-ouest du pivot : brique, cabine vitrée en encorbellement, horloge
     TX0, TX1, TZ0, TZ1 = 3, 9, 24, 30
@@ -260,9 +262,9 @@ def maquette_a():
     c, s = math.cos(math.radians(-25)), math.sin(math.radians(-25))
     def garder(x, y, z, s_): return y <= 1 or (z <= PZ and y <= H) or (x <= 12 and z <= TZ1 + 1 and y < 15 and z < TZ0 + 4)
     R.rendus(m, "gare_a", garder, "A. La rotonde",
-             ("Vue d'ensemble : la halle en croissant, une baie par quai", "Côté cour : portes des baies, tour du poste", "Coupe : tour du poste, pivot, voies de remise"),
+             ("Vue d'ensemble : six voies traversent la halle", "Côté campagne : les voies repartent vers le réseau", "Coupe : tour du poste, pivot, voies de sortie traversantes"),
              notes_coupe=((coeur[0], 3, coeur[2], "cœur + tableau des départs"), (12, 2, PZ - 2, "gare d'arrivée"),
-                          (round(PX + 30 * math.cos(math.radians(-50))), 2, round(PZ + 30 * math.sin(math.radians(-50))), "voie de remise")))
+                          (round(PX + 30 * math.cos(math.radians(-50))), 2, round(PZ + 30 * math.sin(math.radians(-50))), "gare de sortie (de passage)")))
     if "--mod" in sys.argv: R.fichiers_mod(m, "marshalling_yard", "airain_plan_marshalling_yard", "gare_usine")
     return m
 
