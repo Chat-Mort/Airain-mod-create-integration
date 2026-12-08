@@ -69,9 +69,11 @@ def textures(nom_complet):
         for (y0, x0) in ((4, 3), (4, 8), (9, 5), (9, 10)): a[y0:y0 + 3, x0:x0 + 3, :3] = (0.78, 0.6, 0.3)
         return f, a
     ALIAS = {"create:depot": "minecraft:smooth_stone", "create:mechanical_press": "minecraft:iron_block", "create:track": "minecraft:rail",
-             "create:blaze_burner": "minecraft:blast_furnace", "create:encased_fan": "minecraft:iron_block", "create:fluid_tank": "minecraft:copper_block", "create:fluid_pipe": "minecraft:copper_block", "create:mechanical_pump": "minecraft:copper_block", "create:belt": "minecraft:black_concrete", "create:shaft": "minecraft:andesite", "create:cogwheel": "minecraft:spruce_planks", "create:large_cogwheel": "minecraft:spruce_planks", "create:steam_engine": "minecraft:iron_block", "create:brass_funnel": "minecraft:gold_block", "airain:molten_airain": "minecraft:lava", "create:andesite_casing": "minecraft:spruce_planks", "create:industrial_iron_block": "minecraft:iron_block", "create:framed_glass": "minecraft:glass", "create:gearbox": "minecraft:spruce_planks"}
+             "create:blaze_burner": "minecraft:blast_furnace", "create:encased_fan": "minecraft:iron_block", "create:fluid_tank": "minecraft:copper_block", "create:fluid_pipe": "minecraft:copper_block", "create:mechanical_pump": "minecraft:copper_block", "create:belt": "minecraft:black_concrete", "create:shaft": "minecraft:andesite", "create:cogwheel": "minecraft:spruce_planks", "create:large_cogwheel": "minecraft:spruce_planks", "create:steam_engine": "minecraft:iron_block", "create:brass_funnel": "minecraft:gold_block", "airain:molten_airain": "minecraft:lava", "create:andesite_casing": "minecraft:spruce_planks", "create:industrial_iron_block": "minecraft:iron_block", "create:framed_glass": "minecraft:glass", "create:gearbox": "minecraft:spruce_planks", "create:crushing_wheel": "minecraft:polished_andesite", "create:water_wheel": "minecraft:stripped_spruce_log", "create:chute": "minecraft:iron_block", "create:andesite_funnel": "minecraft:andesite", "create:mechanical_bearing": "minecraft:spruce_planks"}
     if nom_complet in ALIAS: ns, nom = ALIAS[nom_complet].split(":")
     cands = [nom]
+    for bois in ("spruce", "dark_oak", "oak", "birch", "jungle", "acacia", "mangrove", "cherry"):
+        if nom.startswith(bois + "_") and any(nom.endswith(k) for k in ("_stairs", "_slab", "_fence", "_fence_gate")): cands.append(bois + "_planks")
     for a, b in BASES:
         if nom.endswith(a): cands.append(nom[: -len(a)] + b)
     haut = cote = None
