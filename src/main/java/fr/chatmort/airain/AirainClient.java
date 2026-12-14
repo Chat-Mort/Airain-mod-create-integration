@@ -23,6 +23,8 @@ public class AirainClient {
 		bus.addListener(this::rendus);
 		bus.addListener(fr.chatmort.airain.effets.EffetsClient::fournisseurs);   // 2.0 : particules du mod
 		bus.addListener(fr.chatmort.airain.fonderie.MarteauClient::extensions);   // 2.0 : marteau-pilon animé en main
+		bus.addListener(fr.chatmort.airain.fonderie.CleClient::extensions);   // 2.0 : engrenage de la clé à molette
+		bus.addListener(fr.chatmort.airain.fonderie.CleClient::modeles);
 		// 1.79 : tampons fixes des reflets colorés
 		bus.addListener(fr.chatmort.airain.enchant.RefletsClient::tampons);
 		bus.addListener(this::setup);

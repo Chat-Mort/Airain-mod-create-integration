@@ -193,6 +193,8 @@ public final class Cordeau {
 			if (!valide(a, c)) { p.displayClientMessage(forme(a, c, contour(s)).withStyle(ChatFormatting.RED), true); return; }
 			CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.putLong(B, c.asLong()));
 			p.displayClientMessage(forme(a, c, contour(s)).append(Component.translatable("airain.cordeau.suite_poser")).withStyle(ChatFormatting.GOLD), true);
+			fr.chatmort.airain.effets.Spectacle.cordeau(sl, Vec3.atCenterOf(a), Vec3.atCenterOf(c));   // 2.0 : la ficelle claque
+			sl.playSound(null, c, fr.chatmort.airain.effets.Sons.CORDEAU.get(), SoundSource.PLAYERS, 1f, 1f);
 		}
 		sl.playSound(null, c, SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 0.8f, 1.2f);
 	}
@@ -223,6 +225,7 @@ public final class Cordeau {
 			if (r.consumesAction()) { poses++; if (p.getAbilities().instabuild) pile.setCount(avant); }
 		}
 		if (poses > 0) sl.playSound(null, b, sl.getBlockState(b).getSoundType(sl, b, p).getPlaceSound(), SoundSource.BLOCKS, 1f, 1f);
+		if (poses > 0) fr.chatmort.airain.effets.Spectacle.craie(sl, cs);   // 2.0 : nuage de craie
 		Component msg = manque < 0 ? Component.translatable("airain.cordeau.suite", poses).withStyle(ChatFormatting.GOLD)
 			: manque > 0 ? Component.translatable("airain.cordeau.manque", poses, nom, manque).withStyle(ChatFormatting.RED)
 			: Component.translatable("airain.cordeau.pose", poses, nom).withStyle(ChatFormatting.GOLD);

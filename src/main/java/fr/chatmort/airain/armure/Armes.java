@@ -157,7 +157,7 @@ public final class Armes {
 			}
 		}
 		fr.chatmort.airain.effets.Spectacle.jugement(sl, centre(cible), cible.position(), chaine);
-		sl.playSound(null, cible.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7f, 1.7f);
+		sl.playSound(null, cible.blockPosition(), fr.chatmort.airain.effets.Sons.JUGEMENT.get(), SoundSource.PLAYERS, 1f, 1f);
 	}
 
 	// ------------------------------------------------------------ twinblade : second coup différé, tourbillon
@@ -209,7 +209,7 @@ public final class Armes {
 		DEPART.put(p.getUUID(), p.position().add(0, p.getBbHeight() * 0.6, 0));
 		CRITIQUE.put(p.getUUID(), t + 8 + 60);
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 60 : 100);
-		p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 0.8f, 1.5f);
+		p.serverLevel().playSound(null, p.blockPosition(), fr.chatmort.airain.effets.Sons.AUBE.get(), SoundSource.PLAYERS, 1f, 1f);
 		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
 	}
 

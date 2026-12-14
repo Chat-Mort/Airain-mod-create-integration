@@ -120,6 +120,7 @@ public final class Spectacle {
 	public static void glas(ServerLevel sl, Vec3 c, double r) {
 		anneau(sl, c, 32, r * 0.12, ParticleTypes.GLOW);
 		cercle(sl, c, r, 40, CYAN);
+		sl.playSound(null, BlockPos.containing(c), Sons.GLAS.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1f);
 	}
 
 	// ------------------------------------------------------------ Jumelles : Tourbillon
@@ -157,6 +158,42 @@ public final class Spectacle {
 				}
 				un(sl, ParticleTypes.END_ROD, c.x, c.y, c.z);
 			});
+		}
+	}
+
+	// ------------------------------------------------------------ Cordeau de maçon
+	static final DustParticleOptions CRAIE = new DustParticleOptions(new Vector3f(0.96f, 0.95f, 0.92f), 1.1f);
+
+	/** La ficelle claque entre A et B : elle vibre trois fois en s'amortissant, puis laisse un nuage de craie. */
+	public static void cordeau(ServerLevel sl, Vec3 a, Vec3 b) {
+		Vec3 d = b.subtract(a);
+		Vec3 cote = Math.abs(d.y) > 0.9 * d.length() ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+		int n = Math.max(6, Math.min(160, (int) (d.length() * 3)));
+		double[] amp = {0.35, -0.22, 0.12, -0.05};
+		for (int k = 0; k < amp.length; k++) {
+			final double am = amp[k];
+			plusTard(sl, k * 2, () -> {
+				for (int i = 0; i <= n; i++) {
+					double u = i / (double) n;
+					Vec3 q = a.add(d.scale(u)).add(cote.scale(am * Math.sin(Math.PI * u)));
+					un(sl, CRAIE, q.x, q.y, q.z);
+				}
+			});
+		}
+		plusTard(sl, 8, () -> {
+			for (int i = 0; i <= n; i += 2) {
+				Vec3 q = a.add(d.scale(i / (double) n));
+				sl.sendParticles(CRAIE, q.x, q.y, q.z, 2, 0.08, 0.08, 0.08, 0.01);
+			}
+		});
+	}
+
+	/** Les blocs posés au cordeau : une bouffée de craie sur quelques-uns. */
+	public static void craie(ServerLevel sl, List<BlockPos> cases) {
+		int pas = Math.max(1, cases.size() / 48);
+		for (int i = 0; i < cases.size(); i += pas) {
+			BlockPos c = cases.get(i);
+			sl.sendParticles(CRAIE, c.getX() + .5, c.getY() + .9, c.getZ() + .5, 3, 0.3, 0.1, 0.3, 0.01);
 		}
 	}
 

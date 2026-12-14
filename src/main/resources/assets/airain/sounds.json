@@ -1,0 +1,92 @@
+{
+ "steam_hammer.mode_on": {
+  "subtitle": "subtitles.airain.steam_hammer.mode_on",
+  "sounds": [
+   {
+    "name": "minecraft:tile/piston/out",
+    "pitch": 0.8,
+    "volume": 0.6
+   }
+  ]
+ },
+ "steam_hammer.mode_off": {
+  "subtitle": "subtitles.airain.steam_hammer.mode_off",
+  "sounds": [
+   {
+    "name": "minecraft:tile/piston/in",
+    "pitch": 1.1,
+    "volume": 0.6
+   }
+  ]
+ },
+ "steam_hammer.hiss": {
+  "subtitle": "subtitles.airain.steam_hammer.hiss",
+  "sounds": [
+   {
+    "name": "minecraft:random/fizz",
+    "pitch": 0.7,
+    "volume": 0.4
+   }
+  ]
+ },
+ "steam_hammer.heavy": {
+  "subtitle": "subtitles.airain.steam_hammer.heavy",
+  "sounds": [
+   {
+    "name": "minecraft:random/anvil_land",
+    "pitch": 0.5,
+    "volume": 0.5
+   }
+  ]
+ },
+ "blast_furnace.pour": {
+  "subtitle": "subtitles.airain.blast_furnace.pour",
+  "sounds": [
+   {
+    "name": "minecraft:mob/ghast/fireball4",
+    "pitch": 0.6,
+    "volume": 0.35
+   }
+  ]
+ },
+ "weapon.judgement": {
+  "subtitle": "subtitles.airain.weapon.judgement",
+  "sounds": [
+   {
+    "name": "minecraft:random/explode1",
+    "pitch": 1.7,
+    "volume": 0.7
+   }
+  ]
+ },
+ "weapon.dawn": {
+  "subtitle": "subtitles.airain.weapon.dawn",
+  "sounds": [
+   {
+    "name": "minecraft:item/trident/riptide1",
+    "pitch": 1.5,
+    "volume": 0.8
+   }
+  ]
+ },
+ "weapon.toll": {
+  "subtitle": "subtitles.airain.weapon.toll",
+  "sounds": [
+   {
+    "name": "minecraft:block/bell/bell_use01",
+    "pitch": 0.5,
+    "volume": 0.8
+   }
+  ]
+ },
+ "chalk_line.snap": {
+  "subtitle": "subtitles.airain.chalk_line.snap",
+  "sounds": [
+   {
+    "name": "minecraft:random/click",
+    "pitch": 0.7,
+    "volume": 0.9
+   }
+  ]
+ }
+}

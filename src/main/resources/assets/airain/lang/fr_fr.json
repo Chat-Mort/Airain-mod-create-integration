@@ -2786,5 +2786,14 @@
  "block.airain.fire_brick_tile_wall": "Muret en carreaux réfractaires",
  "block.airain.cracked_fire_bricks": "Briques réfractaires fendues",
  "block.airain.chiseled_fire_bricks": "Réfractaire ciselé",
- "block.airain.fire_brick_pillar": "Colonne réfractaire"
+ "block.airain.fire_brick_pillar": "Colonne réfractaire",
+ "subtitles.airain.steam_hammer.mode_on": "Le marteau-pilon passe en 5 × 5",
+ "subtitles.airain.steam_hammer.mode_off": "Le marteau-pilon repasse en 3 × 3",
+ "subtitles.airain.steam_hammer.hiss": "Jet de vapeur",
+ "subtitles.airain.steam_hammer.heavy": "Coup lourd du marteau-pilon",
+ "subtitles.airain.blast_furnace.pour": "Coulée du haut-fourneau",
+ "subtitles.airain.weapon.judgement": "Jugement : la foudre tombe",
+ "subtitles.airain.weapon.dawn": "Ruée de l'Aube",
+ "subtitles.airain.weapon.toll": "Le Glas résonne",
+ "subtitles.airain.chalk_line.snap": "Le cordeau claque"
 }

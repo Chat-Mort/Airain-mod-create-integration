@@ -620,6 +620,7 @@ public class AirainMod {
 		fr.chatmort.airain.fusion.EchoLiquide.FLUIDES.register(bus);
 		fr.chatmort.airain.trophee.Lave.EFFETS.register(bus);   // 1.71.3 : effet caché du trophée de feu gravé
 		fr.chatmort.airain.effets.Effets.PARTICULES.register(bus);   // 2.0 : particules du mod (lot 45)
+		fr.chatmort.airain.effets.Sons.SONS.register(bus);           // 2.0 : sons propres du mod
 		BLOCKS.register(bus);
 		ITEMS.register(bus);
 		BLOCK_ENTITIES.register(bus);

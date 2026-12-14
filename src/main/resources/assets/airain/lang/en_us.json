@@ -2786,5 +2786,14 @@
  "block.airain.fire_brick_tile_wall": "Fire Brick Tile Wall",
  "block.airain.cracked_fire_bricks": "Cracked Fire Bricks",
  "block.airain.chiseled_fire_bricks": "Chiseled Fire Bricks",
- "block.airain.fire_brick_pillar": "Fire Brick Pillar"
+ "block.airain.fire_brick_pillar": "Fire Brick Pillar",
+ "subtitles.airain.steam_hammer.mode_on": "Steam hammer switches to 5 × 5",
+ "subtitles.airain.steam_hammer.mode_off": "Steam hammer switches to 3 × 3",
+ "subtitles.airain.steam_hammer.hiss": "Steam hisses",
+ "subtitles.airain.steam_hammer.heavy": "Steam hammer slams",
+ "subtitles.airain.blast_furnace.pour": "Blast furnace pours",
+ "subtitles.airain.weapon.judgement": "Judgement strikes",
+ "subtitles.airain.weapon.dawn": "Dawn dash",
+ "subtitles.airain.weapon.toll": "The Knell tolls",
+ "subtitles.airain.chalk_line.snap": "Chalk line snaps"
 }

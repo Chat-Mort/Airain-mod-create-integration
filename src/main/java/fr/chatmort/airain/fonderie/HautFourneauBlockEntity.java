@@ -306,7 +306,7 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 			double x = worldPosition.getX() + 0.5 + a.getStepX() * 0.7, z = worldPosition.getZ() + 0.5 + a.getStepZ() * 0.7;
 			sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, worldPosition.getY() + 0.5, z, 24, 0.2, 0.2, 0.2, 0.18);
 			sl.sendParticles(fr.chatmort.airain.effets.Effets.GOUTTE.get(), x, worldPosition.getY() + 0.4, z, 6, 0.15, 0.1, 0.15, 0.05);
-			level.playSound(null, worldPosition, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.35f, 0.6f);
+			level.playSound(null, worldPosition, fr.chatmort.airain.effets.Sons.COULEE.get(), SoundSource.BLOCKS, 1f, 1f);
 		}
 	}
 

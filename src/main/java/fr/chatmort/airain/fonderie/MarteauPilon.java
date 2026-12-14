@@ -153,8 +153,8 @@ public final class MarteauPilon {
 				sl.sendParticles(fr.chatmort.airain.effets.Effets.VAPEUR.get(), c.x + droite.x * 0.15 * s, c.y, c.z + droite.z * 0.15 * s, 0,
 					droite.x * s * 0.12, 0.02 + sl.random.nextDouble() * 0.03, droite.z * s * 0.12, 1);
 		if (cinq) sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), c.x, c.y, c.z, 8, 0.08, 0.05, 0.08, 0.06);
-		sl.playSound(null, p.blockPosition(), cinq ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.5f, cinq ? 0.8f : 1.1f);
-		sl.playSound(null, p.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35f, cinq ? 0.7f : 1.3f);
+		sl.playSound(null, p.blockPosition(), (cinq ? fr.chatmort.airain.effets.Sons.MARTEAU_5 : fr.chatmort.airain.effets.Sons.MARTEAU_3).get(), SoundSource.PLAYERS, 1f, 1f);
+		sl.playSound(null, p.blockPosition(), fr.chatmort.airain.effets.Sons.VAPEUR.get(), SoundSource.PLAYERS, 1f, cinq ? 1f : 1.6f);
 	}
 
 	/** Le coup : 3 × 3, un jet de vapeur ; 5 × 5, coup lourd (étincelles, éclats de pierre, gouttes d'huile, grondement). */
@@ -167,7 +167,7 @@ public final class MarteauPilon {
 		sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, y, z, 30, 0.6, 0.6, 0.6, 0.22);
 		sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, s), x, y, z, 60, 1.1, 1.1, 1.1, 0.35);
 		sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, y, z, 6, 0.4, 0.4, 0.4, 0.05);   // l'huile brûlée
-		sl.playSound(null, centre, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.45f, 0.5f);
+		sl.playSound(null, centre, fr.chatmort.airain.effets.Sons.COUP_LOURD.get(), SoundSource.PLAYERS, 1f, 1f);
 		sl.playSound(null, centre, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.3f, 1.4f);
 	}
 
