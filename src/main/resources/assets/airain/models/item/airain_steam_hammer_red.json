@@ -1,6 +1,17 @@
 {
+ "loader": "neoforge:item_layers",
  "parent": "minecraft:item/handheld",
  "textures": {
-  "layer0": "airain:item/airain_steam_hammer_red"
+  "layer0": "airain:item/airain_steam_hammer_red",
+  "layer1": "airain:item/airain_steam_hammer_red_glow"
+ },
+ "neoforge_data": {
+  "layers": {
+   "1": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   }
+  }
  }
 }

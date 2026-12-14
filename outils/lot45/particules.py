@@ -62,4 +62,23 @@ for i, r in enumerate((1.6, 2.2, 2.8, 3.2)):
     if i < 3: px[int(c - r / 2), int(c - r / 2)] = (255, 255, 255, 255)
     bulles.append(im)
 ecrire('bubble', bulles)
+# paillette d'or : petit losange qui scintille (2 images)
+p1 = Image.new('RGBA', (8, 8), (0, 0, 0, 0)); q = p1.load()
+for x, y in ((3, 2), (2, 3), (3, 3), (4, 3), (3, 4)): q[x, y] = (255, 226, 130, 255)
+q[3, 3] = (255, 252, 230, 255)
+p2 = Image.new('RGBA', (8, 8), (0, 0, 0, 0)); q = p2.load(); q[3, 3] = (255, 236, 160, 255)
+ecrire('gold_mote', [p1, p2])
+
+# fumée de l'Écho : comme la vapeur, en blanc pur (la teinte cyan est donnée par le jeu)
+ecrire('echo_wisp', [disque(8, r, (255, 255, 255, 230), (255, 255, 255, a), bruit=b, graine=10 + i)
+                     for i, (r, a, b) in enumerate(((2.0, 210, 0.6), (2.8, 170, 1.0), (3.4, 120, 1.4), (3.8, 70, 2.0)))])
+
+# pétale d'aube : petite goutte allongée en biais, blanche (teintée rose ou orangée par le jeu)
+pet = []
+for k in range(2):
+    im = Image.new('RGBA', (8, 8), (0, 0, 0, 0)); q = im.load()
+    pts = ((2, 5), (3, 4), (4, 3), (5, 2), (3, 5), (4, 4), (5, 3)) if k == 0 else ((3, 4), (4, 3), (4, 4))
+    for x, y in pts: q[x, y] = (255, 255, 255, 255)
+    q[4, 3] = (255, 255, 255, 255); pet.append(im)
+ecrire('dawn_petal', pet)
 print('particules écrites')

@@ -602,6 +602,8 @@ public class AirainMod {
 		fr.chatmort.airain.fonderie.StructureSondee.charger(bus);
 		// 1.69 : le marteau-pilon casse les blocs voisins du bloc miné
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.MarteauPilon::casse);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.Spectacle::tick);    // 2.0 : effets différés des armes
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.Spectacle::arret);
 		// 1.59 : charpente métallique d'airain et marquages au sol
 		fr.chatmort.airain.fonderie.Charpente.charger();
 		// 1.60 : tableau émaillé (afficheur multibloc, liaison d'affichage de Create)

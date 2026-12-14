@@ -24,4 +24,10 @@ public final class Effets {
 	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VAPEUR = PARTICULES.register("steam", () -> new SimpleParticleType(false));
 	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GOUTTE = PARTICULES.register("molten_drop", () -> new SimpleParticleType(false));
 	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BULLE = PARTICULES.register("bubble", () -> new SimpleParticleType(false));
+	/** Paillette d'or qui flotte et scintille autour des armes impériales. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PAILLETTE = PARTICULES.register("gold_mote", () -> new SimpleParticleType(false));
+	/** Fumée cyan de l'Écho, lumineuse, qui traîne derrière les armes arcaniques et leurs pouvoirs. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FUMEE_ECHO = PARTICULES.register("echo_wisp", () -> new SimpleParticleType(false));
+	/** Éclat de lumière d'aube (rose-orangé) : traînée et pétales du katana impérial. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AUBE = PARTICULES.register("dawn_petal", () -> new SimpleParticleType(false));
 }

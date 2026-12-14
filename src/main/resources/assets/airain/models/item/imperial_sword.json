@@ -1,1 +1,25 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "airain:item/imperial_sword"}}
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "airain:item/imperial_sword",
+  "layer1": "airain:item/imperial_sword_shine"
+ },
+ "loader": "neoforge:item_layers",
+ "render_types": {
+  "minecraft:cutout": [
+   0
+  ],
+  "minecraft:translucent": [
+   1
+  ]
+ },
+ "neoforge_data": {
+  "layers": {
+   "1": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   }
+  }
+ }
+}

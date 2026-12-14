@@ -22,6 +22,7 @@ public class AirainClient {
 		conteneur.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, fr.chatmort.airain.fonderie.ReglagesClient.SPEC);
 		bus.addListener(this::rendus);
 		bus.addListener(fr.chatmort.airain.effets.EffetsClient::fournisseurs);   // 2.0 : particules du mod
+		bus.addListener(fr.chatmort.airain.fonderie.MarteauClient::extensions);   // 2.0 : marteau-pilon animé en main
 		// 1.79 : tampons fixes des reflets colorés
 		bus.addListener(fr.chatmort.airain.enchant.RefletsClient::tampons);
 		bus.addListener(this::setup);
@@ -43,6 +44,7 @@ public class AirainClient {
 			net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
 		// flou derrière les menus mis à 0 une fois, au premier écran titre (monde net derrière le menu pause)
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.FlouMenus::ecran);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.EffetsClient::auras);   // 2.0 : armes au repos
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pack.Infobulles::infobulle);   // 1.92 : infobulles ex-KubeJS
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::brouillard);   // 1.71.3
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.ControleRendu::molette);   // 1.74 : molette du pupitre

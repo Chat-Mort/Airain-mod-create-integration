@@ -68,6 +68,7 @@ public final class Armes {
 			Vec3 q = de.add(dir.scale(i));
 			sl.sendParticles(ParticleTypes.SONIC_BOOM, q.x, q.y, q.z, 1, 0, 0, 0, 0);
 		}
+		fr.chatmort.airain.effets.Spectacle.onde(sl, de, dir, portee);
 		// l'onde traverse : tout ce qui est sur la ligne est touché, armure ignorée
 		var boite = new net.minecraft.world.phys.AABB(de, de.add(dir.scale(portee))).inflate(1);
 		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, boite, e -> ennemi(p, e) || e == cible)) {
@@ -75,6 +76,7 @@ public final class Armes {
 			if (v.cross(dir).length() > 1.2) continue;
 			e.invulnerableTime = 0;
 			e.hurt(sl.damageSources().sonicBoom(p), palier == 2 ? 10f : 6f);
+			e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0));   // 2.0 : la cible traversée s'illumine d'un contour
 		}
 		sl.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.8f, 1.3f);
 	}
@@ -142,19 +144,19 @@ public final class Armes {
 		if (n < seuil) { d.putInt("airain_jugement", n); return; }
 		d.putInt("airain_jugement", 0);
 		float force = palier == 2 ? 8f : 5f;
-		Vec3 haut = centre(cible).add(0, 2.5, 0);
-		arc(sl, haut, centre(cible));
+		List<Vec3> chaine = new ArrayList<>();                          // 2.0 : le spectacle (foudre dorée, rebonds)
 		cible.invulnerableTime = 0;
 		cible.hurt(sl.damageSources().indirectMagic(p, p), force);
 		if (palier == 2) {
 			List<LivingEntity> voisins = sl.getEntitiesOfClass(LivingEntity.class, cible.getBoundingBox().inflate(6), e -> e != cible && ennemi(p, e));
 			voisins.sort(java.util.Comparator.comparingDouble(cible::distanceToSqr));
 			for (LivingEntity v : voisins.subList(0, Math.min(2, voisins.size()))) {
-				arc(sl, centre(cible), centre(v));
+				chaine.add(centre(v));
 				v.invulnerableTime = 0;
 				v.hurt(sl.damageSources().indirectMagic(p, p), 6f);
 			}
 		}
+		fr.chatmort.airain.effets.Spectacle.jugement(sl, centre(cible), cible.position(), chaine);
 		sl.playSound(null, cible.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7f, 1.7f);
 	}
 
@@ -192,6 +194,7 @@ public final class Armes {
 	private static final Map<UUID, Long> RUEE = new HashMap<>();          // fin de la ruée
 	private static final Map<UUID, Set<Integer>> TOUCHES = new HashMap<>();
 	private static final Map<UUID, Long> CRITIQUE = new HashMap<>();      // coup critique garanti jusqu'à
+	private static final Map<UUID, Vec3> DEPART = new HashMap<>();        // 2.0 : d'où part la ruée (trait de lumière)
 
 	static void iai(ServerPlayer p, ArmeItem arme, int palier) {
 		if (p.getCooldowns().isOnCooldown(arme)) return;
@@ -203,6 +206,7 @@ public final class Armes {
 		long t = p.serverLevel().getGameTime();
 		RUEE.put(p.getUUID(), t + 8);
 		TOUCHES.put(p.getUUID(), new HashSet<>());
+		DEPART.put(p.getUUID(), p.position().add(0, p.getBbHeight() * 0.6, 0));
 		CRITIQUE.put(p.getUUID(), t + 8 + 60);
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 60 : 100);
 		p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 0.8f, 1.5f);
@@ -215,10 +219,22 @@ public final class Armes {
 		Long fin = RUEE.get(p.getUUID());
 		if (fin == null) return;
 		ServerLevel sl = p.serverLevel();
-		if (sl.getGameTime() > fin) { RUEE.remove(p.getUUID()); TOUCHES.remove(p.getUUID()); return; }
+		if (sl.getGameTime() > fin) {
+			// 2.0 : fin de la ruée, le trait de lumière relie le départ à l'arrivée, les cibles éclatent un instant après
+			Vec3 de = DEPART.remove(p.getUUID());
+			Set<Integer> ids = TOUCHES.get(p.getUUID());
+			if (de != null && p.getMainHandItem().getItem() instanceof ArmeItem a && !a.echo()) {
+				List<Vec3> cibles = new ArrayList<>();
+				if (ids != null) for (int id : ids) { var en = sl.getEntity(id); if (en instanceof LivingEntity le) cibles.add(centre(le)); }
+				fr.chatmort.airain.effets.Spectacle.tranche(sl, de, p.position().add(0, p.getBbHeight() * 0.6, 0), cibles);
+			}
+			RUEE.remove(p.getUUID()); TOUCHES.remove(p.getUUID()); return;
+		}
 		ItemStack s = p.getMainHandItem();
-		if (!(s.getItem() instanceof ArmeItem arme) || arme.type != ArmeItem.Type.KATANA) { RUEE.remove(p.getUUID()); return; }
+		if (!(s.getItem() instanceof ArmeItem arme) || arme.type != ArmeItem.Type.KATANA) { RUEE.remove(p.getUUID()); DEPART.remove(p.getUUID()); return; }
 		sl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
+		if (arme.echo()) sl.sendParticles(fr.chatmort.airain.effets.Effets.FUMEE_ECHO.get(), p.getX(), p.getY() + 1, p.getZ(), 6, 0.2, 0.5, 0.2, 0.01);
+		else fr.chatmort.airain.effets.Spectacle.ruee(sl, p.position(), p.getBbHeight());   // 2.0 : images rémanentes
 		Set<Integer> deja = TOUCHES.get(p.getUUID());
 		for (LivingEntity c : sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.2), c -> ennemi(p, c) && !deja.contains(c.getId()))) {
 			deja.add(c.getId());
@@ -261,6 +277,7 @@ public final class Armes {
 				sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sol), p.getX() + Math.cos(a) * d, p.getY() + 0.1, p.getZ() + Math.sin(a) * d, 4, 0.1, 0.3, 0.1, 0.2);
 			}
 		sl.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0, 0, 0, 0);
+		fr.chatmort.airain.effets.Spectacle.fracas(sl, p.position(), r, arme.echo());   // 2.0 : sol fendu, onde de choc
 		sl.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
 		sl.playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 0.5f);
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 100 : 140);
@@ -286,6 +303,7 @@ public final class Armes {
 					double a = z.sl().random.nextDouble() * Math.PI * 2, d = Math.sqrt(z.sl().random.nextDouble()) * z.r();
 					z.sl().sendParticles(ParticleTypes.SCULK_SOUL, z.c().x + Math.cos(a) * d, z.c().y + 0.2, z.c().z + Math.sin(a) * d, 1, 0, 0.05, 0, 0.01);
 				}
+			if (t % 20 == 0) fr.chatmort.airain.effets.Spectacle.glas(z.sl(), z.c(), z.r());   // 2.0 : la cloche résonne
 			if (t % 10 != 0) continue;
 			Player p = z.sl().getPlayerByUUID(z.joueur());
 			for (LivingEntity e : z.sl().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(z.c(), z.c()).inflate(z.r(), 2, z.r()),
@@ -304,6 +322,7 @@ public final class Armes {
 			long t = w.sl().getGameTime() - w.debut();
 			Player p = w.sl().getPlayerByUUID(w.joueur());
 			if (t > 10 || p == null) { it.remove(); continue; }
+			fr.chatmort.airain.effets.Spectacle.tourbillon(w.sl(), p.position(), t, w.echo());   // 2.0 : traînées et couronne d'engrenage
 			for (int lame = 0; lame < 2; lame++) {
 				double a = t * 0.75 + lame * Math.PI;
 				for (double r : new double[] {1.4, 2.4}) {
@@ -324,7 +343,7 @@ public final class Armes {
 
 	// À l'arrêt du serveur : les coups, zones, tourbillons et repères en attente sont oubliés (ils visaient l'ancien monde)
 	public static void arret(net.neoforged.neoforge.event.server.ServerStoppedEvent e) {
-		COUPS.clear(); ZONES.clear(); TOURBILLONS.clear(); REPERES.clear(); RUEE.clear(); TOUCHES.clear(); CRITIQUE.clear();
+		COUPS.clear(); ZONES.clear(); TOURBILLONS.clear(); REPERES.clear(); RUEE.clear(); TOUCHES.clear(); CRITIQUE.clear(); DEPART.clear();
 	}
 
 	// ------------------------------------------------------------ tick serveur : seconds coups de la twinblade
@@ -401,6 +420,8 @@ public final class Armes {
 			}
 		} finally { filonEnCours = false; }
 		if (!filon.isEmpty()) sl.playSound(null, e.getPos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
+		List<BlockPos> pulsation = new ArrayList<>(); pulsation.add(e.getPos()); pulsation.addAll(filon);
+		fr.chatmort.airain.effets.Spectacle.filon(sl, pulsation);   // 2.0 : la pulsation dorée remonte le filon
 	}
 
 	/** Écart d'angle utile aux tests (non utilisé en jeu). */

@@ -130,8 +130,45 @@ public final class MarteauPilon {
 				// 1.69.5 : petit déclic sec, plus aigu en passant au 5 × 5
 				p.level().playSound(null, p.blockPosition(), SoundEvents.COMPARATOR_CLICK, SoundSource.PLAYERS, 0.7f, nouveau ? 1.3f : 1.0f);
 				p.displayClientMessage(Component.translatable(nouveau ? "airain.marteau.mode5" : "airain.marteau.mode3").withStyle(nouveau ? ChatFormatting.RED : ChatFormatting.GOLD), true);
+				effetBascule(p, nouveau);
 			});
 		}
+	}
+
+	// ------------------------------------------------------------------ 2.0 : les effets
+	/** Où se trouve la tête du marteau, à peu près : devant le joueur, côté main droite. */
+	private static net.minecraft.world.phys.Vec3 tete(ServerPlayer p) {
+		var regard = p.getLookAngle();
+		var droite = regard.cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+		return p.getEyePosition().add(regard.scale(0.7)).add(droite.scale(0.35)).add(0, -0.35, 0);
+	}
+
+	/** Changement de mode : la vapeur fuse des deux côtés de la tête ; en passant au 5 × 5, des braises montent. */
+	static void effetBascule(ServerPlayer p, boolean cinq) {
+		if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+		var c = tete(p);
+		var droite = p.getLookAngle().cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+		for (int s = -1; s <= 1; s += 2)
+			for (int i = 0; i < 4; i++)
+				sl.sendParticles(fr.chatmort.airain.effets.Effets.VAPEUR.get(), c.x + droite.x * 0.15 * s, c.y, c.z + droite.z * 0.15 * s, 0,
+					droite.x * s * 0.12, 0.02 + sl.random.nextDouble() * 0.03, droite.z * s * 0.12, 1);
+		if (cinq) sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), c.x, c.y, c.z, 8, 0.08, 0.05, 0.08, 0.06);
+		sl.playSound(null, p.blockPosition(), cinq ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.5f, cinq ? 0.8f : 1.1f);
+		sl.playSound(null, p.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35f, cinq ? 0.7f : 1.3f);
+	}
+
+	/** Le coup : 3 × 3, un jet de vapeur ; 5 × 5, coup lourd (étincelles, éclats de pierre, gouttes d'huile, grondement). */
+	static void effetCoup(ServerPlayer p, BlockPos centre, Direction face, BlockState s, boolean cinq) {
+		if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+		var h = tete(p);
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.VAPEUR.get(), h.x, h.y, h.z, cinq ? 10 : 4, 0.12, 0.08, 0.12, 0.03);
+		if (!cinq) return;
+		double x = centre.getX() + 0.5 + face.getStepX() * 0.55, y = centre.getY() + 0.5 + face.getStepY() * 0.55, z = centre.getZ() + 0.5 + face.getStepZ() * 0.55;
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, y, z, 30, 0.6, 0.6, 0.6, 0.22);
+		sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, s), x, y, z, 60, 1.1, 1.1, 1.1, 0.35);
+		sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, x, y, z, 6, 0.4, 0.4, 0.4, 0.05);   // l'huile brûlée
+		sl.playSound(null, centre, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.45f, 0.5f);
+		sl.playSound(null, centre, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.3f, 1.4f);
 	}
 
 	// ------------------------------------------------------------------ le coup : les blocs autour du bloc cassé
@@ -164,6 +201,7 @@ public final class MarteauPilon {
 				p.gameMode.destroyBlock(q);                                   // comme si le joueur minait : protections, enchantements, usure
 			}
 		} finally { enCours = false; }
+		effetCoup(p, e.getPos(), face, centre, cibles == cinq && cinq(outil));
 	}
 
 	private static List<BlockPos> voisins(Level l, BlockPos c, Direction face, int r, ItemStack outil, float durete) {
