@@ -136,7 +136,7 @@ public class ForgeBE extends CoeurBE {
 					FluidStack s = entree.drain(Math.min(500, consigne - dedans), IFluidHandler.FluidAction.SIMULATE);
 					int pris = r.fill(s, IFluidHandler.FluidAction.EXECUTE);
 					entree.drain(pris, IFluidHandler.FluidAction.EXECUTE);
-					if (pris > 0) return;
+					if (pris > 0) { travail(); return; }
 				}
 			}
 		}
@@ -212,6 +212,7 @@ public class ForgeBE extends CoeurBE {
 			boolean enCours = (boolean) comportement.getClass().getField("running").get(comportement);
 			if (!enCours && bassin != null) comportement.getClass().getMethod("start", mode).invoke(comportement, bassin);
 		} catch (ReflectiveOperationException | RuntimeException ignore) {}
+		travail();
 		BlockPos s = presse.below(2);
 		l.playSound(null, s, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.35f, 1.3f);
 		l.sendParticles(ParticleTypes.LARGE_SMOKE, s.getX() + 0.5, s.getY() + 1.1, s.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.01);

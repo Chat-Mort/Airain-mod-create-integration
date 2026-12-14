@@ -130,6 +130,7 @@ public class RaffinerieBE extends CoeurBE {
 			b.notifyChangeOfContents(); b.setChanged();
 			l.playSound(null, p, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6f, 0.6f);
 		}
+		if (n > 0) travail();
 		if (n != actifs || !raison.equals(bloque)) { actifs = n; bloque = raison; setChanged(); }
 	}
 

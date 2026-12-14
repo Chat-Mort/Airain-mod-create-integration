@@ -41,6 +41,8 @@ public abstract class CoeurBE extends BlockEntity {
 	protected boolean homologue;
 	protected String equipe = "";
 	private int attente;
+	/** 2.0 : dernier tick où la machine a vraiment travaillé (pour la montrer en marche). */
+	private long dernierTravail = -1000;
 
 	protected CoeurBE(BlockEntityType<?> type, Machine m, BlockPos pos, BlockState st) {
 		super(type, pos, st);
@@ -64,6 +66,17 @@ public abstract class CoeurBE extends BlockEntity {
 		if (g == null) return;
 		if (--attente <= 0) { attente = 40; verifier(s, g); }
 		if (complet) travailler(s, g);
+		if (s.getGameTime() % 10 == 0) montrerMarche(s);
+	}
+
+	/** À appeler quand la machine produit ou avance : elle reste montrée en marche 10 secondes. */
+	protected void travail() { if (level != null) dernierTravail = level.getGameTime(); }
+
+	private void montrerMarche(ServerLevel s) {
+		boolean marche = complet && s.getGameTime() - dernierTravail < 200;
+		BlockState st = getBlockState();
+		if (st.hasProperty(CoeurBlock.LIT) && st.getValue(CoeurBlock.LIT) != marche)
+			s.setBlock(worldPosition, st.setValue(CoeurBlock.LIT, marche), net.minecraft.world.level.block.Block.UPDATE_ALL);
 	}
 
 	// ------------------------------------------------------------------ repère du schéma dans le monde

@@ -617,6 +617,7 @@ public class AirainMod {
 		fr.chatmort.airain.fusion.EchoLiquide.TYPES.register(bus);   // l'Écho liquide (son bloc et son seau rejoignent BLOCKS et ITEMS)
 		fr.chatmort.airain.fusion.EchoLiquide.FLUIDES.register(bus);
 		fr.chatmort.airain.trophee.Lave.EFFETS.register(bus);   // 1.71.3 : effet caché du trophée de feu gravé
+		fr.chatmort.airain.effets.Effets.PARTICULES.register(bus);   // 2.0 : particules du mod (lot 45)
 		BLOCKS.register(bus);
 		ITEMS.register(bus);
 		BLOCK_ENTITIES.register(bus);

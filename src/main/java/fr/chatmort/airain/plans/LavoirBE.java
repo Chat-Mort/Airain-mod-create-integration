@@ -145,6 +145,7 @@ public class LavoirBE extends CoeurBE {
 		for (int i = 0; i < sortie.getSlots() && !reste.isEmpty(); i++) reste = sortie.insertItem(i, reste, true);
 		if (!reste.isEmpty()) return;
 		progres += Math.max(1, Math.min(10, vitesse / 64));
+		travail();
 		if (progres < TRAVAIL) return;
 		progres = 0;
 		entree.extractItem(0, 1, false);

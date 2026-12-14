@@ -21,6 +21,7 @@ public class AirainClient {
 		// 1.73.1 : réglages côté client (lumière des grands vitraux)
 		conteneur.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, fr.chatmort.airain.fonderie.ReglagesClient.SPEC);
 		bus.addListener(this::rendus);
+		bus.addListener(fr.chatmort.airain.effets.EffetsClient::fournisseurs);   // 2.0 : particules du mod
 		// 1.79 : tampons fixes des reflets colorés
 		bus.addListener(fr.chatmort.airain.enchant.RefletsClient::tampons);
 		bus.addListener(this::setup);

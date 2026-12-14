@@ -30,7 +30,7 @@ public final class Plans {
 	static {
 		for (Machine m : Machine.values()) {
 			DeferredBlock<CoeurBlock> b = AirainMod.BLOCKS.register(m.coeur(), () -> new CoeurBlock(m, BlockBehaviour.Properties.of()
-				.mapColor(MapColor.COLOR_ORANGE).strength(5f, 12f).requiresCorrectToolForDrops().sound(SoundType.COPPER)));
+				.mapColor(MapColor.COLOR_ORANGE).strength(5f, 12f).lightLevel(s -> s.getValue(CoeurBlock.LIT) ? 9 : 0).requiresCorrectToolForDrops().sound(SoundType.COPPER)));
 			COEURS.put(m, b);
 			AirainMod.ITEMS.register(m.coeur(), () -> new CoeurItem(b.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 			PLANS.put(m, AirainMod.ITEMS.register(m.plan(), () -> (Item) new PlanImperialItem(m, new Item.Properties().stacksTo(1).rarity(Rarity.RARE))));

@@ -244,11 +244,20 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 		BlockPos g = centre(4);
 		if (r.nextInt(3) == 0) level.addParticle(ParticleTypes.LARGE_SMOKE, g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.07, 0);
 		if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.LAVA, g.getX() + 0.5, g.getY() + 1.2, g.getZ() + 0.5, 0, 0, 0);
+		Direction a = avant();
 		if (r.nextInt(6) == 0) {                                             // gouttes de métal dans la rigole
-			Direction a = avant();
 			double x = worldPosition.getX() + 0.5 + a.getStepX() * 0.75, z = worldPosition.getZ() + 0.5 + a.getStepZ() * 0.75;
 			level.addParticle(ParticleTypes.DRIPPING_LAVA, x, worldPosition.getY() + 0.25, z, 0, 0, 0);
 		}
+		// 2.0 : le trou de coulée crache des étincelles et des perles de métal, le gueulard fume blanc
+		double fx = worldPosition.getX() + 0.5 + a.getStepX() * 0.55, fz = worldPosition.getZ() + 0.5 + a.getStepZ() * 0.55;
+		if (r.nextInt(2) == 0)
+			level.addParticle(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), fx + (r.nextDouble() - 0.5) * 0.4 * Math.abs(a.getStepZ()), worldPosition.getY() + 0.3 + r.nextDouble() * 0.4,
+				fz + (r.nextDouble() - 0.5) * 0.4 * Math.abs(a.getStepX()), a.getStepX() * 0.08 + (r.nextDouble() - 0.5) * 0.06, 0.06 + r.nextDouble() * 0.08, a.getStepZ() * 0.08 + (r.nextDouble() - 0.5) * 0.06);
+		if (r.nextInt(10) == 0)
+			level.addParticle(fr.chatmort.airain.effets.Effets.GOUTTE.get(), fx, worldPosition.getY() + 0.3, fz, a.getStepX() * 0.05, 0.02, a.getStepZ() * 0.05);
+		if (r.nextInt(2) == 0)
+			level.addParticle(fr.chatmort.airain.effets.Effets.VAPEUR.get(), g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.5, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.05, 0);
 	}
 
 	// ------------------------------------------------------------------ recettes
@@ -291,6 +300,14 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 		cuve.fill(new FluidStack(MetalAirain.SOURCE.get(), r.mb), IFluidHandler.FluidAction.EXECUTE);
 		if (r.laitier && level.random.nextFloat() < 0.6f) laitier.insertItem(0, new ItemStack(MetalAirain.LAITIER.get()), false);
 		level.playSound(null, worldPosition, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1f, 0.8f);
+		// 2.0 : chaque coulée jaillit en gerbe d'étincelles devant le trou de coulée
+		if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+			Direction a = avant();
+			double x = worldPosition.getX() + 0.5 + a.getStepX() * 0.7, z = worldPosition.getZ() + 0.5 + a.getStepZ() * 0.7;
+			sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, worldPosition.getY() + 0.5, z, 24, 0.2, 0.2, 0.2, 0.18);
+			sl.sendParticles(fr.chatmort.airain.effets.Effets.GOUTTE.get(), x, worldPosition.getY() + 0.4, z, 6, 0.15, 0.1, 0.15, 0.05);
+			level.playSound(null, worldPosition, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.35f, 0.6f);
+		}
 	}
 
 	// ------------------------------------------------------------------ interactions

@@ -92,6 +92,7 @@ public class PresseBE extends CoeurBE {
 		boolean place = ranger(l, g, piece.copy(), true).isEmpty() || sortie.insertItem(0, piece.copy(), true).isEmpty();
 		if (place == plein) { plein = !place; setChanged(); }
 		if (!place) return;
+		travail();
 		if (progres % COUP == 0) frapper(presse);
 		if (++progres < FRAPPE) return;
 		progres = 0;

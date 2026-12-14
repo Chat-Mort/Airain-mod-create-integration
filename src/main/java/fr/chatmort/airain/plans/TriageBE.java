@@ -72,6 +72,7 @@ public class TriageBE extends CoeurBE {
 
 	@Override
 	protected void travailler(ServerLevel l, Gabarit g) {
+		if (!gares.isEmpty()) travail();          // 2.0 : le tableau tourne dès qu'il surveille au moins une gare
 		if (l.getGameTime() % 200 == 0 || (gares.isEmpty() && l.getGameTime() % 40 == 0)) chercherGares(l);
 		if (l.getGameTime() % 20 != 0) return;
 		for (BlockPos p : gares) {

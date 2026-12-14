@@ -23,26 +23,64 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.util.RandomSource;
+import fr.chatmort.airain.effets.Effets;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Le cœur d'une machine des plans impériaux (orienté comme le joueur qui le pose, face vers lui). */
 public class CoeurBlock extends BaseEntityBlock {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+	/** 2.0 : la machine travaille (fenêtre animée et lumineuse, particules). */
+	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public final Machine machine;
 
 	public CoeurBlock(Machine m, Properties p) {
 		super(p);
 		this.machine = m;
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
 	}
 
 	@Override protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(p -> new CoeurBlock(machine, p)); }
-	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
+	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, LIT); }
 	@Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
 	@Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite()); }
 	@Override protected BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
 	@Override protected BlockState mirror(BlockState s, Mirror m) { return s.rotate(m.getRotation(s.getValue(FACING))); }
+
+	/** 2.0 : la machine en marche le montre devant sa fenêtre, chacune à sa façon. */
+	@Override
+	public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {
+		if (!s.getValue(LIT)) return;
+		Direction f = s.getValue(FACING);
+		double x = p.getX() + 0.5 + f.getStepX() * 0.52, y = p.getY() + 0.5, z = p.getZ() + 0.5 + f.getStepZ() * 0.52;
+		double ox = f.getStepZ() * (r.nextDouble() - 0.5) * 0.45, oz = f.getStepX() * (r.nextDouble() - 0.5) * 0.45;
+		double vx = f.getStepX() * 0.04, vz = f.getStepZ() * 0.04;
+		switch (machine) {
+			case FORGE -> {
+				for (int i = 0; i < 2; i++)
+					l.addParticle(Effets.ETINCELLE.get(), x + ox, y + (r.nextDouble() - 0.5) * 0.4, z + oz, vx + (r.nextDouble() - 0.5) * 0.06, 0.08 + r.nextDouble() * 0.06, vz + (r.nextDouble() - 0.5) * 0.06);
+				if (r.nextInt(3) == 0) l.addParticle(Effets.VAPEUR.get(), p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 0, 0.03, 0);
+			}
+			case LAVOIR -> {
+				for (int i = 0; i < 2; i++) l.addParticle(Effets.BULLE.get(), x + ox, y - 0.3, z + oz, vx * 0.5, 0.02, vz * 0.5);
+				if (r.nextInt(4) == 0) l.addParticle(ParticleTypes.SPLASH, x + ox, y - 0.4, z + oz, 0, 0, 0);
+			}
+			case PRESSE -> {
+				if (r.nextInt(3) == 0) for (int i = 0; i < 6; i++)
+					l.addParticle(Effets.ETINCELLE.get(), x, y, z, vx * 3 + (r.nextDouble() - 0.5) * 0.25, 0.05 + r.nextDouble() * 0.12, vz * 3 + (r.nextDouble() - 0.5) * 0.25);
+			}
+			case RAFFINERIE -> {
+				if (r.nextInt(2) == 0) l.addParticle(Effets.VAPEUR.get(), p.getX() + 0.5 + (r.nextDouble() - 0.5) * 0.4, p.getY() + 1.05, p.getZ() + 0.5 + (r.nextDouble() - 0.5) * 0.4, 0, 0.05, 0);
+				if (r.nextInt(5) == 0) l.addParticle(ParticleTypes.DRIPPING_HONEY, x + ox, y - 0.45, z + oz, 0, 0, 0);
+			}
+			case TRIAGE -> {
+				if (r.nextInt(6) == 0) l.addParticle(ParticleTypes.ELECTRIC_SPARK, x + ox, y + (r.nextDouble() - 0.5) * 0.5, z + oz, vx * 2, 0.02, vz * 2);
+			}
+		}
+	}
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState st) { return Plans.nouveau(machine, pos, st); }
