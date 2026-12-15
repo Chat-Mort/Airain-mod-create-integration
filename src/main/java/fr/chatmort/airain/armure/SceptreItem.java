@@ -46,6 +46,7 @@ public class SceptreItem extends Item {
 		if (lignee == Lignee.EMPIRE) {
 			if (p.isShiftKeyDown()) charge(sp); else rappel(sp);
 		} else onde(sp);
+		p.swing(main, false);                                       // 2.0 : les autres joueurs voient le geste (le lanceur le voit déjà chez lui)
 		return InteractionResultHolder.consume(s);
 	}
 

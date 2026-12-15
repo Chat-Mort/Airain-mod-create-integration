@@ -28,7 +28,7 @@ public class PiocheItem extends PickaxeItem {
 			net.minecraft.world.InteractionHand main) {
 		ItemStack s = p.getItemInHand(main);
 		if (lignee != Lignee.ECHO || !p.isShiftKeyDown()) return super.use(level, p, main);
-		if (!level.isClientSide && Armes.autorise(p, lignee)) Armes.echolocation((net.minecraft.server.level.ServerPlayer) p, this);
+		if (!level.isClientSide && Armes.autorise(p, lignee)) { Armes.echolocation((net.minecraft.server.level.ServerPlayer) p, this); p.swing(main, false); }
 		return net.minecraft.world.InteractionResultHolder.sidedSuccess(s, level.isClientSide);
 	}
 
