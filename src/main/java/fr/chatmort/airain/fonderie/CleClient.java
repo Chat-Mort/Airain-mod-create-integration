@@ -31,24 +31,39 @@ public final class CleClient {
 
 	public static void modeles(ModelEvent.RegisterAdditional e) { e.register(BASE); e.register(ROUAGE); }
 
-	private static float angle, vitesse;
-	private static long dernier;
+	/** Par joueur : angle, vitesse (degrés par seconde) et dernière mise à jour, pour que chacun voie la clé des autres tourner. */
+	private static final java.util.Map<java.util.UUID, double[]> ETATS = new java.util.HashMap<>();
 
-	/** Avance l'engrenage une fois par image (et non une fois par objet dessiné). */
-	private static float angle() {
+	/** Le joueur qui tient cette pile en main (le rendu reçoit la pile même de l'entité), ou null (au sol, dans un cadre…). */
+	private static net.minecraft.world.entity.player.Player porteur(ItemStack s) {
+		var mc = Minecraft.getInstance();
+		if (mc.level == null) return null;
+		for (var p : mc.level.players()) if (p.getMainHandItem() == s || p.getOffhandItem() == s) return p;
+		return null;
+	}
+
+	/** Ce joueur vise-t-il un bloc ? Le joueur local par son viseur ; les autres par la direction de leur regard (synchronisée). */
+	private static boolean vise(net.minecraft.world.entity.player.Player p) {
+		var mc = Minecraft.getInstance();
+		HitResult h = p == mc.player ? mc.hitResult : p.pick(p.blockInteractionRange(), 1f, false);
+		return h instanceof BlockHitResult b && h.getType() == HitResult.Type.BLOCK && !p.level().getBlockState(b.getBlockPos()).isAir();
+	}
+
+	/** Avance l'engrenage du porteur une fois par image (et non une fois par objet dessiné). */
+	private static float angle(ItemStack s) {
+		var p = porteur(s);
+		if (p == null) return 0f;
+		if (ETATS.size() > 64) ETATS.keySet().removeIf(u -> Minecraft.getInstance().level.getPlayerByUUID(u) == null);
+		double[] e = ETATS.computeIfAbsent(p.getUUID(), u -> new double[] {0, 0, System.nanoTime()});
 		long t = System.nanoTime();
-		if (t - dernier > 2_000_000L) {
-			float dt = Math.min(0.1f, (t - dernier) / 1e9f);
-			dernier = t;
-			var mc = Minecraft.getInstance();
-			HitResult h = mc.hitResult;
-			boolean vise = mc.player != null && CleAirain.est(mc.player.getMainHandItem()) && h instanceof BlockHitResult b && h.getType() == HitResult.Type.BLOCK
-				&& mc.level != null && !mc.level.getBlockState(b.getBlockPos()).isAir();
-			float cible = vise ? 360f : 0f;                                   // degrés par seconde
-			vitesse += (cible - vitesse) * Math.min(1f, dt * 4f);
-			angle = (angle + vitesse * dt) % 360f;
+		if (t - (long) e[2] > 2_000_000L) {
+			double dt = Math.min(0.1, (t - (long) e[2]) / 1e9);
+			e[2] = t;
+			double cible = vise(p) ? 360 : 0;
+			e[1] += (cible - e[1]) * Math.min(1, dt * 4);
+			e[0] = (e[0] + e[1] * dt) % 360;
 		}
-		return angle;
+		return (float) e[0];
 	}
 
 	private static BlockEntityWithoutLevelRenderer rendu;
@@ -68,7 +83,7 @@ public final class CleClient {
 						ir.renderModelLists(base, s, lumiere, overlay, ps, vc);
 						ps.pushPose();
 						ps.translate(9 / 16f, 7.5f / 16f, 8 / 16f);                   // axe de l'engrenage (vertical, au centre du rouage)
-						ps.mulPose(Axis.YP.rotationDegrees(angle()));
+						ps.mulPose(Axis.YP.rotationDegrees(angle(s)));
 						ps.translate(-9 / 16f, -7.5f / 16f, -8 / 16f);
 						ir.renderModelLists(rouage, s, lumiere, overlay, ps, vc);
 						ps.popPose();
