@@ -30,7 +30,9 @@ public final class AtelierRendus {
 			BlockState s = be.getBlockState();
 			if (be.getLevel() == null) return;
 			float cible = Manometre.lecture(be.getLevel(), s, be.getBlockPos());
-			be.aiguille += (cible - be.aiguille) * 0.08f;
+			// 2.0 : aiguille amortie (petit rebond), qui frémit sous forte pression
+			be.aiguille = fr.chatmort.airain.effets.Ressort.aiguille(be, 0, cible)
+				+ (cible > 0.6f ? (float) Math.sin((be.getLevel().getGameTime() + pt) * 1.9) * 0.006f * cible : 0);
 			AttachFace f = s.getValue(Manometre.FACE);
 			Direction d = s.getValue(Manometre.FACING);
 			int y = rot(f == AttachFace.WALL ? d : d.getOpposite());

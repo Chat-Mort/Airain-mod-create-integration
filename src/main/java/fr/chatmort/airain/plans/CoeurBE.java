@@ -75,8 +75,21 @@ public abstract class CoeurBE extends BlockEntity {
 	private void montrerMarche(ServerLevel s) {
 		boolean marche = complet && s.getGameTime() - dernierTravail < 200;
 		BlockState st = getBlockState();
-		if (st.hasProperty(CoeurBlock.LIT) && st.getValue(CoeurBlock.LIT) != marche)
-			s.setBlock(worldPosition, st.setValue(CoeurBlock.LIT, marche), net.minecraft.world.level.block.Block.UPDATE_ALL);
+		if (!st.hasProperty(CoeurBlock.CHAUFFE)) return;
+		// 2.0 : la machine monte en régime puis refroidit par paliers (une demi-seconde chacun), au lieu de s'allumer d'un coup
+		int c = st.getValue(CoeurBlock.CHAUFFE), n = marche ? Math.min(3, c + 1) : Math.max(0, c - 1);
+		if (n == c && st.getValue(CoeurBlock.LIT) == (n > 0)) return;
+		s.setBlock(worldPosition, st.setValue(CoeurBlock.CHAUFFE, n).setValue(CoeurBlock.LIT, n > 0), net.minecraft.world.level.block.Block.UPDATE_ALL);
+		var f = st.getValue(CoeurBlock.FACING);
+		double x = worldPosition.getX() + 0.5 + f.getStepX() * 0.55, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5 + f.getStepZ() * 0.55;
+		if (n == 3 && c == 2) {                                              // plein régime : une gerbe d'étincelles et le sifflet
+			s.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, y, z, 16, 0.15, 0.2, 0.15, 0.12);
+			s.playSound(null, worldPosition, fr.chatmort.airain.effets.Sons.VAPEUR.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.3f, 1.7f);
+		}
+		if (n == 0 && c == 1) {                                              // à l'arrêt : un dernier soupir de vapeur
+			s.sendParticles(fr.chatmort.airain.effets.Effets.VAPEUR.get(), x, y + 0.2, z, 10, 0.2, 0.15, 0.2, 0.02);
+			s.playSound(null, worldPosition, fr.chatmort.airain.effets.Sons.VAPEUR.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.4f, 0.8f);
+		}
 	}
 
 	// ------------------------------------------------------------------ repère du schéma dans le monde

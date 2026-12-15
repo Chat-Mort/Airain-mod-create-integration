@@ -41,7 +41,7 @@ public class CompteurRendu implements BlockEntityRenderer<Compteur.BE> {
 		ms.pushPose();
 		tourner(ms, s);
 		// aiguille : de -135° (rien) à +135° (10 000 par minute et plus), échelle logarithmique
-		float a = (float) (-135 + 270 * Math.min(1, Math.log10(1 + cad) / 4));
+		float a = -135 + 270 * fr.chatmort.airain.effets.Ressort.aiguille(be, 0, (float) Math.min(1, Math.log10(1 + cad) / 4));   // 2.0 : aiguille amortie
 		ms.pushPose();
 		// vu de l'ouest, l'angle positif tourne dans le sens horaire
 		ms.translate(1.25 / 16, 8 / 16f, 8 / 16f); ms.mulPose(Axis.XP.rotationDegrees(a)); ms.translate(-1.25 / 16, -8 / 16f, -8 / 16f);

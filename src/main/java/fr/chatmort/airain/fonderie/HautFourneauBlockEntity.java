@@ -238,10 +238,25 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 		if (gs.is(Fourneau.GUEULARD.get()) && gs.getValue(FourneauBlocs.LIT) != oui) level.setBlock(g, gs.setValue(FourneauBlocs.LIT, oui), Block.UPDATE_ALL);
 	}
 
+	/** 2.0 (client) : le feu monte et retombe en fondu (0 à 1) au lieu de s'allumer ou de s'éteindre d'un coup. */
+	private float flamme;
+
 	void tickClient() {
-		if (level == null || !getBlockState().getValue(FourneauBlocs.LIT)) return;
+		if (level == null) return;
+		boolean lit = getBlockState().getValue(FourneauBlocs.LIT);
+		float avant = flamme;
+		flamme = lit ? Math.min(1, flamme + 0.025f) : Math.max(0, flamme - 0.015f);
 		var r = level.random;
 		BlockPos g = centre(4);
+		if (!lit) {                                                          // extinction : le gueulard rend sa dernière fumée
+			if (flamme > 0 && r.nextFloat() < flamme)
+				level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.04, 0);
+			return;
+		}
+		if (avant == 0)                                                      // allumage : bouffée d'étincelles au gueulard
+			for (int i = 0; i < 20; i++) level.addParticle(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), g.getX() + 0.5, g.getY() + 1.3, g.getZ() + 0.5,
+				(r.nextDouble() - 0.5) * 0.3, 0.15 + r.nextDouble() * 0.2, (r.nextDouble() - 0.5) * 0.3);
+		if (r.nextFloat() > flamme) return;                                  // les particules montent avec le feu
 		if (r.nextInt(3) == 0) level.addParticle(ParticleTypes.LARGE_SMOKE, g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.07, 0);
 		if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.LAVA, g.getX() + 0.5, g.getY() + 1.2, g.getZ() + 0.5, 0, 0, 0);
 		Direction a = avant();

@@ -18,12 +18,19 @@ public class VoyantRendu implements BlockEntityRenderer<Voyant.BE> {
 	public static float eclat(int effet, double t) {
 		return switch (effet) {
 			case Voyant.ETEINT -> 0;
-			case Voyant.LENT -> (t % 40) < 20 ? 1 : 0;
-			case Voyant.RAPIDE -> (t % 12) < 6 ? 1 : 0;
+			case Voyant.LENT -> carre(t % 40, 20, 3);
+			case Voyant.RAPIDE -> carre(t % 12, 6, 1.5);
 			case Voyant.PULSE -> (float) (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 / 40)));
 			default -> 1;
 		};
 	}
+	/** 2.0 : créneau aux bords adoucis (le filament monte et descend en « montee » ticks). */
+	private static float carre(double t, double haut, double montee) {
+		double a = Math.min(t / montee, (haut - t) / montee);
+		if (t >= haut) a = -Math.min((t - haut) / montee, 1);
+		return (float) Math.max(0, Math.min(1, a));
+	}
+
 	/** Couleur du globe : allumé à l'éclat donné, ou verre sombre éteint. */
 	public static int teinte(int couleur, float e) {
 		int c = Voyant.COULEURS[couleur], r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
@@ -37,7 +44,10 @@ public class VoyantRendu implements BlockEntityRenderer<Voyant.BE> {
 		BlockState s = be.getBlockState();
 		int k = Math.max(0, Math.min(2, be.etat));
 		float e = eclat(be.effet[k], be.getLevel().getGameTime() + pt);
-		int c = teinte(be.couleur[k], e);
+		int c0 = teinte(be.couleur[k], e);
+		// 2.0 : changement d'état en fondu (la couleur passe, ne saute pas)
+		int c = (int) fr.chatmort.airain.effets.Ressort.fondu(be, 0, c0 >> 16 & 255, 14) << 16 | (int) fr.chatmort.airain.effets.Ressort.fondu(be, 1, c0 >> 8 & 255, 14) << 8
+			| (int) fr.chatmort.airain.effets.Ressort.fondu(be, 2, c0 & 255, 14);
 		ms.pushPose();
 		ControleRendu.tourner(ms, s);
 		CachedBuffers.partial(Voyant.Bloc.mural(s) ? AirainPartials.GLOBE_MUR : AirainPartials.GLOBE_SOL, s)

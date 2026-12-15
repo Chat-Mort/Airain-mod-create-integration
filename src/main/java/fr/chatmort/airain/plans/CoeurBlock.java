@@ -35,16 +35,18 @@ public class CoeurBlock extends BaseEntityBlock {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	/** 2.0 : la machine travaille (fenêtre animée et lumineuse, particules). */
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
+	/** 2.0 : montée en régime (0 froid à 3 plein régime) ; la lumière et les particules suivent. */
+	public static final net.minecraft.world.level.block.state.properties.IntegerProperty CHAUFFE = net.minecraft.world.level.block.state.properties.IntegerProperty.create("chauffe", 0, 3);
 	public final Machine machine;
 
 	public CoeurBlock(Machine m, Properties p) {
 		super(p);
 		this.machine = m;
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(CHAUFFE, 0));
 	}
 
 	@Override protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(p -> new CoeurBlock(machine, p)); }
-	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, LIT); }
+	@Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, LIT, CHAUFFE); }
 	@Override protected RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
 	@Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite()); }
 	@Override protected BlockState rotate(BlockState s, Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
@@ -53,7 +55,7 @@ public class CoeurBlock extends BaseEntityBlock {
 	/** 2.0 : la machine en marche le montre devant sa fenêtre, chacune à sa façon. */
 	@Override
 	public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {
-		if (!s.getValue(LIT)) return;
+		if (!s.getValue(LIT) || r.nextInt(3) >= s.getValue(CHAUFFE)) return;   // 2.0 : plus la machine est chaude, plus ça crache
 		Direction f = s.getValue(FACING);
 		double x = p.getX() + 0.5 + f.getStepX() * 0.52, y = p.getY() + 0.5, z = p.getZ() + 0.5 + f.getStepZ() * 0.52;
 		double ox = f.getStepZ() * (r.nextDouble() - 0.5) * 0.45, oz = f.getStepX() * (r.nextDouble() - 0.5) * 0.45;

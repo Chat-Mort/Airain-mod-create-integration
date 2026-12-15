@@ -76,7 +76,7 @@ public final class ControleRendu {
 				// pente du plan incliné : 22,5° autour de l'axe x, en y 10, z 0,5 (pixels)
 				ms.translate(0, 10 / 16f, 0.5 / 16f); ms.mulPose(Axis.XP.rotationDegrees(-22.5f)); ms.translate(0, -10 / 16f, -0.5 / 16f);
 				if (v > 0) CachedBuffers.partial(AirainPartials.VOYANT_PUPITRE, s).light(0xF000F0).renderInto(ms, vc);
-				ms.translate(0, 0, -v * 8 / 15f / 16f);
+				ms.translate(0, 0, -fr.chatmort.airain.effets.Ressort.glisse(be, i, v) * 8 / 15f / 16f);   // 2.0 : la manette glisse
 				int col = COULEURS[i];   // 1.89 : chaque manette a la couleur de son curseur
 				CachedBuffers.partial(AirainPartials.MANETTE_PUPITRE, s).light(lum).color(col >> 16 & 255, col >> 8 & 255, col & 255, 255).renderInto(ms, vc);
 				ms.popPose();
@@ -103,7 +103,7 @@ public final class ControleRendu {
 		@Override
 		public void render(Controle.RecepteurBE be, float pt, PoseStack ms, MultiBufferSource buf, int lum, int ov) {
 			BlockState s = be.getBlockState();
-			float a = s.getValue(Controle.PUISSANCE) * 18 - 135;   // 0 à gauche, 15 à droite (vu de face)
+			float a = fr.chatmort.airain.effets.Ressort.aiguille(be, 0, s.getValue(Controle.PUISSANCE)) * 18 - 135;   // 0 à gauche, 15 à droite (vu de face) ; 2.0 : amortie
 			ms.pushPose();
 			tourner(ms, s);
 			if (Controle.Recepteur.mural(s)) {

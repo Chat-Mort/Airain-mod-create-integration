@@ -154,7 +154,9 @@ public final class MecaRendus {
 			ms.pushPose();                                               // aiguille du manomètre (cadran tourné vers l'arrière)
 			ms.translate(0.5, 18 / 16f, 14.25 / 16f);
 			ms.mulPose(Axis.YP.rotationDegrees(180));
-			ms.mulPose(Axis.ZP.rotationDegrees(-135f + 270f * be.aiguille));
+			float aig = fr.chatmort.airain.effets.Ressort.aiguille(be, 0, be.aiguille)                        // 2.0 : aiguille amortie, qui frémit
+				+ (be.vitesse > 0 ? (float) Math.sin(ph * 2.3) * 0.008f : 0);
+			ms.mulPose(Axis.ZP.rotationDegrees(-135f + 270f * aig));
 			ms.translate(-0.5, -0.5, -0.5);
 			CachedBuffers.partial(AirainPartials.AIGUILLE, s).light(light).renderInto(ms, buf.getBuffer(RenderType.cutout()));
 			ms.popPose();
