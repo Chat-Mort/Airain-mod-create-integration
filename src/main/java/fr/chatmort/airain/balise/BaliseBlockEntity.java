@@ -38,12 +38,7 @@ public class BaliseBlockEntity extends BlockEntity {
 			m.hurt(sl.damageSources().magic(), 8f);
 			m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
 			net.minecraft.world.phys.Vec3 a = m.position().add(0, m.getBbHeight() * 0.5, 0);
-			int pas = (int) (de.distanceTo(a) * 2);
-			for (int i = 1; i <= pas; i++) {
-				net.minecraft.world.phys.Vec3 p = de.lerp(a, i / (double) pas);
-				sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.x + (sl.random.nextDouble() - 0.5) * 0.4,
-					p.y + (sl.random.nextDouble() - 0.5) * 0.4, p.z + (sl.random.nextDouble() - 0.5) * 0.4, 1, 0, 0, 0, 0);
-			}
+			fr.chatmort.airain.effets.Spectacle.arcBalise(sl, de, a);          // 2.0 : vrai éclair brisé, impact visible
 		}
 		sl.playSound(null, worldPosition.above(5), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, 1.5f, 1.4f);
 	}

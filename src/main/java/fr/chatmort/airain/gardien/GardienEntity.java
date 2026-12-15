@@ -178,12 +178,39 @@ public class GardienEntity extends IronGolem {
 		super.die(source);
 	}
 
+	/** 2.0 (client) : 0 = assis en panne, 1 = debout ; le gardien se relève ou s'effondre en une seconde au lieu de changer de pose d'un coup. */
+	public float eveil = -1, eveilAvant;
+
+	public float eveil(float pt) { return eveilAvant + (eveil - eveilAvant) * pt; }
+
+	private void eveilClient() {
+		float cible = enPanne() ? 0 : 1;
+		if (eveil < 0) { eveil = eveilAvant = cible; return; }       // déjà dans cet état quand on l'a vu arriver : pas d'animation
+		eveilAvant = eveil;
+		if (eveil == cible) return;
+		var r = random;
+		if (cible == 1 && eveil == 0) {                                // réveil : la chaudière repart, vapeur et étincelles
+			for (int i = 0; i < 14; i++)
+				level().addParticle(fr.chatmort.airain.effets.Effets.VAPEUR.get(), getX() + (r.nextDouble() - 0.5) * 1.2, getY() + 0.6 + r.nextDouble(), getZ() + (r.nextDouble() - 0.5) * 1.2,
+					(r.nextDouble() - 0.5) * 0.08, 0.06 + r.nextDouble() * 0.05, (r.nextDouble() - 0.5) * 0.08);
+			for (int i = 0; i < 18; i++)
+				level().addParticle(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), getX(), getY() + 1.9, getZ(),
+					(r.nextDouble() - 0.5) * 0.35, 0.1 + r.nextDouble() * 0.25, (r.nextDouble() - 0.5) * 0.35);
+		}
+		eveil = cible > eveil ? Math.min(1, eveil + 0.05f) : Math.max(0, eveil - 0.04f);
+		if (eveil == 0)                                                // effondré : un nuage de poussière sous lui
+			for (int i = 0; i < 16; i++)
+				level().addParticle(ParticleTypes.POOF, getX() + (r.nextDouble() - 0.5) * 1.4, getY() + 0.1, getZ() + (r.nextDouble() - 0.5) * 1.4,
+					(r.nextDouble() - 0.5) * 0.06, 0.02, (r.nextDouble() - 0.5) * 0.06);
+	}
+
 	@Override
 	public void aiStep() {
 		super.aiStep();
 		if (level().isClientSide && enPanne() && random.nextInt(50) == 0)
 			level().addParticle(ParticleTypes.SMOKE, getX() + (random.nextDouble() - 0.5) * 0.8, getY() + 1.4, getZ() + (random.nextDouble() - 0.5) * 0.8, 0, 0.02, 0);
 		if (level().isClientSide) {
+			eveilClient();
 			if (reculCanon > 0) reculCanon--;
 			if (eclairTesla > 0) eclairTesla--;
 			if (!enPanne()) GardienModules.particules(this);

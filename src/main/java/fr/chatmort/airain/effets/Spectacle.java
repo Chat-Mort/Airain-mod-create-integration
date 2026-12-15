@@ -212,4 +212,52 @@ public final class Spectacle {
 			});
 		}
 	}
+
+	// ------------------------------------------------------------ effets du monde (2.0)
+	/** Arc de la balise : éclair cyan depuis le phare, gerbe d'étincelles à l'impact. */
+	public static void arcBalise(ServerLevel sl, Vec3 de, Vec3 a) {
+		eclair(sl, de, a, CYAN);
+		sl.sendParticles(Effets.ETINCELLE.get(), a.x, a.y, a.z, 14, 0.2, 0.3, 0.2, 0.25);
+		sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, a.x, a.y, a.z, 10, 0.3, 0.4, 0.3, 0.1);
+	}
+
+	/** Le siège parle : spirale qui monte autour du trône (ou de l'autel) pendant une seconde et demie, puis anneau au sol. */
+	public static void siege(ServerLevel sl, Vec3 c, boolean trone) {
+		ParticleOptions o = trone ? Effets.PAILLETTE.get() : Effets.FUMEE_ECHO.get(), d = trone ? OR : CYAN;
+		for (int t = 0; t < 30; t += 2) {
+			final int k = t;
+			plusTard(sl, t, () -> {
+				for (int b = 0; b < 3; b++) {
+					double a = k * 0.42 + b * Math.PI * 2 / 3, r = 1.3 - k * 0.03;
+					un(sl, o, c.x + Math.cos(a) * r, c.y + k * 0.12, c.z + Math.sin(a) * r);
+					un(sl, d, c.x + Math.cos(a) * r, c.y + k * 0.12, c.z + Math.sin(a) * r);
+				}
+			});
+		}
+		plusTard(sl, 30, () -> {
+			sl.sendParticles(trone ? ParticleTypes.END_ROD : ParticleTypes.SCULK_SOUL, c.x, c.y + 3.6, c.z, 24, 0.15, 0.15, 0.15, 0.12);
+			anneau(sl, c, 40, 0.45, o);
+		});
+	}
+
+	/** Décret de guerre : le joueur ramené au trône surgit dans une colonne de lumière. */
+	public static void relevailles(ServerLevel sl, Vec3 p) {
+		for (int y = 0; y < 12; y++) {
+			un(sl, ParticleTypes.END_ROD, p.x, p.y + y * 0.35, p.z);
+			sl.sendParticles(OR, p.x, p.y + y * 0.35, p.z, 3, 0.25, 0.1, 0.25, 0);
+		}
+		anneau(sl, p, 32, 0.4, Effets.AUBE.get());
+		cercle(sl, p, 1.2, 24, OR);
+	}
+
+	/** Sonar de la Fin : trois ondes d'Écho qui s'élargissent l'une après l'autre. */
+	public static void sonar(ServerLevel sl, Vec3 p) {
+		for (int v = 0; v < 3; v++) {
+			final int k = v;
+			plusTard(sl, v * 5, () -> {
+				anneau(sl, p.add(0, k * 0.4, 0), 48, 0.5 - k * 0.08, k == 0 ? ParticleTypes.SCULK_SOUL : Effets.FUMEE_ECHO.get());
+				sl.sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y + 1, p.z, 1, 0, 0, 0, 0);
+			});
+		}
+	}
 }

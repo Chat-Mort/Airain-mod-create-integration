@@ -96,7 +96,7 @@ public final class Siege {
 		pv.choisir(s, e);
 		ServerLevel l = (ServerLevel) p.level();
 		l.playSound(null, pv.pos, pv.trone ? SoundEvents.RAID_HORN.value() : SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, pv.trone ? 0.6f : 2f, pv.trone ? 1.2f : 0.5f);
-		l.sendParticles(pv.trone ? ParticleTypes.END_ROD : ParticleTypes.SCULK_SOUL, pv.pos.getX() + 0.5, pv.pos.getY() + 1.8, pv.pos.getZ() + 0.5, 30, 0.6, 0.8, 0.6, 0.05);
+		fr.chatmort.airain.effets.Spectacle.siege(l, net.minecraft.world.phys.Vec3.atBottomCenterOf(pv.pos), pv.trone);
 		Component annonce = Component.translatable(pv.trone ? "airain.siege.promulgue" : "airain.siege.entonne", p.getDisplayName(),
 			Component.translatable("airain.pouvoir." + e)).withStyle(pv.trone ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE);
 		for (ServerPlayer o : s.getPlayerList().getPlayers()) o.sendSystemMessage(annonce);
@@ -148,7 +148,7 @@ public final class Siege {
 		p.teleportTo(l, devant.getX() + 0.5, devant.getY(), devant.getZ() + 0.5, p.getYRot(), p.getXRot());
 		p.invulnerableTime = 60;
 		l.playSound(null, devant, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
-		l.sendParticles(ParticleTypes.END_ROD, devant.getX() + 0.5, devant.getY() + 1, devant.getZ() + 0.5, 30, 0.4, 0.8, 0.4, 0.05);
+		fr.chatmort.airain.effets.Spectacle.relevailles(l, net.minecraft.world.phys.Vec3.atBottomCenterOf(devant));
 		p.sendSystemMessage(Component.translatable("airain.siege.sauve").withStyle(ChatFormatting.GOLD));
 	}
 

@@ -192,11 +192,7 @@ public class Fin extends SavedData {
 		}
 		sl.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.SCULK_SHRIEKER_SHRIEK, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.6f);
 		sl.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
-		for (int i = 0; i < 48; i++) {
-			double a = i * Math.PI * 2 / 48;
-			sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 0.3, p.getZ(), 0,
-				Math.cos(a), 0.02, Math.sin(a), 0.35);
-		}
+		fr.chatmort.airain.effets.Spectacle.sonar(sl, p.position().add(0, 0.2, 0));   // 2.0 : trois ondes successives
 		p.displayClientMessage(Component.translatable("airain.fin.sonar", nb), true);
 	}
 
