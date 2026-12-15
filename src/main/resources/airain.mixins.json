@@ -30,6 +30,8 @@
   "RefletObjetMixin",
   "RefletArmureMixin",
   "RefletElytresMixin",
-  "RefletNomMixin"
+  "RefletNomMixin",
+  "GesteModeleMixin",
+  "GesteObjetMixin"
  ]
 }

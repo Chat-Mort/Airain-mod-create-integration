@@ -59,8 +59,9 @@ public class AirainClient {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.reliure.Onglets::rendu);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.reliure.Onglets::clic);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Loupe::tick);
-		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, fr.chatmort.airain.armure.TourbillonClient::avant);
-		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.TourbillonClient::apres);
+		// 2.0 : poses du corps pendant les capacités (remplacent la rotation du tourbillon)
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, fr.chatmort.airain.effets.GestesClient::avant);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.GestesClient::apres);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Loupe::champ);
 		// 1.69.1 : plaque d'information et marque de la loupe
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Loupe::plaque);
@@ -106,7 +107,8 @@ public class AirainClient {
 			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(0), AirainMod.CASQUE_IMPERIAL.get());
 			  e.registerItem(fr.chatmort.airain.armure.DiademeModele.EXTENSION, AirainMod.DIADEME.get());
 			  e.registerItem(fr.chatmort.airain.armure.CoiffesModele.extension(0), AirainMod.CASQUE_DIADEME.get());
-			  e.registerItem(fr.chatmort.airain.armure.TourbillonClient.MAIN, AirainMod.TWINBLADE_IMPERIALE.get(), AirainMod.TWINBLADE_ARCANIQUE.get());
+			  for (var it : net.minecraft.core.registries.BuiltInRegistries.ITEM)          // 2.0 : vue à la 1re personne des gestes
+				  if (it instanceof fr.chatmort.airain.armure.ArmeItem || it instanceof fr.chatmort.airain.armure.SceptreItem) e.registerItem(fr.chatmort.airain.effets.GestesClient.MAIN, it);
 			  e.registerItem(fr.chatmort.airain.armure.CoiffesModele.extension(1), AirainMod.CASQUE_RUNIQUE.get());
 			  e.registerItem(fr.chatmort.airain.armure.CoiffesModele.extension(2), AirainMod.CASQUE_ARCANIQUE.get());
 			  e.registerItem(fr.chatmort.airain.armure.ArcaniqueModele.extension(1), AirainMod.PLASTRON_ARCANIQUE.get());

@@ -1,0 +1,26 @@
+package fr.chatmort.airain.effets;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * 2.0 : les poses du corps pendant les capacités d'armes. Le serveur annonce le geste au joueur et à ceux qui le voient ;
+ * chaque client le joue (GestesClient), si bien que l'ami voit la même pose que celui qui frappe.
+ */
+public enum Geste {
+	JUGEMENT, ONDE, IAI, TOURBILLON, DOUBLE, FRACAS, RAPPEL, CHARGE, ONDE_SCEPTRE;
+
+	public record Paquet(int entite, int geste) implements CustomPacketPayload {
+		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));
+		public static final StreamCodec<ByteBuf, Paquet> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Paquet::entite, ByteBufCodecs.VAR_INT, Paquet::geste, Paquet::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	public void envoyer(ServerPlayer p) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Paquet(p.getId(), ordinal())); }
+}

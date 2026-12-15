@@ -44,8 +44,8 @@ public class SceptreItem extends Item {
 		if (!Armes.autorise(p, lignee) || p.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(s);
 		ServerPlayer sp = (ServerPlayer) p;
 		if (lignee == Lignee.EMPIRE) {
-			if (p.isShiftKeyDown()) charge(sp); else rappel(sp);
-		} else onde(sp);
+			if (p.isShiftKeyDown()) { charge(sp); fr.chatmort.airain.effets.Geste.CHARGE.envoyer(sp); } else { rappel(sp); fr.chatmort.airain.effets.Geste.RAPPEL.envoyer(sp); }
+		} else { onde(sp); fr.chatmort.airain.effets.Geste.ONDE_SCEPTRE.envoyer(sp); }
 		p.swing(main, false);                                       // 2.0 : les autres joueurs voient le geste (le lanceur le voit déjà chez lui)
 		return InteractionResultHolder.consume(s);
 	}

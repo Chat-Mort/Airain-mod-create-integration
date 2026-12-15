@@ -62,6 +62,7 @@ public final class Armes {
 		d.putLong("airain_onde_t", t);
 		if (n < (palier == 2 ? 4 : 5)) { d.putInt("airain_onde", n); return; }
 		d.putInt("airain_onde", 0);
+		fr.chatmort.airain.effets.Geste.ONDE.envoyer(p);                       // 2.0 : la lame se tend devant
 		Vec3 de = p.getEyePosition(), a = centre(cible), dir = a.subtract(de).normalize();
 		double portee = palier == 2 ? 12 : 6;
 		for (int i = 1; i <= (int) portee; i++) {
@@ -143,6 +144,7 @@ public final class Armes {
 		int seuil = palier == 2 ? 4 : 5;
 		if (n < seuil) { d.putInt("airain_jugement", n); return; }
 		d.putInt("airain_jugement", 0);
+		fr.chatmort.airain.effets.Geste.JUGEMENT.envoyer(p);                   // 2.0 : la lame levée au ciel
 		float force = palier == 2 ? 8f : 5f;
 		List<Vec3> chaine = new ArrayList<>();                          // 2.0 : le spectacle (foudre dorée, rebonds)
 		cible.invulnerableTime = 0;
@@ -166,6 +168,7 @@ public final class Armes {
 
 	static void doubleCoup(ServerPlayer p, LivingEntity cible, int palier) {
 		COUPS.add(new Coup(p.getUUID(), cible, degats(p) * (palier == 2 ? 0.5f : 0.25f), cible.level().getGameTime() + 4));
+		fr.chatmort.airain.effets.Geste.DOUBLE.envoyer(p);                     // 2.0 : le revers avec l'autre bout
 	}
 
 	static void tourbillon(ServerPlayer p, ArmeItem arme) {
@@ -178,7 +181,7 @@ public final class Armes {
 			sl.sendParticles(arme.echo() ? ParticleTypes.SCULK_CHARGE_POP : ParticleTypes.CRIT, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 10, .3, .3, .3, .2);
 		}
 		TOURBILLONS.add(new Tourbillon(sl, p.getUUID(), sl.getGameTime(), arme.echo()));
-		net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new TourbillonPaquet(p.getId()));
+		fr.chatmort.airain.effets.Geste.TOURBILLON.envoyer(p);                 // 2.0 : la lame tournoie au-dessus de la tête (le joueur ne tourne plus)
 		if (arme.echo()) sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.5f);
 		for (int k = 0; k < 12; k++) {
 			double a = k * Math.PI / 6;
@@ -207,6 +210,7 @@ public final class Armes {
 		RUEE.put(p.getUUID(), t + 8);
 		TOUCHES.put(p.getUUID(), new HashSet<>());
 		DEPART.put(p.getUUID(), p.position().add(0, p.getBbHeight() * 0.6, 0));
+		fr.chatmort.airain.effets.Geste.IAI.envoyer(p);                        // 2.0 : coupe à deux mains, de bas à droite vers haut à gauche
 		CRITIQUE.put(p.getUUID(), t + 8 + 60);
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 60 : 100);
 		p.serverLevel().playSound(null, p.blockPosition(), fr.chatmort.airain.effets.Sons.AUBE.get(), SoundSource.PLAYERS, 1f, 1f);
@@ -277,6 +281,7 @@ public final class Armes {
 				sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sol), p.getX() + Math.cos(a) * d, p.getY() + 0.1, p.getZ() + Math.sin(a) * d, 4, 0.1, 0.3, 0.1, 0.2);
 			}
 		sl.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0, 0, 0, 0);
+		fr.chatmort.airain.effets.Geste.FRACAS.envoyer(p);                     // 2.0 : bond et abattage
 		fr.chatmort.airain.effets.Spectacle.fracas(sl, p.position(), r, arme.echo());   // 2.0 : sol fendu, onde de choc
 		sl.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
 		sl.playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 0.5f);
