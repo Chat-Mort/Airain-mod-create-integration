@@ -33,8 +33,9 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 public final class GestesClient {
 	private GestesClient() {}
 
-	static final int Y = 0, LEAN = 1, TW = 2, HX = 3, RP = 4, RY = 5, RR = 6, LP = 7, LY = 8, LR = 9, GR = 10, GL = 11, IT = 12, IR = 13, SH = 14, N = 15;
-	static final int IO = 0, SNAP = 1, IN = 2, LIN = 3;
+	static final int Y = 0, LEAN = 1, TW = 2, HX = 3, RP = 4, RY = 5, RR = 6, LP = 7, LY = 8, LR = 9, GR = 10, GL = 11, IT = 12, IR = 13, SH = 14, W = 15, N = 16;
+	/** Adoucissements : aller-retour, coup sec, accélération, linéaire, et coup qui dépasse un peu sa cible avant de s'y poser. */
+	static final int IO = 0, SNAP = 1, IN = 2, LIN = 3, BACK = 4;
 
 	private record Cle(float t, float[] v, int ease) {}
 
@@ -60,21 +61,34 @@ public final class GestesClient {
 
 	private static final Suite[] SUITES = new Suite[Geste.values().length];
 	static {
-		SUITES[Geste.JUGEMENT.ordinal()] = new Suite(R1).k(.35f, IO, RP, 180, RY, 0, IT, -90, LEAN, -12, HX, -30, LP, 28, LR, 38).k(1.8f, IO).vers(2.4f, IO, R1);
-		SUITES[Geste.ONDE.ordinal()] = new Suite(R1).k(.25f, SNAP, RP, 90, IT, -90, LEAN, 14, GR, 22, GL, -16).k(1.6f, IO).vers(2.2f, IO, R1);
-		SUITES[Geste.IAI.ordinal()] = new Suite(RK).vers(.15f, SNAP, COUPE, GR, -30, GL, 30).k(.75f, IO)
+		// Jugement : petit élan, la lame monte au ciel (la foudre tombe à 0,3 s), tenue, puis redescente
+		SUITES[Geste.JUGEMENT.ordinal()] = new Suite(R1).k(.1f, IO, RP, 140, IT, 20, LEAN, -3, HX, -8)
+			.k(.3f, BACK, RP, 180, RY, 0, IT, -90, LEAN, -12, HX, -30, LP, 28, LR, 38, Y, 1).k(.45f, IO, Y, 0).k(1.8f, IO).vers(2.4f, IO, R1);
+		// Onde : le bras recule, puis la poussée (l'onde part à 0,25 s)
+		SUITES[Geste.ONDE.ordinal()] = new Suite(R1).k(.09f, IO, RP, 55, IT, 0, LEAN, -5, TW, -12)
+			.k(.24f, BACK, RP, 90, IT, -90, LEAN, 14, TW, 0, GR, 22, GL, -16).k(1.6f, IO).vers(2.2f, IO, R1);
+		// Iai : la coupe à deux mains, qui dépasse un peu en haut à gauche, puis retour en garde
+		SUITES[Geste.IAI.ordinal()] = new Suite(RK).k(.05f, IO, Y, -2, LEAN, 14).vers(.18f, BACK, COUPE, GR, -30, GL, 30).k(.75f, IO)
 			.k(1.25f, IO, RP, 110, RY, 24, LP, 104, LY, 34, IT, -50, TW, 10, LEAN, 2, GR, 0, GL, 0).vers(1.85f, IO, RK);
-		SUITES[Geste.TOURBILLON.ordinal()] = new Suite(R1).k(.15f, IO, RP, 176, RR, 6, IT, 0, IR, 0, LP, 30, LR, 42, GR, 14, GL, -14, Y, -1, HX, -10)
-			.k(.65f, LIN, IR, 1080).vers(1.1f, IO, R1, IR, 1080);
-		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0).k(.25f, SNAP, RP, 85, RY, -55, TW, -20, IR, 200)
+		// Tourbillon : on se ramasse, la lame monte et tournoie, elle ralentit en redescendant
+		SUITES[Geste.TOURBILLON.ordinal()] = new Suite(R1).k(.06f, IO, Y, -2, LEAN, 8, RP, 40)
+			.k(.18f, BACK, RP, 176, RR, 6, IT, 0, IR, 120, LP, 30, LR, 42, GR, 14, GL, -14, Y, -1, LEAN, 0, HX, -10)
+			.k(.65f, LIN, IR, 1080).vers(1.1f, IO, R1, IR, 1440);
+		// Double coup : le revers, comme un ressort
+		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
+		// Fracas : bond, abattage (l'impact tombe à 0,25 s), on reste plié un instant
 		SUITES[Geste.FRACAS.ordinal()] = new Suite(LEVE).k(0, IO, Y, -4, LEAN, -16).k(.12f, IO, Y, 8, LEAN, -4, GR, 22, GL, 16, RP, 188, LP, 188)
-			.k(.25f, IN, Y, -3, RP, 58, LP, 58, IT, -100, LEAN, 36, GR, 30, GL, -22, HX, 10).k(.9f, IO).vers(1.5f, IO, R1);
-		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).k(.3f, IO, RP, 180, IT, -90, LP, 22, LR, 40, HX, -25, LEAN, -7).k(1.4f, IO).vers(1.8f, IO, R1);
-		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).k(.3f, IO, RP, 90, RY, 4, IT, -90, LEAN, 16, GL, 26, GR, -16, LP, -28, LR, 8, HX, -12, Y, -1)
-			.k(1.5f, IO).vers(2f, IO, R1);
+			.k(.25f, IN, Y, -3, RP, 58, LP, 58, IT, -100, LEAN, 36, GR, 30, GL, -22, HX, 10).k(.33f, IO, Y, -2, LEAN, 32).k(.9f, IO).vers(1.5f, IO, R1);
+		// Rappel : élan vers le bas puis le sceptre jaillit vers le ciel
+		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).k(.08f, IO, RP, 5, Y, -1).k(.3f, BACK, RP, 180, IT, -90, LP, 22, LR, 40, HX, -25, LEAN, -7, Y, 0)
+			.k(1.4f, IO).vers(1.8f, IO, R1);
+		// Charge : le bras recule puis désigne l'avant
+		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).k(.08f, IO, RP, 40, LEAN, -4, TW, -10)
+			.k(.3f, BACK, RP, 90, RY, 4, IT, -90, LEAN, 16, TW, 0, GL, 26, GR, -16, LP, -28, LR, 8, HX, -12, Y, -1).k(1.5f, IO).vers(2f, IO, R1);
+		// Onde du sceptre : les mains se rejoignent, puis la poussée (l'onde part à 0,25 s)
 		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 68, RY, 42, LP, 70, LY, 44, IT, -160, LEAN, -6, Y, -1)
-			.k(.24f, SNAP, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
+			.k(.25f, BACK, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
 	}
 
 	static float ease(int e, float k) {
@@ -82,6 +96,7 @@ public final class GestesClient {
 			case SNAP -> 1 - (float) Math.pow(1 - k, 5);
 			case IN -> k * k * k;
 			case LIN -> k;
+			case BACK -> { float c1 = 1.9f, c3 = c1 + 1; float m = k - 1; yield 1 + c3 * m * m * m + c1 * m * m; }
 			default -> k < .5f ? 4 * k * k * k : 1 - (float) Math.pow(-2 * k + 2, 3) / 2;
 		};
 	}
@@ -119,7 +134,9 @@ public final class GestesClient {
 		if (e != null) {
 			float t = (maintenant - e.debut()) / 20f;
 			Suite s = SUITES[e.g().ordinal()];
-			if (t >= 0 && t < s.duree()) v = lire(s, t);
+			if (t >= 0 && t < s.duree()) { v = lire(s, t);
+				boolean enchaine = e.g() == Geste.IAI || e.g() == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
+				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g() == Geste.IAI ? 1 : Math.min(1, (s.duree() - t) / .3f)); }
 			else EN_COURS.remove(p.getId());
 		}
 		if (v == null) {
@@ -131,10 +148,12 @@ public final class GestesClient {
 				float c = Math.min(1, u / 20f);
 				v[Y] -= 4 * c; v[LEAN] -= 6 * c; v[GR] += 12 * c; v[GL] -= 12 * c;
 				if (u >= 15) v[SH] = maintenant;                                                    // prêt : l'espadon tremble
+				v[W] = Math.min(1, u / 3f);
 			} else if (a.type == ArmeItem.Type.KATANA) {                                          // tenue à deux mains, coup normal coordonné
 				float at = p.getAttackAnim(pt);
-				if (at > 0) v = melange(RK, COUPE, at < .5f ? ease(SNAP, at / .5f) : 1 - ease(IO, (at - .5f) / .5f));
+				if (at > 0) v = melange(RK, COUPE, at < .5f ? ease(BACK, at / .5f) : 1 - ease(IO, (at - .5f) / .5f));
 				else v = RK.clone();
+				v[W] = 1;
 			} else return null;
 		}
 		if (p.getMainArm() == HumanoidArm.LEFT) {                                                 // gaucher : poses en miroir
@@ -149,18 +168,22 @@ public final class GestesClient {
 		if (!(ent instanceof Player p)) return;
 		float pt = Mth.clamp(age - p.tickCount, 0, 1);
 		float[] v = pose(p, pt);
-		if (v == null) return;
+		if (v == null || v[W] <= 0) return;
+		float w = ease(IO, Mth.clamp(v[W], 0, 1));                  // fondu avec la pose du jeu : pas de saut au début ni à la fin
 		float L = v[LEAN] * Mth.DEG_TO_RAD, tw = v[TW] * Mth.DEG_TO_RAD;
 		float cl = Mth.cos(L), sl = Mth.sin(L), ct = Mth.cos(tw), st = Mth.sin(tw);
 		float ny = 12 - 12 * cl, nz = -12 * sl;                     // le cou, quand le buste se penche autour des hanches
-		m.body.xRot = L; m.body.yRot = tw; m.body.y = ny; m.body.z = nz;
-		m.head.y = ny; m.head.z = nz; m.head.xRot += v[HX] * Mth.DEG_TO_RAD;
-		m.rightArm.x = -ct * 5; m.rightArm.y = ny + 2 * cl; m.rightArm.z = nz + 2 * sl + st * 5;
-		m.leftArm.x = ct * 5; m.leftArm.y = ny + 2 * cl; m.leftArm.z = nz + 2 * sl - st * 5;
-		m.rightArm.xRot = -v[RP] * Mth.DEG_TO_RAD + L; m.rightArm.yRot = -v[RY] * Mth.DEG_TO_RAD + tw; m.rightArm.zRot = v[RR] * Mth.DEG_TO_RAD;
-		m.leftArm.xRot = -v[LP] * Mth.DEG_TO_RAD + L; m.leftArm.yRot = v[LY] * Mth.DEG_TO_RAD + tw; m.leftArm.zRot = -v[LR] * Mth.DEG_TO_RAD;
-		m.rightLeg.xRot -= v[GR] * Mth.DEG_TO_RAD; m.leftLeg.xRot -= v[GL] * Mth.DEG_TO_RAD;
+		vers(m.body, 0, ny, nz, L, tw, m.body.zRot, w);
+		vers(m.head, m.head.x, ny, nz, m.head.xRot + v[HX] * Mth.DEG_TO_RAD, m.head.yRot, m.head.zRot, w);
+		vers(m.rightArm, -ct * 5, ny + 2 * cl, nz + 2 * sl + st * 5, -v[RP] * Mth.DEG_TO_RAD + L, -v[RY] * Mth.DEG_TO_RAD + tw, v[RR] * Mth.DEG_TO_RAD, w);
+		vers(m.leftArm, ct * 5, ny + 2 * cl, nz + 2 * sl - st * 5, -v[LP] * Mth.DEG_TO_RAD + L, v[LY] * Mth.DEG_TO_RAD + tw, -v[LR] * Mth.DEG_TO_RAD, w);
+		m.rightLeg.xRot -= v[GR] * Mth.DEG_TO_RAD * w; m.leftLeg.xRot -= v[GL] * Mth.DEG_TO_RAD * w;
 		m.hat.copyFrom(m.head);
+	}
+
+	private static void vers(net.minecraft.client.model.geom.ModelPart q, float x, float y, float z, float rx, float ry, float rz, float w) {
+		q.x = Mth.lerp(w, q.x, x); q.y = Mth.lerp(w, q.y, y); q.z = Mth.lerp(w, q.z, z);
+		q.xRot = Mth.lerp(w, q.xRot, rx); q.yRot = Mth.lerp(w, q.yRot, ry); q.zRot = Mth.lerp(w, q.zRot, rz);
 	}
 
 	/** L'arme tenue suit l'inclinaison voulue (appelé juste après le placement dans la main). */
@@ -168,9 +191,10 @@ public final class GestesClient {
 		if (!(ent instanceof Player p) || bras != p.getMainArm() || s != p.getMainHandItem()) return;
 		float[] v = pose(p, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
 		if (v == null) return;
+		float w = ease(IO, Mth.clamp(v[W], 0, 1));
 		ps.translate(0, 0.625f, 0);                                     // pivot dans la main
-		if (v[IR] != 0) ps.mulPose(Axis.YP.rotationDegrees(v[IR]));
-		if (v[IT] != 40) ps.mulPose(Axis.XP.rotationDegrees(40 - v[IT]));
+		if (v[IR] != 0) ps.mulPose(Axis.YP.rotationDegrees(v[IR] * w));
+		if (v[IT] != 40) ps.mulPose(Axis.XP.rotationDegrees((40 - v[IT]) * w));
 		ps.translate(0, -0.625f, 0);
 	}
 
@@ -183,11 +207,51 @@ public final class GestesClient {
 		e.getPoseStack().pushPose();
 		float dx = 0, dz = 0;
 		if (v[SH] != 0) { dx = Mth.sin(v[SH] * 3.1f) * 0.02f; dz = Mth.cos(v[SH] * 2.3f) * 0.02f; }
-		e.getPoseStack().translate(dx, v[Y] / 16f * 0.9375f, dz);
+		e.getPoseStack().translate(dx, v[Y] * Mth.clamp(v[W], 0, 1) / 16f * 0.9375f, dz);
 		DECALES.add(e.getEntity().getId());
 	}
 
 	public static void apres(RenderPlayerEvent.Post e) { if (DECALES.remove(e.getEntity().getId())) e.getPoseStack().popPose(); }
+
+	// ------------------------------------------------------------ 1re personne : secousses, roulis et champ de vision
+	/** Temps écoulé (s) du geste en cours du joueur local, ou -1. */
+	private static float local(Geste g, float pt) {
+		var mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return -1;
+		EnCours e = EN_COURS.get(mc.player.getId());
+		if (e == null || e.g() != g) return -1;
+		return (mc.level.getGameTime() + pt - e.debut()) / 20f;
+	}
+
+	private static float impulsion(float t, float a, float duree) { return t < a || t > a + duree ? 0 : 1 - (t - a) / duree; }
+
+	public static void camera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+		var mc = Minecraft.getInstance();
+		if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) return;
+		float pt = (float) e.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue();
+		if (k <= 0) return;
+		float pitch = 0, yaw = 0, roll = 0, t;
+		float bruit = (mc.level.getGameTime() + pt) * 2.7f;
+		if ((t = local(Geste.FRACAS, pt)) >= 0) { float f = impulsion(t, .25f, .45f); f *= f; pitch += Mth.sin(bruit * 3.1f) * 2.2f * f + 1.5f * f; yaw += Mth.cos(bruit * 2.3f) * 1.6f * f; }
+		if ((t = local(Geste.JUGEMENT, pt)) >= 0) { float f = impulsion(t, .3f, .3f); pitch += Mth.sin(bruit * 3.7f) * 1.1f * f; yaw += Mth.cos(bruit * 2.9f) * .9f * f; }
+		if ((t = local(Geste.IAI, pt)) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
+		if ((t = local(Geste.TOURBILLON, pt)) >= 0 && t < .8f) roll += Mth.sin(t * 25) * 2.5f * (1 - t / .8f);
+		if ((t = local(Geste.ONDE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .24f, .25f);
+		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .25f, .25f);
+		if ((t = local(Geste.DOUBLE, pt)) >= 0) yaw += 1.2f * impulsion(t, .22f, .2f);
+		e.setPitch(e.getPitch() + pitch * k); e.setYaw(e.getYaw() + yaw * k); e.setRoll(e.getRoll() + roll * k);
+	}
+
+	public static void champ(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e) {
+		var mc = Minecraft.getInstance();
+		if (mc.player == null || !e.usedConfiguredFov()) return;
+		float pt = (float) e.getPartialTick(), k = mc.options.fovEffectScale().get().floatValue();
+		float m = 0, t;
+		if ((t = local(Geste.IAI, pt)) >= 0) m += .12f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
+		if ((t = local(Geste.FRACAS, pt)) >= 0) m -= .06f * impulsion(t, .25f, .35f);                              // l'impact la resserre
+		if ((t = local(Geste.ONDE, pt)) >= 0) m += .04f * impulsion(t, .24f, .3f);
+		if (m != 0) e.setFOV(e.getFOV() * (1 + m * k));
+	}
 
 	// ------------------------------------------------------------ 1re personne : l'arme suit le même geste
 	public static final IClientItemExtensions MAIN = new IClientItemExtensions() {
@@ -197,6 +261,8 @@ public final class GestesClient {
 			float[] v = pose(p, pt);
 			if (v == null) return false;
 			int i = bras == HumanoidArm.RIGHT ? 1 : -1;
+			float w = ease(IO, Mth.clamp(v[W], 0, 1));
+			for (int k = 0; k < N; k++) if (k != W && k != SH) v[k] = Mth.lerp(w, R1[k], v[k]);   // fondu depuis la tenue du jeu
 			ps.translate(i * 0.56f, -0.52f + equipe * -0.6f, -0.72f);     // place de la main dans le jeu
 			if (v[SH] != 0) ps.translate(Mth.sin(v[SH] * 3.1f) * 0.012f, Mth.cos(v[SH] * 2.3f) * 0.012f, 0);
 			ps.translate(0, 0, -v[LEAN] * 0.004f);                       // on se fend vers l'avant

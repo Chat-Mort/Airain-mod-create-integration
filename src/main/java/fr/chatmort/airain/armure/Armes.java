@@ -63,7 +63,13 @@ public final class Armes {
 		if (n < (palier == 2 ? 4 : 5)) { d.putInt("airain_onde", n); return; }
 		d.putInt("airain_onde", 0);
 		fr.chatmort.airain.effets.Geste.ONDE.envoyer(p);                       // 2.0 : la lame se tend devant
-		Vec3 de = p.getEyePosition(), a = centre(cible), dir = a.subtract(de).normalize();
+		Vec3 visee = centre(cible).subtract(p.getEyePosition()).normalize();
+		fr.chatmort.airain.effets.Spectacle.plusTard(sl, 5, () -> ondeFrappe(sl, p, cible, palier, visee));   // l'onde part au bout de la poussée
+	}
+
+	private static void ondeFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier, Vec3 visee) {
+		if (!p.isAlive() || p.level() != sl) return;
+		Vec3 de = p.getEyePosition(), dir = cible.isAlive() ? centre(cible).subtract(de).normalize() : visee;
 		double portee = palier == 2 ? 12 : 6;
 		for (int i = 1; i <= (int) portee; i++) {
 			Vec3 q = de.add(dir.scale(i));
@@ -145,6 +151,11 @@ public final class Armes {
 		if (n < seuil) { d.putInt("airain_jugement", n); return; }
 		d.putInt("airain_jugement", 0);
 		fr.chatmort.airain.effets.Geste.JUGEMENT.envoyer(p);                   // 2.0 : la lame levée au ciel
+		fr.chatmort.airain.effets.Spectacle.plusTard(sl, 6, () -> jugementFrappe(sl, p, cible, palier));   // la foudre tombe quand la lame est en haut
+	}
+
+	private static void jugementFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier) {
+		if (!p.isAlive() || p.level() != sl || !cible.isAlive()) return;
 		float force = palier == 2 ? 8f : 5f;
 		List<Vec3> chaine = new ArrayList<>();                          // 2.0 : le spectacle (foudre dorée, rebonds)
 		cible.invulnerableTime = 0;
@@ -265,7 +276,14 @@ public final class Armes {
 	// ------------------------------------------------------------ espadon : Fracas
 	static void fracas(ServerPlayer p, ArmeItem arme, int palier) {
 		if (p.getCooldowns().isOnCooldown(arme)) return;
+		p.getCooldowns().addCooldown(arme, palier == 2 ? 100 : 140);
+		fr.chatmort.airain.effets.Geste.FRACAS.envoyer(p);                     // 2.0 : bond et abattage ; l'impact tombe avec la lame
+		fr.chatmort.airain.effets.Spectacle.plusTard(p.serverLevel(), 5, () -> fracasFrappe(p, arme, palier));
+	}
+
+	private static void fracasFrappe(ServerPlayer p, ArmeItem arme, int palier) {
 		ServerLevel sl = p.serverLevel();
+		if (!p.isAlive()) return;
 		double r = palier == 2 ? 6 : 4;
 		float force = palier == 2 ? 10f : 6f;
 		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 1.5, r), e -> ennemi(p, e) && e.distanceTo(p) <= r)) {
@@ -281,15 +299,13 @@ public final class Armes {
 				sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sol), p.getX() + Math.cos(a) * d, p.getY() + 0.1, p.getZ() + Math.sin(a) * d, 4, 0.1, 0.3, 0.1, 0.2);
 			}
 		sl.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0, 0, 0, 0);
-		fr.chatmort.airain.effets.Geste.FRACAS.envoyer(p);                     // 2.0 : bond et abattage
 		fr.chatmort.airain.effets.Spectacle.fracas(sl, p.position(), r, arme.echo());   // 2.0 : sol fendu, onde de choc
 		sl.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
 		sl.playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 0.5f);
-		p.getCooldowns().addCooldown(arme, palier == 2 ? 100 : 140);
 		if (arme.echo())                                                        // résonance : une zone qui ralentit (les ennemis seulement)
 			ZONES.add(new Zone(sl, p.getUUID(), p.position(), r - 1, sl.getGameTime() + (palier == 2 ? 120 : 80), palier));
 		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-		p.getMainHandItem().hurtAndBreak(2, p, EquipmentSlot.MAINHAND);
+		if (p.getMainHandItem().getItem() == arme) p.getMainHandItem().hurtAndBreak(2, p, EquipmentSlot.MAINHAND);
 	}
 
 	private record Zone(ServerLevel sl, UUID joueur, Vec3 c, double r, long fin, int palier) {}
