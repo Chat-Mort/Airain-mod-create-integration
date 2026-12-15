@@ -87,6 +87,18 @@ public final class GestesClient {
 		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).k(.08f, IO, RP, 40, LEAN, -4, TW, -10)
 			.k(.3f, BACK, RP, 90, RY, 4, IT, -90, LEAN, 16, TW, 0, GL, 26, GR, -16, LP, -28, LR, 8, HX, -12, Y, -1).k(1.5f, IO).vers(2f, IO, R1);
 		// Onde du sceptre : les mains se rejoignent, puis la poussée (l'onde part à 0,25 s)
+		// Marteau-pilon : on le soulève à deux mains pour régler la tête, puis on le repose
+		SUITES[Geste.MARTEAU_BASCULE.ordinal()] = new Suite(R1).k(.12f, BACK, RP, 72, RY, 20, LP, 62, LY, 40, IT, 15, HX, 12, LEAN, 4)
+			.k(.55f, IO, IT, 25).vers(.9f, IO, R1);
+		// coups : un petit recul de l'épaule ; en 5 × 5, tout le corps encaisse
+		SUITES[Geste.MARTEAU_COUP.ordinal()] = new Suite(R1).k(.05f, SNAP, RP, 34, IT, 52, LEAN, -2).vers(.3f, IO, R1);
+		SUITES[Geste.MARTEAU_LOURD.ordinal()] = new Suite(R1).k(.06f, SNAP, RP, 48, IT, 62, LEAN, -6, Y, -1, HX, -4).k(.18f, IO, LEAN, 4, RP, 26)
+			.vers(.55f, IO, R1);
+		// clé : coup de poignet
+		SUITES[Geste.CLE.ordinal()] = new Suite(R1).k(.07f, IO, RP, 40, IR, -35).k(.18f, BACK, IR, 25).vers(.4f, IO, R1);
+		// cordeau : on tire le fil à deux mains et on le lâche
+		SUITES[Geste.CORDEAU.ordinal()] = new Suite(R1).k(.12f, IO, RP, 64, LP, 52, LY, 30, LEAN, 4).k(.2f, SNAP, RP, 44, LP, 34).vers(.6f, IO, R1);
+		SUITES[Geste.ECHO.ordinal()] = new Suite(R1).k(.6f, IO);
 		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 68, RY, 42, LP, 70, LY, 44, IT, -160, LEAN, -6, Y, -1)
 			.k(.25f, BACK, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
 	}
@@ -134,7 +146,8 @@ public final class GestesClient {
 		if (e != null) {
 			float t = (maintenant - e.debut()) / 20f;
 			Suite s = SUITES[e.g().ordinal()];
-			if (t >= 0 && t < s.duree()) { v = lire(s, t);
+			if (e.g() == Geste.ECHO || e.g() == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
+			else if (t >= 0 && t < s.duree()) { v = lire(s, t);
 				boolean enchaine = e.g() == Geste.IAI || e.g() == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
 				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g() == Geste.IAI ? 1 : Math.min(1, (s.duree() - t) / .3f)); }
 			else EN_COURS.remove(p.getId());
@@ -215,7 +228,7 @@ public final class GestesClient {
 
 	// ------------------------------------------------------------ 1re personne : secousses, roulis et champ de vision
 	/** Temps écoulé (s) du geste en cours du joueur local, ou -1. */
-	private static float local(Geste g, float pt) {
+	public static float local(Geste g, float pt) {
 		var mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return -1;
 		EnCours e = EN_COURS.get(mc.player.getId());
@@ -239,6 +252,9 @@ public final class GestesClient {
 		if ((t = local(Geste.ONDE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .24f, .25f);
 		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .25f, .25f);
 		if ((t = local(Geste.DOUBLE, pt)) >= 0) yaw += 1.2f * impulsion(t, .22f, .2f);
+		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) { float f = impulsion(t, 0, .3f); pitch += (Mth.sin(bruit * 3.3f) * .9f + .8f) * f * f; }
+		if ((t = local(Geste.MARTEAU_COUP, pt)) >= 0) pitch += .35f * impulsion(t, 0, .15f);
+		if ((t = local(Geste.CORDEAU, pt)) >= 0) pitch -= .5f * impulsion(t, .2f, .2f);
 		e.setPitch(e.getPitch() + pitch * k); e.setYaw(e.getYaw() + yaw * k); e.setRoll(e.getRoll() + roll * k);
 	}
 
@@ -250,6 +266,8 @@ public final class GestesClient {
 		if ((t = local(Geste.IAI, pt)) >= 0) m += .12f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
 		if ((t = local(Geste.FRACAS, pt)) >= 0) m -= .06f * impulsion(t, .25f, .35f);                              // l'impact la resserre
 		if ((t = local(Geste.ONDE, pt)) >= 0) m += .04f * impulsion(t, .24f, .3f);
+		if ((t = local(Geste.ECHO, pt)) >= 0) m += .05f * Mth.sin(Mth.clamp(t / .6f, 0, 1) * Mth.PI);      // l'onde d'Écho fait respirer la vue
+		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) m -= .03f * impulsion(t, 0, .25f);
 		if (m != 0) e.setFOV(e.getFOV() * (1 + m * k));
 	}
 

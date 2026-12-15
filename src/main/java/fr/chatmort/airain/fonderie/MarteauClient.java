@@ -31,6 +31,11 @@ public final class MarteauClient {
 		@Override
 		public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm bras, ItemStack s, float pt, float equipe, float coup) {
 			if (p.level() == null) return false;
+			// 2.0 : recul de chaque coup (plus lourd en 5 × 5)
+			float c = fr.chatmort.airain.effets.GestesClient.local(fr.chatmort.airain.effets.Geste.MARTEAU_LOURD, pt), f = 0;
+			if (c >= 0 && c < .35f) f = 1.6f * (1 - c / .35f);
+			else if ((c = fr.chatmort.airain.effets.GestesClient.local(fr.chatmort.airain.effets.Geste.MARTEAU_COUP, pt)) >= 0 && c < .22f) f = 1 - c / .22f;
+			if (f > 0) { f = f * f; ps.translate(0, 0.04f * f, 0.09f * f); ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(14 * f)); }
 			float t = (p.level().getGameTime() - bascule) + pt;
 			if (t < 0 || t > DUREE) return false;
 			float k = 1f - t / DUREE;                                   // le tremblement s'éteint

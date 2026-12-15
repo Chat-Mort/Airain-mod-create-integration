@@ -70,6 +70,14 @@ public final class CleClient {
 
 	static final IClientItemExtensions EXTENSION = new IClientItemExtensions() {
 		@Override
+		public boolean applyForgeHandTransform(PoseStack ps, net.minecraft.client.player.LocalPlayer p, net.minecraft.world.entity.HumanoidArm bras, ItemStack s, float pt, float equipe, float coup) {
+			float t = fr.chatmort.airain.effets.GestesClient.local(fr.chatmort.airain.effets.Geste.CLE, pt);
+			if (t < 0 || t > .4f) return false;
+			float a = t < .07f ? -35 * t / .07f : t < .18f ? -35 + 60 * (t - .07f) / .11f : 25 * (1 - (t - .18f) / .22f);   // 2.0 : coup de poignet
+			ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-a));
+			return false;
+		}
+		@Override
 		public BlockEntityWithoutLevelRenderer getCustomRenderer() {
 			if (rendu == null) {
 				var mc = Minecraft.getInstance();

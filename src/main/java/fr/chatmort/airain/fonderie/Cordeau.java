@@ -194,6 +194,7 @@ public final class Cordeau {
 			CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.putLong(B, c.asLong()));
 			p.displayClientMessage(forme(a, c, contour(s)).append(Component.translatable("airain.cordeau.suite_poser")).withStyle(ChatFormatting.GOLD), true);
 			fr.chatmort.airain.effets.Spectacle.cordeau(sl, Vec3.atCenterOf(a), Vec3.atCenterOf(c));   // 2.0 : la ficelle claque
+			fr.chatmort.airain.effets.Geste.CORDEAU.envoyer(p);   // on tend et on lâche le fil
 			sl.playSound(null, c, fr.chatmort.airain.effets.Sons.CORDEAU.get(), SoundSource.PLAYERS, 1f, 1f);
 		}
 		sl.playSound(null, c, SoundEvents.LEASH_KNOT_PLACE, SoundSource.PLAYERS, 0.8f, 1.2f);

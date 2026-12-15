@@ -13,7 +13,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * chaque client le joue (GestesClient), si bien que l'ami voit la même pose que celui qui frappe.
  */
 public enum Geste {
-	JUGEMENT, ONDE, IAI, TOURBILLON, DOUBLE, FRACAS, RAPPEL, CHARGE, ONDE_SCEPTRE;
+	JUGEMENT, ONDE, IAI, TOURBILLON, DOUBLE, FRACAS, RAPPEL, CHARGE, ONDE_SCEPTRE,
+	/** Outils : changement de mode et coups du marteau-pilon, clé, cordeau ; écholocation (1re personne seulement). */
+	MARTEAU_BASCULE, MARTEAU_COUP, MARTEAU_LOURD, CLE, CORDEAU, ECHO;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

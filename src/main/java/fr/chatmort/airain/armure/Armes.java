@@ -125,6 +125,7 @@ public final class Armes {
 			sl.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 0.3, p.getZ(), 0, Math.cos(a), 0.02, Math.sin(a), 0.3);
 		}
 		p.displayClientMessage(net.minecraft.network.chat.Component.translatable("airain.arme.pioche_echo.trouve", nb), true);
+		fr.chatmort.airain.effets.Geste.ECHO.envoyer(p);                     // 2.0 : l'onde passe aussi dans la vue
 		p.getCooldowns().addCooldown(pioche, 100);
 	}
 

@@ -77,6 +77,7 @@ public final class CleAirain {
 					l.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.8f, 0.8f + l.random.nextFloat() * 0.2f);
 					p.displayClientMessage(s.getBlock().getName().copy().append(": ").append(Component.translatable(relie(m, d) ? "airain.cle.lie" : "airain.cle.delie",
 						Component.translatable("airain.loupe.dir." + d.getName().charAt(0)))), true);
+					if (p instanceof net.minecraft.server.level.ServerPlayer sp) fr.chatmort.airain.effets.Geste.CLE.envoyer(sp);
 				}
 				return InteractionResult.sidedSuccess(l.isClientSide);
 			}
@@ -93,6 +94,7 @@ public final class CleAirain {
 				}
 				l.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.8f, 0.8f + l.random.nextFloat() * 0.2f);
 				p.displayClientMessage(decrire(n, p.isShiftKeyDown()), true);
+				if (p instanceof net.minecraft.server.level.ServerPlayer sp) fr.chatmort.airain.effets.Geste.CLE.envoyer(sp);   // 2.0 : coup de poignet
 			}
 			return InteractionResult.sidedSuccess(l.isClientSide);
 		}

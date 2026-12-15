@@ -146,6 +146,7 @@ public final class MarteauPilon {
 	/** Changement de mode : la vapeur fuse des deux côtés de la tête ; en passant au 5 × 5, des braises montent. */
 	static void effetBascule(ServerPlayer p, boolean cinq) {
 		if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+		fr.chatmort.airain.effets.Geste.MARTEAU_BASCULE.envoyer(p);           // 2.0 : on soulève le marteau à deux mains pour régler la tête
 		var c = tete(p);
 		var droite = p.getLookAngle().cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
 		for (int s = -1; s <= 1; s += 2)
@@ -160,6 +161,7 @@ public final class MarteauPilon {
 	/** Le coup : 3 × 3, un jet de vapeur ; 5 × 5, coup lourd (étincelles, éclats de pierre, gouttes d'huile, grondement). */
 	static void effetCoup(ServerPlayer p, BlockPos centre, Direction face, BlockState s, boolean cinq) {
 		if (!(p.level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+		(cinq ? fr.chatmort.airain.effets.Geste.MARTEAU_LOURD : fr.chatmort.airain.effets.Geste.MARTEAU_COUP).envoyer(p);   // 2.0 : recul du coup
 		var h = tete(p);
 		sl.sendParticles(fr.chatmort.airain.effets.Effets.VAPEUR.get(), h.x, h.y, h.z, cinq ? 10 : 4, 0.12, 0.08, 0.12, 0.03);
 		if (!cinq) return;
