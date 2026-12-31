@@ -61,8 +61,8 @@ public final class SceneIai implements Scene {
 			float al = 1 - S(.08f, .4f, a);
 			seg(w, A, M_, 0, .17f, 1, .4f, .2f, 0, .4f * al); seg(w, M_, B, .17f, 0, 1, .4f, .2f, .4f * al, 0); seg(w, A, M_, 0, .05f, 1, 1, .9f, 0, al); seg(w, M_, B, .05f, 0, 1, 1, .9f, al, 0); }
 		// le déclic de la garde, puis l'éclat
-		if (I > -.06f && I < 0) w.image(M.HALO_B, .2f, e.pente + 1.1f, B0, 1.6f, 1.6f, 1, .82f, .44f, 1);
-		else if (I >= 0 && I < .7f) { float g = 4 + out(I * 4) * 13; w.image(M.HALO_B, 0, e.pente / 2 + 1.1f, (A0 + B0) / 2, g, g, 1, .82f, .44f, exp(-I * 7)); }
+		if (I > -.06f && I < 0 && !e.moi) w.image(M.HALO_B, .2f, e.pente + 1.1f, B0, 1.6f, 1.6f, 1, .82f, .44f, 1);
+		if (I >= 0 && I < .7f) { float g = 4 + out(I * 4) * 13; w.image(M.HALO_B, 0, e.pente / 2 + 1.1f, (A0 + B0) / 2, g, g, 1, .82f, .44f, exp(-I * 7)); }
 		eclats(e, w, ETI, t, 1, .85f, .6f, 1, .4f, .2f, .05f);
 		petales(e, w, t, B0);
 	}

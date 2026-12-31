@@ -75,8 +75,8 @@ public final class SceneIaiEcho implements Scene {
 		for (int i = 0; i < e.voisins.length; i++) { Vector3f v = e.voisins[i]; float a = I - .02f, b = t - passe(v.z, e.force);
 			gerbe(w, a, 34, i * 9, v.x, v.y + 1.1f, v.z, 10, -3, 6, 0, -7, .55f, .035f); gerbe(w, b, 46, i * 9 + 4, v.x, v.y + 1, v.z, 5, 3, 11, 11, -12, .6f, .045f);
 			if (b > 0 && b < .5f) w.image(M.HALO_B, v.x, v.y + 1.1f, v.z, 2 + out(b * 4) * 4, 2 + out(b * 4) * 4, .7f, .9f, 1, exp(-b * 9)); }
-		if (I > -.06f && I < 0) w.image(M.HALO_B, .2f, e.pente + 1.1f, l.b0, 1.6f, 1.6f, .75f, .92f, 1, 1);
-		else if (I >= 0 && I < .7f) { float g = 4 + out(I * 4) * 11; w.image(M.HALO_B, 0, e.pente / 2 + 1.1f, l.cz, g, g, .75f, .92f, 1, exp(-I * 7)); }
+		if (I > -.06f && I < 0 && !e.moi) w.image(M.HALO_B, .2f, e.pente + 1.1f, l.b0, 1.6f, 1.6f, .75f, .92f, 1, 1);
+		if (I >= 0 && I < .7f) { float g = 4 + out(I * 4) * 11; w.image(M.HALO_B, 0, e.pente / 2 + 1.1f, l.cz, g, g, .75f, .92f, 1, exp(-I * 7)); }
 		if (t > TE - .04f && t < TE + .7f) { float q = Math.max(0, t - TE), g = 4 + out(q * 4) * 15; w.image(M.HALO_B, 0, e.pente / 2 + 1.1f, l.lz, g, g, .75f, .92f, 1, exp(-q * 7)); }
 		miroirs(e, w, l, t, I);
 	}
@@ -135,7 +135,7 @@ public final class SceneIaiEcho implements Scene {
 		for (int i = 0; i < 36; i++) { float[] q = new float[2], in = new float[2]; for (int c = 0; c < 2; c++) { float u = (i + c) / 36f * 2 - 1; q[c] = -PI / 2 + 1.25f * u; in[c] = 1 - .36f * (float) Math.pow(Math.max(0, cos(u * PI / 2)), .8f); }
 			for (int c = 0; c < 4; c++) { int j = c == 1 || c == 2 ? 1 : 0; float b = c < 2 ? 1 : in[j], x = cos(q[j]) * b, y = sin(q[j]) * b; m.transformPosition(x, y, 0, p); w.s(M.LUNE, p.x, p.y, p.z, .5f + x * .5f, .5f - y * .5f, 1, 1, 1, al); }
 			for (int c = 0; c < 4; c++) { int j = c == 1 || c == 2 ? 1 : 0; float b = c < 2 ? 1 : 1 + .09f * (1 - in[j]) / .36f, o = c < 2 ? .75f * al : 0; m.transformPosition(cos(q[j]) * b, sin(q[j]) * b, 0, p); w.s(M.LUM, p.x, p.y, p.z, 0, 0, .44f * o, .48f * o, o, 1); } }
-		if (t > 2.87f && t < 3.6f) for (int s = -1; s < 2; s++) { float dq = .42f * s; trainee(w, (u, o) -> { float q = th(u) + dq; o.set(-sin(q) * RB * .2f, py - cos(q) * RB, l.lz + sin(q) * RB); }, Math.max(2.86f, t - .13f), Math.min(t, 3.26f), 14, s == 0 ? .45f : .12f, s == 0 ? .7f : .4f, s == 0 ? .95f : .5f, 1, al); }
+		if (t > 2.87f && t < 3.6f) for (int s = -1; s < 2; s++) { float dq = .42f * s; trainee(w, (u, o) -> { float q = th(u) + dq; o.set(-sin(q) * RB * .2f, py - cos(q) * RB, l.lz + sin(q) * RB); }, Math.max(2.86f, t - .13f), Math.min(t, 3.26f), 14, s == 0 ? .2f : .12f, s == 0 ? .7f : .4f, s == 0 ? .95f : .5f, 1, al); }
 		float G = L(9, 14, k); w.image(M.HALO_B, 0, k < 1 ? l.ly - RL * .5f : py - cos(T) * RB, k < 1 ? l.lz : l.lz + sin(T) * RB, G, G, .5f, .66f, 1, .45f * al);
 	}
 

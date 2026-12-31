@@ -72,13 +72,13 @@ final class SceneGlas implements Scene {
 				w.oeil.sub(p[i][j], v).normalize();
 				f[i][j] = (float) Math.pow(1 - Math.abs(n.dot(v)), 1.6); }
 		}
-		float so = .34f + .3f * ec;
+		float so = .34f + .12f * ec;                                          // les gravures restent lisibles même au moment du coup
 		for (int i = 0; i + 1 < H; i++) { if (kk[i] <= 0 && kk[i + 1] <= 0) continue;
 			for (int j = 0; j < N; j++) for (int c = 0; c < 4; c++) {
 				int I = i + (c > 1 ? 1 : 0), J = j + (c == 1 || c == 2 ? 1 : 0); Vector3f q = p[I][J]; float u = J / (float) N, V = 1 - PROFIL[I][2], o = op * kk[I];
 				w.s(M.CLOCHE, q.x, q.y, q.z, u, V, so, so, so + .1f, o * .8f);
-				w.s(M.CLOCHE_ECLAT, q.x, q.y, q.z, u, V, 1, 1, 1, Math.min(1, (.3f + ec * .5f) * o));
-				float g = f[I][J] * (.65f + ec * .7f) * o, z = bb[I] * 1.6f * o;
+				w.s(M.CLOCHE_ECLAT, q.x, q.y, q.z, u, V, 1, 1, 1, Math.min(1, (.3f + ec * .2f) * o));
+				float g = f[I][J] * (.65f + ec * .4f) * o, z = bb[I] * 1.6f * o;
 				w.s(M.LUM, q.x, q.y, q.z, 0, 0, Math.min(1, .42f * g + .5f * z), Math.min(1, .6f * g + .9f * z), Math.min(1, g + z), 1);
 			} }
 		// le battant frappe à chaque coup

@@ -43,7 +43,7 @@ public final class SceneTourbillonEcho implements Scene {
 		float t = e.t, I1 = t - T1 - PART, I2 = t - T2 - PART, fin = 1 - S(3, 3.7f, t), ec = Math.max(I1 > 0 ? exp(-I1 * 5) : 0, I2 > 0 ? exp(-I2 * 4) : 0), sens = t > T1 + .4f && t < T2 - .05f ? -1 : 1, prop = e.moi ? .5f : 1; Matrix4f m = new Matrix4f();
 		// la lame : lancée, suspendue au cœur de la tour, rattrapée
 		if (e.epee != null && t > .2f && t < RATTRAPE) { float tr = t * t * 5 + t * 4, mo = out((t - .2f) / .35f) * (1 - S(2.85f, 3.2f, t));
-			arme(w, e.epee, m.identity().translate(0, L(2.1f + vol(t), HY[2] + .9f + .15f * sin(t * 4) - 1.6f * ec, mo), 0).rotateY(tr * .6f).rotateZ(PI / 2 * (1 - mo) + .28f * mo * sin(t * 3)), 3.4f / e.epee.lg / e.epee.px, .5f, .56f, .85f, 1, .6f * S(.1f, .4f, t)); }
+			arme(w, e.epee, m.identity().translate(0, L(2.1f + vol(t), HY[2] + .9f + .15f * sin(t * 4) - (e.moi ? 0 : 1.6f) * ec + (e.moi ? .6f : 0), mo), 0).rotateY(tr * .6f).rotateZ(PI / 2 * (1 - mo) + .28f * mo * sin(t * 3)), 3.4f / e.epee.lg / e.epee.px, .5f, .56f, .85f, 1, .6f * S(.1f, .4f, t)); }
 		// le grand cercle au sol, ses trois couronnes tournent en sens contraire
 		if (e.auSol) for (int i = 0; i < 3; i++) { float a = S(.02f + i * .1f, .5f + i * .12f, t), r = 4.9f * (1 + ec * .12f), rot = (i == 0 ? .5f : i == 1 ? -.8f : 1.1f) * t * (1 + S(.8f, 1.6f, t)), op = fin * (.9f + ec * .6f), dy = .05f + i * .008f;
 			if (a < 1) cercle(w, i, aPlat(0, dy, 0, rot), r, a, op); else cercleAuSol(e, w, i, 0, 0, r, -rot, dy, op); }
