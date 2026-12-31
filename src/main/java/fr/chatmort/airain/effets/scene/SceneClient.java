@@ -455,7 +455,8 @@ public final class SceneClient {
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
 			if (siege(s.genre)) accorder(s, pt);
-			s.scene.dessiner(e, TOILE);
+			// une scène qui échoue s'arrête, elle ne ferme jamais le jeu
+			try { s.scene.dessiner(e, TOILE); } catch (RuntimeException ex) { com.mojang.logging.LogUtils.getLogger().error("[scène] {} arrêtée à {} s", s.genre, t, ex); TOILE.vider(); s.finLe = Math.max(1, horloge - 100); }
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
 			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));

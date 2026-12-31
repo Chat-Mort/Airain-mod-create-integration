@@ -111,7 +111,7 @@ final class Pinceau {
 		for (int i = i0; i < i1; i++) {
 			m.set(t); if (place != null) { float s = place.place(i, m); if (s < .02f) continue; float a = (i + .5f) * pas, x = cos(a) * rp, y = sin(a) * rp; m.translate(x, y, ep / 2).scale(s).translate(-x, -y, -ep / 2); }
 			float a0 = i * pas, a1 = a0 + pas; int sub = n < 20 ? 3 : 2;
-			boolean trou = fen > 0 ? i % fen == 0 : fen < 0 && i % -fen != 0, bg = fen > 0 || i % -fen == 1, bd = fen > 0 || (i + 1) % -fen == 0;   // fen < 0 : grandes fenêtres, un rayon plein toutes les -fen dents
+			boolean trou = fen > 0 ? i % fen == 0 : fen < 0 && i % -fen != 0, bg = fen >= 0 || i % -fen == 1, bd = fen >= 0 || (i + 1) % -fen == 0;   // fen < 0 : grandes fenêtres, un rayon plein toutes les -fen dents ; 0 : pleine
 			for (int k = 0; k < sub; k++) { float x0 = L(a0, a1, k / (float) sub), x1 = L(a0, a1, (k + 1) / (float) sub);
 				for (int f = 0; f < 2; f++) {
 					float z = f == 0 ? ep : 0;

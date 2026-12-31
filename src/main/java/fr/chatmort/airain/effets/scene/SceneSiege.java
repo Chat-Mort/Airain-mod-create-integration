@@ -273,17 +273,30 @@ public final class SceneSiege {
 		}
 		/** Un anneau de choc autour d'une foreuse, à plat à sa hauteur. */
 		private static void anneau(Etat e, Toile w, float x, float z, float y, float r, float al) { plaque(w, M.ANNEAU_B, new Matrix4f().translate(x, y + .12f, z).rotateX(-PI / 2), r, r, 0, 0, 1, 1, 1, .54f, .29f, al); }
+		/** Les faces d'un pétale, calculées une fois par taille : douze nombres de place, trois de normale, trois de couleur. */
+		private static final java.util.Map<Integer, float[]> PETALES = new java.util.HashMap<>();
+		private static float[] forme(int k, float Rf, float H, int nu, int nv) {
+			return PETALES.computeIfAbsent(k | nu << 2 | nv << 10 | (Rf > 2 ? 1 << 16 : 0), z -> {
+				float a0 = k * PI / 2, mi = a0 + PI / 4, cx = cos(mi) * Rf, cz = sin(mi) * Rf; float[] o = new float[nu * nv * 18]; int n = 0;
+				Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; Vector3f u = new Vector3f(), v = new Vector3f(), d = new Vector3f();
+				for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) {
+					float hm = (i + .5f) / nu, am = a0 + (j + .5f) / nv * PI / 2, fm = ((hm * 5 + am / TAU) % 1 + 1) % 1; boolean fi = fm < .36f;
+					for (int c = 0; c < 4; c++) { float h = (i + (c > 1 ? 1 : 0)) / (float) nu, a = a0 + (j + (c == 1 || c == 2 ? 1 : 0)) / (float) nv * PI / 2, q = ((h * 5 + a / TAU) % 1 + 1) % 1, r = Rf * (float) Math.pow(1 - Math.pow(h * .998, 2.1), .8) * (q < .36f ? 1.13f : q < .44f ? 1.05f : .93f) * (h > .9f ? .95f : 1);
+						p[c].set(cos(a) * r - cx, h * H, sin(a) * r - cz); o[n++] = p[c].x; o[n++] = p[c].y; o[n++] = p[c].z; }
+					p[2].sub(p[0], u); p[1].sub(p[3], v); u.cross(v, d); if (d.lengthSquared() < 1e-10f) d.set(cos(am), 0, sin(am)); d.normalize(); if (d.x * cos(am) + d.z * sin(am) < 0) d.negate();
+					o[n++] = d.x; o[n++] = d.y; o[n++] = d.z; float s = (hm > .9f ? .95f : 1) * (.88f + .24f * hs(i * 7.1f + j * 3.3f + k * 11));
+					o[n++] = (hm > .9f ? .9f : fi ? .86f : .34f) * s; o[n++] = (hm > .9f ? .88f : fi ? .5f : .32f) * s; o[n++] = (hm > .9f ? .86f : fi ? .2f : .36f) * s;
+				}
+				return o; });
+		}
 		/** Un quart du cône fileté, articulé à sa base. */
 		private static void petale(Toile w, Matrix4f b, int k, float Rf, float H, float ouv, float er, float eg, float eb, int nu, int nv) {
-			float a0 = k * PI / 2, mi = a0 + PI / 4, cx = cos(mi) * Rf, cz = sin(mi) * Rf; Matrix4f m = new Matrix4f(b).translate(cx, .2f, cz).rotate(-ouv, new Vector3f(sin(mi), 0, -cos(mi)));
-			Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; Vector3f u = new Vector3f(), v = new Vector3f(), n = new Vector3f();
-			for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) {
-				float hm = (i + .5f) / nu, am = a0 + (j + .5f) / nv * PI / 2, fm = ((hm * 5 + am / TAU) % 1 + 1) % 1; boolean fi = fm < .36f;
-				for (int c = 0; c < 4; c++) { float h = (i + (c > 1 ? 1 : 0)) / (float) nu, a = a0 + (j + (c == 1 || c == 2 ? 1 : 0)) / (float) nv * PI / 2, q = ((h * 5 + a / TAU) % 1 + 1) % 1, r = Rf * (float) Math.pow(1 - Math.pow(h * .998, 2.1), .8) * (q < .36f ? 1.13f : q < .44f ? 1.05f : .93f) * (h > .9f ? .95f : 1); m.transformPosition(cos(a) * r - cx, h * H, sin(a) * r - cz, p[c]); }
-				p[1].sub(p[0], u); p[3].sub(p[0], v); u.cross(v, n); if (n.lengthSquared() < 1e-10f) { p[2].sub(p[0], v); u.cross(v, n); if (n.lengthSquared() < 1e-10f) continue; } n.normalize();
-				boolean dedans = w.oeil.sub(p[0], v).dot(n) > 0; if (!dedans) n.negate();                        // l'intérieur du cône, visible quand il s'ouvre
-				float s = (hm > .9f ? .95f : 1) * (.88f + .24f * hs(i * 7.1f + j * 3.3f + k * 11)) * (dedans ? .75f : 1), r = (hm > .9f ? .9f : fi ? .86f : .34f) * s, g = (hm > .9f ? .88f : fi ? .5f : .32f) * s, bl = (hm > .9f ? .86f : fi ? .2f : .36f) * s, gl = dedans ? .5f : 1;
-				for (Vector3f q : p) w.s(M.VOXEL, q.x, q.y, q.z, 0, 0, Math.min(1, r * lumiere(n, 0) + er * gl), Math.min(1, g * lumiere(n, 1) + eg * gl), Math.min(1, bl * lumiere(n, 2) + eb * gl), 1);
+			float mi = k * PI / 2 + PI / 4; Matrix4f m = new Matrix4f(b).translate(cos(mi) * Rf, .2f, sin(mi) * Rf).rotate(-ouv, new Vector3f(sin(mi), 0, -cos(mi)));
+			float[] f = forme(k, Rf, H, nu, nv); Vector3f p = new Vector3f(), n = new Vector3f(), v = new Vector3f();
+			for (int i = 0; i < f.length; i += 18) {
+				m.transformDirection(n.set(f[i + 12], f[i + 13], f[i + 14])); m.transformPosition(p.set(f[i], f[i + 1], f[i + 2])); boolean dedans = w.oeil.sub(p, v).dot(n) < 0; if (dedans) n.negate();      // l'intérieur du cône se voit quand il s'ouvre
+				float s = dedans ? .75f : 1, gl = dedans ? .5f : 1, r = Math.min(1, f[i + 15] * s * lumiere(n, 0) + er * gl), g = Math.min(1, f[i + 16] * s * lumiere(n, 1) + eg * gl), bl = Math.min(1, f[i + 17] * s * lumiere(n, 2) + eb * gl);
+				for (int c = 0; c < 4; c++) { m.transformPosition(p.set(f[i + c * 3], f[i + c * 3 + 1], f[i + c * 3 + 2])); w.s(M.VOXEL, p.x, p.y, p.z, 0, 0, r, g, bl, 1); }
 			}
 		}
 	}
