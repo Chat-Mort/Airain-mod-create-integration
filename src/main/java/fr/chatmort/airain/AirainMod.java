@@ -549,6 +549,7 @@ public class AirainMod {
 		// Glyphe de l'engrenage : Ars Nouveau crée lui-même l'objet du glyphe (airain:glyph_gear)
 		com.hollingsworth.arsnouveau.api.registry.GlyphRegistry.registerSpell(fr.chatmort.airain.fusion.GlypheEngrenage.INSTANCE);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fusion.GlypheEngrenage::tickMonde);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fusion.SortAmplifie::lance);       // 2.0 : les sorts du sceptre arcanique
 		// 1.55 : pose assistée dans l'hologramme du haut-fourneau (les deux côtés)
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.HologrammeFourneau::clicBloc);
 		// 1.66 : poutres inclinées posées à la suite d'un clic droit sur la précédente

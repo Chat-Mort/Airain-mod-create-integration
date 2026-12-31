@@ -21,7 +21,7 @@ public final class SceneChant {
 	public static final float TC = 2.8f;
 	private static final Eclat[] NOTE = gerbe(110, TC, 0, 2, .4f, 6, 8, .035f, .7f);
 	interface Trace { void en(float k, Vector3f o); }
-	private static void filet(Toile w, Trace f, float a, float b, int n, float l, float r, float g, float bl, float al) {
+	static void filet(Toile w, Trace f, float a, float b, int n, float l, float r, float g, float bl, float al) {
 		if (al <= .01f || b <= a) return; Vector3f p = new Vector3f(), q = new Vector3f(); f.en(a, p); for (int i = 1; i <= n; i++) { f.en(L(a, b, i / (float) n), q); seg(w, p, q, l, l, r, g, bl, al, al); p.set(q); }
 	}
 	/** La portée : cinq lignes qui s'enroulent autour de lui. */

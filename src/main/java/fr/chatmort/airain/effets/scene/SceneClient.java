@@ -59,7 +59,9 @@ public final class SceneClient {
 		EnCours(ScenePaquet m) { this(m, horloge); }
 		boolean meme(EnCours q) { return x == q.x && z == q.z && Math.abs(y - q.y) < .1; }
 		EnCours(ScenePaquet m, int depuis) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = depuis; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
-		float t(float pt) { return (horloge - debut + pt) / 20f; }
+		float rythme = 1;                                                  // sceptres : délai choisi par le serveur (1 = comme l'aperçu)
+		Vec3[] de = {}, vers = {}; float[] corps = {};                     // sceptres : départ et arrivée des gardiens, et où regarde leur corps
+		float t(float pt) { return scene.temps((horloge - debut + pt) / 20f, rythme); }
 	}
 	private static final List<EnCours> SCENES = new ArrayList<>();
 	private static final Toile TOILE = new Toile();
@@ -71,6 +73,7 @@ public final class SceneClient {
 		if (mc.level == null) return;
 		if (mc.level != monde) oublier(mc.level);                              // on vient de changer de monde (rappel au trône) : la scène qui arrive est pour le nouveau
 		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
+		if (sceptre(m.genre())) { sceptre(mc.level, m); return; }
 		if (m.suite()) {
 			for (EnCours s : SCENES) if (s.id == m.id()) {
 				if (m.voisins().length > 0) {
@@ -120,6 +123,8 @@ public final class SceneClient {
 		if (SCENES.isEmpty()) return null;
 		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (!gardien(s.genre) || s.cible != g.getId() || s.finLe > 0) continue; float t = s.t(pt), k = SceneGardien.tourne(s.genre, t, s.scene.duree()); if (t > s.scene.duree()) continue;
 			return new SceneGardien.Jeu(s.genre, t, 0, (float) Math.toDegrees((s.genre == Scene.CANON ? Math.PI : 0) - s.tour), k, SceneGardien.pose(s.genre, t, s.e), s.e); }
+		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (troupe(s.genre) && g instanceof net.minecraft.world.entity.LivingEntity v) for (int i = 0; i < s.vers.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt), k = laisse(s, i, t, v.getPosition(pt)); var p = SceneSceptre.pose(s.genre, s.e, i, t); p.tient *= k; p.rx *= p.tient; p.y *= p.tient;
+			return new SceneGardien.Jeu(s.genre, t, SceneSceptre.absent(s.genre, i, t) ? -1 : 0, cible(s, i, v, t), SceneSceptre.tourne(s.genre, i, t) * k, p, s.e); } }
 		for (EnCours s : SCENES) if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneSacre.voisin(s.genre, t, i), s.e); }
 		for (EnCours s : SCENES) if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); if (t < s.scene.duree()) return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneTrone.voisin(s.genre, t, i), s.e); }
 		return null;
@@ -164,6 +169,67 @@ public final class SceneClient {
 		Entity n = ev.getEntity(); if (!n.level().isClientSide || SCENES.isEmpty() || !fr.chatmort.airain.pouvoir.SiegeScenes.figeable(n)) return;
 		for (EnCours s : SCENES) if (s.genre == Scene.RAPPEL) { float t = s.t(0); double r = fr.chatmort.airain.pouvoir.SiegeScenes.ARRET; if (t < SceneTrone.TS || t >= SceneTrone.TA || n.distanceToSqr(s.x, s.y, s.z) > r * r) continue;
 			ev.setCanceled(true); n.tickCount--; if (n instanceof net.minecraft.world.entity.LivingEntity v) { v.yBodyRotO = v.yBodyRot; v.yHeadRotO = v.yHeadRot; v.oAttackAnim = v.attackAnim; v.walkAnimation.setSpeed(0); v.walkAnimation.update(0, 1); } return; }
+	}
+
+	// ------------------------------------------------------------ les sceptres
+	private static boolean sceptre(int genre) { return genre >= Scene.RAPPEL_SCEPTRE && genre <= Scene.ECOUTE; }
+	private static boolean troupe(int genre) { return genre == Scene.RAPPEL_SCEPTRE || genre == Scene.CHARGE; }
+	private static void sceptre(ClientLevel l, ScenePaquet m) {
+		if (m.suite()) { for (EnCours s : SCENES) if (s.id == m.id() && s.genre == m.genre()) { if (s.genre == Scene.CHARGE) ranger(s, l, m.voisins()); if (s.genre == Scene.ONDE_SCEPTRE) { viser(s, l, m); suivis(s, l, m.voisins()); } } return; }
+		EnCours s = new EnCours(m); s.e.objet = SceneClient::objet; s.rythme = m.genre() == Scene.RAPPEL_SCEPTRE || m.genre() == Scene.ONDE_SCEPTRE ? Mth.clamp(m.force(), .1f, 5) : 1; s.e.force = m.genre() == Scene.SORT ? m.force() : 1;
+		SCENES.removeIf(q -> q.lanceur == s.lanceur && (q.genre == s.genre && (s.genre != Scene.SORT || q.t(0) < SceneSceptreEcho.TF) || q.genre == Scene.RAPPEL_SCEPTRE && s.genre == Scene.CHARGE));
+		viser(s, l, m); if (troupe(s.genre)) ranger(s, l, m.voisins()); s.pose = s.genre != Scene.ONDE_SCEPTRE;
+		if (s.genre == Scene.SORT && s.e.force > 0) {                          // la fleur pousse sur le sol, sous le point touché
+			float z = Mth.cos(s.e.pente) * s.e.force, y = 1.45f + Mth.sin(s.e.pente) * s.e.force; Vec3 q = monde(s, new Vector3f(0, y, z)); double g = dessus(l, Mth.floor(q.x), Mth.floor(q.y + .3), Mth.floor(q.z), Mth.floor(q.y) - 3); s.e.vers = new Vector3f[] {new Vector3f(0, Double.isNaN(g) ? y : (float) (g - s.y), z)}; }
+		if (SCENES.size() >= 24) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0); SCENES.add(s);
+	}
+	/** La place et la visée exactes, les mêmes pour tous. */
+	private static void viser(EnCours s, ClientLevel l, ScenePaquet m) { s.pose = true; s.e.pente = m.pente(); planter(s, l, new Vec3(m.x(), m.y(), m.z()), m.cap()); }
+	private static void planter(EnCours s, ClientLevel l, Vec3 p, float cap) {
+		s.x = p.x; s.z = p.z; s.tour = -cap * Mth.DEG_TO_RAD; double g = dessus(l, Mth.floor(p.x), Mth.floor(p.y + .3), Mth.floor(p.z), Mth.floor(p.y) - 4); s.y = Double.isNaN(g) ? p.y : g;
+		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		if (!troupe(s.genre)) return; Vec3 av = Vec3.directionFromRotation(0, cap); double y = s.y + 1.45;
+		s.e.arriere = distance(l, s.x, y, s.z, av.reverse(), 8); s.e.devant = distance(l, s.x, y, s.z, av, 17); s.e.libre = distance(l, s.x, y, s.z, new Vec3(0, 1, 0), 16); s.e.loin = paysage(s, l);
+	}
+	private static void suivis(EnCours s, ClientLevel l, int[] v) { s.voisins = v; s.lieux = new Vec3[v.length]; s.e.tailles = new float[v.length]; for (int i = 0; i < v.length; i++) { Entity n = l.getEntity(v[i]); s.lieux[i] = n == null ? new Vec3(s.x, s.y - 50, s.z) : n.position(); s.e.tailles[i] = n == null ? 1.95f : Mth.clamp(n.getBbHeight(), .6f, 4); } }
+	/** Les gardiens de la scène : d'où chacun part, où il arrive, et s'il a un ennemi. */
+	private static void ranger(EnCours s, ClientLevel l, int[] d) {
+		int n = d.length / 4; int[] v = new int[n]; for (int i = 0; i < n; i++) v[i] = d[i * 4]; suivis(s, l, v); s.de = new Vec3[n]; s.vers = new Vec3[n]; s.corps = new float[n]; var e = s.e; e.vise = new boolean[n]; e.la = new boolean[n]; e.cote = new float[n]; e.reel = new SceneGardien.Pose[n]; e.de = new Vector3f[n]; e.vers = new Vector3f[n];
+		for (int i = 0; i < n; i++) { Vec3 o = new Vec3(s.x, s.y, s.z), a = ScenePaquet.deplier(d[i * 4 + 1]), b = ScenePaquet.deplier(d[i * 4 + 3]); Entity g = l.getEntity(v[i]); s.vers[i] = o.add(a.x, d[i * 4 + 2] / 32.0, a.z);
+			if (s.genre == Scene.CHARGE) { e.vise[i] = d[i * 4 + 3] != 0; s.de[i] = e.vise[i] ? o.add(b.x, 0, b.z) : g == null ? s.vers[i] : g.position(); e.tailles[i] = g instanceof net.minecraft.world.entity.LivingEntity q ? q.getScale() : 1; }
+			else { Vec3 p = o.add(b.x, 0, b.z); int bx = Mth.floor(p.x), bz = Mth.floor(p.z); double y = l.hasChunk(bx >> 4, bz >> 4) ? l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) : s.y; if (g != null && g.position().distanceToSqr(p.x, g.getY(), p.z) < 9) y = g.getY(); s.de[i] = new Vec3(p.x, y, p.z); e.vise[i] = true; e.tailles[i] = 1; }
+			e.de[i] = local(s, s.de[i]); e.vers[i] = local(s, s.vers[i]); if (s.lieux[i].y < s.y - 40) s.lieux[i] = s.de[i];
+			float dx = e.vers[i].x - e.de[i].x, dz = e.vers[i].z - e.de[i].z; e.cote[i] = dx * dx + dz * dz < .04f ? 0 : (float) Math.atan2(dx, dz); }
+	}
+	/** De combien le corps du gardien est tenu par la scène : plus du tout s'il s'est vraiment éloigné de sa place (il se bat). */
+	private static float laisse(EnCours s, int i, float t, Vec3 ici) {
+		if (s.genre == Scene.RAPPEL_SCEPTRE) return t < SceneSceptre.trappe(i) + 1 ? 1 : 1 - SceneJugement.S(.35f, 1.1f, (float) Math.hypot(ici.x - s.vers[i].x, ici.z - s.vers[i].z));
+		return 1;
+	}
+	private static final Vector3f TENU = new Vector3f();
+	/** L'écart entre la vraie place du gardien et celle que la scène lui donne : il monte sur son piston, il court sur ses rails sans à-coups. */
+	public static Vec3 decale(Entity g, float pt) {
+		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (troupe(s.genre)) for (int i = 0; i < s.vers.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt), k = SceneSceptre.tenu(s.genre, s.e, i, t, TENU); Vec3 p = g.getPosition(pt); k *= laisse(s, i, t, p); if (k < .001f) return Vec3.ZERO; return monde(s, TENU).subtract(p).scale(k); } }
+		return Vec3.ZERO;
+	}
+	private static Vec3 monde(EnCours s, Vector3f v) { Vector3f q = new Vector3f(v).mul(s.ech).rotateY(s.tour); return new Vec3(s.x + q.x, s.y + q.y, s.z + q.z); }
+	/** Le modèle vient de prendre sa pose : le gant et les échappements s'y accrocheront. */
+	public static void retenir(Entity g, SceneGardien.Pose p) { for (EnCours s : SCENES) if (s.genre == Scene.CHARGE) for (int i = 0; i < s.voisins.length && i < s.e.reel.length; i++) if (s.voisins[i] == g.getId()) s.e.reel[i] = p; }
+	private static float lacet(EnCours s, int i, net.minecraft.world.entity.LivingEntity v, float t, float pt) { float k = SceneSceptre.tourne(s.genre, i, t) * laisse(s, i, t, v.getPosition(pt)); return Mth.rotLerp(k, Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot), cible(s, i, v, t)); }
+	private static float cible(EnCours s, int i, net.minecraft.world.entity.LivingEntity v, float t) { return s.genre == Scene.CHARGE && !s.e.vise[i] ? v.yBodyRot : (float) Math.toDegrees(-(SceneSceptre.cap(s.genre, s.e, i, t) + s.tour)); }
+	/** Où sont les gardiens à cette image, dans le repère de la scène. */
+	private static void placerTroupe(EnCours s, float t, float pt) {
+		var e = s.e; e.caps = new float[s.voisins.length];
+		for (int i = 0; i < s.voisins.length; i++) { Entity g = monde.getEntity(s.voisins[i]); e.la[i] = g instanceof net.minecraft.world.entity.LivingEntity v && v.isAlive() && !v.isInvisible(); if (!e.la[i]) continue; var v = (net.minecraft.world.entity.LivingEntity) g; e.voisins[i] = local(s, v.getPosition(pt).add(decale(v, pt))); e.caps[i] = -lacet(s, i, v, t, pt) * Mth.DEG_TO_RAD - s.tour; }
+	}
+	/** Le geste du joueur suit le délai choisi, comme la scène. */
+	public static float temps(Entity p, int genre, float t) { for (EnCours s : SCENES) if (s.genre == genre && s.lanceur == p.getId()) return s.scene.temps(t, s.rythme); return t; }
+	/** Le sceptre arcanique est en main : la scène de l'écoute existe tant qu'il y est. */
+	private static void ecouter() {
+		if (monde == null) return;
+		for (var p : monde.players()) { boolean tient = p.isAlive() && !p.isSpectator() && !p.isInvisible() && p.getMainHandItem().getItem() instanceof fr.chatmort.airain.armure.SceptreItem i && i.lignee == fr.chatmort.airain.armure.Lignee.ECHO && p.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 48 * 48; EnCours s = null; for (EnCours q : SCENES) if (q.genre == Scene.ECOUTE && q.lanceur == p.getId() && q.finLe == 0) s = q;
+			if (tient && s == null) { s = new EnCours(new ScenePaquet(Scene.ECOUTE, 0, false, p.getId(), -1, 0, p.getX(), p.getY(), p.getZ(), 0, 1, 0, new int[0])); s.base = BlockPos.ZERO; s.pose = true; SCENES.add(s); } else if (!tient && s != null) s.finLe = horloge; }
+		SCENES.removeIf(s -> s.genre == Scene.ECOUTE && monde.getEntity(s.lanceur) == null);
 	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
@@ -340,6 +406,7 @@ public final class SceneClient {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) oublier(mc.level);
 		if (!mc.isPaused()) horloge++;
+		ecouter();
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
 		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
 			if (horloge - s.vuLe > 2 && s.finLe == 0) s.finLe = horloge;               // l'assaut s'arrête sans victoire : la muraille s'éteint
@@ -376,7 +443,9 @@ public final class SceneClient {
 
 	private static void placer(EnCours s, ClientLevel l, float t, float pt) {
 		// la marque suit la cible jusqu'à la chute, puis tout se fige là où l'épée tombe
+		if (s.genre == Scene.ECOUTE) { Entity p = l.getEntity(s.lanceur); if (p != null) { Vec3 v = p.getPosition(pt); s.x = v.x; s.y = v.y; s.z = v.z; s.tour = 0; } s.e.sortie = s.finLe == 0 ? 0 : Mth.clamp((horloge - s.finLe + pt) / 8f, 0, 1); s.e.sobre = TOILE.oeil.lengthSquared() > 16 * 16; return; }
 		if (s.base != null && (s.pose || t >= s.scene.fige())) return;
+		if (s.genre == Scene.ONDE_SCEPTRE) { Entity p = l.getEntity(s.lanceur); if (p != null) { s.e.pente = -p.getViewXRot(pt) * Mth.DEG_TO_RAD; planter(s, l, p.getPosition(pt), p.getViewYRot(pt)); if (!p.onGround()) s.y = Math.max(s.y, p.getPosition(pt).y - .5); } return; }
 		if (s.genre != Scene.JUGEMENT) {
 			Entity p = l.getEntity(s.lanceur);
 			if (p == null) return;
@@ -530,6 +599,7 @@ public final class SceneClient {
 			TOILE.oeil.set(local(s, cam));
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
+			if (troupe(s.genre)) placerTroupe(s, t, pt);
 			if (siege(s.genre)) accorder(s, pt);
 			if (gardien(s.genre)) suivre(s, t, pt);
 			if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) { List<Float> c = new ArrayList<>(); for (int i = 0; i < s.voisins.length; i++) if (s.lieux[i] != null) c.add(monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity q ? -Mth.rotLerp(pt, q.yBodyRotO, q.yBodyRot) * Mth.DEG_TO_RAD - s.tour : 0f); e.caps = new float[c.size()]; for (int i = 0; i < e.caps.length; i++) e.caps[i] = c.get(i); }
@@ -688,6 +758,7 @@ public final class SceneClient {
 		retourner(pt, k);
 		Vec3 cam = ev.getCamera().getPosition();
 		for (EnCours s : SCENES) { float d = distance(s, cam); float pres = Mth.clamp(1.25f - d / 28f, 0, 1), loin = pres;
+			if (s.genre == Scene.SORT) loin = Mth.clamp(1.25f - Math.max(0, local(s, cam).distance(0, (float) Math.sin(s.e.pente) * s.e.force, (float) Math.cos(s.e.pente) * s.e.force)) / 28f, 0, 1);
 			if (s.genre == Scene.CANON && s.e.voisins.length > 0) loin = Mth.clamp(1.25f - local(s, cam).distance(s.e.voisins[0]) / 28f, 0, 1);
 			f = Math.max(f, s.scene.secousse(s.e, s.t(pt), pres, loin)); }
 		if (f * k < .01f) return;
@@ -697,9 +768,14 @@ public final class SceneClient {
 		ev.setRoll(ev.getRoll() + (Mth.sin(b * 53 + 3) + Mth.sin(b * 83)) * .7f * f * k);
 	}
 
+	/** L'onde du sceptre les traverse : ils vibrent encore un moment. */
+	private static void vibrer(RenderLivingEvent.Pre<?, ?> ev) {
+		for (EnCours s : SCENES) if (s.genre == Scene.ONDE_SCEPTRE && s.pose) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == ev.getEntity().getId()) { float a = s.t(ev.getPartialTick()) - SceneSceptreEcho.CRI - .1f; if (a > 0 && a < 2) ev.getPoseStack().translate(.06f * Math.exp(-a * 1.5) * Math.sin(a * 110 + i), 0, .04f * Math.exp(-a * 1.5) * Math.cos(a * 97 + i)); }
+	}
 	/** Sous l'épée, la cible se tasse puis se redresse (le jeu remet la pose à zéro juste après). */
 	public static void ecraser(RenderLivingEvent.Pre<?, ?> ev) {
 		if (SCENES.isEmpty()) return;
+		vibrer(ev);
 		for (EnCours s : SCENES) if (s.genre == Scene.JUGEMENT && s.cible == ev.getEntity().getId()) {
 			float a = s.t(ev.getPartialTick()) - SceneJugement.IMPACT;
 			if (a < 0 || a > .7f) continue;

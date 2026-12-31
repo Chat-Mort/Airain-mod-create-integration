@@ -23,7 +23,9 @@ public enum Geste {
 	/** L'assaut : actionner la balise ; le poing levé à la victoire. */
 	BALISE, VICTOIRE,
 	/** Le trône et le solium : les trois décrets, le chant, le rappel (le coup de trop, puis la retombée au trône). */
-	DECRET_GUERRE, DECRET_FORGE, DECRET_PROSPERITE, CHANT, MORT_TRONE, RETOUR_TRONE;
+	DECRET_GUERRE, DECRET_FORGE, DECRET_PROSPERITE, CHANT, MORT_TRONE, RETOUR_TRONE,
+	/** Un sort lancé avec le sceptre arcanique. */
+	SORT;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

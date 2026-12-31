@@ -24,6 +24,8 @@ public interface Scene {
 	default float champ(float t) { return 0; }
 	/** 2.0 (choix final) : le ciel et la lumière du monde pendant la scène, ou null si elle n'y touche pas. */
 	default Ciel ciel(float t) { return null; }
+	/** L'instant de la scène après r secondes réelles : k étire ou resserre son début (délais réglables des sceptres, 1 = comme l'aperçu). */
+	default float temps(float r, float k) { return r; }
 	void dessiner(Etat e, Toile w);
 
 	/** voile : opacité du ciel repeint ; haut, bas : ses couleurs ; etoiles, aurore : leur éclat ; nuit : assombrit le jour ; lueur : lumière ajoutée au décor. */
@@ -31,7 +33,9 @@ public interface Scene {
 
 	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9, SIEGE = 10, COMPTE = 11, FOREUSES = 12, VICTOIRE = 13, REVEIL = 14, CANON = 15, TESLA = 16, CAPITAINE = 17, ECHO = 18,
 		/** Les décrets du trône, le rappel (là où l'on meurt, puis au trône) et les chants du solium. */
-		GUERRE = 19, RAPPEL = 20, RETOUR = 21, FORGE = 22, PROSPERITE = 23, AMES = 24, CROISSANCE = 25, RESONANCE = 26;
+		GUERRE = 19, RAPPEL = 20, RETOUR = 21, FORGE = 22, PROSPERITE = 23, AMES = 24, CROISSANCE = 25, RESONANCE = 26,
+		/** Les sceptres : rappel des gardiens, ordre de charge, onde sonique, sort amplifié, et l'écoute (tant que le sceptre arcanique est en main). */
+		RAPPEL_SCEPTRE = 27, CHARGE = 28, ONDE_SCEPTRE = 29, SORT = 30, ECOUTE = 31;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -41,5 +45,6 @@ public interface Scene {
 	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho(), new SceneRallumer(), new SceneLiberer(),
 		new SceneSiege.Mur(), new SceneSiege.Compte(), new SceneSiege.Foreuses(), new SceneSiege.Victoire(),
 		new SceneGardien.Reveil(), new SceneGardien.Canon(), new SceneGardien.Tesla(), new SceneSacre.Capitaine(), new SceneSacre.Echo(),
-		new SceneTrone.Guerre(), new SceneTrone.Rappel(), new SceneTrone.Retour(), new SceneTrone.Forge(), new SceneTrone.Prosperite(), new SceneChant.Ames(), new SceneChant.Croissance(), new SceneChant.Resonance()};
+		new SceneTrone.Guerre(), new SceneTrone.Rappel(), new SceneTrone.Retour(), new SceneTrone.Forge(), new SceneTrone.Prosperite(), new SceneChant.Ames(), new SceneChant.Croissance(), new SceneChant.Resonance(),
+		new SceneSceptre.Rappel(), new SceneSceptre.Charge(), new SceneSceptreEcho.Onde(), new SceneSceptreEcho.Sort(), new SceneSceptreEcho.Ecoute()};
 }

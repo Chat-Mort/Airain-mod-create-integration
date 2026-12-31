@@ -65,6 +65,11 @@ public final class SceneJugement {
 		public float libre = 16, arriere = 4;                            // place au-dessus de lui et dans son dos, en blocs
 		public float[] caps = {};                                        // où regardent les gardiens voisins
 		public boolean court, sobre;                                     // tir abrégé ; vu de loin ou au milieu de beaucoup d'autres : moins de débris
+		// 2.0 : ce dont les scènes des sceptres ont besoin ; un rang par gardien, dans l'ordre de « voisins »
+		public Vector3f[] de = {}, vers = {};                            // d'où il part, où il arrive
+		public boolean[] vise = {}, la = {};                             // il a un ennemi à charger ; il est encore debout
+		public float[] cote = {};                                        // la direction de sa charge (0 = vers +z)
+		public SceneGardien.Pose[] reel = {};                            // sa pose telle que le jeu vient de la dessiner (null : inconnue)
 		private Vector3f depart;
 		/** Le point de départ de l'obus, calculé une seule fois. */
 		Vector3f depart(java.util.function.Supplier<Vector3f> f) { return depart == null ? depart = f.get() : depart; }

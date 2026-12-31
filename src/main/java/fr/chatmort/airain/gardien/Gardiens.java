@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /** Les gardiens rattachés à chaque fondation (quatre au plus), et le rattachement par l'étendard. */
 public class Gardiens extends SavedData {
 	/** Appelé au chargement du mod : crée la règle de jeu des tirs courts avant l'ouverture d'un monde. */
-	public static void regles() { GardienScenes.charger(); }
+	public static void regles() { GardienScenes.charger(); SceptreGardiens.charger(); fr.chatmort.airain.armure.SceptreItem.regles(); }
 
 	public static final int LIMITE = 4;
 	private static final ResourceLocation EMPIRE_PV = ResourceLocation.fromNamespaceAndPath("airain", "gardien_empire_pv");

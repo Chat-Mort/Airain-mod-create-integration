@@ -37,6 +37,7 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 	@Override
 	public void render(GardienEntity e, float lacet, float pt, PoseStack pose, MultiBufferSource tampon, int lumiere) {
 		jeu = fr.chatmort.airain.effets.scene.SceneClient.gardien(e, pt);
+		if (jeu != null && jeu.role() < 0) { jeu = null; return; }       // rappelé par le sceptre : il est en route
 		float a = e.yBodyRotO, b = e.yBodyRot, c = e.yHeadRotO, d = e.yHeadRot;
 		if (jeu != null && jeu.tourne() > 0) {                            // la scène tient son corps face à la cible ou à celui qui le promeut
 			float k = jeu.tourne(), ici = Mth.rotLerp(pt, a, b), corps = Mth.rotLerp(k, ici, jeu.cap()), tete = Mth.wrapDegrees(Mth.rotLerp(pt, c, d) - ici) * (1 - k);
@@ -45,6 +46,10 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 		try { super.render(e, lacet, pt, pose, tampon, lumiere); }
 		finally { e.yBodyRotO = a; e.yBodyRot = b; e.yHeadRotO = c; e.yHeadRot = d; jeu = null; }
 	}
+
+	/** Le sceptre : il monte sur son piston, il court sur ses rails. */
+	@Override
+	public net.minecraft.world.phys.Vec3 getRenderOffset(GardienEntity e, float pt) { return super.getRenderOffset(e, pt).add(fr.chatmort.airain.effets.scene.SceneClient.decale(e, pt)); }
 
 	/** Pendant que la nouvelle peau gagne le corps, le modèle est dessiné pixel par pixel (couche Peaux). */
 	@Override
@@ -70,7 +75,7 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 				pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin((e.tickCount + pt) * 2.1f) * 3.5f * a * (1 - a) * 4));
 			if (a == 0) return;
 		}
-		if (e.walkAnimation.speed() >= 0.01f) {
+		if (e.walkAnimation.speed() >= 0.01f && !(jeu != null && jeu.genre() == fr.chatmort.airain.effets.scene.Scene.CHARGE)) {
 			float f = 13f, g = e.walkAnimation.position(pt) + 6f;
 			float h = (Math.abs(g % f - f * 0.5f) - f * 0.25f) / (f * 0.25f);
 			pose.mulPose(Axis.ZP.rotationDegrees(6.5f * h));
@@ -121,6 +126,7 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 				ModelPart[] m = {tete, brasD, brasG, jambeD, jambeG}; int n = jeu.role() == 0 ? 5 : 2;
 				for (int i = 0; i < n; i++) { m[i].xRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 0) - m[i].xRot) * k; m[i].yRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 1) - m[i].yRot) * k; m[i].zRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 2) - m[i].zRot) * k; }
 				if (jeu.role() == 0) tete.y += (-7f - tete.y) * k;
+				if (jeu.genre() == fr.chatmort.airain.effets.scene.Scene.CHARGE) { var q = new fr.chatmort.airain.effets.scene.SceneGardien.Pose(); float[][] f = {q.te, q.bd, q.bg, q.jd, q.jg}; for (int i = 0; i < 5; i++) { f[i][0] = m[i].xRot; f[i][1] = m[i].yRot; f[i][2] = m[i].zRot; } q.rx = p.rx; q.y = p.y; fr.chatmort.airain.effets.scene.SceneClient.retenir(e, q); }
 				return;
 			}
 			if (assis <= 0) return;

@@ -49,6 +49,8 @@ public final class GestesClient {
 		Suite r(double t, int e, double dx, double dz, double gx, double gz, double c, double h, double jd, double jg) { float g = Mth.RAD_TO_DEG; return k((float) t, e, RP, (float) -dx * g, RY, 0, RR, (float) dz * g, LP, (float) -gx * g, LY, 0, LR, (float) -gz * g, LEAN, (float) c * g, HX, (float) h * g, GR, (float) -jd * g, GL, (float) -jg * g); }
 		/** La hauteur du corps à la dernière clé, en pixels. */
 		Suite y(float h) { cur[Y] = h; return this; }
+		/** L'inclinaison de l'arme à la dernière clé : 40 = tenue droit devant, -90 = dans l'axe du bras. */
+		Suite it(float a) { cur[IT] = a; return this; }
 		Suite vers(float t, int e, float[] base, float... iv) { cur = base.clone(); return k(t, e, iv); }
 		float duree() { return cles.get(cles.size() - 1).t(); }
 	}
@@ -121,12 +123,10 @@ public final class GestesClient {
 		// Fracas : les plaques se verrouillent autour de la lame levée, puis tout le corps abat le marteau (impact à 1,14 s)
 		SUITES[Geste.FRACAS.ordinal()] = new Suite(LEVE).k(.4f, IO, LEAN, -9, HX, -17, GR, -14, GL, 11).k(.95f, IO, LEAN, -17, HX, -20, RP, 180, LP, 176, GR, -19, GL, 15)
 			.k(1.14f, IN, RP, 72, LP, 72, IT, -96, LEAN, 32, HX, 4, GR, 48, GL, -34, Y, -3).k(2.5f, IO, LEAN, 28).vers(3.2f, IO, R1);
-		// Rappel : élan vers le bas puis le sceptre jaillit vers le ciel
-		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).k(.08f, IO, RP, 5, Y, -1).k(.3f, BACK, RP, 180, IT, -90, LP, 22, LR, 40, HX, -25, LEAN, -7, Y, 0)
-			.k(1.4f, IO).vers(1.8f, IO, R1);
-		// Charge : le bras recule puis désigne l'avant
-		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).k(.08f, IO, RP, 40, LEAN, -4, TW, -10)
-			.k(.3f, BACK, RP, 90, RY, 4, IT, -90, LEAN, 16, TW, 0, GL, 26, GR, -16, LP, -28, LR, 8, HX, -12, Y, -1).k(1.5f, IO).vers(2f, IO, R1);
+		// Rappel : le sceptre jaillit vers le ciel et y reste pendant que la sirène appelle ; il s'abaisse quand les gardiens frappent le sol (aperçu des sceptres)
+		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).r(0.4, IO, -0.1, 0, 0, 0, 0.1, 0.1, 0, 0).it(40).r(0.85, BACK, -3.05, 0.12, 0.15, -0.25, -0.08, -0.35, 0, 0).it(-69).r(2.5, IO, -3.05, 0.12, 0.15, -0.25, -0.05, -0.3, 0, 0).it(-69).r(4.9, IO, -2.95, 0.12, 0.1, -0.2, 0, -0.05, 0, 0).it(-69).r(5.22, IN, -1.25, 0.05, 0.1, -0.15, 0.06, 0.05, 0, 0).it(40).r(6.3, IO, -1.2, 0.05, 0.1, -0.12, 0, 0, 0, 0).it(40).vers(7.4f, IO, R1);
+		// Charge : le sceptre levé pendant que la pression monte, puis abattu vers l'ennemi
+		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).r(0.7, BACK, -2.95, 0.15, 0.1, -0.2, 0, -0.2, 0, 0).it(-69).r(2, IO, -3.1, 0.15, 0.1, -0.2, -0.1, -0.25, 0, 0).it(-69).r(2.3, IO, -3.4, 0.15, -0.3, -0.3, -0.2, -0.2, 0, 0).it(-69).r(2.5, IN, -1.5, 0, 0.6, -0.2, 0.28, -0.15, -0.5, 0.45).it(-39).r(4.6, IO, -1.55, 0, 0.5, -0.2, 0.22, -0.12, -0.5, 0.45).it(-39).r(5.8, IO, -0.7, 0, 0, 0, 0, 0, 0, 0).it(40).vers(6.6f, IO, R1);
 		// Marteau-pilon : on le soulève à deux mains pour régler la tête, puis on le repose
 		SUITES[Geste.MARTEAU_BASCULE.ordinal()] = new Suite(R1).k(.12f, BACK, RP, 72, RY, 20, LP, 62, LY, 40, IT, 15, HX, 12, LEAN, 4)
 			.k(.55f, IO, IT, 25).vers(.9f, IO, R1);
@@ -139,9 +139,10 @@ public final class GestesClient {
 		// cordeau : on tire le fil à deux mains et on le lâche
 		SUITES[Geste.CORDEAU.ordinal()] = new Suite(R1).k(.12f, IO, RP, 64, LP, 52, LY, 30, LEAN, 4).k(.2f, SNAP, RP, 44, LP, 34).vers(.6f, IO, R1);
 		SUITES[Geste.ECHO.ordinal()] = new Suite(R1).k(.6f, IO);
-		// Onde du sceptre : les mains se rejoignent, puis la poussée (l'onde part à 0,25 s)
-		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 68, RY, 42, LP, 70, LY, 44, IT, -160, LEAN, -6, Y, -1)
-			.k(.25f, BACK, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
+		// Onde du sceptre : la main gauche bande l'arc de lune et lâche la corde (l'onde part à 1 s)
+		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).r(0.28, SNAP, -1.5, -0.35, -1.5, 0.35, 0, -0.05, 0, 0).it(-90).r(0.9, IO, -1.62, -0.1, -1.35, 0.95, -0.12, -0.05, -0.35, 0.35).it(-90).r(1, IN, -1.62, 0.1, -1.2, -0.6, 0.14, 0, -0.4, 0.4).it(-90).r(1.8, IO, -1.6, 0.1, -1, -0.5, 0.05, 0, -0.35, 0.35).it(-90).r(2.4, IO, -1.7, -0.2, -1.2, 0.2, 0, -0.15, 0, 0).it(-90).r(3.3, IO, -1.3, 0, -0.7, 0, 0, -0.1, 0, 0).it(-40).vers(4.2f, IO, R1);
+		// Sort amplifié : la main libre lance, le sceptre accompagne
+		SUITES[Geste.SORT.ordinal()] = new Suite(R1).r(.08, IN, -1.35, 0, -1.6, 0, .12, 0, 0, 0).it(0).r(.5, IO, -1.45, 0, -1.55, 0, .06, 0, 0, 0).it(0).r(.8, IO, -1.5, 0, -1.1, 0, 0, -.1, 0, 0).it(0).vers(1.3f, IO, R1);
 	}
 
 	/** Le marteau-pilon : le manche finit presque à plat, la tête s'écrase devant (le Glas, lui, garde la lame plantée au sol). */
@@ -182,7 +183,7 @@ public final class GestesClient {
 	/** Le geste s'efface en 3 ticks quand le joueur change d'objet ou enchaîne un coup. */
 	private static final float RELACHE = 3f;
 	/** Moment (s) où le geste a porté : après, un nouveau coup reprend la main. */
-	private static float porte(Geste g) { return switch (g) { case TOURBILLON -> 1.6f; case TOURBILLON_ECHO -> 3.15f; case JUGEMENT -> 1.16f; case FRACAS -> 1.14f; case IAI -> 2.05f; case IAI_ECHO -> 3.1f; case ONDE -> 1.06f; default -> .25f; }; }
+	private static float porte(Geste g) { return switch (g) { case TOURBILLON -> 1.6f; case TOURBILLON_ECHO -> 3.15f; case JUGEMENT -> 1.16f; case FRACAS -> 1.14f; case IAI -> 2.05f; case IAI_ECHO -> 3.1f; case ONDE -> 1.06f; case ONDE_SCEPTRE -> 1.1f; case RAPPEL -> 2.3f; case CHARGE -> 2.6f; default -> .25f; }; }
 	private static final Map<Integer, EnCours> EN_COURS = new HashMap<>();
 
 	public static void demarrer(Geste.Paquet m) {
@@ -201,13 +202,14 @@ public final class GestesClient {
 		EnCours e = EN_COURS.get(p.getId());
 		if (e != null) {
 			float t = (p.tickCount - e.debut + pt) / 20f;
+			if (e.g == Geste.ONDE_SCEPTRE || e.g == Geste.RAPPEL) t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, e.g == Geste.RAPPEL ? fr.chatmort.airain.effets.scene.Scene.RAPPEL_SCEPTRE : fr.chatmort.airain.effets.scene.Scene.ONDE_SCEPTRE, t);   // délais réglables
 			var tenu = p.getMainHandItem().getItem();
 			Suite s = e.g == Geste.FRACAS && tenu instanceof ArmeItem f && f.lignee != fr.chatmort.airain.armure.Lignee.ECHO ? MARTEAU : SUITES[e.g.ordinal()];
 			if (e.objet == null) e.objet = tenu;
 			if (e.g == Geste.MORT_TRONE || e.g == Geste.RETOUR_TRONE && t < 2.4f) { /* il ne s'appartient plus */ }
 			else if (e.g.ordinal() >= Geste.DECRET_GUERRE.ordinal() || e.g == Geste.RALLUMER || e.g == Geste.LIBERER || e.g == Geste.BALISE || e.g == Geste.VICTOIRE) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
 				if (e.lache < 0 && t > (e.g.ordinal() >= Geste.BALISE.ordinal() ? .5f : 1.3f) && (Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06 || p.swinging)) e.lache = maintenant;
-			} else if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
+			} else if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1 || (e.g == Geste.RAPPEL && t > 2.5f || e.g == Geste.CHARGE && t > 2.9f) && Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06)) e.lache = maintenant;
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
 			if (e.g == Geste.ECHO || e.g == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
 			else if (t >= 0 && t < s.duree()) { v = lire(s, t);
@@ -353,7 +355,7 @@ public final class GestesClient {
 		float pitch = 0, yaw = 0, roll = 0, t;
 		float bruit = (mc.player.tickCount + pt) * 2.7f;
 		if ((t = Math.max(local(Geste.IAI, pt), local(Geste.IAI_ECHO, pt)) - .95f) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
-		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .25f, .25f);
+		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(fr.chatmort.airain.effets.scene.SceneClient.temps(mc.player, fr.chatmort.airain.effets.scene.Scene.ONDE_SCEPTRE, t), 1, .25f);
 		if ((t = local(Geste.DOUBLE, pt)) >= 0) yaw += 1.2f * impulsion(t, .22f, .2f);
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) { float f = impulsion(t, 0, .3f); pitch += (Mth.sin(bruit * 3.3f) * .9f + .8f) * f * f; }
 		if ((t = local(Geste.MARTEAU_COUP, pt)) >= 0) pitch += .35f * impulsion(t, 0, .15f);
