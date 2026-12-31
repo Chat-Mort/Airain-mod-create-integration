@@ -36,6 +36,11 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, cible, arme, p.x, p.y, p.z, cap, force, pente, voisins));
 	}
 
+	/** Les deux fins se voient de très loin : la tour monte à cinquante blocs, l'onde traverse le paysage. */
+	public static void fin(ServerLevel sl, int genre, int lanceur, Vec3 p, float cap, float coeur) {
+		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, cap, 1, coeur, new int[0]));
+	}
+
 	/** Distance libre devant celui qui frappe, au plus « loin » : la scène ne se pose pas dans un mur. Même calcul au serveur et chez les joueurs. */
 	public static double devant(net.minecraft.world.level.Level l, Vec3 pied, float cap, double loin) {
 		Vec3 d = Vec3.directionFromRotation(0, cap);

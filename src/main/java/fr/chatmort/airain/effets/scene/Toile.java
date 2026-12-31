@@ -12,25 +12,30 @@ public final class Toile {
 	/** Matières, dans l'ordre où on les dessine : les solides, les tracés au sol, puis les lumières. */
 	public enum M {
 		VOXEL, AIRAIN, BLOC,                                                                    // solides
+		VOXEL_T, AIRAIN_T, ETOFFE, PLASMA,                                          // les mêmes quand elles s'effacent, les âmes d'Elias et d'Ada, le soleil d'airain
 		RAYONS, LUEUR, SOLEIL,                                                      // derrière tout le reste : le soleil de l'Iai
 		EAU, ECLIPSE,                                                        // l'eau noire et l'éclipse de l'Iai de l'Écho
 		FISSURES_NOIRES, FISSURES_OR, CADRAN_SOL, CADRAN_CIEL, ANNEAU,              // tracés qui couvrent un peu le décor
 		MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS, LUNE,                 // les cercles de magie de l'Écho
 		OMBRE, CLOCHE, FUMEE,
 		CADRAN_ECLAT, HALO, COLONNE,                                                // lumières qui s'ajoutent
-		CLOCHE_ECLAT, DOME, NAPPE, RUNES, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
-		FOND, IRIS, PUPILLE                                                         // l'œil de l'Onde, devant ses propres lumières
+		CLOCHE_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		FOND, IRIS, PUPILLE,                                                        // l'œil de l'Onde, devant ses propres lumières
+		NOIR                                                                        // le disque de l'éclipse, devant tout
 	}
 
+	/** Opacité des solides qui apparaissent ou s'effacent (1 = pleins). */
+	public float op = 1;
 	public final float[][] d = new float[M.values().length][];
 	public final int[] n = new int[M.values().length];
 	/** L'œil, dans le repère de la scène, et ses axes (droite, haut) pour les halos. */
 	public final Vector3f oeil = new Vector3f(), droite = new Vector3f(1, 0, 0), haut = new Vector3f(0, 1, 0);
 
 	public Toile() { for (int i = 0; i < d.length; i++) d[i] = new float[9 * 256]; }
-	public void vider() { java.util.Arrays.fill(n, 0); }
+	public void vider() { op = 1; java.util.Arrays.fill(n, 0); }
 
 	public void s(M m, float x, float y, float z, float u, float v, float r, float g, float b, float a) {
+		if (op < .996f && m.ordinal() <= 1) { if (op < .02f) return; m = m == M.VOXEL ? M.VOXEL_T : M.AIRAIN_T; a *= op; }
 		int i = m.ordinal(), o = n[i];
 		if (o + 9 > d[i].length) d[i] = java.util.Arrays.copyOf(d[i], d[i].length * 2);
 		float[] t = d[i];

@@ -46,6 +46,8 @@ public abstract class Lumieres extends RenderType {
 	 * Les lumières passent donc en couleur pure (opacité 1, noir = rien), et les décalques par le shader du faisceau de balise, qui ne jette rien.
 	 */
 	public static boolean eclat(M m) { return m == M.RAYONS || m == M.LUEUR || m == M.ECLIPSE || m.ordinal() > M.FUMEE.ordinal() && m.ordinal() < M.LUM.ordinal(); }
+	/** Matières sans image, en couleur seule. */
+	public static boolean nu(M m) { return m == M.VOXEL || m == M.VOXEL_T || m == M.LUM; }
 	public static boolean decalque(M m) { return m != M.ECLIPSE && m.ordinal() > M.LUEUR.ordinal() && m.ordinal() <= M.FUMEE.ordinal() || m.ordinal() > M.LUM.ordinal(); }
 
 	/** Texture lissée avec ses réductions (mipmaps) : les traits fins du cadran ne scintillent pas de loin. */
@@ -101,15 +103,25 @@ public abstract class Lumieres extends RenderType {
 		.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTextureState(NO_TEXTURE).setCullState(NO_CULL)
 		.setDepthTestState(NO_DEPTH_TEST).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
 
+	/** 2.0 (choix final) : le ciel repeint derrière tout le décor, et ce qui y brille (étoiles, aurores). */
+	public static final RenderType CIEL = create("airain_ciel", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536, CompositeState.builder()
+		.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTextureState(NO_TEXTURE).setCullState(NO_CULL)
+		.setDepthTestState(NO_DEPTH_TEST).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+	public static final RenderType AURORE = create("airain_aurore", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144, CompositeState.builder()
+		.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTextureState(NO_TEXTURE).setCullState(NO_CULL)
+		.setDepthTestState(NO_DEPTH_TEST).setTransparencyState(PUR).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+
 	private static final Map<M, RenderType> TYPES = new EnumMap<>(M.class);
 	public static RenderType type(M m) { return TYPES.computeIfAbsent(m, Lumieres::creer); }
 
 	private static RenderType creer(M m) {
-		boolean solide = m.ordinal() <= M.BLOC.ordinal(), sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN_ECLAT || m == M.ANNEAU_B;
+		boolean solide = m.ordinal() <= M.PLASMA.ordinal(), fondu = solide && m.ordinal() > M.BLOC.ordinal() && m != M.PLASMA, sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN_ECLAT || m == M.ANNEAU_B;
 		var tex = switch (m) {
-			case VOXEL, LUM -> NO_TEXTURE;
+			case VOXEL, VOXEL_T, LUM -> NO_TEXTURE;
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
-			case AIRAIN -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
+			case AIRAIN, AIRAIN_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
+			case ETOFFE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/etoffe.png"), false, false);
+			case PLASMA -> new TextureStateShard(texture("scene/plasma", true, false), true, true);
 			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
 			case FISSURES_OR -> new TextureStateShard(texture("fissures_or", false, false), true, true);
 			case CADRAN_SOL -> new TextureStateShard(texture("cadran_sol", false, false), true, true);
@@ -119,18 +131,18 @@ public abstract class Lumieres extends RenderType {
 			case HALO -> new TextureStateShard(texture("halo", false, true), true, true);
 			case COLONNE -> new TextureStateShard(texture("colonne", true, true), true, true);
 			case SOLEIL, LUNE, CLOCHE, FOND, IRIS, PUPILLE, EAU, MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE, false), true, true);
-			case OMBRE -> new TextureStateShard(texture("scene/blanc", false, false), true, true);
+			case OMBRE, NOIR -> new TextureStateShard(texture("scene/blanc", false, false), true, true);
 			case FUMEE -> new TextureStateShard(texture("scene/halo", false, false), true, true);
-			case RAYONS, ECLIPSE, RUNES, CLOCHE_ECLAT, DOME, NAPPE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE_ECLAT, true), true, true);
+			case RAYONS, ECLIPSE, RUNES, AMES, CLOCHE_ECLAT, DOME, NAPPE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE_ECLAT, true), true, true);
 			case LUEUR, HALO_B -> new TextureStateShard(texture("scene/halo", false, true), true, true);
 			case ANNEAU_B -> new TextureStateShard(texture("scene/anneau", false, true), true, true);
 			case MUR_B -> new TextureStateShard(texture("scene/mur", true, true), true, true);
 		};
-		boolean nu = m == M.VOXEL || m == M.LUM;
+		boolean nu = nu(m);
 		CompositeState e = CompositeState.builder()
 			.setShaderState(decalque(m) ? RENDERTYPE_BEACON_BEAM_SHADER : new ShaderStateShard(nu ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader))
 			.setTextureState(tex).setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
-			.setTransparencyState(solide ? NO_TRANSPARENCY : decalque(m) ? TRANSLUCENT_TRANSPARENCY : eclat(m) ? PUR : AJOUT)
+			.setTransparencyState(fondu ? TRANSLUCENT_TRANSPARENCY : solide ? NO_TRANSPARENCY : decalque(m) ? TRANSLUCENT_TRANSPARENCY : eclat(m) ? PUR : AJOUT)
 			.setWriteMaskState(solide ? COLOR_DEPTH_WRITE : COLOR_WRITE)
 			.setLayeringState(sol ? POLYGON_OFFSET_LAYERING : NO_LAYERING).createCompositeState(false);
 		return create("airain_scene_" + m.name().toLowerCase(java.util.Locale.ROOT), decalque(m) ? DefaultVertexFormat.BLOCK : nu ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65536, e);

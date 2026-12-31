@@ -33,6 +33,7 @@
   "RefletNomMixin",
   "GesteModeleMixin",
   "GesteObjetMixin",
-  "CameraVolMixin"
+  "CameraVolMixin",
+  "LumiereSceneMixin"
  ]
 }

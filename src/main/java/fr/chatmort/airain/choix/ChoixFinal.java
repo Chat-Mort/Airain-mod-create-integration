@@ -2,6 +2,12 @@ package fr.chatmort.airain.choix;
 
 import java.util.List;
 
+import fr.chatmort.airain.effets.Geste;
+import fr.chatmort.airain.effets.Spectacle;
+import fr.chatmort.airain.effets.scene.Scene;
+import fr.chatmort.airain.effets.scene.SceneLiberer;
+import fr.chatmort.airain.effets.scene.ScenePaquet;
+import fr.chatmort.airain.effets.scene.SceneRallumer;
 import fr.chatmort.airain.gardien.Fin;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -13,14 +19,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -69,6 +78,7 @@ public final class ChoixFinal {
 	public static void tick(PlayerTickEvent.Post e) {
 		if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 40 != 21) return;
 		Fin fin = Fin.de(p.server);
+		if (fin.du(p)) tenir(p, false);                                              // absent ou mort au moment du couronnement
 		if (fin.empereurMort()) {
 			var inv = p.getInventory();
 			for (int i = 0; i < inv.getContainerSize(); i++)
@@ -112,10 +122,10 @@ public final class ChoixFinal {
 			int k = -1;
 			for (int i = 0; i < p.getInventory().getContainerSize() && k < 0; i++) if (est(p.getInventory().getItem(i), ECHO)) k = i;
 			if (k < 0 && !p.getAbilities().instabuild) p.displayClientMessage(Component.translatable("airain.choix.resonateur.echo"), true);
-			else if (choisir(p, "echo")) {
+			else if (choisir(p, "echo", DIADEME)) {
 				if (k >= 0 && !p.getAbilities().instabuild) p.getInventory().getItem(k).shrink(1);
 				ici.forEach(d -> d.discard());
-				liberer(sl, pos);
+				liberer(sl, pos, p);
 			}
 			annuler(e);
 		}
@@ -133,41 +143,107 @@ public final class ChoixFinal {
 	}
 
 	// ---------------------------------------------------------------- le choix
-	/** Enregistre la fin, prévient tout le monde, donne les livres et récompenses à chaque joueur, valide les quêtes. */
-	static boolean choisir(ServerPlayer auteur, String v) {
+	/**
+	 * Enregistre la fin tout de suite, et promet à chaque joueur connecté ses livres et sa coiffe. Ils arrivent quand la couronne (ou le diadème)
+	 * touche la tête, « apres » ticks plus tard ; la promesse est sauvegardée : une déconnexion, une mort ou un arrêt du serveur n'y changent rien.
+	 */
+	static boolean choisir(ServerPlayer auteur, String v, int apres) {
 		Fin fin = Fin.de(auteur.server);
 		if (!fin.enregistrer(v)) {
 			auteur.displayClientMessage(Component.translatable("airain.fin.deja", Component.translatable("airain.fin." + fin.choix())), true);
 			return false;
 		}
-		MinecraftServer s = auteur.server;
-		for (ServerPlayer q : s.getPlayerList().getPlayers()) {
-			for (String r : v.equals("empire") ? new String[] {"airain.choix.empire.1"} : new String[] {"airain.choix.echo.1", "airain.choix.echo.2"})
-				q.sendSystemMessage(Component.translatable(r).withStyle(v.equals("empire") ? ChatFormatting.GOLD : ChatFormatting.AQUA, ChatFormatting.ITALIC));
-			Fin.recompenser(q, v);
-			for (String etape : new String[] {"airain_fin", "airain_fin_" + v})          // quêtes « Le choix final » et la fin choisie
-				fr.chatmort.airain.pack.DonneesPack.etape(q, etape);
-		}
+		ServerLevel sl = auteur.serverLevel();
+		fin.promettre(auteur.server.getPlayerList().getPlayers(), sl.getGameTime() + apres);
+		var id = auteur.getUUID();
+		Spectacle.plusTard(sl, apres, () -> { for (ServerPlayer q : List.copyOf(sl.getServer().getPlayerList().getPlayers())) tenir(q, q.getUUID().equals(id)); });
 		return true;
 	}
 
-	/** Fin Empire : la machine repart. */
-	static void rallumer(ServerLevel sl, BlockPos pos) {
-		sl.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2f, 0.6f);
-		sl.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.5f, 0.5f);
-		sl.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.5f, 0.6f);
-		sl.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 60, 0.6, 0.6, 0.6, 0.05);
-		sl.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 2, pos.getZ() + 0.5, 80, 0.5, 1.5, 0.5, 0.05);
-		sl.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 40, 1, 1, 1, 0.1);
+	/** Donne à un joueur ce qui lui a été promis, si l'heure est venue ; celui qui a fait le choix se retrouve coiffé si sa tête est nue. */
+	private static void tenir(ServerPlayer q, boolean auteur) {
+		Fin fin = Fin.de(q.server);
+		if (!q.isAlive() || fin.choix().isEmpty() || !fin.tenir(q)) return;
+		String v = fin.choix();
+		Fin.recompenser(q, v);
+		for (String etape : new String[] {"airain_fin", "airain_fin_" + v})          // quêtes « Le choix final » et la fin choisie
+			fr.chatmort.airain.pack.DonneesPack.etape(q, etape);
+		if (!auteur || !q.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
+		var coiffe = v.equals("empire") ? fr.chatmort.airain.AirainMod.COURONNE.get() : fr.chatmort.airain.AirainMod.DIADEME.get();
+		for (int i = 0; i < q.getInventory().items.size(); i++) if (q.getInventory().items.get(i).is(coiffe)) { q.setItemSlot(EquipmentSlot.HEAD, q.getInventory().removeItem(i, 1)); return; }
 	}
 
-	/** Fin Écho : une colonne de lumière, et les âmes qui montent. */
-	static void liberer(ServerLevel sl, BlockPos pos) {
-		sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2f, 0.5f);
-		sl.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 2f, 0.8f);
-		for (int y = 0; y < 40; y += 2) {
-			sl.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 2 + y, pos.getZ() + 0.5, 6, 0.25, 1, 0.25, 0.01);
-			sl.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 2 + y, pos.getZ() + 0.5, 8, 1.2, 1, 1.2, 0.03);
+	/** Une réplique, pour tout le monde, à l'instant de la scène où on l'entend. */
+	private static void voix(ServerLevel sl, float t, String cle, ChatFormatting c) {
+		Spectacle.plusTard(sl, Math.round(t * 20), () -> { for (ServerPlayer q : sl.getServer().getPlayerList().getPlayers()) q.sendSystemMessage(Component.translatable(cle).withStyle(c, ChatFormatting.ITALIC)); });
+	}
+	private static void son(ServerLevel sl, BlockPos pos, float t, SoundEvent s, float volume, float ton) {
+		Spectacle.plusTard(sl, Math.round(t * 20), () -> sl.playSound(null, pos, s, SoundSource.BLOCKS, volume, ton));
+	}
+
+	/** Instants (en ticks) où la couronne et le diadème se posent. */
+	static final int COURONNE = Math.round(SceneRallumer.COURONNE * 20), DIADEME = Math.round(SceneLiberer.DIADEME * 20);
+
+	/** Fin Empire : la machine repart. Chaque joueur dessine la scène chez lui (SceneRallumer) ; ici, les sons, la voix et le recul. */
+	static void rallumer(ServerLevel sl, BlockPos pos, Direction face, ServerPlayer p) {
+		ScenePaquet.fin(sl, Scene.RALLUMER, p.getId(), Vec3.atBottomCenterOf(pos), face.getOpposite().toYRot(), 0);
+		Geste.RALLUMER.envoyer(p);
+		son(sl, pos, .4f, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.5f, 1.4f);
+		// le Cœur bat de plus en plus vite, et le mécanisme répond
+		float[] bt = SceneRallumer.BT;
+		for (int i = 0; i < bt.length; i++) {
+			float ton = i < 16 ? .6f + i * .03f : .6f;
+			son(sl, pos, bt[i], SoundEvents.WARDEN_HEARTBEAT, 3, ton);
+			if (i > 0 && i < 16) son(sl, pos, bt[i] + .05f, i % 2 == 0 ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, 1.6f, .5f + i * .03f);
 		}
+		son(sl, pos, SceneRallumer.T1, SoundEvents.IRON_DOOR_OPEN, 3, .5f);
+		for (int i = 0; i < 12; i++) son(sl, pos, SceneRallumer.clac(i), SoundEvents.ANVIL_LAND, .7f, .8f + i * .07f);
+		son(sl, pos, SceneRallumer.T3, SoundEvents.BEACON_DEACTIVATE, 2, .5f);
+		son(sl, pos, SceneRallumer.T4, SoundEvents.GENERIC_EXPLODE.value(), 5, .6f);
+		son(sl, pos, SceneRallumer.T4, SoundEvents.BEACON_ACTIVATE, 5, .6f);
+		son(sl, pos, SceneRallumer.T4 + .1f, SoundEvents.BELL_BLOCK, 5, .5f);
+		son(sl, pos, SceneRallumer.T4 + .6f, SoundEvents.FIRECHARGE_USE, 3, .6f);
+		son(sl, pos, SceneRallumer.T5 + .15f, SoundEvents.IRON_GOLEM_REPAIR, 3, .6f);
+		son(sl, pos, SceneRallumer.T5 + 1.2f, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 3, .6f);
+		son(sl, pos, SceneRallumer.COURONNE, SoundEvents.ARMOR_EQUIP_GOLD.value(), 3, .8f);
+		son(sl, pos, SceneRallumer.COURONNE, SoundEvents.BELL_BLOCK, 3, .8f);
+		son(sl, pos, SceneRallumer.T6 + 1, SoundEvents.IRON_DOOR_CLOSE, 3, .5f);
+		voix(sl, SceneRallumer.T4 + 1.4f, "airain.choix.empire.1", ChatFormatting.GOLD);
+		// le premier battement repousse d'un pas celui qui vient d'allumer, s'il a de quoi poser le pied derrière lui
+		Spectacle.plusTard(sl, Math.round(bt[0] * 20), () -> {
+			Vec3 d = p.position().subtract(Vec3.atBottomCenterOf(pos)).multiply(1, 0, 1);
+			if (p.isRemoved() || !p.onGround() || p.level() != sl || d.lengthSqr() < .01 || d.lengthSqr() > 25) return;
+			d = d.normalize();
+			for (int k = 1; k < 3; k++) if (sl.noCollision(p, p.getBoundingBox().move(d.x * k, -1, d.z * k))) return;
+			p.push(d.x * .5, .1, d.z * .5); p.hurtMarked = true;
+		});
+	}
+
+	/** Fin Écho : la tour de cercles, les chaînes, la libération, Elias et Ada (SceneLiberer). */
+	static void liberer(ServerLevel sl, BlockPos pos, ServerPlayer p) {
+		// l'ardoise renforcée est au ras du sol dans le Grand Relais ; ailleurs, elle peut être posée dessus
+		boolean enterree = !sl.getBlockState(pos.below().relative(Direction.NORTH)).getCollisionShape(sl, pos.below().north()).isEmpty() && !sl.getBlockState(pos.below().south()).getCollisionShape(sl, pos.below().south()).isEmpty();
+		Vec3 o = Vec3.atBottomCenterOf(enterree ? pos : pos.below());
+		Direction vers = Direction.getNearest(o.x - p.getX(), 0, o.z - p.getZ());
+		ScenePaquet.fin(sl, Scene.LIBERER, p.getId(), o, vers.getAxis().isHorizontal() ? vers.toYRot() : 180, enterree ? 2.05f : 3.05f);
+		Geste.LIBERER.envoyer(p);
+		son(sl, pos, SceneLiberer.N0, SoundEvents.AMETHYST_BLOCK_RESONATE, 4, .5f);
+		son(sl, pos, SceneLiberer.N0, SoundEvents.BELL_RESONATE, 4, .8f);
+		// neuf notes qui montent, une par cercle
+		int[] gamme = {-12, -9, -5, 0, 3, 7, 12, 15, 19};
+		for (int i = 0; i < 9; i++) son(sl, pos, SceneLiberer.note(i), i < 7 ? SoundEvents.NOTE_BLOCK_CHIME.value() : SoundEvents.NOTE_BLOCK_BELL.value(), 4, (float) Math.pow(2, Math.min(12, gamme[i]) / 12f));
+		son(sl, pos, SceneLiberer.T1, SoundEvents.ENCHANTMENT_TABLE_USE, 3, .6f);
+		son(sl, pos, SceneLiberer.T2, SoundEvents.CONDUIT_ACTIVATE, 5, .5f);
+		for (int i = 0; i < 7; i++) { son(sl, pos, SceneLiberer.CH[i], SoundEvents.CHAIN_BREAK, 4, .5f + i * .08f); son(sl, pos, SceneLiberer.CH[i], SoundEvents.ANVIL_PLACE, .8f, .6f + i * .1f); }
+		son(sl, pos, SceneLiberer.T4, SoundEvents.GLASS_BREAK, 5, .5f);
+		son(sl, pos, SceneLiberer.T4, SoundEvents.TRIDENT_THUNDER.value(), 4, .8f);
+		for (int i = 0; i < 9; i++) son(sl, pos, SceneLiberer.T4 + .2f + i * .4f, SoundEvents.SOUL_ESCAPE.value(), 4, .6f + i * .07f);
+		son(sl, pos, 10.95f, SoundEvents.AMETHYST_BLOCK_CHIME, 4, .8f);
+		son(sl, pos, 11.2f, SoundEvents.BEACON_AMBIENT, 4, 1.4f);
+		son(sl, pos, SceneLiberer.T6, SoundEvents.BELL_BLOCK, 5, .5f);
+		son(sl, pos, SceneLiberer.T6 + .1f, SoundEvents.BEACON_DEACTIVATE, 5, .7f);
+		son(sl, pos, SceneLiberer.DIADEME, SoundEvents.AMETHYST_BLOCK_CHIME, 4, 1.2f);
+		voix(sl, 9.1f, "airain.choix.echo.1", ChatFormatting.AQUA);
+		voix(sl, 10.9f, "airain.choix.echo.2", ChatFormatting.LIGHT_PURPLE);
 	}
 }

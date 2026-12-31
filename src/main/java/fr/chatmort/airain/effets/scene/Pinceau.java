@@ -111,15 +111,15 @@ final class Pinceau {
 		for (int i = i0; i < i1; i++) {
 			m.set(t); if (place != null) { float s = place.place(i, m); if (s < .02f) continue; float a = (i + .5f) * pas, x = cos(a) * rp, y = sin(a) * rp; m.translate(x, y, ep / 2).scale(s).translate(-x, -y, -ep / 2); }
 			float a0 = i * pas, a1 = a0 + pas; int sub = n < 20 ? 3 : 2;
-			boolean trou = fen > 0 && i % fen == 0;
+			boolean trou = fen > 0 ? i % fen == 0 : fen < 0 && i % -fen != 0, bg = fen > 0 || i % -fen == 1, bd = fen > 0 || (i + 1) % -fen == 0;   // fen < 0 : grandes fenêtres, un rayon plein toutes les -fen dents
 			for (int k = 0; k < sub; k++) { float x0 = L(a0, a1, k / (float) sub), x1 = L(a0, a1, (k + 1) / (float) sub);
 				for (int f = 0; f < 2; f++) {
 					float z = f == 0 ? ep : 0;
 					if (!trou) secteur(w, m, p, x0, x1, ri, rb, z, f, seul, r, g, b); else { secteur(w, m, p, x0, x1, ri, r1, z, f, seul, r, g, b); secteur(w, m, p, x0, x1, r2, rb, z, f, seul, r, g, b); } }
 				flanc(w, m, p, x0, ri, x1, ri, ep, true, seul, r, g, b);
 				if (trou) { flanc(w, m, p, x0, r2, x1, r2, ep, true, seul, r, g, b); flanc(w, m, p, x0, r1, x1, r1, ep, false, seul, r, g, b); } }
-			if (trou) { float c0 = a0 + pas * .2f, c1 = a1 - pas * .2f; for (int f = 0; f < 2; f++) { secteur(w, m, p, a0, c0, r1, r2, f == 0 ? ep : 0, f, seul, r, g, b); secteur(w, m, p, c1, a1, r1, r2, f == 0 ? ep : 0, f, seul, r, g, b); }
-				flanc(w, m, p, c0, r1, c0, r2, ep, false, seul, r, g, b); flanc(w, m, p, c1, r2, c1, r1, ep, false, seul, r, g, b); }
+			if (trou) { float c0 = a0 + pas * .2f, c1 = a1 - pas * .2f; for (int f = 0; f < 2; f++) { if (bg) secteur(w, m, p, a0, c0, r1, r2, f == 0 ? ep : 0, f, seul, r, g, b); if (bd) secteur(w, m, p, c1, a1, r1, r2, f == 0 ? ep : 0, f, seul, r, g, b); }
+				if (bg) flanc(w, m, p, c0, r1, c0, r2, ep, false, seul, r, g, b); if (bd) flanc(w, m, p, c1, r2, c1, r1, ep, false, seul, r, g, b); }
 			// la dent, au milieu du secteur
 			float c = (a0 + a1) / 2, b0 = c - .27f * pas, b1 = c - .15f * pas, b2 = c + .15f * pas, b3 = c + .27f * pas;
 			for (int f = 0; f < 2; f++) { float z = f == 0 ? ep : 0; m.transformPosition(cos(b0) * rb, sin(b0) * rb, z, p[0]); m.transformPosition(cos(b3) * rb, sin(b3) * rb, z, p[1]); m.transformPosition(cos(b2) * re, sin(b2) * re, z, p[2]); m.transformPosition(cos(b1) * re, sin(b1) * re, z, p[3]);
@@ -233,6 +233,97 @@ final class Pinceau {
 			for (int k = 0; k < 2; k++) { float u = Math.max(0, a - k * .05f); (k == 0 ? A : B).set(x + cos(an) * v * u, Math.max(y - 1, y + L(v0, v1, h) * u + g * u * u / 2), z + (sin(an) * v + vz * hs(i * 6.7f + graine)) * u); }
 			w.ruban(B, A, l * .3f, l * (.4f + q), .4f * q * .3f, .35f * q * .3f, q * .3f, .75f * q, .93f * q, q); }
 	}
+
+	// ------------------------------------------------------------ choix final
+	/** Un bout de roue dentée (secteurs i0 à i1), fermé à ses deux extrémités, centré dans son épaisseur. */
+	static void arc(Toile w, Matrix4f t, int n, float mo, float ri, float ep, int fen, int i0, int i1, float chaud) {
+		Matrix4f m = new Matrix4f(t).translate(0, 0, -ep / 2); float r = .36f + .7f * chaud, g = .19f + .38f * chaud, b = .045f + .12f * chaud, rb = n * mo - mo * 1.12f;
+		roue(w, m, n, mo, ri, ep, fen, i0, i1, false, r, g, b, null);
+		Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+		for (int k = 0; k < 2; k++) { float a = (k == 0 ? i0 : i1) * TAU / n, c = cos(a), s = sin(a), v = k == 0 ? 1 : -1;
+			m.transformPosition(c * ri, s * ri, 0, p[0]); m.transformPosition(c * rb, s * rb, 0, p[1]); m.transformPosition(c * rb, s * rb, ep, p[2]); m.transformPosition(c * ri, s * ri, ep, p[3]);
+			face(w, m, p, s * v, -c * v, 0, false, r, g, b, new float[] {0, 0, rb - ri, 0, rb - ri, ep, 0, ep}, .48f); }
+	}
+	/** La grande couronne d'un train planétaire : dentée vers l'intérieur, dans le plan x, y, épaisse de ep vers +z. */
+	static void couronneInterieure(Toile w, Matrix4f m, int n, float mo, float re, float ep, float chaud) {
+		float rp = n * mo, rr = rp + mo * 1.1f, rt = rp - mo * .85f, pas = TAU / n, r = .32f + .6f * chaud, g = .16f + .27f * chaud, b = .03f + .06f * chaud;
+		Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+		for (int i = 0; i < n; i++) { float a0 = i * pas, a1 = a0 + pas, am = (a0 + a1) / 2, b0 = a0 + .23f * pas, b1 = a0 + .36f * pas, b2 = a0 + .64f * pas, b3 = a0 + .77f * pas;
+			for (int f = 0; f < 2; f++) { float z = f == 0 ? ep : 0;
+				secteur(w, m, p, a0, am, rr, re, z, f, false, r, g, b); secteur(w, m, p, am, a1, rr, re, z, f, false, r, g, b);
+				m.transformPosition(cos(b0) * rr, sin(b0) * rr, z, p[0]); m.transformPosition(cos(b3) * rr, sin(b3) * rr, z, p[1]); m.transformPosition(cos(b2) * rt, sin(b2) * rt, z, p[2]); m.transformPosition(cos(b1) * rt, sin(b1) * rt, z, p[3]);
+				face(w, m, p, 0, 0, f == 0 ? 1 : -1, false, r, g, b, new float[] {cos(b0) * rr, sin(b0) * rr, cos(b3) * rr, sin(b3) * rr, cos(b2) * rt, sin(b2) * rt, cos(b1) * rt, sin(b1) * rt}, 1); }
+			flanc(w, m, p, a0, re, a1, re, ep, false, false, r, g, b);
+			flanc(w, m, p, a0, rr, b0, rr, ep, true, false, r, g, b); flanc(w, m, p, b0, rr, b1, rt, ep, true, false, r, g, b); flanc(w, m, p, b1, rt, b2, rt, ep, true, false, r, g, b); flanc(w, m, p, b2, rt, b3, rr, ep, true, false, r, g, b); flanc(w, m, p, b3, rr, a1, rr, ep, true, false, r, g, b);
+			for (int k = 0; k < 2; k++) { float d0 = k == 0 ? re - .14f : rp + mo * 1.4f, d1 = k == 0 ? re : rp + mo * 1.7f, z = ep + .015f;
+				for (int j = 0; j < 4; j++) { float a = j == 0 || j == 3 ? a0 : a1, q = j < 2 ? d0 : d1; m.transformPosition(cos(a) * q, sin(a) * q, z, p[j]); }
+				if (visible(w, m, p[0], 0, 0, 1)) for (Vector3f q : p) w.s(M.VOXEL, q.x, q.y, q.z, 0, 0, 1, .84f, .56f, 1); } }
+	}
+	/** Un objet du jeu en relief, pixel par pixel, droit et centré à l'origine de « t » ; (er, eg, eb) = sa lueur propre. */
+	static void objet(Toile w, Voxels o, Matrix4f t, float px, float ep, float er, float eg, float eb) {
+		if (o == null) return;
+		Matrix4f m = new Matrix4f();
+		for (int i = 0; i < o.n; i++) { final int v = i; m.set(t).translate(px * (o.u[i] + o.v[i]) * .70711f, px * (o.u[i] - o.v[i]) * .70711f, 0).scale(px, px, px * ep);
+			w.cube(M.VOXEL, m, false, null, (f, n, k) -> { k[0] = Math.min(1, o.cr[v] * lumiere(n, 0) + er); k[1] = Math.min(1, o.cv[v] * lumiere(n, 1) + eg); k[2] = Math.min(1, o.cb[v] * lumiere(n, 2) + eb); k[3] = 1; }); }
+	}
+	/** Une boule texturée, faces visibles seulement. */
+	static void boule(Toile w, M m, float x, float y, float z, float r, float tour, float glisse) {
+		if (r < .02f) return;
+		int A = 36, B = 20; Vector3f o = w.oeil;
+		for (int j = 0; j < B; j++) for (int i = 0; i < A; i++) {
+			float am = (i + .5f) / A * TAU + tour, bm = ((j + .5f) / B - .5f) * PI, nx = cos(am) * cos(bm), ny = sin(bm), nz = sin(am) * cos(bm);
+			if ((o.x - x) * nx + (o.y - y) * ny + (o.z - z) * nz < r * .9f) continue;
+			for (int k = 0; k < 4; k++) { float u = (i + (k == 1 || k == 2 ? 1 : 0)) / (float) A, v = (j + (k > 1 ? 1 : 0)) / (float) B, a = u * TAU + tour, b = (v - .5f) * PI;
+				w.s(m, x + cos(a) * cos(b) * r, y + sin(b) * r, z + sin(a) * cos(b) * r, u + glisse, 1 - v, 1, 1, 1, 1); } }
+	}
+	/** Image tournée vers l'œil, et sur elle-même de « rot ». */
+	static void imageTournee(Toile w, M m, float x, float y, float z, float l, float rot, float r, float g, float b, float a) {
+		if (a <= .004f || l <= .01f) return;
+		float c = cos(rot), s = sin(rot);
+		for (int i = 0; i < 4; i++) { float p = (i == 0 || i == 3 ? -.5f : .5f) * l, q = (i < 2 ? -.5f : .5f) * l, X = p * c - q * s, Y = p * s + q * c;
+			w.s(m, x + w.droite.x * X + w.haut.x * Y, y + w.droite.y * X + w.haut.y * Y, z + w.droite.z * X + w.haut.z * Y, p > 0 ? 1 : 0, q > 0 ? 0 : 1, r, g, b, Math.min(1, a)); }
+	}
+	/** Le plan de l'image face à l'œil, en (x, y, z). */
+	static Matrix4f faceOeil(Toile w, float x, float y, float z) {
+		Vector3f d = w.droite, h = w.haut, a = d.cross(h, new Vector3f());
+		return new Matrix4f(d.x, d.y, d.z, 0, h.x, h.y, h.z, 0, a.x, a.y, a.z, 0, x, y, z, 1);
+	}
+	/** Un maillon de chaîne, allongé selon y. */
+	static void maillon(Toile w, Matrix4f t, float r, float g, float b, float er, float eg, float eb) {
+		int A = 10, B = 4; Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; Vector3f n = new Vector3f();
+		for (int i = 0; i < A; i++) for (int j = 0; j < B; j++) {
+			for (int k = 0; k < 4; k++) { float a = (i + (k == 1 || k == 2 ? 1 : 0)) / (float) A * TAU, c = (j + (k > 1 ? 1 : 0) + .5f) / (float) B * TAU, q = .15f + .05f * cos(c); t.transformPosition(cos(a) * q, sin(a) * q * 1.45f, .05f * sin(c), p[k]); }
+			float a = (i + .5f) / A * TAU, c = (j + 1f) / B * TAU;
+			t.transformDirection(n.set(cos(a) * cos(c), sin(a) * cos(c), sin(c))).normalize();
+			if ((w.oeil.x - p[0].x) * n.x + (w.oeil.y - p[0].y) * n.y + (w.oeil.z - p[0].z) * n.z <= 0) continue;
+			float cr = Math.min(1, r * lumiere(n, 0) + er), cg = Math.min(1, g * lumiere(n, 1) + eg), cb = Math.min(1, b * lumiere(n, 2) + eb);
+			for (Vector3f q : p) w.s(M.VOXEL, q.x, q.y, q.z, 0, 0, cr, cg, cb, 1); }
+	}
+	/** Étincelles en place fixe qui ne traversent pas le sol, décalées de (x, y, z). */
+	static void etincelles(Toile w, Eclat[] l, float t, float x, float y, float z, float r1, float g1, float b1, float r2, float g2, float b2, float tr) {
+		Vector3f A = new Vector3f(), B = new Vector3f();
+		for (Eclat p : l) { float a = t - p.t; if (a <= 0 || a > p.vie) continue;
+			place(p, a, x, y, z, .03f, A); place(p, Math.max(0, a - tr), x, y, z, .03f, B); float q = 1 - a / p.vie;
+			w.ruban(B, A, p.l * .3f, p.l * (.4f + q), r2 * q * .3f, g2 * q * .3f, b2 * q * .3f, r1 * q, g1 * q, b1 * q); }
+	}
+	/** Un anneau qui court sur tout le paysage : près du centre il suit le sol, au loin le relief. */
+	static void onde(Etat e, Toile w, float r, float dy, float cr, float cg, float cb, float al) {
+		if (al <= .004f || r < .05f) return;
+		float[] y = new float[4]; int N = 128;
+		for (int s = 0; s < N; s++) for (int j = 0; j < 4; j++) { boolean ok = true;
+			for (int k = 0; k < 4 && ok; k++) { float a = (s + (k == 1 || k == 2 ? 1 : 0)) / (float) N * TAU, q = .56f + (j + (k > 1 ? 1 : 0)) * .11f; y[k] = relief(e, cos(a) * q * r, sin(a) * q * r); ok = !Float.isNaN(y[k]) && Math.abs(y[k] - y[0]) < (r > 18 ? 3.1f : 1.05f); }
+			if (!ok) continue;
+			for (int k = 0; k < 4; k++) { float a = (s + (k == 1 || k == 2 ? 1 : 0)) / (float) N * TAU, q = .56f + (j + (k > 1 ? 1 : 0)) * .11f;
+				w.s(M.ANNEAU_B, cos(a) * q * r, y[k] + dy + r * .004f, sin(a) * q * r, .5f + cos(a) * q * .5f, .5f + sin(a) * q * .5f, cr, cg, cb, Math.min(1, al)); } }
+	}
+	static float relief(Etat e, float x, float z) { return x * x + z * z < 380 || e.couvert ? e.sol.y(x, z) : e.loin.y(x, z); }
+	/** Un personnage en boîtes : une partie de w × h × p pixels, centrée en (x, y, z) dans le repère « t ». */
+	static void partie(Toile w, M m, Matrix4f t, float l, float h, float p, float x, float y, float z, float[] c, float[] lueur, float al) {
+		Matrix4f q = new Matrix4f(t).translate(x / 16, y / 16, z / 16).scale(l / 16, h / 16, p / 16);
+		w.cube(m, q, false, PLEIN, (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, c[i] * lumiere(n, i) + lueur[i]); k[3] = al; });
+	}
+	static float[] teinte(int rvb) { return new float[] {(rvb >> 16 & 255) / 255f, (rvb >> 8 & 255) / 255f, (rvb & 255) / 255f}; }
+	static float[] teinte(int a, int b, float k) { float[] x = teinte(a), y = teinte(b); for (int i = 0; i < 3; i++) x[i] = L(x[i], y[i], k); return x; }
 
 	static Quaternionf axe(float a, float x, float y, float z) { return new Quaternionf().rotationAxis(a, x, y, z); }
 }

@@ -45,6 +45,13 @@ public final class SceneJugement {
 		public Matrix4f vue;                                             // à la 1re personne : le repère de la caméra
 		public float[] tailles = {};                                     // hauteur des ennemis touchés
 		public Matiere matiere;                                          // la texture du bloc de chaque colonne du sol
+		// 2.0 : ce dont les deux scènes du choix final ont besoin
+		public Sol loin = (x, z) -> 0;                                   // hauteur du paysage, loin autour (NaN : inconnu)
+		public float cap;                                                // où regarde celui qui a choisi (0 = vers la machine)
+		public float place = 1;                                          // 1 à ciel ouvert, moins sous un plafond : la sphère se fait plus petite
+		public boolean couvert;                                          // il y a un toit au-dessus
+		public float coeur = 3.05f;                                      // hauteur du Cœur au-dessus du sol
+		public java.util.function.Function<String, Voxels> objet;        // un objet du jeu, pixel par pixel
 		boolean touche() { return voisins.length > 0; }
 	}
 	public interface Sol { float y(float x, float z); }

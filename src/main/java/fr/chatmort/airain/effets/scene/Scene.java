@@ -16,14 +16,21 @@ public interface Scene {
 	default float secousse(float t) { return 0; }
 	/** Assombrissement du monde, de 0 à 1. */
 	default float voile(float t) { return 0; }
+	/** De combien le champ de vision s'ouvre (+) ou se resserre (-) pour ceux qui sont tout près. */
+	default float champ(float t) { return 0; }
+	/** 2.0 (choix final) : le ciel et la lumière du monde pendant la scène, ou null si elle n'y touche pas. */
+	default Ciel ciel(float t) { return null; }
 	void dessiner(Etat e, Toile w);
 
-	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7;
+	/** voile : opacité du ciel repeint ; haut, bas : ses couleurs ; etoiles, aurore : leur éclat ; nuit : assombrit le jour ; lueur : lumière ajoutée au décor. */
+	record Ciel(float voile, float[] haut, float[] bas, float etoiles, float aurore, float nuit, float[] lueur) {}
+
+	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
 		@Override public float suit() { return SceneJugement.V2 + .09f; }
 		@Override public float secousse(float t) { return SceneJugement.secousse(t); }
 		@Override public void dessiner(Etat e, Toile w) { SceneJugement.dessiner(e, w); }
-	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho()};
+	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho(), new SceneRallumer(), new SceneLiberer()};
 }

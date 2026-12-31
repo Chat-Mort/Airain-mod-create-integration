@@ -86,6 +86,16 @@ public final class GestesClient {
 			.k(1.65f, IN, RP, 26, LP, 26, RR, 26, LR, 26, LEAN, 24, HX, 12, GR, 28, GL, -10).k(2.1f, IO, RP, 40, LP, 40, RR, 34, LR, 34, LEAN, 11, HX, 0, GR, 16, GL, -6)
 			.k(2.43f, IO, RP, 168, LP, 168, RR, 18, LR, 18, LEAN, -16, HX, -28, GR, -22, GL, -12).k(2.6f, IN, RP, 26, LP, 26, RR, 28, LR, 28, LEAN, 26, HX, 12, GR, 34, GL, -14)
 			.k(3.15f, IO, RP, 156, LP, 20, RR, 4, LR, 10, LEAN, -3, HX, -22, GR, 0, GL, 0).k(3.5f, IO, RP, 75, LEAN, 6, HX, 0, GR, 14, GL, -14, Y, -1).vers(4.2f, IO, R1);
+		// Rallumer le Cœur : la main tend l'étoile, le premier battement repousse, puis les bras s'ouvrent au soleil et à la couronne (aperçu du choix final)
+		SUITES[Geste.RALLUMER.ordinal()] = new Suite(R1).k(.05f, IO, RP, 63, RY, 6, LEAN, 5).k(.42f, IN, RP, 89, RY, 9, LEAN, 13).k(.95f, IO, RP, 83, RY, 6, LEAN, 9)
+			.k(1.15f, SNAP, RP, 34, RY, 0, RR, 29, LP, 34, LR, 29, LEAN, -7, GR, 17, GL, -14).k(4.2f, IO, RP, 11, RR, 17, LP, 11, LR, 17, LEAN, 0, GR, 0, GL, 0).k(6.3f, IO, RP, 6, RR, 9, LP, 6, LR, 9)
+			.k(7.13f, SNAP, RP, 109, RY, -20, RR, 0, LP, 109, LY, -20, LR, 0, LEAN, -11, GR, 20, GL, -17).k(8.4f, IO, RP, 17, RY, 0, RR, 46, LP, 17, LY, 0, LR, 46, LEAN, -7, GR, 0, GL, 0)
+			.k(10.6f, IO, RP, 6, RR, 20, LP, 6, LR, 20, LEAN, 0).k(11.15f, IO, LEAN, 3).k(11.7f, SNAP, RP, 17, RR, 66, LP, 17, LR, 66, LEAN, -6).k(12.6f, IO, RP, 3, RR, 6, LP, 3, LR, 6, LEAN, 0).vers(13.6f, IO, R1);
+		// Libérer les âmes : le diapason frappe, monte vers la tour, puis les bras s'ouvrent quand le Cœur se brise
+		SUITES[Geste.LIBERER.ordinal()] = new Suite(R1).k(.05f, IO, RP, 132, RR, 11, LEAN, -7).k(.43f, IO, RP, 155, RR, 14, LEAN, -11).k(.55f, IN, RP, 66, RR, 0, LEAN, 14, GR, 20, GL, -14)
+			.k(1.2f, IO, RP, 74, LEAN, 3).k(2, IO, RP, 166, LP, 17, LR, 17, LEAN, -7, GR, 0, GL, 0).k(4.6f, IO, RP, 169, LP, 20, LR, 20, LEAN, -9).k(5.3f, IO, RP, 34, LP, 34, LR, 0, LEAN, 3)
+			.k(6.9f, IO, RP, 46, RR, 17, LP, 46, LR, 17).k(7.68f, SNAP, RP, 109, RR, 40, LP, 109, LR, 40, LEAN, -16, GR, -20, GL, 6).k(8.7f, IO, RP, 6, RR, 9, LP, 6, LR, 9, LEAN, 0, GR, 0, GL, 0)
+			.k(13, IO, LEAN, -6).k(14.2f, IO, RP, 11, LP, 109, LY, 40, LEAN, 7, HX, 14).k(15.3f, IO, LP, 6, LY, 0, LEAN, 0, HX, 0).vers(16, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
@@ -175,7 +185,9 @@ public final class GestesClient {
 			var tenu = p.getMainHandItem().getItem();
 			Suite s = e.g == Geste.FRACAS && tenu instanceof ArmeItem f && f.lignee != fr.chatmort.airain.armure.Lignee.ECHO ? MARTEAU : SUITES[e.g.ordinal()];
 			if (e.objet == null) e.objet = tenu;
-			if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
+			if (e.g == Geste.RALLUMER || e.g == Geste.LIBERER) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
+				if (e.lache < 0 && t > 1.3f && (Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06 || p.swinging)) e.lache = maintenant;
+			} else if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
 			if (e.g == Geste.ECHO || e.g == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
 			else if (t >= 0 && t < s.duree()) { v = lire(s, t);

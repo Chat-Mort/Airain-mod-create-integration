@@ -71,14 +71,20 @@ public class MachineEmpereurBlock extends HorizontalDirectionalBlock {
 		}
 		if (pile.is(net.minecraft.world.item.Items.NETHER_STAR)) {
 			if (etat == 0) { p.displayClientMessage(Component.translatable("airain.choix.machine.coeur_d_abord"), true); return ItemInteractionResult.SUCCESS; }
-			if (etat == 1 && ChoixFinal.choisir(p, "empire")) {                          // fin Empire : la machine repart
+			if (etat == 1 && ChoixFinal.choisir(p, "empire", ChoixFinal.COURONNE)) {     // fin Empire : la machine repart
 				if (!p.getAbilities().instabuild) pile.shrink(1);
-				level.setBlock(pos, state.setValue(ETAT, 2), Block.UPDATE_ALL);
-				ChoixFinal.rallumer(sl, pos);
+				level.scheduleTick(pos, this, 19);                                          // elle s'allume au premier battement du Cœur
+				ChoixFinal.rallumer(sl, pos, state.getValue(FACING), p);
 			}
 			return ItemInteractionResult.SUCCESS;
 		}
 		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
+
+	/** Le premier battement (ce rendez-vous est sauvegardé avec le monde). */
+	@Override
+	protected void tick(BlockState s, ServerLevel l, BlockPos p, net.minecraft.util.RandomSource r) {
+		if (s.getValue(ETAT) == 1 && fr.chatmort.airain.gardien.Fin.de(l.getServer()).empire()) l.setBlock(p, s.setValue(ETAT, 2), Block.UPDATE_ALL);
 	}
 
 	/** Main nue : reprendre le Cœur tant que la machine n'est pas rallumée. */
@@ -86,6 +92,7 @@ public class MachineEmpereurBlock extends HorizontalDirectionalBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player joueur, BlockHitResult hit) {
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 		int etat = state.getValue(ETAT);
+		if (etat == 1 && fr.chatmort.airain.gardien.Fin.de(level.getServer()).empire()) return InteractionResult.SUCCESS;   // le Cœur va battre : trop tard pour le reprendre
 		if (etat == 1) {
 			level.setBlock(pos, state.setValue(ETAT, 0), Block.UPDATE_ALL);
 			joueur.getInventory().placeItemBackInInventory(ChoixFinal.coeurEteint());

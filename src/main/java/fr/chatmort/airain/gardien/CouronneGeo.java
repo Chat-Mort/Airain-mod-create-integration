@@ -1,10 +1,10 @@
 package fr.chatmort.airain.gardien;
 
 /** Généré par couronne2/geo_couronnes.py : boîtes de la couronne (pixels, repère de la tête). */
-final class CouronneGeo {
+public final class CouronneGeo {
 	private CouronneGeo() {}
 	/** x, y, z, largeur, hauteur, profondeur, matière */
-	static final float[][] SEULE = {
+	public static final float[][] SEULE = {
 		{-0.5f, -10f, 4.5f, 1, 1, 1, 6},
 		{-5.5f, -6f, 3.5f, 1, 1, 1, 1},
 		{-4.5f, -6f, 3.5f, 1, 1, 1, 1},

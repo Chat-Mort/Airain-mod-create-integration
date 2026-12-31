@@ -47,6 +47,15 @@ public class Fin extends SavedData {
 	}
 	public String choix() { return choix; }
 
+	/** Joueurs à qui la fin a promis ses récompenses, et l'heure (ticks du monde) où elles arrivent. */
+	private final java.util.Set<java.util.UUID> promis = new java.util.HashSet<>();
+	private long quand;
+	public void promettre(java.util.Collection<ServerPlayer> l, long quand) { for (ServerPlayer p : l) promis.add(p.getUUID()); this.quand = quand; setDirty(); }
+	/** Ce joueur attend-il encore ses récompenses alors que l'heure est passée ? */
+	public boolean du(ServerPlayer p) { return !promis.isEmpty() && promis.contains(p.getUUID()) && p.level().getGameTime() >= quand; }
+	/** Tient la promesse, une seule fois ; faux s'il n'y a rien à donner. */
+	public boolean tenir(ServerPlayer p) { if (!du(p)) return false; promis.remove(p.getUUID()); setDirty(); return true; }
+
 	public static Fin de(MinecraftServer serveur) {
 		return serveur.overworld().getDataStorage().computeIfAbsent(
 			new SavedData.Factory<>(Fin::new, Fin::charger, null), "airain_fin");
@@ -71,6 +80,7 @@ public class Fin extends SavedData {
 							return 0;
 						}
 						f.choix = v.equals("aucun") ? "" : v;
+						f.promis.clear();
 						f.setDirty();
 						if (c.getSource().getEntity() instanceof ServerPlayer p && !v.equals("aucun")) recompenser(p, v);
 						else c.getSource().sendSuccess(() -> Component.translatable("airain.fin.enregistre", Component.translatable("airain.fin." + v)), true);
@@ -220,6 +230,10 @@ public class Fin extends SavedData {
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registres) {
 		tag.putString("choix", choix);
 		tag.putBoolean("empereurMort", empereurMort);
+		var l = new net.minecraft.nbt.ListTag();
+		for (var u : promis) l.add(net.minecraft.nbt.NbtUtils.createUUID(u));
+		tag.put("promis", l);
+		tag.putLong("quand", quand);
 		return tag;
 	}
 
@@ -227,6 +241,8 @@ public class Fin extends SavedData {
 		Fin f = new Fin();
 		f.choix = tag.getString("choix");
 		f.empereurMort = tag.getBoolean("empereurMort");
+		for (var n : tag.getList("promis", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) f.promis.add(net.minecraft.nbt.NbtUtils.loadUUID(n));
+		f.quand = tag.getLong("quand");
 		return f;
 	}
 }
