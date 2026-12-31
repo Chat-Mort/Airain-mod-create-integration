@@ -189,7 +189,7 @@ public final class SceneRallumer implements Scene {
 	private static void lampes(Etat e, Toile w, float t, float I) {
 		if (I <= 0) return;
 		float fin = 1 - S(14, 17, t);
-		for (int i = 0; i < LA.length; i++) { float[] d = LA[i]; float r = e.couvert ? 5 + (d[3] - 16) * .13f : d[3], a = I - r / 46; if (a <= 0) continue;
+		for (int i = 0; i < LA.length; i++) { float[] d = LA[i]; float r = e.couvert ? 8.5f + (d[3] - 16) * .1f : d[3], a = I - r / 46; if (a <= 0) continue;
 			float x = d[0] * r, z = d[1] * r, g = relief(e, x, z), s = S(0, .12f, a) * fin, h = d[2] * (e.couvert ? .6f : 1); if (Float.isNaN(g) || s < .01f) continue;
 			boite(w, M.AIRAIN, new Matrix4f().translate(x, g + h * s / 2 - .1f, z).scale(.18f, h * s, .18f), .6f, .5f, .45f, .1f, .06f, .02f);
 			float l = (1.5f + 5 * exp(-a * 4) + .12f * sin(t * 7 + i)) * s; w.image(M.HALO_B, x, g + h * s + .15f, z, l, l, 1, i % 4 == 0 ? .6f : .81f, i % 4 == 0 ? .29f : .5f, .95f * fin); }

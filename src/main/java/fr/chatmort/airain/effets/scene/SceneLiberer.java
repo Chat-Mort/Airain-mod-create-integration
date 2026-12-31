@@ -191,10 +191,12 @@ public final class SceneLiberer implements Scene {
 
 	/** Elias sort du Cœur, Ada vient le chercher, et ils partent ensemble en se tenant les mains. */
 	private static void retrouvailles(Etat e, Toile w, float t, float hc) {
-		float a = t - 8.25f, b = t - 9.35f, k = S(0, .9f, a), j = S(0, 1.15f, b), op = 1 - S(T6 - .45f, T6 - .1f, t), v = Math.max(0, t - 11), pr = S(10.35f, 10.95f, t), mx = 0, my = .35f, mz = .95f, gr = 1 + 1.5f * S(.7f, 1.6f, v);
-		Vector3f pe = new Vector3f(0, hc, 0).lerp(new Vector3f(-1.05f, .35f, 1), k), pa = new Vector3f(4, 13, -5).lerp(new Vector3f(.95f, .35f, .85f), out(j)); pa.x += sin(j * PI) * 2.2f; pa.z += sin(j * PI) * 1.2f;
+		// si celui qui choisit est tout près, ils se retrouvent un peu plus loin, à côté du résonateur : il les voit en entier
+		float pres = 1 - S(2.4f, 3.6f, (float) Math.hypot(e.lanceur.x, e.lanceur.z - .95f)), dx = -1.3f * pres, dz = -1.5f * pres;
+		float a = t - 8.25f, b = t - 9.35f, k = S(0, .9f, a), j = S(0, 1.15f, b), op = 1 - S(T6 - .45f, T6 - .1f, t), v = Math.max(0, t - 11), pr = S(10.35f, 10.95f, t), mx = dx, my = .35f, mz = .95f + dz, gr = 1 + 1.5f * S(.7f, 1.6f, v);
+		Vector3f pe = new Vector3f(0, hc, 0).lerp(new Vector3f(-1.05f + dx, .35f, 1 + dz), k), pa = new Vector3f(4, 13, -5).lerp(new Vector3f(.95f + dx, .35f, .85f + dz), out(j)); pa.x += sin(j * PI) * 2.2f; pa.z += sin(j * PI) * 1.2f;
 		pe.lerp(new Vector3f(mx - .42f, my, mz), pr); pa.lerp(new Vector3f(mx + .42f, my, mz), pr);
-		float ye = cl((float) Math.atan2(e.lanceur.x + 1.05f, Math.max(.3f, e.lanceur.z - 1)), -1.2f, 1.2f), re = L(ye, PI / 2, S(9.7f, 10.2f, t)), ra = L(-.4f, -PI / 2, S(.6f, 1, j));
+		float ye = cl((float) Math.atan2(e.lanceur.x + 1.05f - dx, Math.max(.3f, e.lanceur.z - 1 - dz)), -1.2f, 1.2f), re = L(ye, PI / 2, S(9.7f, 10.2f, t)), ra = L(-.4f, -PI / 2, S(.6f, 1, j));
 		if (v > 0) { float[] o = new float[3]; float s = 1 - S(0, 1, v); envol(v, 0, o); pe.set(mx * s + o[0], my + o[1], mz * s + o[2]); envol(v, PI, o); pa.set(mx * s + o[0], my + o[1], mz * s + o[2]); re = PI / 2 - v * v * 2.6f; ra = -PI / 2 - v * v * 2.6f; }
 		pe.y += .06f * sin(t * 2.2f); pa.y += .06f * sin(t * 2.2f + 1.4f);
 		float ma = S(10.2f, 10.8f, t), f = .2f * sin(t * 1.5f), oe = S(0, .4f, a) * op * (a > 0 ? 1 : 0), oa = S(0, .4f, b) * op * (b > 0 ? 1 : 0);
