@@ -35,7 +35,10 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 public final class Captures {
 	/** nom, heure, vue (0 = ami, 1 = soi), pouvoir (numéro de Scene), arme tenue */
 	private record Plan(String nom, int heure, int vue, int pouvoir, String arme) {}
-	private static final List<Plan> TOUS = List.of(
+	/** Mode film (FILM=true) : l'Iai de l'Empire et celui de l'Écho, image par image, pour un montage côte à côte. */
+	private static final boolean FILM = "true".equals(System.getenv("FILM"));
+	private static final List<Plan> TOUS = FILM ? List.of(new Plan("filmempire_ami", 12700, 0, 5, "imperial_katana"), new Plan("filmecho_ami", 12700, 0, 5, "arcane_katana"),
+		new Plan("filmempire_toi", 12700, 1, 5, "imperial_katana"), new Plan("filmecho_toi", 12700, 1, 5, "arcane_katana")) : List.of(
 		new Plan("fracas_ami", 18000, 0, 1, "imperial_greatsword"), new Plan("glas_ami", 18000, 0, 2, "arcane_greatsword"), new Plan("roue_ami", 18000, 0, 3, "imperial_twinblade"), new Plan("iai_ami", 18000, 0, 5, "imperial_katana"),
 		new Plan("fracas_toi", 18000, 1, 1, "imperial_greatsword"), new Plan("glas_toi", 18000, 1, 2, "arcane_greatsword"), new Plan("roue_toi", 18000, 1, 3, "imperial_twinblade"), new Plan("iai_toi", 18000, 1, 5, "imperial_katana"),
 		new Plan("onde_ami", 18000, 0, 4, "arcane_sword"), new Plan("onde_toi", 18000, 1, 4, "arcane_sword"), new Plan("roueecho_ami", 18000, 0, 3, "arcane_twinblade"), new Plan("iaiecho_ami", 18000, 0, 5, "arcane_katana"),
@@ -83,12 +86,14 @@ public final class Captures {
 		}
 		if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
 		if (mc.screen != null) mc.setScreen(null);
+		mc.getToasts().clear(); mc.gui.getChat().clearMessages(false);
 		if (--attente > 0) return;
 		if (attente == 0) {
 			if (plan >= 0) {
 				Plan p = PLANS.get(plan);
 				var srv = mc.getSingleplayerServer();
-				cmd("tick rate 4"); T = INSTANTS[p.pouvoir];
+				cmd("tick rate " + (FILM ? 2 : 4)); T = INSTANTS[p.pouvoir];
+				if (FILM) { T = new float[110]; for (int i = 0; i < T.length; i++) T[i] = i / 24f + .02f; }
 				srv.execute(() -> {
 					try {
 						ServerPlayer sp = srv.getPlayerList().getPlayers().get(0);
@@ -117,7 +122,7 @@ public final class Captures {
 		if (++plan >= PLANS.size()) { System.out.println("[captures] fini"); mc.stop(); return; }
 		Plan p = PLANS.get(plan);
 		cmd("tick rate 20", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "weather clear", "time set " + p.heure,
-			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 20 air", p.pouvoir == 5 ? "say iai" : "fill 11 -60 8 12 -58 12 minecraft:stone_bricks",
+			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 20 air", p.pouvoir == 5 ? "time query day" : "fill 11 -60 8 12 -58 12 minecraft:stone_bricks",
 			"tp @a 0 -60 0 0 0", "item replace entity @a weapon.mainhand with airain:" + p.arme);
 		// les ennemis sont là où chaque pouvoir frappe
 		double[][] ou = {{}, {0, 4, 2.6, 5, -3, 2.5, -1, 7}, {0, 5.6, 3, 7.5, -3.5, 5, 1, 9.5}, {2.5, 2.5, -3, 1, -1, -3.4, 5, 5}, {0, 4.6, .6, 7, -.4, 9.5, 4, 6}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}};
@@ -126,7 +131,7 @@ public final class Captures {
 		mc.options.hideGui = p.vue != 1;
 		if (p.vue == 1) mc.setCameraEntity(mc.player);
 		else {
-			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {17, 3.2, 4, 2.2}};   // x, hauteur, z, puis le z visé
+			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {-14, 2.6, 5, 3}};   // x, hauteur, z, puis le z visé
 			double[] c = oeil[p.pouvoir];
 			ArmorStand a = new ArmorStand(mc.level, c[0], Y + c[1], c[2]);
 			double dx = -a.getX(), dz = c[3] - a.getZ();
@@ -147,7 +152,7 @@ public final class Captures {
 		var mc = Minecraft.getInstance();
 		File d = new File("captures"); d.mkdirs();
 		try (NativeImage im = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-			im.writeToFile(new File(d, "%s_%02d_%.2f.png".formatted(PLANS.get(plan).nom, prise, t)));
+			im.writeToFile(new File(d, "%s_%03d_%.2f.png".formatted(PLANS.get(plan).nom, prise, t)));
 		} catch (Exception e) { e.printStackTrace(); }
 		while (prise < T.length && T[prise] <= t) prise++;
 	}

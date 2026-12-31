@@ -9,6 +9,10 @@ on:
         description: "Lancer le jeu et photographier les scènes"
         type: boolean
         default: false
+      film:
+        description: "Avec les captures : filmer l'Iai image par image"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -75,7 +79,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - name: Captures en jeu
-        env: { LOT: "${{ matrix.lot }}" }
+        env: { LOT: "${{ matrix.lot }}", FILM: "${{ inputs.film }}" }
         run: |
           chmod +x gradlew; mkdir -p /tmp/sortie/vues; L=/tmp/sortie/captures_$LOT.log
           sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
