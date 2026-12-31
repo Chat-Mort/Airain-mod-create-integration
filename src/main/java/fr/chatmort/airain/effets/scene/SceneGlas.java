@@ -46,7 +46,7 @@ final class SceneGlas implements Scene {
 		float t = e.t, k = coup(t);
 		if (e.pointe != null) { float g = 1.2f + 1.6f * S(.2f, .9f, t); w.image(M.HALO_B, e.pointe.x, e.pointe.y, e.pointe.z, g, g, .72f, .6f, 1, S(.2f, .8f, t) * (1 - S(1.1f, 1.5f, t))); }
 		if (e.moi && e.arme != null && e.epee != null) arme(w, e.epee, e.arme, .05f / e.epee.px, .16f, .7f, .55f, 1, .7f * S(.1f, .6f, t) * (1 - S(2.6f, 3, t)));
-		if (t > .35f) cloche(e, w, t, k);
+		if (t > .35f) { cloche(e, w, t, k); cercles(e, w, t, k); }
 		if (e.auSol) auSol(e, w, t);
 		ondes(e, w, t);
 		liens(e, w, t);
@@ -97,11 +97,25 @@ final class SceneGlas implements Scene {
 			for (int b = 0; b < 4; b++) lueur(w, M.OMBRE, b < 2 ? en(m, b == 0 ? -.26f : .26f, 0, 0, .13f, .7f, .15f) : en(m, 0, b == 2 ? -.33f : .33f, 0, .5f, .14f, .15f), false, .56f, .48f, .88f, oc); }
 	}
 
+	/** Couronnes de runes autour de la cloche : numéro du cercle, rayon, hauteur. */
+	private static final float[][] COU = {{0, 6.6f, -6.9f}, {2, 5.2f, -3.4f}, {5, 2.9f, .5f}, {4, 2.1f, 1.8f}, {3, 1.4f, 3}};
+	private static void cercles(Etat e, Toile w, float t, float k) {
+		float f = 1 - S(3.7f, 4.5f, t), yT = HT + (1 - back((t - .35f) / .62f)) * 12, d0 = t - CO[0], sw = d0 > 0 ? .2f * sin(d0 * TAU / 1.7f) * S(0, .2f, d0) * (1 - S(3.4f, 5, t) * .7f) : 0;
+		Matrix4f base = new Matrix4f().scale(e.k).translate(0, yT, 0);
+		for (int j = 0; j < COU.length; j++) if (t > .6f + j * .1f) cercle(w, (int) COU[j][0], new Matrix4f(base).translate(0, COU[j][2], 0).rotateX(-PI / 2 + sw * .5f).rotateZ((j % 2 == 1 ? -1 : 1) * t * .5f * (1 + k * 2)), COU[j][1] * back((t - .6f - j * .1f) / .35f) * (1 + k * .14f), 1, f * (.8f + k * .7f));
+		for (int j = 0; j < 8; j++) if (t > .75f + j * .04f) { float a = j / 8f * TAU + t * .4f, r = 8.3f + k * .9f; cercle(w, 3 + j % 4, new Matrix4f(base).translate(cos(a) * r, -6.9f + .25f * sin(t * 2 + j), sin(a) * r).rotateX(-PI / 2).rotateZ(-t * 1.5f), 1.15f * back((t - .75f - j * .04f) / .3f), 1, f); }
+		// des runes jaillissent à chaque coup, comme des notes
+		for (int i = 0; i < 54; i++) { float a = t - CO[i % 3] - hs(i) * .12f, vie = .9f + hs(i * 3.7f) * .5f; if (a <= 0 || a > vie) continue;
+			float g = 3.6f + (5 + hs(i * 2.1f) * 7) * (1 - exp(-1.6f * a)) / 1.6f, A = hs(i * 1.3f) * TAU + a * .5f;
+			rune(w, i, cos(A) * g * e.k, (yT - 7.6f - 1.4f * a + .3f * sin(a * 7 + i)) * e.k, sin(A) * g * e.k, 1.6f * (.7f + hs(i * 4.1f) * .7f), i % 3 == 0 ? .72f : .62f, i % 3 == 0 ? .61f : .86f, 1, S(0, .1f, a) * (1 - S(vie * .5f, vie, a))); }
+	}
+
 	private static void auSol(Etat e, Toile w, float t) {
 		float[] R = {5.5f, 7.5f, 10};
 		for (int i = 0; i < 3; i++) { float a = t - CO[i]; if (a <= 0) continue;
 			float r = out(a / .5f) * 1.3f, op = (.55f + exp(-a * 4)) * (1 - S(3.7f, 4.7f, t));
-			tapis(e, w, M.GLAS_SOL, 0, 0, R[i] * e.force, (i % 2 == 1 ? -1 : 1) * t * .25f, .026f + i * .006f, 1, 1, 1, q -> op * S(r, r - .12f, q)); }
+			tapis(e, w, i == 0 ? M.MAGIE_COEUR : i == 1 ? M.MAGIE_ETOILE : M.MAGIE_GRAND, 0, 0, R[i] * e.force, (i % 2 == 1 ? -1 : 1) * t * .25f, .026f + i * .006f, 1, 1, 1, q -> op * S(r, r - .12f, q)); }
+		float ap = 1 - S(3, 3.6f, t), kc = coup(t); for (int i = 0; i < e.voisins.length && t > CO[0] + .1f; i++) cercleAuSol(e, w, 3 + i % 4, e.voisins[i].x, e.voisins[i].z, 1.3f * out((t - CO[0] - .1f) / .35f) * (1 + kc * .35f), t * 1.6f, .06f + i * .004f, ap);
 		Matrix4f m = new Matrix4f(); Quaternionf q = new Quaternionf();
 		for (Bloc b : BLO) { float a = t - b.t - b.r * .05f; if (a <= 0 || a > b.vie) continue;
 			float d = b.r + a * b.v * .7f, x = cos(b.a) * d, z = sin(b.a) * d, g = e.sol.y(x, z), s = b.s * (1 - S(b.vie - .3f, b.vie, a));

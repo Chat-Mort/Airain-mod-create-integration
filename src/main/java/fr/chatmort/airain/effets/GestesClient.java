@@ -75,6 +75,17 @@ public final class GestesClient {
 		// Tourbillon : la double lame tournoie au-dessus de la main levée, puis le bras l'arrête net et la roue part
 		SUITES[Geste.TOURBILLON.ordinal()] = new Suite(R1).k(.25f, BACK, RP, 172, RR, 6, IT, 0, LP, 34, LR, 34, LEAN, 3, GR, 17, GL, -17, Y, -1, HX, -6)
 			.k(1.48f, IO, LEAN, 6, LP, 40, LR, 43, GR, 24, GL, -24, Y, -2).k(1.6f, SNAP, RP, 100, RY, 34, IT, -40, LP, -34, LR, 28, LEAN, 16, GR, 40, GL, -34, Y, -3, HX, 0).k(2.5f, IO, LEAN, 12).vers(3.3f, IO, R1);
+		// Iai de l'Écho : la même ruée ; puis la lame se lève avec la lune et s'abat avec elle (3,05 s)
+		SUITES[Geste.IAI_ECHO.ordinal()] = new Suite(RK).k(.4f, IO, RP, 44, RY, 50, LP, 36, LY, 22, IT, -160, LEAN, 20, HX, 0, GR, 35, GL, -35, Y, -3.8f)
+			.k(.92f, IO, RP, 48, RY, 54, LEAN, 24, HX, -4, GR, 41, GL, -40, Y, -4.8f).vers(1.02f, BACK, COUPE, LEAN, 17, GR, 48, GL, -40, Y, -4.8f).k(1.6f, IO, LEAN, 13, GR, 44, GL, -34, Y, -4)
+			.vers(2f, IO, RK, LEAN, 7, HX, 16, GR, 11, GL, -11, Y, -1).k(2.45f, IO).k(2.86f, IO, RP, 174, LP, 172, RY, 8, LY, 10, IT, -90, LEAN, -10, HX, -18, GR, -8, GL, 8, Y, 0)
+			.k(3.1f, IN, RP, 56, LP, 58, IT, -92, LEAN, 22, HX, 4, GR, 36, GL, -30, Y, -2.6f).k(3.7f, IO, LEAN, 17).vers(4.6f, IO, RK);
+		// Tourbillon de l'Écho : on lance la lame au ciel, les bras s'ouvrent, puis on abat la tour deux fois et on rattrape la lame
+		SUITES[Geste.TOURBILLON_ECHO.ordinal()] = new Suite(R1).k(.1f, IO, RP, 20, LEAN, 8, Y, -1.5f).k(.22f, BACK, RP, 174, LP, 150, LEAN, -8, HX, -28, Y, 0)
+			.k(.9f, IO, RP, 40, LP, 40, RR, 78, LR, 78, LEAN, -10, HX, -26, GR, -9, GL, 4).k(1.48f, IO, RP, 168, LP, 168, RR, 18, LR, 18, LEAN, -14, HX, -28, GR, -20, GL, -10)
+			.k(1.65f, IN, RP, 26, LP, 26, RR, 26, LR, 26, LEAN, 24, HX, 12, GR, 28, GL, -10).k(2.1f, IO, RP, 40, LP, 40, RR, 34, LR, 34, LEAN, 11, HX, 0, GR, 16, GL, -6)
+			.k(2.43f, IO, RP, 168, LP, 168, RR, 18, LR, 18, LEAN, -16, HX, -28, GR, -22, GL, -12).k(2.6f, IN, RP, 26, LP, 26, RR, 28, LR, 28, LEAN, 26, HX, 12, GR, 34, GL, -14)
+			.k(3.15f, IO, RP, 156, LP, 20, RR, 4, LR, 10, LEAN, -3, HX, -22, GR, 0, GL, 0).k(3.5f, IO, RP, 75, LEAN, 6, HX, 0, GR, 14, GL, -14, Y, -1).vers(4.2f, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
@@ -142,7 +153,7 @@ public final class GestesClient {
 	/** Le geste s'efface en 3 ticks quand le joueur change d'objet ou enchaîne un coup. */
 	private static final float RELACHE = 3f;
 	/** Moment (s) où le geste a porté : après, un nouveau coup reprend la main. */
-	private static float porte(Geste g) { return switch (g) { case TOURBILLON -> 1.6f; case JUGEMENT -> 1.16f; case FRACAS -> 1.14f; case IAI -> 2.05f; case ONDE -> 1.06f; default -> .25f; }; }
+	private static float porte(Geste g) { return switch (g) { case TOURBILLON -> 1.6f; case TOURBILLON_ECHO -> 3.15f; case JUGEMENT -> 1.16f; case FRACAS -> 1.14f; case IAI -> 2.05f; case IAI_ECHO -> 3.1f; case ONDE -> 1.06f; default -> .25f; }; }
 	private static final Map<Integer, EnCours> EN_COURS = new HashMap<>();
 
 	public static void demarrer(Geste.Paquet m) {
@@ -168,8 +179,8 @@ public final class GestesClient {
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
 			if (e.g == Geste.ECHO || e.g == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
 			else if (t >= 0 && t < s.duree()) { v = lire(s, t);
-				boolean enchaine = e.g == Geste.IAI || e.g == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
-				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g == Geste.IAI ? 1 : Math.min(1, (s.duree() - t) / .3f));
+				boolean enchaine = e.g == Geste.IAI || e.g == Geste.IAI_ECHO || e.g == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
+				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g == Geste.IAI || e.g == Geste.IAI_ECHO ? 1 : Math.min(1, (s.duree() - t) / .3f));
 				if (relache > 0) {
 					// le katana revient à sa garde (ou à son coup) à deux mains ; les autres armes à la pose du jeu
 					if (p.getMainHandItem().getItem() instanceof ArmeItem a && a.type == ArmeItem.Type.KATANA) v = melange(v, garde(p, pt), relache);
@@ -253,6 +264,8 @@ public final class GestesClient {
 		float tb = temps(p, Geste.TOURBILLON);
 		if (tb > .1f && tb < fr.chatmort.airain.effets.scene.SceneTourbillon.DP) tournoyer(ps, tb);
 		fr.chatmort.airain.effets.scene.SceneClient.lame(p, ps);       // le Jugement illumine la lame
+		float te = temps(p, Geste.TOURBILLON_ECHO);                     // lancée : la scène la dessine au cœur de la tour
+		if (te > .2f && te < fr.chatmort.airain.effets.scene.SceneTourbillonEcho.RATTRAPE) ps.scale(1e-4f, 1e-4f, 1e-4f);
 	}
 
 	/** Temps écoulé (s) du geste d'un joueur, ou -1. */
@@ -274,12 +287,15 @@ public final class GestesClient {
 
 	public static void avant(RenderPlayerEvent.Pre e) {
 		if (couche(e.getEntity())) return;
+		if (fr.chatmort.airain.effets.scene.SceneClient.brise(e.getEntity(), e.getPartialTick())) { e.setCanceled(true); return; }
+		float vol = fr.chatmort.airain.effets.scene.SceneClient.vol(e.getEntity(), e.getPartialTick());
 		float[] v = pose(e.getEntity(), e.getPartialTick());
-		if (v == null || (v[Y] == 0 && v[SH] == 0)) return;
+		if (v == null) { if (vol <= 0) return; v = base(); }
+		if (v[Y] == 0 && v[SH] == 0 && vol <= 0) return;
 		e.getPoseStack().pushPose();
 		float dx = 0, dz = 0;
 		if (v[SH] != 0) { dx = Mth.sin(v[SH] * 3.1f) * 0.02f; dz = Mth.cos(v[SH] * 2.3f) * 0.02f; }
-		e.getPoseStack().translate(dx, v[Y] * Mth.clamp(v[W], 0, 1) / 16f * 0.9375f, dz);
+		e.getPoseStack().translate(dx, v[Y] * Mth.clamp(v[W], 0, 1) / 16f * 0.9375f + vol, dz);
 		DECALES.add(e.getEntity().getId());
 	}
 
@@ -304,7 +320,7 @@ public final class GestesClient {
 		if (k <= 0) return;
 		float pitch = 0, yaw = 0, roll = 0, t;
 		float bruit = (mc.player.tickCount + pt) * 2.7f;
-		if ((t = local(Geste.IAI, pt) - .95f) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
+		if ((t = Math.max(local(Geste.IAI, pt), local(Geste.IAI_ECHO, pt)) - .95f) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
 		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .25f, .25f);
 		if ((t = local(Geste.DOUBLE, pt)) >= 0) yaw += 1.2f * impulsion(t, .22f, .2f);
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) { float f = impulsion(t, 0, .3f); pitch += (Mth.sin(bruit * 3.3f) * .9f + .8f) * f * f; }
@@ -318,11 +334,13 @@ public final class GestesClient {
 		if (mc.player == null || !e.usedConfiguredFov()) return;
 		float pt = (float) e.getPartialTick(), k = mc.options.fovEffectScale().get().floatValue();
 		float m = 0, t;
-		if ((t = local(Geste.IAI, pt) - .85f) >= 0) m += .22f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
+		if ((t = Math.max(local(Geste.IAI, pt), local(Geste.IAI_ECHO, pt)) - .85f) >= 0) m += .22f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
 		if ((t = local(Geste.FRACAS, pt)) >= 0) m += .09f * impulsion(t, 1.14f, .4f);                              // l'impact la resserre
 		if ((t = local(Geste.JUGEMENT, pt)) >= 0) m += .08f * impulsion(t, 1.16f, .5f);                             // la chute de l'épée ouvre la vue
 		if ((t = local(Geste.ONDE, pt)) >= 0) m += t < 1 ? -.05f * Mth.clamp((t - .6f) / .4f, 0, 1) : .11f * impulsion(t, 1, .6f);
 		if ((t = local(Geste.TOURBILLON, pt)) >= 0) m += .1f * impulsion(t, 1.6f, .5f);                             // la roue part
+		if ((t = local(Geste.IAI_ECHO, pt)) >= 0) m += .1f * impulsion(t, 3.05f, .5f);                             // la lune passe
+		if ((t = local(Geste.TOURBILLON_ECHO, pt)) >= 0) m += .11f * Math.max(impulsion(t, 1.7f, .5f), impulsion(t, 2.65f, .5f));   // chaque vague ouvre la vue
 		if ((t = local(Geste.ECHO, pt)) >= 0) m += .05f * Mth.sin(Mth.clamp(t / .6f, 0, 1) * Mth.PI);      // l'onde d'Écho fait respirer la vue
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) m -= .03f * impulsion(t, 0, .25f);
 		if (m != 0) e.setFOV(e.getFOV() * (1 + m * k));
@@ -339,7 +357,7 @@ public final class GestesClient {
 			float j = local(Geste.JUGEMENT, pt);
 			if (j >= 0 && j < 1.16f) { float h = ease(IO, Mth.clamp(j / .4f, 0, 1)) * (1 - ease(IO, Mth.clamp((j - .98f) / .18f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 50); v[IT] = Mth.lerp(h, v[IT], 14); }
 			// Iai : après la ruée, la lame reste tendue devant soi, puis on la rengaine
-			float d1 = local(Geste.IAI, pt);
+			float d1 = Math.max(local(Geste.IAI, pt), local(Geste.IAI_ECHO, pt));
 			if (d1 >= .95f && d1 < 2) { float h = ease(IO, Mth.clamp((d1 - .95f) / .08f, 0, 1)) * (1 - ease(IO, Mth.clamp((d1 - 1.45f) / .4f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 48); v[RY] = Mth.lerp(h, v[RY], 6); v[IT] = Mth.lerp(h, v[IT], -20); }
 			int i = bras == HumanoidArm.RIGHT ? 1 : -1;
 			if (i < 0) miroir(v);                                         // gaucher : on relit la pose côté droit, « i » la retourne à l'écran

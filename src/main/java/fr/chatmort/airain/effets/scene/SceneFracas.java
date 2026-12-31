@@ -58,7 +58,7 @@ final class SceneFracas implements Scene {
 	@Override public void dessiner(Etat e, Toile w) {
 		float t = e.t, I = t - IM;
 		marteau(e, w, t, I);
-		if (e.auSol) { terrain(e, w, t, I); pistons(e, w, t); }
+		if (e.auSol) { terrain(e, w, t, I); train(e, w, t, I); pistons(e, w, t); }
 		float ec = I > 0 ? exp(-I * 7) : 0;
 		if (I > 0 && I < .8f) { float g = 5 + out(I * 3) * 10; w.image(M.HALO_B, 0, .8f, 0, g, g, 1, .78f, .44f, ec); }
 		if (I > 0 && I < 1.1f) { float g = .6f + out(I * 3) * 1.5f; tube(w, new Matrix4f(), 1.2f * g, 1.6f * g, 11, 2, 1, .75f, .38f, .7f * exp(-I * 4)); }
@@ -74,6 +74,8 @@ final class SceneFracas implements Scene {
 		Matrix4f base = new Matrix4f(e.arme);
 		float ch = S(.45f, 1, t) * (I > 0 ? .35f + .65f * exp(-I * 1.2f) : 1);
 		if (e.moi) { if (e.epee != null) arme(w, e.epee, e.arme, .05f / e.epee.px, .16f, 1, .7f, .28f, .6f * S(.1f, .6f, t) * (1 - S(2.4f, 3, t))); base.translate(0, .7f, 0).scale(.5f); }
+		// deux roues tournent sur ses flancs pendant qu'il chauffe
+		if (t > .6f && t < DEMONTE) for (int s = -1; s < 2; s += 2) { float x = Math.min(t, IM), n = back((t - .6f) / .2f); roue(w, new Matrix4f(base).translate(s > 0 ? 2 : -2.16f, 1.5f, 0).rotateY(PI / 2).rotateZ(s * x * x * 9).scale(n, n, 1), 12, .075f, .3f, .16f, 1, ch); }
 		Vector3f A = new Vector3f(), B = new Vector3f();
 		for (int i = 0; i < PIECES.length; i++) {
 			float[] p = PIECES[i], v = VOL[i];
@@ -91,6 +93,15 @@ final class SceneFracas implements Scene {
 				base.transformPosition(p[3] + v[0] * x, p[4] + v[1] * x, p[5] + v[2] * x, A); base.transformPosition(p[3] + v[0] * x2, p[4] + v[1] * x2, p[5] + v[2] * x2, B);
 				w.ruban(B, A, .02f, .22f, 0, 0, 0, .6f, .42f, .18f); }
 		}
+	}
+
+	/** Le train d'engrenages : l'impact lance la grande roue, qui entraîne un pignon sous chaque piston. */
+	private static void train(Etat e, Toile w, float t, float I) {
+		float f = S(3, 3.5f, t); if (I < .12f || f >= 1) return;
+		float th = -(out(I / 1.5f) * 2.6f + I * .5f), mt = back((I - .12f) / .25f), ch = exp(-I * 1.3f), g = e.sol.y(0, 0), mo = .125f * e.force;
+		if (!Float.isNaN(g)) roue(w, new Matrix4f().translate(0, g + .26f * cl(mt) - .7f * f, 0).rotateX(-PI / 2).rotateZ(th - PI / 30).scale(L(.7f, 1, mt)), 30, mo, 2.1f * e.force, .22f, 3, ch);
+		for (int i = 0; i < N; i++) { float a = t - depart(i) + .16f, b = -angle(i), h = e.sol.y(cos(angle(i)) * 5 * e.force, sin(angle(i)) * 5 * e.force); if (a <= 0 || Float.isNaN(h)) continue;
+			roue(w, new Matrix4f().translate(cos(angle(i)) * 5 * e.force, h + .26f - .7f * f, sin(angle(i)) * 5 * e.force).rotateX(-PI / 2).rotateZ(b + PI - 3 * (th - b)).scale(Math.max(.01f, back(a / .2f))), 10, mo, .62f * e.force, .22f, 0, ch); }
 	}
 
 	private static void terrain(Etat e, Toile w, float t, float I) {

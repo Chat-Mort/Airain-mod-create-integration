@@ -15,7 +15,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public enum Geste {
 	JUGEMENT, ONDE, IAI, TOURBILLON, DOUBLE, FRACAS, RAPPEL, CHARGE, ONDE_SCEPTRE,
 	/** Outils : changement de mode et coups du marteau-pilon, clé, cordeau ; écholocation (1re personne seulement). */
-	MARTEAU_BASCULE, MARTEAU_COUP, MARTEAU_LOURD, CLE, CORDEAU, ECHO;
+	MARTEAU_BASCULE, MARTEAU_COUP, MARTEAU_LOURD, CLE, CORDEAU, ECHO,
+	/** Les pouvoirs propres à l'Écho : la lune qui refrappe, la tour de cercles. */
+	IAI_ECHO, TOURBILLON_ECHO;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

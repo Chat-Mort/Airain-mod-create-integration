@@ -46,6 +46,7 @@ public final class SceneClient {
 		final SceneJugement.Etat e = new SceneJugement.Etat();
 		double x, y, z;                                                    // l'origine de la scène, au sol
 		float tour;                                                        // rotation de la scène autour de la verticale (radians)
+		float vueY, vueX;                                                  // ce dont la vue du joueur a déjà tourné
 		boolean pose;                                                      // la place définitive est arrivée du serveur
 		int[] voisins = {};
 		Vec3[] lieux = {};
@@ -89,8 +90,8 @@ public final class SceneClient {
 
 	/** Place une scène à partir des pieds et de la direction de celui qui frappe. */
 	private static void poser(EnCours s, ClientLevel l, Vec3 pied, float cap) {
-		boolean suivie = s.genre == Scene.ONDE || s.genre == Scene.IAI;
-		double av = s.genre == Scene.TOURBILLON ? 0 : suivie ? 4.6 : ScenePaquet.devant(l, pied, cap, avance(s.genre, s.e.force));
+		boolean suivie = s.genre == Scene.ONDE || iai(s.genre);
+		double av = s.genre == Scene.TOURBILLON || s.genre == Scene.TOURBILLON_ECHO ? 0 : suivie ? 4.6 : ScenePaquet.devant(l, pied, cap, avance(s.genre, s.e.force));
 		Vec3 o = pied.add(Vec3.directionFromRotation(0, cap).scale(av));
 		s.x = o.x; s.z = o.z;
 		s.tour = suivie || s.genre == Scene.GLAS ? (float) Math.PI - cap * Mth.DEG_TO_RAD : 0;     // le terrain soulevé du Fracas reste aligné sur les blocs
@@ -100,6 +101,7 @@ public final class SceneClient {
 		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
 		s.e.decalX = (float) (Mth.floor(s.x) + .5 - s.x); s.e.decalZ = (float) (Mth.floor(s.z) + .5 - s.z);
 	}
+	private static boolean iai(int genre) { return genre == Scene.IAI || genre == Scene.IAI_ECHO; }
 	/** Distance entre celui qui frappe et le centre du coup. */
 	public static double avance(int genre, float force) { return genre == Scene.FRACAS ? 2.7 * force : 6 * force - .4; }
 
@@ -115,7 +117,7 @@ public final class SceneClient {
 		if (mc.level != monde) { SCENES.clear(); POINTES.clear(); TENUES.clear(); monde = mc.level; }
 		if (!mc.isPaused()) horloge++;
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree());
-		if (SCENES.isEmpty()) POINTES.clear(); TENUES.clear();
+		if (SCENES.isEmpty()) { POINTES.clear(); TENUES.clear(); }
 	}
 
 	// ------------------------------------------------------------ lecture du monde
@@ -281,7 +283,6 @@ public final class SceneClient {
 			}
 			e.voisins = v.toArray(new Vector3f[0]);
 			TOILE.vider();
-			TOILE.echo = e.echo && s.genre != Scene.GLAS && s.genre != Scene.ONDE;   // ces deux-là sont déjà aux couleurs de l'Écho
 			TOILE.oeil.set(local(s, cam));
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
@@ -339,7 +340,7 @@ public final class SceneClient {
 		return new Matrix4f().rotateY(-s.tour).translate((float) (h.camera.x - s.x), (float) (h.camera.y - s.y), (float) (h.camera.z - s.z)).mul(h.m);
 	}
 	/** À la 1re personne, pendant ces moments, l'arme est dessinée par la scène et non par le jeu. */
-	private static boolean cache(int genre, float t) { return genre == Scene.FRACAS || genre == Scene.GLAS ? t < 3.05f : genre == Scene.TOURBILLON && t > .1f && t < SceneTourbillon.DP; }
+	private static boolean cache(int genre, float t) { return genre == Scene.FRACAS || genre == Scene.GLAS ? t < 3.05f : genre == Scene.TOURBILLON && t > .1f && t < SceneTourbillon.DP || genre == Scene.TOURBILLON_ECHO && t > .2f && t < SceneTourbillonEcho.RATTRAPE; }
 
 	public static void main(net.neoforged.neoforge.client.event.RenderHandEvent ev) {
 		if (SCENES.isEmpty() || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
@@ -347,16 +348,35 @@ public final class SceneClient {
 		for (EnCours s : SCENES) if (p != null && s.lanceur == p.getId() && cache(s.genre, s.t(ev.getPartialTick()))) { ev.setCanceled(true); return; }
 	}
 
-	/** Iai : après la ruée, la vue du joueur se retourne vers ceux qu'il vient de traverser (sauf si les effets de distorsion sont à zéro). */
-	private static int tourne = -1; private static float fait;
+	// ------------------------------------------------------------ l'Écho : le corps qui se brise, le corps qui flotte
+	/** Iai de l'Écho : le joueur a volé en éclats, on ne voit plus que ses reflets. */
+	public static boolean brise(Entity p, float pt) {
+		for (EnCours s : SCENES) if (s.genre == Scene.IAI_ECHO && s.pose && s.lanceur == p.getId()) { float t = s.t(pt); if (t > SceneIaiEcho.D && t < SceneIaiEcho.REVIENT) return true; }
+		return false;
+	}
+	/** Tourbillon de l'Écho : hauteur où le joueur flotte dans sa tour (à l'image seulement), jamais plus haut que le plafond, et rien s'il en sort. */
+	public static float vol(Entity p, float pt) {
+		float h = 0;
+		for (EnCours s : SCENES) if (s.genre == Scene.TOURBILLON_ECHO && s.lanceur == p.getId()) { Vec3 v = p.getPosition(pt);
+			h = Math.max(h, SceneTourbillonEcho.vol(s.t(pt)) * (1 - SceneJugement.S(.8f, 2.5f, (float) Math.hypot(v.x - s.x, v.z - s.z)))); }
+		if (h < .005f) return 0;
+		var b = p.getBoundingBox().deflate(.05, 0, .05); float libre = 0;
+		while (libre < h && p.level().noCollision(p, b.move(0, libre + .13, 0))) libre += .125f;
+		return Math.min(h, libre);
+	}
+
+	/** La vue du joueur accompagne sa scène : elle se retourne après la ruée, se lève vers l'éclipse ou la tour (sauf si les effets de distorsion sont à zéro). */
 	private static void retourner(float pt, float k) {
 		var p = Minecraft.getInstance().player;
 		if (p == null || k <= 0) return;
-		for (EnCours s : SCENES) if (s.genre == Scene.IAI && s.lanceur == p.getId() && s.pose) {
-			float v = SceneJugement.S(SceneIai.D + .35f, 1.6f, s.t(pt));
-			if (tourne != s.id) { if (v >= 1) continue; tourne = s.id; fait = 0; }
-			float d = (v - fait) * 155; fait = v;
-			if (d > 0) { p.setYRot(p.getYRot() + d); p.yRotO += d; }
+		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO)) {
+			float t = s.t(pt), y = 0, x = 0; boolean echo = s.genre == Scene.IAI_ECHO;
+			if (iai(s.genre) && s.pose) y = echo ? 169 * SceneJugement.S(SceneIaiEcho.D + .05f, 1.4f, t) : 155 * SceneJugement.S(SceneIai.D + .35f, 1.6f, t);
+			if (echo) x = -24 * SceneJugement.S(.15f, .6f, t) * (1 - SceneJugement.S(.8f, .94f, t)) - (s.pose ? 20 * SceneJugement.S(1.15f, 1.5f, t) * (1 - SceneJugement.S(2.5f, 2.95f, t)) : 0);
+			else if (s.genre == Scene.TOURBILLON_ECHO) x = -22 * SceneJugement.S(.1f, .4f, t) * (1 - SceneJugement.S(.8f, 1.2f, t)) + 18 * SceneJugement.S(1.2f, 1.65f, t) * (1 - SceneJugement.S(3.2f, 4, t));
+			float dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x;
+			if (dy != 0) { p.setYRot(p.getYRot() + dy); p.yRotO += dy; }
+			if (dx != 0) { p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
 		}
 	}
 

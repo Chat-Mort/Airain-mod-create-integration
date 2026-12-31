@@ -37,12 +37,24 @@ public final class Captures {
 	private record Plan(String nom, int heure, int vue, int pouvoir, String arme) {}
 	/** Mode film (FILM=true) : l'Iai de l'Empire et celui de l'Écho, image par image, pour un montage côte à côte. */
 	private static final boolean FILM = "true".equals(System.getenv("FILM"));
-	private static final List<Plan> TOUS = FILM ? List.of(new Plan("filmempire_ami", 12700, 0, 5, "imperial_katana"), new Plan("filmecho_ami", 12700, 0, 5, "arcane_katana"),
-		new Plan("filmempire_toi", 12700, 1, 5, "imperial_katana"), new Plan("filmecho_toi", 12700, 1, 5, "arcane_katana")) : List.of(
-		new Plan("fracas_ami", 18000, 0, 1, "imperial_greatsword"), new Plan("glas_ami", 18000, 0, 2, "arcane_greatsword"), new Plan("roue_ami", 18000, 0, 3, "imperial_twinblade"), new Plan("iai_ami", 18000, 0, 5, "imperial_katana"),
-		new Plan("fracas_toi", 18000, 1, 1, "imperial_greatsword"), new Plan("glas_toi", 18000, 1, 2, "arcane_greatsword"), new Plan("roue_toi", 18000, 1, 3, "imperial_twinblade"), new Plan("iai_toi", 18000, 1, 5, "imperial_katana"),
-		new Plan("onde_ami", 18000, 0, 4, "arcane_sword"), new Plan("onde_toi", 18000, 1, 4, "arcane_sword"), new Plan("roueecho_ami", 18000, 0, 3, "arcane_twinblade"), new Plan("iaiecho_ami", 18000, 0, 5, "arcane_katana"),
-		new Plan("fracas_jour", 6000, 0, 1, "imperial_greatsword"), new Plan("glas_jour", 6000, 0, 2, "arcane_greatsword"), new Plan("roue_jour", 6000, 0, 3, "imperial_twinblade"), new Plan("iai_jour", 6000, 0, 5, "imperial_katana"));
+	private static final List<Plan> TOUS = FILM ? List.of(new Plan("filmempire_ami", 12700, 0, 5, "imperial_katana"), new Plan("filmecho_ami", 12700, 0, 6, "arcane_katana"),
+		new Plan("filmempire_toi", 12700, 1, 5, "imperial_katana"), new Plan("filmecho_toi", 12700, 1, 6, "arcane_katana")) : List.of(
+		new Plan("iaiecho_ami", 18000, 0, 6, "arcane_katana"),
+		new Plan("tourecho_ami", 18000, 0, 7, "arcane_twinblade"),
+		new Plan("iai_ami", 18000, 0, 5, "imperial_katana"),
+		new Plan("glas_ami", 18000, 0, 2, "arcane_greatsword"),
+		new Plan("iaiecho_toi", 18000, 1, 6, "arcane_katana"),
+		new Plan("tourecho_toi", 18000, 1, 7, "arcane_twinblade"),
+		new Plan("iai_toi", 18000, 1, 5, "imperial_katana"),
+		new Plan("onde_ami", 18000, 0, 4, "arcane_sword"),
+		new Plan("fracas_ami", 18000, 0, 1, "imperial_greatsword"),
+		new Plan("roue_ami", 18000, 0, 3, "imperial_twinblade"),
+		new Plan("glas_toi", 18000, 1, 2, "arcane_greatsword"),
+		new Plan("onde_toi", 18000, 1, 4, "arcane_sword"),
+		new Plan("iaiecho_jour", 6000, 0, 6, "arcane_katana"),
+		new Plan("tourecho_jour", 6000, 0, 7, "arcane_twinblade"),
+		new Plan("iai_jour", 6000, 0, 5, "imperial_katana"),
+		new Plan("glas_jour", 6000, 0, 2, "arcane_greatsword"));
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, TOUS.size()).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(TOUS::get).toList();
@@ -50,7 +62,7 @@ public final class Captures {
 	private static final float[][] INSTANTS = {{},
 		{.2f, .5f, .8f, 1f, 1.1f, 1.16f, 1.25f, 1.45f, 1.65f, 1.9f, 2.3f, 3f}, {.3f, .6f, .9f, 1.05f, 1.14f, 1.4f, 1.75f, 2f, 2.7f, 2.85f, 3.4f, 4.2f},
 		{.2f, .5f, .8f, 1.05f, 1.3f, 1.5f, 1.63f, 1.75f, 1.9f, 2.15f, 2.4f, 2.8f}, {.2f, .5f, .8f, .95f, 1.04f, 1.12f, 1.25f, 1.45f, 1.8f, 2.3f, 2.8f, 3.4f},
-		{.3f, .7f, .92f, 1f, 1.1f, 1.4f, 1.7f, 2f, 2.08f, 2.2f, 2.5f, 3.2f}};
+		{.3f, .7f, .92f, 1f, 1.1f, 1.4f, 1.7f, 2f, 2.08f, 2.2f, 2.5f, 3.2f}, {.5f, .85f, 1.05f, 1.35f, 1.7f, 2.1f, 2.25f, 2.65f, 2.95f, 3.05f, 3.18f, 3.7f}, {.3f, .6f, .95f, 1.4f, 1.72f, 1.85f, 2.05f, 2.35f, 2.66f, 2.8f, 3.05f, 3.5f}};
 	private static float[] T = {};
 	private static final int Y = -60;
 	private static boolean lance;
@@ -104,7 +116,7 @@ public final class Captures {
 							LivingEntity cible = sl.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(12), e -> e.getTags().contains("cible")).get(0);
 							Method m = armes.getDeclaredMethod("onde", ServerLevel.class, ServerPlayer.class, LivingEntity.class, int.class); m.setAccessible(true);
 							for (int i = 0; i < 4; i++) m.invoke(null, sl, sp, cible, 2);
-						} else for (Method m : armes.getDeclaredMethods()) if (m.getName().equals(new String[] {"", "fracas", "fracas", "tourbillon", "", "iai"}[p.pouvoir])) {
+						} else for (Method m : armes.getDeclaredMethods()) if (m.getName().equals(new String[] {"", "fracas", "fracas", "tourbillon", "", "iai", "iai", "tourbillon"}[p.pouvoir])) {
 							m.setAccessible(true);
 							sp.getCooldowns().removeCooldown(arme);
 							if (m.getParameterCount() == 2) m.invoke(null, sp, arme); else m.invoke(null, sp, arme, 2);
@@ -122,20 +134,20 @@ public final class Captures {
 		if (++plan >= PLANS.size()) { System.out.println("[captures] fini"); mc.stop(); return; }
 		Plan p = PLANS.get(plan);
 		cmd("tick rate 20", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "weather clear", "time set " + p.heure,
-			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 20 air", p.pouvoir == 5 ? "time query day" : "fill 11 -60 8 12 -58 12 minecraft:stone_bricks",
+			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 20 air", p.pouvoir == 5 || p.pouvoir == 6 ? "time query day" : "fill 11 -60 8 12 -58 12 minecraft:stone_bricks",
 			"tp @a 0 -60 0 0 0", "item replace entity @a weapon.mainhand with airain:" + p.arme);
 		// les ennemis sont là où chaque pouvoir frappe
-		double[][] ou = {{}, {0, 4, 2.6, 5, -3, 2.5, -1, 7}, {0, 5.6, 3, 7.5, -3.5, 5, 1, 9.5}, {2.5, 2.5, -3, 1, -1, -3.4, 5, 5}, {0, 4.6, .6, 7, -.4, 9.5, 4, 6}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}};
+		double[][] ou = {{}, {0, 4, 2.6, 5, -3, 2.5, -1, 7}, {0, 5.6, 3, 7.5, -3.5, 5, 1, 9.5}, {2.5, 2.5, -3, 1, -1, -3.4, 5, 5}, {0, 4.6, .6, 7, -.4, 9.5, 4, 6}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}, {0, 5.8, -5.4, 3, 5.8, 1.4, 2, -4}};
 		double[] o = ou[p.pouvoir];
 		for (int i = 0; i < o.length; i += 2) cmd("summon husk %s -60 %s {%sTags:[\"%s\"],Rotation:[180f,0f]}".formatted(o[i], o[i + 1], p.pouvoir == 1 ? "Silent:1b,attributes:[{id:\"minecraft:generic.movement_speed\",base:0}]," : "NoAI:1b,", i == 0 ? "cible" : "autre"));
 		mc.options.hideGui = p.vue != 1;
 		if (p.vue == 1) mc.setCameraEntity(mc.player);
 		else {
-			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {-14, 2.6, 5, 3}};   // x, hauteur, z, puis le z visé
+			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {-14, 2.6, 5, 3}, {-18, 5, 8, 6}, {10, 7, -13, 0}};   // x, hauteur, z, puis le z visé
 			double[] c = oeil[p.pouvoir];
 			ArmorStand a = new ArmorStand(mc.level, c[0], Y + c[1], c[2]);
 			double dx = -a.getX(), dz = c[3] - a.getZ();
-			float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = p.pouvoir == 2 ? -18 : p.pouvoir == 3 ? 5 : -8;
+			float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = p.pouvoir == 2 ? -18 : p.pouvoir == 3 ? 5 : p.pouvoir == 7 ? 13 : p.pouvoir == 6 ? 0 : -8;
 			a.setYRot(yaw); a.yRotO = yaw; a.setYHeadRot(yaw); a.yHeadRotO = yaw; a.setYBodyRot(yaw); a.setXRot(pitch); a.xRotO = pitch;
 			a.setOldPosAndRot();
 			mc.setCameraEntity(a);

@@ -11,12 +11,14 @@ import org.joml.Vector3f;
 public final class Toile {
 	/** Matières, dans l'ordre où on les dessine : les solides, les tracés au sol, puis les lumières. */
 	public enum M {
-		VOXEL, AIRAIN, METAL_ECHO, BLOC,                                                        // solides
-		RAYONS, LUEUR, SOLEIL, LUNE,                                                // derrière tout le reste : le soleil de l'Iai
+		VOXEL, AIRAIN, BLOC,                                                                    // solides
+		RAYONS, LUEUR, SOLEIL,                                                      // derrière tout le reste : le soleil de l'Iai
+		EAU, ECLIPSE,                                                        // l'eau noire et l'éclipse de l'Iai de l'Écho
 		FISSURES_NOIRES, FISSURES_OR, CADRAN_SOL, CADRAN_CIEL, ANNEAU,              // tracés qui couvrent un peu le décor
-		GLAS_SOL, OMBRE, CLOCHE, FUMEE,
+		MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS, LUNE,                 // les cercles de magie de l'Écho
+		OMBRE, CLOCHE, FUMEE,
 		CADRAN_ECLAT, HALO, COLONNE,                                                // lumières qui s'ajoutent
-		CLOCHE_ECLAT, DOME, NAPPE, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		CLOCHE_ECLAT, DOME, NAPPE, RUNES, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
 		FOND, IRIS, PUPILLE                                                         // l'œil de l'Onde, devant ses propres lumières
 	}
 
@@ -27,14 +29,11 @@ public final class Toile {
 
 	public Toile() { for (int i = 0; i < d.length; i++) d[i] = new float[9 * 256]; }
 	public void vider() { java.util.Arrays.fill(n, 0); }
-	/** Vrai : les lumières dorées virent au bleu de l'Écho (mêmes scènes pour les armes des deux lignées). */
-	public boolean echo;
 
 	public void s(M m, float x, float y, float z, float u, float v, float r, float g, float b, float a) {
 		int i = m.ordinal(), o = n[i];
 		if (o + 9 > d[i].length) d[i] = java.util.Arrays.copyOf(d[i], d[i].length * 2);
 		float[] t = d[i];
-		if (echo && m.ordinal() > M.BLOC.ordinal()) { float r1 = r, b1 = b; r = .2f * r1 + .57f * b1; g = Math.min(1, .5f * g + .47f * r1); b = Math.max(r1, b1); }
 		t[o] = x; t[o + 1] = y; t[o + 2] = z; t[o + 3] = u; t[o + 4] = v; t[o + 5] = r; t[o + 6] = g; t[o + 7] = b; t[o + 8] = a;
 		n[i] = o + 9;
 	}

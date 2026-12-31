@@ -8,7 +8,7 @@ public class ViderCinq {
 		var e = new SceneJugement.Etat(); e.epee = new SceneJugement.Voxels(n, im.getRGB(0, 0, n, n, null, 0, n)); e.bloc = new float[][] {{0, 0, .5f, 1}, {.5f, 0, 1, 1}};
 		e.echo = a[4].equals("1"); e.force = Float.parseFloat(a[5]); e.lanceur.set(0, 0, Float.parseFloat(a[6])); e.decalX = e.decalZ = 0;
 		String[] v = a[7].split(";"); e.voisins = new Vector3f[v.length]; for (int i = 0; i < v.length; i++) { String[] q = v[i].split(","); e.voisins[i] = new Vector3f(Float.parseFloat(q[0]), 0, Float.parseFloat(q[1])); }
-		Toile w = new Toile(); w.echo = e.echo; int k = 0; Scene sc = Scene.TOUTES[Integer.parseInt(a[2])];
+		Toile w = new Toile(); int k = 0; Scene sc = Scene.TOUTES[Integer.parseInt(a[2])];
 		for (String l : Files.readAllLines(Path.of(a[8]))) { String[] s = l.trim().split("\\s+"); float[] f = new float[s.length]; for (int i = 0; i < f.length; i++) f[i] = Float.parseFloat(s[i]);
 			w.vider(); e.t = f[0]; w.oeil.set(f[1], f[2], f[3]); w.droite.set(f[4], f[5], f[6]); w.haut.set(f[7], f[8], f[9]); e.moi = f[10] > 0;
 			e.arme = new Matrix4f().set(java.util.Arrays.copyOfRange(f, 11, 27)); e.pointe = e.moi ? null : e.arme.transformPosition(0, (.98f - f[28]) * f[27], 0, new Vector3f());

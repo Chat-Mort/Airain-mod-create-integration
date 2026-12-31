@@ -18,12 +18,12 @@ public interface Scene {
 	default float voile(float t) { return 0; }
 	void dessiner(Etat e, Toile w);
 
-	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5;
+	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
 		@Override public float suit() { return SceneJugement.V2 + .09f; }
 		@Override public float secousse(float t) { return SceneJugement.secousse(t); }
 		@Override public void dessiner(Etat e, Toile w) { SceneJugement.dessiner(e, w); }
-	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai()};
+	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho()};
 }

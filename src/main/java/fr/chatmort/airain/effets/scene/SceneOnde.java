@@ -48,6 +48,7 @@ final class SceneOnde implements Scene {
 		float t = e.t, I = t - TI;
 		if (e.pointe != null) w.image(M.HALO_B, e.pointe.x, e.pointe.y, e.pointe.z, 1.1f, 1.1f, .56f, .91f, 1, S(.05f, .4f, t) * (1 - S(2.3f, 2.9f, t)));
 		oeil(e, w, t, I);
+		cercles(e, w, t, I);
 		tunnel(e, w, t, I);
 		empreintes(e, w, t);
 		if (e.auSol) sillon(e, w, I);
@@ -58,6 +59,19 @@ final class SceneOnde implements Scene {
 		if (q > 0 && q < .75f) { boolean bas = yl < g + .1f; w.image(M.HALO_B, 0, Math.max(g + .1f, yl), EZ - .1f, bas ? 1.8f : .7f, bas ? 1.8f : .7f, .62f, .95f, 1, 1 - S(.4f, .75f, q));
 			if (!bas) w.ruban(new Vector3f(0, yl + .5f, EZ - .1f), new Vector3f(0, yl, EZ - .1f), 0, .1f, 0, 0, 0, .8f, 1, 1); }
 		float q2 = (q - .36f) / .6f; if (q2 > 0 && q2 < 1 && e.auSol) anneau(e, w, 0, EZ, out(q2) * 2, .06f, .56f, .91f, 1, 1 - q2);
+	}
+
+	/** Grand cercle de magie derrière l'œil, huit petits autour, puis une file de cercles posés sur le trajet de l'onde. */
+	private static void cercles(Etat e, Toile w, float t, float I) {
+		float f = S(.1f, .5f, t) * (1 - S(2.6f, 3.2f, t)), kb = I > 0 ? exp(-I * 4) : 0, tr = e.moi ? .4f : 1, y = EY + .35f;
+		for (int i = 0; i < 2; i++) cercle(w, i, new Matrix4f().translate(0, y, EZ + .35f + i * .06f).rotateZ((i == 1 ? -1 : 1) * t * (.5f + 2 * S(TI - .2f, TI + .4f, t))), 3.75f * (1 + .12f * kb), S(.08f + i * .12f, .6f + i * .12f, t), f * tr * (.9f + kb));
+		for (int i = 0; i < 8; i++) if (t > .4f + i * .04f) { float a = i / 8f * TAU + PI / 8 + t * .35f; cercle(w, 3 + i % 4, new Matrix4f().translate(cos(a) * 4.4f, y + sin(a) * 4.4f, EZ + .3f).rotateZ(-t * 2), .75f * back((t - .4f - i * .04f) / .3f), 1, f * tr); }
+		for (int i = 0; i < 6; i++) { float a = I - i * .05f, q = 1 - S(1 + i * .05f, 1.35f + i * .05f, I), z = EZ - 1.2f - i * 2.15f * e.force; if (a <= 0 || q <= 0) continue;
+			cercle(w, new int[] {1, 3, 4, 2, 5, 6}[i], new Matrix4f().translate(0, axe(e, z) - .12f * i, z).rotateX((float) Math.atan(e.pente)).rotateZ((i % 2 == 1 ? -1 : 1) * t * 2.6f), (1.05f + i * .3f) * back(a / .2f) * (1 + (1 - q) * .4f), 1, q * (e.moi ? .55f : 1)); }
+		for (int i = 0; i < e.voisins.length; i++) { float a = t - TI - .05f - Math.max(0, EZ - e.voisins[i].z) / 34; if (a > 0) cercleAuSol(e, w, 3 + i % 4, e.voisins[i].x, e.voisins[i].z, 1.25f * out(a / .3f), t * 1.6f, .06f + i * .004f, 1 - S(2.9f, 3.3f, t)); }
+		// des runes aspirées par la pupille
+		for (int i = 0; i < 26; i++) { float u = (t - .35f - hs(i) * .5f) / (.35f + hs(i * 3.1f) * .2f); if (u <= 0 || u >= 1) continue; float r = (3 + hs(i * 2.7f) * 2.5f) * (1 - u * u), A = hs(i * 1.3f) * TAU + u * 2.2f;
+			rune(w, i, cos(A) * r, EY + sin(A) * r * .8f, EZ - .3f - 1.5f * (1 - u), .8f * (1 - u * .6f), .62f, .86f, 1, S(0, .3f, u) * (e.moi ? .6f : 1)); }
 	}
 
 	private static void oeil(Etat e, Toile w, float t, float I) {

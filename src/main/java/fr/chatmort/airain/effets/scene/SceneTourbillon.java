@@ -85,17 +85,21 @@ public final class SceneTourbillon implements Scene {
 	private static void roue(Etat e, Toile w, float t, float I, float a) {
 		float plein = S(1.1f, 1.35f, t), r = I > 0 ? rayon(I) : RG, rot = -a - (I > 0 ? out(I / 1.4f) * 5 : 0), fi = S(FE, FE + .35f, t), ep = .42f * (I > 0 ? 1 : cl(back((t - 1.1f) / .25f), 0, 1.3f)) * (1 - fi);
 		float em = (.35f + .65f * exp(-Math.max(0, t - 1.25f) * 2) + (I > 0 ? .3f * exp(-I * 4) : 0)), er = .62f * em, eg = .27f * em, eb = .05f * em, x0 = 1, x1 = 1, x2 = 1;
-		if (e.echo) { er = .1f * em; eg = .3f * em; eb = .6f * em; }
 		float ecl = (.1f + .5f * exp(-Math.abs(t - 1.3f) * 9) + (I > 0 ? .4f * exp(-I * 6) : 0)) * plein * (1 - fi);
 		Matrix4f base = new Matrix4f().translate(0, HY, 0).rotateY(rot);
-		if (ep > .01f) couronne(w, e.echo ? M.METAL_ECHO : M.AIRAIN, base, r, ep, x0, x1, x2, er, eg, eb, ecl);
+		if (ep > .01f) couronne(w, M.AIRAIN, base, r, ep, x0, x1, x2, er, eg, eb, ecl);
 		for (int i = 0; i < ND; i++) {                                              // les dents, qui se détachent une à une
 			float ec = S(FE + i * .012f, FE + i * .012f + .5f, t), gd = .66f * (1 + (r / RG - 1) * .75f), R0 = r * .99f + gd * .45f + ec * 4, l = r * TAU / ND * .36f * (1 - ec * .9f), s = gd * (1 - ec) * plein, h = .42f * (I > 0 ? 1 : cl(back((t - 1.1f) / .25f), 0, 1.3f)) * (1 - ec);
 			if (s < .01f || h < .01f) continue;
-			boite(w, e.echo ? M.METAL_ECHO : M.AIRAIN, new Matrix4f(base).rotateY(-(i + .28f) / ND * TAU).translate(R0, ec * (1 - ec) * 4, 0).rotateZ(ec * 6).scale(s, h, l), x0, x1, x2, er, eg, eb);
+			boite(w, M.AIRAIN, new Matrix4f(base).rotateY(-(i + .28f) / ND * TAU).translate(R0, ec * (1 - ec) * 4, 0).rotateZ(ec * 6).scale(s, h, l), x0, x1, x2, er, eg, eb);
 		}
 		float k = I > 0 ? 1 - S(0, .18f, I) : 1, l = (r * .86f - 1.4f) * k * plein;
-		if (l > .01f) for (int i = 0; i < 6; i++) boite(w, e.echo ? M.METAL_ECHO : M.AIRAIN, new Matrix4f(base).rotateY(-i * PI / 3).translate(1.4f + (r * .86f - 1.4f) / 2, 0, 0).scale(l, ep * .6f, .34f * k), x0, x1, x2, er, eg, eb);
+		if (l > .01f) for (int i = 0; i < 6; i++) boite(w, M.AIRAIN, new Matrix4f(base).rotateY(-i * PI / 3).translate(1.4f + (r * .86f - 1.4f) / 2, 0, 0).scale(l, ep * .6f, .34f * k), x0, x1, x2, er, eg, eb);
+		// cinq pignons debout roulent sur la couronne et partent avec elle
+		for (int i = 0; i < 5; i++) {
+			float ne = back((t - 1.12f - i * .05f) / .22f), b = i / 5f * TAU + .6f - rot * .35f - (I > 0 ? I * 1.5f : 0), q = t - FE - i * .05f, R1 = r * .95f + (q > 0 ? q * 5 : 0), g = I > 0 ? 1 + out(I / .7f) * .5f : 1, y = HY + .25f + .98f * g, s = ne * g * (1 - S(.5f, .95f, q));
+			if (t < 1.12f + i * .05f || s < .02f) continue;
+			Pinceau.roue(w, new Matrix4f().translate(cos(b) * R1, q > 0 ? Math.max(.5f, y + 3 * q - 9 * q * q) : y, sin(b) * R1).rotateY(-b + PI / 2).rotateX(q > 0 ? q * 5 : 0).rotateZ(-(rot * 4.6f + (I > 0 ? I * 16 : 0))).scale(s), 8, .12f, .36f, .3f, 0, I > 0 ? exp(-I * 2) : .4f); }
 		// la nappe d'air tranché au milieu
 		float na = .55f * S(.5f, 1.2f, t) * (1 - S(0, .8f, I)), ra = -a * .9f - (I > 0 ? I * 7 : 0);
 		if (na > .01f) for (int i = 0; i < 32; i++) for (int c = 0; c < 4; c++) { float b = (i + (c == 1 || c == 2 ? 1 : 0)) / 32f * TAU, q = c > 1 ? 1 : 0; w.s(M.NAPPE, cos(b) * q * r, HY - .02f, sin(b) * q * r, .5f + cos(b + ra) * q * .5f, .5f + sin(b + ra) * q * .5f, 1, .77f, .42f, na); }
