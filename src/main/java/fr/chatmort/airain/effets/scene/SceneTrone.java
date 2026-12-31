@@ -335,7 +335,7 @@ public final class SceneTrone {
 			if (t > TD && fin > .02f) { float y, z = ZP, th = 0, ph;
 				if (t < 3.55f) { float k = cl((t - TD - .25f) / .6f); y = L(PY, RP, k * k); z = L(PZ, ZP, S(TD, 3.5f, t)); ph = (t - TD) * 9; } else if (t < 4.05f) { float k = (t - 3.55f) / .5f; y = RP + 6 * k * (1 - k); ph = 7.65f + (t - 3.55f) * 8; }
 				else { float k = cl((t - 4.05f) / (TP - 4.05f)); th = k * k * PI / 2; ph = 11.65f + (Math.min(t, TP) - 4.05f) * 6 + 12 * k * k * k; y = RP * cos(th) + .14f * sin(th); }
-				float g = Math.max(ex(t, TD, 2.2f), f); m.translation(0, y - (1 - fin) * .6f, z).rotateY(ph).rotateX(th).scale(.3f + .7f * back((t - TD) / .35f)); grande(w, m, .4f + .6f * g, .34f + .56f * g, .26f + .5f * g); rouage(w, q.set(m).translate(0, 0, -.1f), 40, RP / 40 * 1.05f, RP - .05f, .2f, 0, .1f + .9f * Math.max(ex(t, TD, 2), Math.max(f, .8f * fm)), 1);
+				float g = Math.max(ex(t, TD, 2.2f), f); m.translation(0, y, z).rotateY(ph).rotateX(th).scale((.3f + .7f * back((t - TD) / .35f)) * fin); grande(w, m, .4f + .6f * g, .34f + .56f * g, .26f + .5f * g); rouage(w, q.set(m).translate(0, 0, -.1f), 40, RP / 40 * 1.05f, RP - .05f, .2f, 0, .1f + .9f * Math.max(ex(t, TD, 2), Math.max(f, .8f * fm)), 1);
 				if (t > 4.05f && t < TP) for (int i = 0; i < 14; i++) { float u = ph - i * .13f, k = 1 - i / 14f; seg(w, A.set(sin(u) * RP * sin(th), .08f, ZP + cos(u) * RP * sin(th)), B.set(sin(u - .13f) * RP * sin(th), .08f, ZP + cos(u - .13f) * RP * sin(th)), .09f * k, .08f * k, 1, .72f, .28f, .9f * k, .9f * k); } }
 			// les pièces retombent en piles ; seule celle du dessus montre sa face
 			for (float[] o : VO) { int i = (int) o[0]; float a = t - o[2], k = cl(a / .95f), Y = .06f + o[1] * .12f, s = haut(e, x(i), z(i)); if (a <= 0 || fin < .02f) continue;
