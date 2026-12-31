@@ -34,7 +34,7 @@ public final class EffetsClient {
 			if (it instanceof fr.chatmort.airain.armure.ArmeItem a && a.palier == 2) l = a.lignee;
 			else if (it instanceof fr.chatmort.airain.armure.PiocheItem a && a.palier == 2) l = a.lignee;
 			else if (it instanceof fr.chatmort.airain.armure.SceptreItem a) l = a.lignee;
-			if (l == null || p.isInvisible()) continue;
+			if (l == null || p.isInvisible() || p == mc.player && mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == p) continue;   // pas devant ses propres yeux
 			if (r.nextInt(l == fr.chatmort.airain.armure.Lignee.ECHO ? 4 : 5) != 0) continue;
 			// à hauteur de la main droite, un peu devant et sur le côté
 			double a = Math.toRadians(p.yBodyRot);

@@ -116,7 +116,7 @@ public final class Captures {
 		if (plan >= 0) System.out.printf("[captures] %d images, %.1f par seconde%n", images, images / ((System.nanoTime() - debut) / 1e9));
 		if (++plan >= PLANS.size()) { System.out.println("[captures] fini"); mc.stop(); return; }
 		Plan p = PLANS.get(plan);
-		cmd("tick rate 20", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "weather clear", "time set " + p.heure,
+		cmd("tick rate 20", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "weather clear", "time set " + p.heure,
 			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 20 air", "fill 11 -60 8 12 -58 12 minecraft:stone_bricks",
 			"tp @a 0 -60 0 0 0", "item replace entity @a weapon.mainhand with airain:" + p.arme);
 		// les ennemis sont là où chaque pouvoir frappe
@@ -126,7 +126,7 @@ public final class Captures {
 		mc.options.hideGui = p.vue != 1;
 		if (p.vue == 1) mc.setCameraEntity(mc.player);
 		else {
-			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {13, 1.4, 1, 5.5}};   // x, hauteur, z, puis le z visé
+			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {19, 2, 9, 2.5}};   // x, hauteur, z, puis le z visé
 			double[] c = oeil[p.pouvoir];
 			ArmorStand a = new ArmorStand(mc.level, c[0], Y + c[1], c[2]);
 			double dx = -a.getX(), dz = c[3] - a.getZ();

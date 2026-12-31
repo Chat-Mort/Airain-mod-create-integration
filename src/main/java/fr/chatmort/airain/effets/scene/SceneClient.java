@@ -248,8 +248,10 @@ public final class SceneClient {
 
 	// ------------------------------------------------------------ rendu
 	public static void rendu(RenderLevelStageEvent ev) {
-		if (SCENES.isEmpty() || ev.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+		// après les particules et les nuages, sinon ceux-ci s'imprimeraient par-dessus les lumières (en « Fabuleux », le jeu les mélange à part)
+		if (SCENES.isEmpty() || ev.getStage() != (Minecraft.useShaderTransparency() ? RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS : RenderLevelStageEvent.Stage.AFTER_WEATHER)) return;
 		var mc = Minecraft.getInstance();
+		com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
 		if (mc.level == null || mc.level != monde) return;
 		float pt = ev.getPartialTick().getGameTimeDeltaPartialTick(false);
 		var camera = ev.getCamera();

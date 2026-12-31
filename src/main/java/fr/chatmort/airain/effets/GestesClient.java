@@ -104,6 +104,10 @@ public final class GestesClient {
 			.k(.25f, BACK, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
 	}
 
+	/** Le marteau-pilon : le manche finit presque à plat, la tête s'écrase devant (le Glas, lui, garde la lame plantée au sol). */
+	private static final Suite MARTEAU = new Suite(LEVE).k(.4f, IO, LEAN, -9, HX, -17, GR, -14, GL, 11).k(.95f, IO, LEAN, -17, HX, -20, RP, 180, LP, 176, GR, -19, GL, 15)
+		.k(1.14f, IN, RP, 92, LP, 92, IT, -55, LEAN, 32, HX, 4, GR, 48, GL, -34, Y, -3).k(2.5f, IO, LEAN, 28).vers(3.2f, IO, R1);
+
 	static float ease(int e, float k) {
 		return switch (e) {
 			case SNAP -> 1 - (float) Math.pow(1 - k, 5);
@@ -157,8 +161,8 @@ public final class GestesClient {
 		EnCours e = EN_COURS.get(p.getId());
 		if (e != null) {
 			float t = (p.tickCount - e.debut + pt) / 20f;
-			Suite s = SUITES[e.g.ordinal()];
 			var tenu = p.getMainHandItem().getItem();
+			Suite s = e.g == Geste.FRACAS && tenu instanceof ArmeItem f && f.lignee != fr.chatmort.airain.armure.Lignee.ECHO ? MARTEAU : SUITES[e.g.ordinal()];
 			if (e.objet == null) e.objet = tenu;
 			if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
@@ -334,6 +338,9 @@ public final class GestesClient {
 			// Jugement : à la 1re personne la lame reste visible, dressée à droite, pendant que l'épée descend du ciel
 			float j = local(Geste.JUGEMENT, pt);
 			if (j >= 0 && j < 1.16f) { float h = ease(IO, Mth.clamp(j / .4f, 0, 1)) * (1 - ease(IO, Mth.clamp((j - .98f) / .18f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 50); v[IT] = Mth.lerp(h, v[IT], 14); }
+			// Iai : après la ruée, la lame reste tendue devant soi, puis on la rengaine
+			float d1 = local(Geste.IAI, pt);
+			if (d1 >= .95f && d1 < 2) { float h = ease(IO, Mth.clamp((d1 - .95f) / .08f, 0, 1)) * (1 - ease(IO, Mth.clamp((d1 - 1.45f) / .4f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 48); v[RY] = Mth.lerp(h, v[RY], 6); v[IT] = Mth.lerp(h, v[IT], -20); }
 			int i = bras == HumanoidArm.RIGHT ? 1 : -1;
 			if (i < 0) miroir(v);                                         // gaucher : on relit la pose côté droit, « i » la retourne à l'écran
 			float w = ease(IO, Mth.clamp(v[W], 0, 1));

@@ -95,7 +95,8 @@ public final class SceneIai implements Scene {
 
 	private static void petales(Etat e, Toile w, float t, float B0) {
 		Matrix4f m = new Matrix4f(); Vector3f p = new Vector3f(), n = new Vector3f();
-		float[][] F = {{0, -.5f}, {.34f, .02f}, {0, .5f}, {-.34f, .02f}};
+		// un pétale de cerisier : arrondi, avec son échancrure au bout
+		float[][] F = {{0, -.5f}, {.27f, -.2f}, {.3f, .12f}, {0, .34f}, {.3f, .12f}, {.18f, .5f}, {0, .34f}, {0, .34f}, {0, -.5f}, {-.27f, -.2f}, {-.3f, .12f}, {0, .34f}, {-.3f, .12f}, {-.18f, .5f}, {0, .34f}, {0, .34f}};
 		for (int i = 0; i < PET.length; i++) { Petale k = PET[i]; float a = t - k.t; if (a <= 0) continue;
 			float ox = 0, oy = 0, oz = k.ou == 0 ? L(A0, B0, k.z) : k.ou < 0 ? ZS : 0;
 			if (k.ou > 0) { if (e.voisins.length > 0) { Vector3f v = e.voisins[k.ou % e.voisins.length]; ox = v.x; oy = v.y; oz = v.z; } else { if (i % 3 > 0) continue; oz = L(A0, B0, hs(i)); oy = e.pente * hs(i); } }

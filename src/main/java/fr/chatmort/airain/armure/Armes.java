@@ -93,7 +93,6 @@ public final class Armes {
 				if (!e.isAlive() || e.level() != sl || !p.isAlive()) return;
 				e.invulnerableTime = 0;
 				e.hurt(sl.damageSources().sonicBoom(p), palier == 2 ? 10f : 6f);
-				e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0));   // 2.0 : la cible traversée s'illumine d'un contour
 				e.knockback(1.1, -dir.x, -dir.z);
 			});
 		sl.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1f, 1.1f);

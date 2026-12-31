@@ -29,6 +29,25 @@
   "facing=west,face=wall": {
    "model": "airain:block/indicator_light_wall",
    "y": 270
+  },
+  "facing=north,face=ceiling": {
+   "model": "airain:block/indicator_light_floor",
+   "x": 180
+  },
+  "facing=east,face=ceiling": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 90,
+   "x": 180
+  },
+  "facing=south,face=ceiling": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 180,
+   "x": 180
+  },
+  "facing=west,face=ceiling": {
+   "model": "airain:block/indicator_light_floor",
+   "y": 270,
+   "x": 180
   }
  }
 }
