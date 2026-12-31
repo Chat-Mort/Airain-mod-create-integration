@@ -37,7 +37,7 @@ public final class SceneSceptreEcho {
 	public static final Vector3f TETE = new Vector3f(.51f, .18f, -1.21f); public static float CHAMP = 1;
 	static Vector3f cristal(Etat e, Toile w) {
 		if (e.arme != null) return e.arme.transformPosition(0, 1.3f, 0, new Vector3f());
-		if (!e.moi) return new Vector3f(e.lanceur).add(-.45f, 1.7f, .7f);
+		if (!e.moi) return new Vector3f(e.lanceur).add(-.38f, .9f, 1.2f);
 		Vector3f a = w.droite.cross(w.haut, new Vector3f()), v = TETE; float x = v.x * CHAMP, y = v.y * CHAMP; return new Vector3f(w.oeil).add(w.droite.x * x + w.haut.x * y + a.x * v.z, w.droite.y * x + w.haut.y * y + a.y * v.z, w.droite.z * x + w.haut.z * y + a.z * v.z);
 	}
 	/** Un croissant de lune dans le plan y, z de « t », épais selon x. */

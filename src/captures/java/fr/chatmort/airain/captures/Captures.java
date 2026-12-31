@@ -73,7 +73,11 @@ public final class Captures {
 		new Plan("onde_toi", 6000, 1, 29, "arcane_scepter"),
 		new Plan("sort_toi", 18000, 1, 30, "arcane_scepter"),
 		new Plan("appel_toi", 18000, 1, 27, "imperial_scepter"),
-		new Plan("ecoute_toi", 6000, 1, 31, "arcane_scepter"));
+		new Plan("ecoute_toi", 6000, 1, 31, "arcane_scepter"),
+		new Plan("ecoute_ami", 18000, 0, 31, "arcane_scepter"),
+		new Plan("appel_regle", 18000, 0, 27, "imperial_scepter"),
+		new Plan("charge_regle", 18000, 0, 28, "imperial_scepter"),
+		new Plan("onde_regle", 18000, 0, 29, "arcane_scepter"));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
@@ -96,7 +100,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {28, 29, 30, 31, 32, 33, 34, 35, 36};
+	private static final int[] CHOISIS = {37, 38, 39, 40};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[][] INSTANTS = {{},
@@ -324,6 +328,7 @@ public final class Captures {
 			if (p.nom.contains("jour")) cmd("fill 6 -60 6 12 -60 14 minecraft:grass_block", "fill 9 -59 8 12 -59 14 minecraft:grass_block", "fill -14 -61 2 -9 -61 12 air");
 		}
 		if (p.pouvoir >= 27) {
+			boolean regle = p.nom.contains("regle"); cmd("gamerule airainRappelDelai " + (regle ? 20 : 61), "gamerule airainOndeDelai " + (regle ? 5 : 20), "gamerule airainRuee " + !regle);   // les réglages laissés à Liam
 			cmd("gamemode creative @a", "effect clear @a", "airain fin aucun", "airain fin " + (p.pouvoir < 29 ? "empire" : "echo"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "tp @a 0.5 -60 4.5 0 0", "item replace entity @a weapon.mainhand with airain:" + p.arme);
 			double[] g = p.pouvoir == 28 ? new double[] {-2.4, .6, 2.4, .6, -4.9, -.6, 4.9, -.6} : new double[0]; if (p.pouvoir == 27) { g = new double[8]; double[] a = {-.62, .5, -1.15, 1.2}; for (int i = 0; i < 4; i++) { g[i * 2] = Math.sin(a[i]) * (40 + i * 5); g[i * 2 + 1] = Math.cos(a[i]) * (40 + i * 5); } }
 			for (int i = 0; i < g.length; i += 2) cmd("summon airain:guardian %s -60 %s {NoAI:1b,PersistenceRequired:1b}".formatted(g[i] + .5, g[i + 1] + 4.5));

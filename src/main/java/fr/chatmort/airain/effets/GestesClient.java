@@ -388,7 +388,7 @@ public final class GestesClient {
 	/** Les poses à la 1re personne de l'aperçu des sceptres ; null = aucun geste de sceptre. */
 	private static float[] sceptre(LocalPlayer p, float pt) {
 		float t, r, x = .62f, y, z = -.95f;
-		if ((t = local(Geste.RAPPEL, pt)) >= 0) { t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, fr.chatmort.airain.effets.scene.Scene.RAPPEL_SCEPTRE, t); r = -.1f - .35f * s(.5f, .9f, t) + .9f * s(4.95f, 5.15f, t) * (1 - s(6.2f, 7.2f, t)); y = -.7f + .2f * s(.5f, .9f, t) - .1f * s(4.9f, 5.1f, t); }
+		if ((t = local(Geste.RAPPEL, pt)) >= 0) { t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, fr.chatmort.airain.effets.scene.Scene.RAPPEL_SCEPTRE, t); r = -.1f - .35f * s(.5f, .9f, t) + .6f * s(4.95f, 5.15f, t) * (1 - s(6.2f, 7.2f, t)); y = -.7f + .2f * s(.5f, .9f, t) - .1f * s(4.9f, 5.1f, t); }
 		else if ((t = local(Geste.CHARGE, pt)) >= 0) { r = -.4f * s(.3f, .7f, t) * (1 - s(2.35f, 2.5f, t)) - 1.05f * s(2.35f, 2.5f, t) * (1 - s(5, 5.8f, t)); y = -.68f + .12f * s(.3f, .7f, t); z -= .12f * s(2.35f, 2.5f, t); }
 		else if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) { t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, fr.chatmort.airain.effets.scene.Scene.ONDE_SCEPTRE, t); float c = t < 1 ? s(.35f, .95f, t) : 0, f = t < 1 ? 0 : (float) Math.exp(-(t - 1) * 4); r = -.55f - .12f * c + .2f * f; x = .5f; y = -.62f + .05f * c; z = -.85f + .1f * c - .18f * f; }
 		else if ((t = local(Geste.SORT, pt)) >= 0) { r = -.25f + .12f * s(0, .07f, t) * (1 - s(.8f, 1.3f, t)); y = -.68f; z = -.98f; }
