@@ -52,6 +52,14 @@ public class AirainClient {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::camera);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::brume);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::champ);
+		// choix final, dans le vide : on regarde librement, mais on ne marche ni ne casse à l'aveugle
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) -> {
+			if (!fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) return;
+			var i = e.getInput(); i.leftImpulse = 0; i.forwardImpulse = 0; i.up = i.down = i.left = i.right = false; i.jumping = false; i.shiftKeyDown = false;
+		});
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) -> {
+			if (fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) { e.setSwingHand(false); e.setCanceled(true); }
+		});
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::main);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
 			net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> fr.chatmort.airain.effets.scene.SceneClient.ecraser(e));

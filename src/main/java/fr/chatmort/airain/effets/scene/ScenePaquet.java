@@ -41,6 +41,12 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, cap, 1, coeur, new int[0]));
 	}
 
+	/** Ceux qui sont autour du lieu du choix sont emmenés dans le vide pendant la scène. Même règle au serveur (protection) et chez les joueurs (image). */
+	public static boolean emporte(Vec3 lieu, Vec3 joueur) {
+		double dy = joueur.y - lieu.y;
+		return dy > -2 && dy < 40 && Math.hypot(joueur.x - lieu.x, joueur.z - lieu.z) < 64;
+	}
+
 	/** Distance libre devant celui qui frappe, au plus « loin » : la scène ne se pose pas dans un mur. Même calcul au serveur et chez les joueurs. */
 	public static double devant(net.minecraft.world.level.Level l, Vec3 pied, float cap, double loin) {
 		Vec3 d = Vec3.directionFromRotation(0, cap);

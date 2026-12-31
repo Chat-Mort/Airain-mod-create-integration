@@ -111,6 +111,11 @@ public abstract class Lumieres extends RenderType {
 		.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTextureState(NO_TEXTURE).setCullState(NO_CULL)
 		.setDepthTestState(NO_DEPTH_TEST).setTransparencyState(PUR).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
 
+	/** 2.0 (choix final) : le sol nu du vide, qui cache ce qui sort de terre. */
+	public static final RenderType SOL = create("airain_sol", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144, CompositeState.builder()
+		.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader)).setTextureState(NO_TEXTURE).setCullState(NO_CULL)
+		.setDepthTestState(LEQUAL_DEPTH_TEST).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
+
 	private static final Map<M, RenderType> TYPES = new EnumMap<>(M.class);
 	public static RenderType type(M m) { return TYPES.computeIfAbsent(m, Lumieres::creer); }
 

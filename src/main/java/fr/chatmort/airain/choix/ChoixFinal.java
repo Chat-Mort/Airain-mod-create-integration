@@ -188,9 +188,25 @@ public final class ChoixFinal {
 	/** Instants (en ticks) où la couronne et le diadème se posent. */
 	static final int COURONNE = Math.round(SceneRallumer.COURONNE * 20), DIADEME = Math.round(SceneLiberer.DIADEME * 20);
 
+	// ---------------------------------------------------------------- dans le vide, rien ne peut blesser les joueurs
+	private static final java.util.Map<java.util.UUID, Long> ABRITES = new java.util.HashMap<>();
+	private static void abriter(ServerLevel sl, Vec3 o, int genre) {
+		long fin = sl.getServer().getTickCount() + Math.round(Scene.TOUTES[genre].duree() * 20) + 20;
+		ABRITES.values().removeIf(q -> q < sl.getServer().getTickCount());
+		for (ServerPlayer q : sl.players()) if (ScenePaquet.emporte(o, q.position())) { ABRITES.put(q.getUUID(), fin); q.clearFire(); }
+	}
+	public static void degats(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
+		if (ABRITES.isEmpty() || !(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+		Long q = ABRITES.get(p.getUUID());
+		if (q == null) return;
+		if (p.server.getTickCount() < q) e.setCanceled(true); else ABRITES.remove(p.getUUID());
+	}
+	public static void oublier(net.neoforged.neoforge.event.server.ServerStoppedEvent e) { ABRITES.clear(); }
+
 	/** Fin Empire : la machine repart. Chaque joueur dessine la scène chez lui (SceneRallumer) ; ici, les sons, la voix et le recul. */
 	static void rallumer(ServerLevel sl, BlockPos pos, Direction face, ServerPlayer p) {
 		ScenePaquet.fin(sl, Scene.RALLUMER, p.getId(), Vec3.atBottomCenterOf(pos), face.getOpposite().toYRot(), 0);
+		abriter(sl, Vec3.atBottomCenterOf(pos), Scene.RALLUMER);
 		Geste.RALLUMER.envoyer(p);
 		son(sl, pos, .4f, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.5f, 1.4f);
 		// le Cœur bat de plus en plus vite, et le mécanisme répond
@@ -230,6 +246,7 @@ public final class ChoixFinal {
 		Vec3 o = Vec3.atBottomCenterOf(enterree ? pos : pos.below());
 		Direction vers = Direction.getNearest(o.x - p.getX(), 0, o.z - p.getZ());
 		ScenePaquet.fin(sl, Scene.LIBERER, p.getId(), o, vers.getAxis().isHorizontal() ? vers.toYRot() : 180, enterree ? 2.05f : 3.05f);
+		abriter(sl, o, Scene.LIBERER);
 		Geste.LIBERER.envoyer(p);
 		son(sl, pos, SceneLiberer.N0, SoundEvents.AMETHYST_BLOCK_RESONATE, 4, .5f);
 		son(sl, pos, SceneLiberer.N0, SoundEvents.BELL_RESONATE, 4, .8f);

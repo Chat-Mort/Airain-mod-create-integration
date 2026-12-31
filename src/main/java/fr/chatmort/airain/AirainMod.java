@@ -648,6 +648,8 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.choix.ChoixFinal::mort);        // choix final dans le monde
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.choix.ChoixFinal::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.choix.ChoixFinal::resonateur);   // pages des manuels d'armes
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.choix.ChoixFinal::degats);        // dans le vide des fins, rien ne blesse les joueurs
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.choix.ChoixFinal::oublier);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.tableau.Tableaux::connexion);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::mort);

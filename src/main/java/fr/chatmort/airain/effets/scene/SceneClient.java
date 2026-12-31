@@ -47,6 +47,7 @@ public final class SceneClient {
 		double x, y, z;                                                    // l'origine de la scène, au sol
 		float tour;                                                        // rotation de la scène autour de la verticale (radians)
 		float vueY, vueX;                                                  // ce dont la vue du joueur a déjà tourné
+		boolean vide;                                                      // choix final : le décor disparaît autour du joueur
 		boolean pose;                                                      // la place définitive est arrivée du serveur
 		int[] voisins = {};
 		Vec3[] lieux = {};
@@ -95,9 +96,12 @@ public final class SceneClient {
 	private static void planter(EnCours s, ClientLevel l, float cap) {
 		s.tour = (float) Math.PI - cap * Mth.DEG_TO_RAD; s.pose = true;
 		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		var moi = Minecraft.getInstance().player;
+		s.vide = moi != null && ScenePaquet.emporte(new Vec3(s.x, s.y, s.z), moi.position());
 		s.e.coeur = s.e.pente; s.e.objet = SceneClient::objet; s.e.lanceur.set(0, 0, s.genre == Scene.RALLUMER ? 4.6f : 2.5f);
 		var p = new BlockPos.MutableBlockPos(); int h = 2;
 		for (; h < 60; h++) { p.set(s.x, s.y + h, s.z); if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) break; }
+		if (s.vide) return;                                                     // sol plat, ni murs ni plafond : la scène a toute sa taille
 		s.e.couvert = h < 60; s.e.place = Mth.clamp((h - 1) / 21f, .35f, 1);
 		s.e.loin = (x, z) -> {
 			float c = Mth.cos(s.tour), n = Mth.sin(s.tour); int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c);
@@ -154,22 +158,30 @@ public final class SceneClient {
 	private static void ciel(RenderLevelStageEvent ev) {
 		var mc = Minecraft.getInstance(); if (mc.level == null || mc.level != monde) return;
 		Voulu v = ciel(ev.getPartialTick().getGameTimeDeltaPartialTick(false)); if (v == null || v.c.voile() * v.k < .01f) return;
+		repere(ev, () -> peindre(v, v.c.voile() * v.k, 0));
+	}
+	/** Selon l'étape, le jeu a déjà tourné le repère vers la caméra, ou non : on le tourne au besoin. */
+	private static void repere(RenderLevelStageEvent ev, Runnable dessin) {
 		var pile = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack(); Matrix4f vue = ev.getModelViewMatrix();
 		boolean ajouter = !com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix().equals(vue, 1e-3f);        // selon l'étape, le jeu a déjà tourné le repère ou non
 		if (ajouter) { pile.pushMatrix(); pile.mul(vue); com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix(); }
-		var buf = mc.renderBuffers().bufferSource(); VertexConsumer c = buf.getBuffer(Lumieres.CIEL);
-		float a = v.c.voile() * v.k, r = 90; float[] h = v.c.haut(), b = v.c.bas();
-		for (int j = -3; j < 18; j++) for (int i = 0; i < 24; i++) for (int s = 0; s < 4; s++) {
+		dessin.run();
+		if (ajouter) { pile.popMatrix(); com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix(); }
+	}
+	/** Peint le ciel ; « dessous » : combien de bandes descendent sous l'horizon. */
+	private static void peindre(Voulu v, float a, int dessous) {
+		var buf = Minecraft.getInstance().renderBuffers().bufferSource(); VertexConsumer c = buf.getBuffer(Lumieres.CIEL);
+		float r = 90; float[] h = v.c.haut(), b = v.c.bas();
+		for (int j = -3 - dessous; j < 18; j++) for (int i = 0; i < 24; i++) for (int s = 0; s < 4; s++) {
 			float y = (j + (s > 1 ? 1 : 0)) / 18f, an = (i + (s == 1 || s == 2 ? 1 : 0)) / 24f * Mth.TWO_PI, el = y * Mth.HALF_PI, q = (float) Math.pow(Math.max(0, Mth.sin(el)), .42);
 			c.addVertex(Mth.cos(an) * Mth.cos(el) * r, Mth.sin(el) * r, Mth.sin(an) * Mth.cos(el) * r).setColor(Mth.lerp(q, b[0], h[0]), Mth.lerp(q, b[1], h[1]), Mth.lerp(q, b[2], h[2]), a); }
 		buf.endBatch(Lumieres.CIEL);
 		if (v.c.etoiles() > .01f || v.c.aurore() > .01f) { c = buf.getBuffer(Lumieres.AURORE);
 			if (etoiles == null) { var al = new java.util.Random(7); etoiles = new float[500 * 4]; for (int i = 0; i < 500; i++) { etoiles[i * 4] = al.nextFloat() * Mth.TWO_PI; etoiles[i * 4 + 1] = (float) Math.asin(.06f + al.nextFloat() * .94f); etoiles[i * 4 + 2] = .1f + al.nextFloat() * .13f; etoiles[i * 4 + 3] = .4f + al.nextFloat() * .6f; } }
-			float et = v.c.etoiles() * v.k; if (et > .01f) for (int i = 0; i < etoiles.length; i += 4) { float an = etoiles[i], el = etoiles[i + 1], l = etoiles[i + 2], g = et * etoiles[i + 3], ca = Mth.cos(an), sa = Mth.sin(an), ce = Mth.cos(el), se = Mth.sin(el);
+			float et = v.c.etoiles() * v.k * (dessous > 0 ? a : 1); if (et > .01f) for (int i = 0; i < etoiles.length; i += 4) { float an = etoiles[i], el = etoiles[i + 1], l = etoiles[i + 2], g = et * etoiles[i + 3], ca = Mth.cos(an), sa = Mth.sin(an), ce = Mth.cos(el), se = Mth.sin(el);
 				for (int s = 0; s < 4; s++) { float p = s == 0 || s == 3 ? -l : l, q = s < 2 ? -l : l; c.addVertex(ca * ce * r - sa * p - ca * se * q, se * r + ce * q, sa * ce * r + ca * p - sa * se * q).setColor(.87f * g, .9f * g, g, 1); } }
-			float au = v.c.aurore() * v.k; if (au > .01f) aurores(c, au, v.t, r);
+			float au = v.c.aurore() * v.k * (dessous > 0 ? a : 1); if (au > .01f) aurores(c, au, v.t, r);
 			buf.endBatch(Lumieres.AURORE); }
-		if (ajouter) { pile.popMatrix(); com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix(); }
 	}
 	private static float vague(float x, float t) { return Mth.sin(x) + .5f * Mth.sin(x * 2.3f + 1.7f) + .25f * Mth.sin(x * 4.9f + t * .6f); }
 	/** Trois rideaux d'aurore, plissés comme dans l'aperçu. */
@@ -264,6 +276,7 @@ public final class SceneClient {
 	}
 
 	private static float hauteur(EnCours s, ClientLevel l, float x, float z) {
+		if (s.vide) return 0;
 		float c = Mth.cos(s.tour), n = Mth.sin(s.tour);
 		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = bx - s.base.getX() + R, j = bz - s.base.getZ() + R;
 		if (i < 0 || j < 0 || i >= COTE || j >= COTE) return RIEN;
@@ -348,7 +361,14 @@ public final class SceneClient {
 	public static void rendu(RenderLevelStageEvent ev) {
 		// après les particules et les nuages, sinon ceux-ci s'imprimeraient par-dessus les lumières (en « Fabuleux », le jeu les mélange à part)
 		if (!SCENES.isEmpty() && ev.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { ciel(ev); return; }
+		// dans le vide, on dessine tout à la fin, par-dessus le monde entier, quels que soient les mods qui l'ont dessiné
+		boolean vide = false; for (EnCours s : SCENES) vide |= s.vide;
+		if (vide) { if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) repere(ev, () -> scenes(ev)); return; }
 		if (SCENES.isEmpty() || ev.getStage() != (Minecraft.useShaderTransparency() ? RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS : RenderLevelStageEvent.Stage.AFTER_WEATHER)) return;
+		scenes(ev);
+	}
+
+	private static void scenes(RenderLevelStageEvent ev) {
 		var mc = Minecraft.getInstance();
 		com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
 		if (mc.level == null || mc.level != monde) return;
@@ -356,7 +376,10 @@ public final class SceneClient {
 		var camera = ev.getCamera();
 		Vec3 cam = camera.getPosition();
 		var buf = mc.renderBuffers().bufferSource();
-		voile(ev, camera, buf, pt);
+		PoseStack ps = new PoseStack();
+		for (EnCours s : SCENES) if (s.vide) vider(s, ps, buf, cam, pt);
+		voile(ps, camera, buf, pt);
+		for (EnCours s : SCENES) if (s.vide) presents(s, ps, buf, cam, pt);
 		for (EnCours s : SCENES) {
 			float t = s.t(pt);
 			if (t > s.scene.duree()) continue;
@@ -364,7 +387,7 @@ public final class SceneClient {
 			SceneJugement.Etat e = s.e;
 			e.t = t;
 			Entity l = mc.level.getEntity(s.lanceur);
-			if (l != null) e.lanceur.set(local(s, l.getPosition(pt)));
+			if (l != null) { e.lanceur.set(local(s, l.getPosition(pt))); if (s.vide) e.lanceur.y = Math.max(0, l.onGround() ? 0 : e.lanceur.y); }
 			if (l != null && fin(s.genre)) { Vec3 v = Vec3.directionFromRotation(0, l.getViewYRot(pt)); Vector3f d = new Vector3f((float) v.x, 0, (float) v.z).rotateY(-s.tour); e.cap = (float) Math.atan2(-d.x, -d.z); }
 			e.moi = l != null && l == mc.getCameraEntity() && !camera.isDetached();
 			Vec3[] lame = e.moi ? null : POINTES.get(s.lanceur);
@@ -385,7 +408,6 @@ public final class SceneClient {
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
 			s.scene.dessiner(e, TOILE);
-			PoseStack ps = ev.getPoseStack();
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
 			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));
@@ -412,14 +434,57 @@ public final class SceneClient {
 
 	private static Vector3f local(EnCours s, Vec3 p) { return new Vector3f((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)).rotateY(-s.tour); }
 
+	// ------------------------------------------------------------ choix final : le vide
+	/** De 0 (le vrai décor) à 1 (plus rien autour) : le décor se dissout au début et revient quand tout est fini. */
+	private static float vide(EnCours s, float t) { return s.vide ? SceneJugement.S(.05f, .9f, t) * (1 - SceneJugement.S(s.scene.duree() - 1.5f, s.scene.duree() - .1f, t)) : 0; }
+	/** Vrai tant que le joueur est dans le vide : il regarde où il veut, mais ne marche pas et ne casse rien à l'aveugle. */
+	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f) return true; return false; }
+
+	/** Recouvre le monde d'un ciel et d'un sol nus, puis oublie sa profondeur : plus aucun mur ne cache la scène. */
+	private static void vider(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
+		float t = s.t(pt), k = vide(s, t); Scene.Ciel c = t > s.scene.duree() ? null : s.scene.ciel(t);
+		if (k < .004f || c == null) return;
+		peindre(new Voulu(c, 1, t), k, 15);
+		com.mojang.blaze3d.systems.RenderSystem.clearDepth(1); com.mojang.blaze3d.systems.RenderSystem.clear(256, Minecraft.ON_OSX);
+		VertexConsumer v = buf.getBuffer(Lumieres.SOL); var m = ps.last();
+		float[] h = c.bas(), l = c.lueur(); float x0 = (float) (Mth.floor(s.x) - cam.x), z0 = (float) (Mth.floor(s.z) - cam.z), y = (float) (s.y - cam.y); int D = 44;
+		// des dalles d'un bloc, visibles autour des joueurs, qui se fondent dans la couleur de l'horizon
+		for (int i = -D; i < D; i++) for (int j = -D; j < D; j++) {
+			float r = Mth.sqrt((i + .5f) * (i + .5f) + (j + .5f) * (j + .5f)), f = SceneJugement.S(5, D - 2, r), g = 1 + (1 - f) * (((i * 73856093 ^ j * 19349663) >>> 4 & 15) / 15f - .5f) * .22f;
+			for (int q = 0; q < 4; q++) v.addVertex(m, x0 + i + (q == 1 || q == 2 ? 1 : 0), y, z0 + j + (q > 1 ? 1 : 0)).setColor(teinte(h[0], l[0], f, g), teinte(h[1], l[1], f, g), teinte(h[2], l[2], f, g), k);
+		}
+		for (int q = 0; q < 4; q++) { float[][] p = {{-D, -D}, {D, -D}, {D, D}, {-D, D}}; float[] a = p[q], b = p[(q + 1) % 4];
+			v.addVertex(m, x0 + a[0], y, z0 + a[1]).setColor(h[0], h[1], h[2], k); v.addVertex(m, x0 + b[0], y, z0 + b[1]).setColor(h[0], h[1], h[2], k);
+			v.addVertex(m, x0 + b[0] * 5, y, z0 + b[1] * 5).setColor(h[0], h[1], h[2], k); v.addVertex(m, x0 + a[0] * 5, y, z0 + a[1] * 5).setColor(h[0], h[1], h[2], k); }
+		buf.endBatch(Lumieres.SOL);
+	}
+	private static float teinte(float horizon, float lueur, float f, float g) { return Mth.clamp(Mth.lerp(f, horizon * .42f + lueur * .22f + .02f, horizon) * g, 0, 1); }
+
+	/** Ce qui vient avec les joueurs dans le vide : eux-mêmes, et la machine ou le résonateur. */
+	private static void presents(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
+		var mc = Minecraft.getInstance(); if (vide(s, s.t(pt)) < .004f) return;
+		int lumiere = net.minecraft.client.renderer.LightTexture.pack(8, 15); BlockPos b = BlockPos.containing(s.x, s.y + .1, s.z);
+		com.mojang.blaze3d.platform.Lighting.setupLevel();
+		for (int i = 0; i < 2; i++) { BlockPos p = b.above(i); BlockState e = mc.level.getBlockState(p);
+			if (!(e.getBlock() instanceof fr.chatmort.airain.choix.MachineEmpereurBlock) && !e.is(net.minecraft.world.level.block.Blocks.LODESTONE) && !e.is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE)) continue;
+			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() - cam.y, p.getZ() - cam.z);
+			mc.getBlockRenderer().renderSingleBlock(e, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null); ps.popPose(); }
+		var d = mc.getEntityRenderDispatcher(); d.setRenderShadow(false);
+		boolean detachee = mc.gameRenderer.getMainCamera().isDetached(); Vec3 o = new Vec3(s.x, s.y, s.z);
+		for (var p : mc.level.players()) { Vec3 v = p.getPosition(pt);
+			if (p == mc.getCameraEntity() && !detachee || p.isSpectator() || !ScenePaquet.emporte(o, v)) continue;
+			d.render(p, v.x - cam.x, (p.onGround() ? s.y : Math.max(s.y, v.y)) - cam.y, v.z - cam.z, p.getViewYRot(pt), pt, ps, buf, lumiere); }
+		buf.endBatch(); d.setRenderShadow(mc.options.entityShadows().get());
+	}
+
 	/** Le monde s'assombrit derrière les grandes lumières, moins fort pour ceux qui regardent de loin. */
-	private static void voile(RenderLevelStageEvent ev, net.minecraft.client.Camera c, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, float pt) {
+	private static void voile(PoseStack ps, net.minecraft.client.Camera c, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, float pt) {
 		float a = 0; Vec3 cam = c.getPosition();
 		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.t(pt)) * Mth.clamp(1.5f - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)) / 40, 0, 1));
 		if (a < .004f) return;
 		VertexConsumer v = buf.getBuffer(Lumieres.VOILE);
 		Vector3f d = c.getLookVector(), g = c.getLeftVector(), h = c.getUpVector();
-		for (int i = 0; i < 4; i++) { float x = i == 0 || i == 3 ? -4 : 4, y = i < 2 ? -4 : 4; v.addVertex(ev.getPoseStack().last(), d.x + g.x * x + h.x * y, d.y + g.y * x + h.y * y, d.z + g.z * x + h.z * y).setColor(.02f, .016f, .05f, a); }
+		for (int i = 0; i < 4; i++) { float x = i == 0 || i == 3 ? -4 : 4, y = i < 2 ? -4 : 4; v.addVertex(ps.last(), d.x + g.x * x + h.x * y, d.y + g.y * x + h.y * y, d.z + g.z * x + h.z * y).setColor(.02f, .016f, .05f, a); }
 		buf.endBatch(Lumieres.VOILE);
 	}
 
