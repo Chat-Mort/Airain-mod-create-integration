@@ -170,7 +170,11 @@ public final class ChoixFinal {
 			fr.chatmort.airain.pack.DonneesPack.etape(q, etape);
 		if (!auteur || !q.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
 		var coiffe = v.equals("empire") ? fr.chatmort.airain.AirainMod.COURONNE.get() : fr.chatmort.airain.AirainMod.DIADEME.get();
-		for (int i = 0; i < q.getInventory().items.size(); i++) if (q.getInventory().items.get(i).is(coiffe)) { q.setItemSlot(EquipmentSlot.HEAD, q.getInventory().removeItem(i, 1)); return; }
+		for (int i = 0; i < q.getInventory().items.size(); i++) if (q.getInventory().items.get(i).is(coiffe)) {
+			q.setItemSlot(EquipmentSlot.HEAD, q.getInventory().removeItem(i, 1));
+			q.inventoryMenu.sendAllDataToRemote();                                   // sinon le joueur la voit encore dans son sac
+			return;
+		}
 	}
 
 	/** Une réplique, pour tout le monde, à l'instant de la scène où on l'entend. */

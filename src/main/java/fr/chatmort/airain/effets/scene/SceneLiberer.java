@@ -83,7 +83,7 @@ public final class SceneLiberer implements Scene {
 		eclipse(w, t, F);
 		coeur(e, w, t, I, ecl, hc);
 		chaines(e, w, t, hc);
-		for (int c = 0; c < 7; c++) { float a = c / 7f * TAU + .55f, b = (.25f + hs(c * 3.1f) * .4f) * .5f; etincelles(w, EC[c], t, cos(a) * 6.2f * b, L(hc, .05f, b), sin(a) * 6.2f * b, 1, .85f, .5f, 1, .45f, .1f, .05f); }
+		for (int c = 0; c < 7; c++) { float a = c / 7f * TAU + .2244f, b = (.25f + hs(c * 3.1f) * .4f) * .5f; etincelles(w, EC[c], t, cos(a) * 6.2f * b, L(hc, .05f, b), sin(a) * 6.2f * b, 1, .85f, .5f, 1, .45f, .1f, .05f); }
 		etincelles(w, EB, t, 0, hc, 0, .88f, .98f, 1, .45f, .4f, 1, .09f);
 		ames(w, t, hc);
 		if (t > 8.2f && t < T6) retrouvailles(e, w, t, hc);
@@ -133,7 +133,7 @@ public final class SceneLiberer implements Scene {
 		if (F <= -.05f) return;
 		float v = exp(-Math.max(0, F) * 1.7f); if (v > .01f) w.image(M.HALO_B, 0, CI, 0, v * 120, v * 120, .95f, .98f, 1, v);
 		if (F > 0 && F < 1.8f) { Vector3f p = new Vector3f(), q = new Vector3f(); for (int i = 0; i < 90; i++) { float a = hs(i) * TAU, b = (hs(i + 31) - .5f) * PI, r = (20 + hs(i + 7) * 34) * out(F / 1.8f), x = cos(a) * cos(b), y = sin(b), z = sin(a) * cos(b), r0 = Math.max(0, r - 4);
-			q.set(x * r, CI + y * r - F * F * 2.2f, z * r); p.set(x * r0, q.y - y * 4, z * r0); w.ruban(p, q, .02f, .2f, 0, 0, 0, .85f * (1 - F / 1.8f), .97f * (1 - F / 1.8f), 1 - F / 1.8f); } }
+			q.set(x * r, CI + y * r - F * F * 2.2f, z * r); p.set(x * r0, q.y - y * 4, z * r0); float v2 = (1 - F / 1.8f) * S(5, 16, q.distance(w.oeil)); w.ruban(p, q, .02f, .2f, 0, 0, 0, .85f * v2, .97f * v2, v2); } }
 	}
 
 	/** Le Cœur tremble, se fissure de lumière, puis vole en éclats. */
@@ -154,7 +154,7 @@ public final class SceneLiberer implements Scene {
 	private static void chaines(Etat e, Toile w, float t, float hc) {
 		float dis = 1 - S(1.6f, 2.4f, t - CH[6]); if (t < 4.75f || dis <= .01f) return;
 		Matrix4f m = new Matrix4f(); Vector3f y1 = new Vector3f(0, 1, 0), dir = new Vector3f(); Quaternionf q = new Quaternionf();
-		for (int c = 0; c < 7; c++) { float an = c / 7f * TAU + .55f, ax = cos(an) * 6.2f, az = sin(an) * 6.2f, g = e.sol.y(ax, az), ap = S(4.75f + c * .05f, 5.15f + c * .05f, t), b = t - CH[c]; if (Float.isNaN(g)) g = 0;
+		for (int c = 0; c < 7; c++) { float an = c / 7f * TAU + .2244f, ax = cos(an) * 6.2f, az = sin(an) * 6.2f, g = e.sol.y(ax, az), ap = S(4.75f + c * .05f, 5.15f + c * .05f, t), b = t - CH[c]; if (Float.isNaN(g)) g = 0;
 			float ay = g + .3f, te = b < 0 ? .05f * sin(t * 38 + c * 2) * S(CH[c] - .35f, CH[c], t) : 0; q.rotationTo(y1, dir.set(-ax, hc - g, -az).normalize());
 			if (ap > .01f) boite(w, M.AIRAIN, m.identity().translate(ax, g + .2f * ap, az).rotateY(c).scale(.8f * ap * dis, .5f * ap * dis, .8f * ap * dis), 1, 1, 1, .5f, .33f, .1f);
 			for (int j = 0; j < NL; j++) { float u = (j + .6f) / NL, s = S(u * .8f, u * .8f + .2f, ap) * dis; float[] d = CD[c * NL + j]; if (s <= .01f || b > 2.6f) continue;
