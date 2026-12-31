@@ -12,7 +12,7 @@ SONS = {
     'steam_hammer.hiss':     ('random/fizz', 0.7, 0.4, 'Jet de vapeur', 'Steam hisses'),
     'steam_hammer.heavy':    ('random/anvil_land', 0.5, 0.5, 'Coup lourd du marteau-pilon', 'Steam hammer slams'),
     'blast_furnace.pour':    ('mob/ghast/fireball4', 0.6, 0.35, 'Coulée du haut-fourneau', 'Blast furnace pours'),
-    'weapon.judgement':      ('random/explode1', 1.7, 0.7, 'Jugement : la foudre tombe', 'Judgement strikes'),
+    'weapon.judgement':      ('random/explode1', 1.7, 0.7, "Jugement : l'épée du ciel tombe", 'Judgement strikes'),
     'weapon.dawn':           ('item/trident/riptide1', 1.5, 0.8, "Ruée de l'Aube", 'Dawn dash'),
     'weapon.toll':           ('block/bell/bell_use01', 0.5, 0.8, 'Le Glas résonne', 'The Knell tolls'),
     'chalk_line.snap':       ('random/click', 0.7, 0.9, 'Le cordeau claque', 'Chalk line snaps'),
