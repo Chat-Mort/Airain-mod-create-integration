@@ -124,9 +124,9 @@ public final class GestesClient {
 		SUITES[Geste.FRACAS.ordinal()] = new Suite(LEVE).k(.4f, IO, LEAN, -9, HX, -17, GR, -14, GL, 11).k(.95f, IO, LEAN, -17, HX, -20, RP, 180, LP, 176, GR, -19, GL, 15)
 			.k(1.14f, IN, RP, 72, LP, 72, IT, -96, LEAN, 32, HX, 4, GR, 48, GL, -34, Y, -3).k(2.5f, IO, LEAN, 28).vers(3.2f, IO, R1);
 		// Rappel : le sceptre jaillit vers le ciel et y reste pendant que la sirène appelle ; il s'abaisse quand les gardiens frappent le sol (aperçu des sceptres)
-		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).r(0.4, IO, -0.1, 0, 0, 0, 0.1, 0.1, 0, 0).it(40).r(0.85, BACK, -3.05, 0.12, 0.15, -0.25, -0.08, -0.35, 0, 0).it(-69).r(2.5, IO, -3.05, 0.12, 0.15, -0.25, -0.05, -0.3, 0, 0).it(-69).r(4.9, IO, -2.95, 0.12, 0.1, -0.2, 0, -0.05, 0, 0).it(-69).r(5.22, IN, -1.25, 0.05, 0.1, -0.15, 0.06, 0.05, 0, 0).it(40).r(6.3, IO, -1.2, 0.05, 0.1, -0.12, 0, 0, 0, 0).it(40).vers(7.4f, IO, R1);
+		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).r(0.4, IO, -0.1, 0, 0, 0, 0.1, 0.1, 0, 0).it(40).r(0.85, BACK, -3.05, 0.12, 0.15, -0.25, -0.08, -0.35, 0, 0).it(-13).r(2.5, IO, -3.05, 0.12, 0.15, -0.25, -0.05, -0.3, 0, 0).it(-13).r(4.9, IO, -2.95, 0.12, 0.1, -0.2, 0, -0.05, 0, 0).it(-13).r(5.22, IN, -1.25, 0.05, 0.1, -0.15, 0.06, 0.05, 0, 0).it(40).r(6.3, IO, -1.2, 0.05, 0.1, -0.12, 0, 0, 0, 0).it(40).vers(7.4f, IO, R1);
 		// Charge : le sceptre levé pendant que la pression monte, puis abattu vers l'ennemi
-		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).r(0.7, BACK, -2.95, 0.15, 0.1, -0.2, 0, -0.2, 0, 0).it(-69).r(2, IO, -3.1, 0.15, 0.1, -0.2, -0.1, -0.25, 0, 0).it(-69).r(2.3, IO, -3.4, 0.15, -0.3, -0.3, -0.2, -0.2, 0, 0).it(-69).r(2.5, IN, -1.5, 0, 0.6, -0.2, 0.28, -0.15, -0.5, 0.45).it(-39).r(4.6, IO, -1.55, 0, 0.5, -0.2, 0.22, -0.12, -0.5, 0.45).it(-39).r(5.8, IO, -0.7, 0, 0, 0, 0, 0, 0, 0).it(40).vers(6.6f, IO, R1);
+		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).r(0.7, BACK, -2.95, 0.15, 0.1, -0.2, 0, -0.2, 0, 0).it(-13).r(2, IO, -3.1, 0.15, 0.1, -0.2, -0.1, -0.25, 0, 0).it(-13).r(2.3, IO, -3.4, 0.15, -0.3, -0.3, -0.2, -0.2, 0, 0).it(-13).r(2.5, IN, -1.5, 0, 0.6, -0.2, 0.28, -0.15, -0.5, 0.45).it(9).r(4.6, IO, -1.55, 0, 0.5, -0.2, 0.22, -0.12, -0.5, 0.45).it(9).r(5.8, IO, -0.7, 0, 0, 0, 0, 0, 0, 0).it(40).vers(6.6f, IO, R1);
 		// Marteau-pilon : on le soulève à deux mains pour régler la tête, puis on le repose
 		SUITES[Geste.MARTEAU_BASCULE.ordinal()] = new Suite(R1).k(.12f, BACK, RP, 72, RY, 20, LP, 62, LY, 40, IT, 15, HX, 12, LEAN, 4)
 			.k(.55f, IO, IT, 25).vers(.9f, IO, R1);
@@ -140,9 +140,9 @@ public final class GestesClient {
 		SUITES[Geste.CORDEAU.ordinal()] = new Suite(R1).k(.12f, IO, RP, 64, LP, 52, LY, 30, LEAN, 4).k(.2f, SNAP, RP, 44, LP, 34).vers(.6f, IO, R1);
 		SUITES[Geste.ECHO.ordinal()] = new Suite(R1).k(.6f, IO);
 		// Onde du sceptre : la main gauche bande l'arc de lune et lâche la corde (l'onde part à 1 s)
-		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).r(0.28, SNAP, -1.5, -0.35, -1.5, 0.35, 0, -0.05, 0, 0).it(-90).r(0.9, IO, -1.62, -0.1, -1.35, 0.95, -0.12, -0.05, -0.35, 0.35).it(-90).r(1, IN, -1.62, 0.1, -1.2, -0.6, 0.14, 0, -0.4, 0.4).it(-90).r(1.8, IO, -1.6, 0.1, -1, -0.5, 0.05, 0, -0.35, 0.35).it(-90).r(2.4, IO, -1.7, -0.2, -1.2, 0.2, 0, -0.15, 0, 0).it(-90).r(3.3, IO, -1.3, 0, -0.7, 0, 0, -0.1, 0, 0).it(-40).vers(4.2f, IO, R1);
+		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).r(0.28, SNAP, -1.5, -0.35, -1.5, 0.35, 0, -0.05, 0, 0).it(-27).r(0.9, IO, -1.62, -0.1, -1.35, 0.95, -0.12, -0.05, -0.35, 0.35).it(-27).r(1, IN, -1.62, 0.1, -1.2, -0.6, 0.14, 0, -0.4, 0.4).it(-27).r(1.8, IO, -1.6, 0.1, -1, -0.5, 0.05, 0, -0.35, 0.35).it(-27).r(2.4, IO, -1.7, -0.2, -1.2, 0.2, 0, -0.15, 0, 0).it(-27).r(3.3, IO, -1.3, 0, -0.7, 0, 0, -0.1, 0, 0).it(0).vers(4.2f, IO, R1);
 		// Sort amplifié : la main libre lance, le sceptre accompagne
-		SUITES[Geste.SORT.ordinal()] = new Suite(R1).r(.08, IN, -1.35, 0, -1.6, 0, .12, 0, 0, 0).it(0).r(.5, IO, -1.45, 0, -1.55, 0, .06, 0, 0, 0).it(0).r(.8, IO, -1.5, 0, -1.1, 0, 0, -.1, 0, 0).it(0).vers(1.3f, IO, R1);
+		SUITES[Geste.SORT.ordinal()] = new Suite(R1).r(.08, IN, -1.35, 0, -1.6, 0, .12, 0, 0, 0).it(34).r(.5, IO, -1.45, 0, -1.55, 0, .06, 0, 0, 0).it(34).r(.8, IO, -1.5, 0, -1.1, 0, 0, -.1, 0, 0).it(34).vers(1.3f, IO, R1);
 	}
 
 	/** Le marteau-pilon : le manche finit presque à plat, la tête s'écrase devant (le Glas, lui, garde la lame plantée au sol). */
@@ -381,12 +381,34 @@ public final class GestesClient {
 	}
 
 	// ------------------------------------------------------------ 1re personne : l'arme suit le même geste
+	/** Inclinaison du manche (radians, négatif = penché vers l'avant), puis place de la tête du sceptre à l'écran. */
+	private static final float[] REPOS = {-.35f, .51f, .18f, -1.21f};
+	private static void tete(int cote, float... q) { fr.chatmort.airain.effets.scene.SceneSceptreEcho.TETE.set(cote * q[1], q[2], q[3]); }
+	private static float s(float a, float b, float t) { return fr.chatmort.airain.effets.scene.SceneJugement.S(a, b, t); }
+	/** Les poses à la 1re personne de l'aperçu des sceptres ; null = aucun geste de sceptre. */
+	private static float[] sceptre(LocalPlayer p, float pt) {
+		float t, r, x = .62f, y, z = -.95f;
+		if ((t = local(Geste.RAPPEL, pt)) >= 0) { t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, fr.chatmort.airain.effets.scene.Scene.RAPPEL_SCEPTRE, t); r = -.1f - .35f * s(.5f, .9f, t) + .9f * s(4.95f, 5.15f, t) * (1 - s(6.2f, 7.2f, t)); y = -.7f + .2f * s(.5f, .9f, t) - .1f * s(4.9f, 5.1f, t); }
+		else if ((t = local(Geste.CHARGE, pt)) >= 0) { r = -.4f * s(.3f, .7f, t) * (1 - s(2.35f, 2.5f, t)) - 1.05f * s(2.35f, 2.5f, t) * (1 - s(5, 5.8f, t)); y = -.68f + .12f * s(.3f, .7f, t); z -= .12f * s(2.35f, 2.5f, t); }
+		else if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) { t = fr.chatmort.airain.effets.scene.SceneClient.temps(p, fr.chatmort.airain.effets.scene.Scene.ONDE_SCEPTRE, t); float c = t < 1 ? s(.35f, .95f, t) : 0, f = t < 1 ? 0 : (float) Math.exp(-(t - 1) * 4); r = -.55f - .12f * c + .2f * f; x = .5f; y = -.62f + .05f * c; z = -.85f + .1f * c - .18f * f; }
+		else if ((t = local(Geste.SORT, pt)) >= 0) { r = -.25f + .12f * s(0, .07f, t) * (1 - s(.8f, 1.3f, t)); y = -.68f; z = -.98f; }
+		else return null;
+		return new float[] {r, .83f * x, .83f * (y + .93f * Mth.cos(r)), z + .93f * Mth.sin(r)};           // le champ de la main est de 70, celui de l'aperçu de 80
+	}
 	public static final IClientItemExtensions MAIN = new IClientItemExtensions() {
 		@Override
 		public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm bras, ItemStack pile, float pt, float equipe, float coup) {
 			if (bras != p.getMainArm() || pile != p.getMainHandItem()) return false;
 			float[] v = pose(p, pt);
+			boolean sceptre = pile.getItem() instanceof fr.chatmort.airain.armure.SceptreItem; int cote = bras == HumanoidArm.RIGHT ? 1 : -1;
+			if (sceptre) { var o = Minecraft.getInstance().options; fr.chatmort.airain.effets.scene.SceneSceptreEcho.CHAMP = (float) (Math.tan(Math.toRadians(o.fov().get() / 2.0)) / Math.tan(Math.toRadians(35))); tete(cote, REPOS); }
 			if (v == null) return false;
+			float[] q = sceptre ? sceptre(p, pt) : null;
+			if (q != null) {                                                // les sceptres : la tête reste bien en vue, comme dans l'aperçu
+				float w = ease(IO, Mth.clamp(v[W], 0, 1)), a = (q[0] + .35f) * w, x = Mth.lerp(w, REPOS[1], q[1]), y = Mth.lerp(w, REPOS[2], q[2]), z = Mth.lerp(w, REPOS[3], q[3]), r = -.35f + a;
+				tete(cote, r, x, y, z); float cx = x, cy = y - .96f * Mth.cos(r), cz = z - .96f * Mth.sin(r), c = Mth.cos(a), s = Mth.sin(a);      // le milieu du manche
+				ps.translate(cote * (cx + .05f), cy - (-.2f * c + .16f * s) + equipe * -.6f, cz - (-.2f * s - .16f * c)); ps.mulPose(Axis.XP.rotation(a)); return true;
+			}
 			// Jugement : à la 1re personne la lame reste visible, dressée à droite, pendant que l'épée descend du ciel
 			float j = local(Geste.JUGEMENT, pt);
 			if (j >= 0 && j < 1.16f) { float h = ease(IO, Mth.clamp(j / .4f, 0, 1)) * (1 - ease(IO, Mth.clamp((j - .98f) / .18f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 50); v[IT] = Mth.lerp(h, v[IT], 14); }

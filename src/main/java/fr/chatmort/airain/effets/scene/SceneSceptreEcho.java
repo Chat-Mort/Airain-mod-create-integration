@@ -33,10 +33,12 @@ public final class SceneSceptreEcho {
 		}
 	}
 	/** Le cristal du sceptre : au bout du vrai sceptre pour ses amis, au bord de l'écran pour ses propres yeux. */
+	/** À la 1re personne : la tête du sceptre tenu à l'écran (tenue par GestesClient), et l'écart entre le champ du monde et celui de la main. */
+	public static final Vector3f TETE = new Vector3f(.51f, .18f, -1.21f); public static float CHAMP = 1;
 	static Vector3f cristal(Etat e, Toile w) {
 		if (e.arme != null) return e.arme.transformPosition(0, 1.3f, 0, new Vector3f());
 		if (!e.moi) return new Vector3f(e.lanceur).add(-.45f, 1.7f, .7f);
-		Vector3f a = w.droite.cross(w.haut, new Vector3f()); return new Vector3f(w.oeil).add(w.droite.x * .56f - w.haut.x * .13f - a.x, w.droite.y * .56f - w.haut.y * .13f - a.y, w.droite.z * .56f - w.haut.z * .13f - a.z);
+		Vector3f a = w.droite.cross(w.haut, new Vector3f()), v = TETE; float x = v.x * CHAMP, y = v.y * CHAMP; return new Vector3f(w.oeil).add(w.droite.x * x + w.haut.x * y + a.x * v.z, w.droite.y * x + w.haut.y * y + a.y * v.z, w.droite.z * x + w.haut.z * y + a.z * v.z);
 	}
 	/** Un croissant de lune dans le plan y, z de « t », épais selon x. */
 	private static void croissant(Toile w, M mat, Matrix4f t, float r, float ep, float demi, float[] c, float[] em, float al) {
