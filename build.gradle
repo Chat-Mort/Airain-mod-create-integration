@@ -73,6 +73,7 @@ if (project.hasProperty('captures')) {
             captures {
                 client()
                 gameDirectory = file('run')
+                jvmArgument('-Xmx9G')
                 programArguments.addAll('--width', '1280', '--height', '720')
             }
         }
