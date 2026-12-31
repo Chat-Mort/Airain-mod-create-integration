@@ -58,6 +58,15 @@ public final class SceneJugement {
 		public Terre[] terres = {};                                      // la terre de chaque foreuse
 		public Vector3f[] joueurs = {};                                  // les défenseurs présents
 		public float phare, compte = -1, perce = -1, sortie;             // angle du phare ; temps du compte à rebours et des foreuses en cours ; muraille qui s'efface
+		// 2.0 : ce dont les scènes des gardiens ont besoin
+		public final Vector3f gardien = new Vector3f();                  // ses pieds
+		public float gCap, echelle = 1;                                  // où il regarde (0 = vers +z), sa taille
+		public float libre = 16, arriere = 4;                            // place au-dessus de lui et dans son dos, en blocs
+		public float[] caps = {};                                        // où regardent les gardiens voisins
+		public boolean court, sobre;                                     // tir abrégé ; vu de loin ou au milieu de beaucoup d'autres : moins de débris
+		private Vector3f depart;
+		/** Le point de départ de l'obus, calculé une seule fois. */
+		Vector3f depart(java.util.function.Supplier<Vector3f> f) { return depart == null ? depart = f.get() : depart; }
 		boolean touche() { return voisins.length > 0; }
 	}
 	public interface Sol { float y(float x, float z); }

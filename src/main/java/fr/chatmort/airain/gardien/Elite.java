@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -53,18 +52,10 @@ public final class Elite {
 		}
 		reg.designer(base, g.getUUID());
 		g.promouvoir(r);
-		g.setHealth(g.getMaxHealth());
 		if (!p.getAbilities().instabuild) s.shrink(1);
-		p.displayClientMessage(Component.translatable(r == CAPITAINE ? "airain.gardien.promu_capitaine" : "airain.gardien.promu_echo"), true);
-		if (r == CAPITAINE) {
-			sl.playSound(null, g.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1f, 0.8f);
-			sl.playSound(null, g.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.7f, 1.2f);
-			sl.sendParticles(ParticleTypes.END_ROD, g.getX(), g.getY() + 2, g.getZ(), 40, 0.6, 1, 0.6, 0.05);
-		} else {
-			sl.playSound(null, g.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.5f, 0.6f);
-			sl.playSound(null, g.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.NEUTRAL, 0.6f, 1.4f);
-			sl.sendParticles(ParticleTypes.SCULK_SOUL, g.getX(), g.getY() + 2, g.getZ(), 30, 0.6, 1, 0.6, 0.05);
-		}
+		// 2.0 : l'adoubement ou l'éveil du cœur ; le rang est déjà pris, seules la taille, la vie et l'annonce attendent la scène
+		g.sacre = r == CAPITAINE ? GardienScenes.capitaine(g, sl, p, sl.getEntitiesOfClass(GardienEntity.class, g.getBoundingBox().inflate(RAYON_CAPITAINE), o -> o != g && !o.enPanne()))
+			: GardienScenes.echo(g, sl, p, sl.getEntitiesOfClass(GardienEntity.class, g.getBoundingBox().inflate(RAYON_SOIN), o -> o != g && !o.enPanne() && o.getHealth() < o.getMaxHealth()));
 		GardienModules.etape(p, "airain_gardien_elite");
 	}
 

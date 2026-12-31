@@ -83,7 +83,20 @@ public class GardienEntity extends IronGolem {
 	public int rang() { return entityData.get(RANG); }
 	public boolean capitaine() { return rang() == Elite.CAPITAINE; }
 	public boolean echo() { return rang() == Elite.ECHO; }
-	void promouvoir(int r) { entityData.set(RANG, (byte) r); Elite.attributs(this); }
+	/** Le rang est pris tout de suite (et sauvegardé) ; la taille et la vie suivent quand il se relève (Elite). */
+	void promouvoir(int r) { entityData.set(RANG, (byte) r); }
+
+	// ---- 2.0 : les grandes scènes (effets/scene/SceneGardien et SceneSacre)
+	/** Serveur : ticks pendant lesquels il vise ou charge (immobile), et pendant lesquels on le réveille ou on le promeut (immobile et intouchable). */
+	int gele, sacre;
+	/** Client : ticks de réveil joués par la scène, à la place du relevé simple. */
+	public int miseEnScene;
+	boolean enScene() { return gele > 0 || sacre > 0; }
+	/** S'arrête net, tourné vers ce point. */
+	float faireFace(double x, double z) {
+		float c = (float) (net.minecraft.util.Mth.atan2(z - getZ(), x - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90;
+		setYRot(c); yBodyRot = c; yHeadRot = c; getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0); return c;
+	}
 
 	@Override
 	protected Component getTypeName() {
@@ -97,8 +110,6 @@ public class GardienEntity extends IronGolem {
 	}
 
 	// ---- modules
-	/** Animations côté client : recul du canon, arc de la bobine (en ticks restants). */
-	public int reculCanon, eclairTesla;
 	/** Côté serveur : temps de recharge, lumière posée, sauvetages de la chaudière. */
 	int rechargeCanon, rechargeTesla, sauvetages;
 	long jourSauvetage = -1;
@@ -127,13 +138,6 @@ public class GardienEntity extends IronGolem {
 	public int actif(Module m) { return enPanne() ? 0 : niveau(m); }
 
 	@Override
-	public void handleEntityEvent(byte id) {
-		if (id == 60 && !isDeadOrDying()) reculCanon = 6;   // à la mort, le jeu envoie aussi 60 : son nuage de fumée
-		else if (id == 61) eclairTesla = 8;
-		else super.handleEntityEvent(id);
-	}
-
-	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
 		goalSelector.addGoal(2, new MoveTowardsTargetGoal(this, 0.9, 32f));
@@ -153,19 +157,20 @@ public class GardienEntity extends IronGolem {
 
 	// ---- en panne : immobile, sans IA (un mob immobile ne fait pas tourner ses objectifs)
 	@Override
-	public boolean isImmobile() { return enPanne() || super.isImmobile(); }
+	public boolean isImmobile() { return enPanne() || enScene() || super.isImmobile(); }
 
 	@Override
-	public boolean isPushable() { return !enPanne() && super.isPushable(); }
+	public boolean isPushable() { return !enPanne() && sacre == 0 && super.isPushable(); }
 
 	/** À l'arrêt, les monstres l'ignorent et seuls les joueurs peuvent l'abîmer : il attend d'être trouvé. */
 	@Override
-	public boolean canBeSeenAsEnemy() { return !enPanne() && super.canBeSeenAsEnemy(); }
+	public boolean canBeSeenAsEnemy() { return !enPanne() && sacre == 0 && super.canBeSeenAsEnemy(); }
 
 	@Override
 	public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float n) {
 		if (enPanne() && !(source.getEntity() instanceof Player)
 			&& !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+		if (sacre > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // rien ne le brise pendant qu'on le réveille ou qu'on le promeut
 		int bl = actif(Module.BLINDAGE);
 		if (bl > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) n *= 1f - 0.2f * bl;   // −20 % / −40 %
 		return super.hurt(source, n);
@@ -184,6 +189,7 @@ public class GardienEntity extends IronGolem {
 	public float eveil(float pt) { return eveil < 0 ? (enPanne() ? 0 : 1) : eveilAvant + (eveil - eveilAvant) * pt; }   // pas encore de tick : déjà dans sa pose
 
 	private void eveilClient() {
+		if (miseEnScene > 0) { miseEnScene--; eveil = eveilAvant = 1; return; }
 		float cible = enPanne() ? 0 : 1;
 		if (eveil < 0) { eveil = eveilAvant = cible; return; }       // déjà dans cet état quand on l'a vu arriver : pas d'animation
 		eveilAvant = eveil;
@@ -211,8 +217,6 @@ public class GardienEntity extends IronGolem {
 			level().addParticle(ParticleTypes.SMOKE, getX() + (random.nextDouble() - 0.5) * 0.8, getY() + 1.4, getZ() + (random.nextDouble() - 0.5) * 0.8, 0, 0.02, 0);
 		if (level().isClientSide) {
 			eveilClient();
-			if (reculCanon > 0) reculCanon--;
-			if (eclairTesla > 0) eclairTesla--;
 			if (!enPanne()) GardienModules.particules(this);
 		}
 	}
@@ -221,7 +225,8 @@ public class GardienEntity extends IronGolem {
 	public void tick() {
 		super.tick();
 		if (!level().isClientSide && !enPanne() && tickCount % 20 == 0) majPoste();
-		if (!level().isClientSide && !enPanne()) { GardienModules.tick(this); Elite.tick(this); fr.chatmort.airain.pouvoir.Siege.gardien(this); }
+		if (!level().isClientSide) { if (gele > 0) gele--; if (sacre > 0) sacre--; }
+		if (!level().isClientSide && !enPanne() && sacre == 0) { GardienModules.tick(this); Elite.tick(this); fr.chatmort.airain.pouvoir.Siege.gardien(this); }
 	}
 
 	private void majPoste() {
@@ -256,6 +261,7 @@ public class GardienEntity extends IronGolem {
 	protected InteractionResult mobInteract(Player p, InteractionHand main) {
 		ItemStack s = p.getItemInHand(main);
 		boolean cle = estCle(s);
+		if (sacre > 0) return InteractionResult.CONSUME;
 		if (enPanne()) {
 			if (level().isClientSide) return InteractionResult.SUCCESS;
 			if (!cle) {
@@ -345,11 +351,8 @@ public class GardienEntity extends IronGolem {
 		setPlayerCreated(true);
 		setHealth(getMaxHealth());
 		Gardiens.renforcer(this);
-		sl.playSound(null, blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.7f, 0.7f);
-		sl.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1f, 0.8f);
-		sl.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1f, 1.6f);
-		sl.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 2.2, getZ(), 12, 0.3, 0.1, 0.3, 0.05);
-		sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1.4, getZ(), 20, 0.6, 0.8, 0.6, 0.2);
+		// 2.0 : on le remonte comme une horloge ; tout est déjà acquis si le serveur s'arrête en route
+		sacre = GardienScenes.reveil(this, sl, p);
 		FondationRegistre reg = FondationRegistre.de(sl.getServer());
 		FondationRegistre.Fondation f = reg.zone(sl.dimension().location(), getX(), getZ());
 		GardienModules.etape(p, "airain_gardien_repare");
@@ -359,12 +362,12 @@ public class GardienEntity extends IronGolem {
 		}
 		if (f == null) {
 			poste = blockPosition();
-			p.displayClientMessage(Component.translatable("airain.gardien.reveil_libre"), true);
+			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.reveil_libre"));
 		} else if (!affecter(f)) {
 			escorte = p.getUUID();
-			p.displayClientMessage(Component.translatable("airain.gardien.base_pleine", Gardiens.limite(f)), true);
+			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.base_pleine", Gardiens.limite(f)));
 		} else {
-			p.displayClientMessage(Component.translatable("airain.gardien.reveil_base", nom(f)), true);
+			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.reveil_base", nom(f)));
 		}
 		majPoste();
 	}

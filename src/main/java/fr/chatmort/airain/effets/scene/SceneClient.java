@@ -75,14 +75,16 @@ public final class SceneClient {
 					s.voisins = m.voisins(); s.lieux = new Vec3[s.voisins.length]; s.e.tailles = new float[s.voisins.length];
 					for (int i = 0; i < s.voisins.length; i++) { Entity n = mc.level.getEntity(s.voisins[i]); s.lieux[i] = n == null ? null : n.position(); s.e.tailles[i] = n == null ? 1.95f : Mth.clamp(n.getBbHeight(), .6f, 4); }
 				}
+				if (m.genre() == Scene.CANON) s.e.force = m.force();
 				if (m.genre() != Scene.JUGEMENT && m.cible() < 0) {            // la place exacte du coup, la même pour tous
 					s.pose = true; s.e.force = m.force(); s.e.pente = m.pente(); poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
 				}
 			}
 			return;
 		}
-		if (SCENES.size() >= 8) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0);
+		if (SCENES.size() >= 16) { EnCours v = null; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) { v = q; break; } SCENES.remove(v == null ? SCENES.get(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0) : v); }
 		EnCours s = new EnCours(m);
+		if (gardien(m.genre())) { veiller(s, mc.level, m.cap(), m.voisins()); return; }
 		if (siege(m.genre())) { assieger(s, mc.level, m.voisins()); return; }
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
@@ -92,6 +94,44 @@ public final class SceneClient {
 		Vec3 v = mc.gameRenderer.getMainCamera().getPosition();                // chacun voit l'épée de face, jamais par la tranche
 		s.e.face = (float) Math.atan2(-(v.x - s.x), v.z - s.z);
 		SCENES.add(s);
+	}
+
+	// ------------------------------------------------------------ les gardiens
+	private static boolean gardien(int genre) { return genre >= Scene.REVEIL && genre <= Scene.ECHO; }
+	/** Pose la scène aux pieds du gardien. lanceur : le joueur qui le répare ou le promeut ; cible : le gardien ; voisins : ses cibles, ou les gardiens autour. */
+	private static void veiller(EnCours s, ClientLevel l, float cap, int[] voisins) {
+		boolean canon = s.genre == Scene.CANON; s.pose = true; s.tour = (canon ? (float) Math.PI : 0) - cap * Mth.DEG_TO_RAD;
+		s.voisins = voisins; s.lieux = new Vec3[voisins.length]; s.e.tailles = new float[voisins.length];
+		for (int i = 0; i < voisins.length; i++) { Entity n = l.getEntity(voisins[i]); s.lieux[i] = n == null ? null : n.position(); s.e.tailles[i] = n == null ? 1.95f : Mth.clamp(n.getBbHeight(), .6f, 4); }
+		s.e.court = s.e.pente > 0; s.e.objet = SceneClient::objet; s.e.lanceur.set(0, 0, 3); s.e.gCap = canon ? (float) Math.PI : 0;
+		Vec3 b = canon && s.lieux.length > 0 && s.lieux[0] != null ? s.lieux[0] : new Vec3(s.x, s.y, s.z);
+		sol(s, l, new BlockPos(Mth.floor(b.x), Mth.floor(b.y - .05), Mth.floor(b.z)));
+		var p = new BlockPos.MutableBlockPos(); int h = 2; for (; h < 16; h++) { p.set(s.x, s.y + h, s.z); if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) break; } s.e.libre = h;
+		Vec3 dos = Vec3.directionFromRotation(0, cap + 180); float a = .5f; for (; a < 4; a += .25f) { var q = BlockPos.containing(s.x + dos.x * a, s.y + 1.4, s.z + dos.z * a); if (!l.getBlockState(q).getCollisionShape(l, q).isEmpty()) break; } s.e.arriere = a;
+		if (l.getEntity(s.cible) instanceof fr.chatmort.airain.gardien.GardienEntity g && s.genre == Scene.REVEIL) { g.miseEnScene = (int) (s.scene.duree() * 20); g.eveil = g.eveilAvant = 1; }
+		if (s.genre != Scene.CANON && s.genre != Scene.TESLA) SCENES.removeIf(q -> gardien(q.genre) && q.cible == s.cible);
+		SCENES.add(s);
+	}
+	/** Appelé pendant le rendu d'un gardien : la scène qu'il joue en ce moment (ou celle d'un voisin qui le touche), ou null. */
+	public static SceneGardien.Jeu gardien(Entity g, float pt) {
+		if (SCENES.isEmpty()) return null;
+		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (!gardien(s.genre) || s.cible != g.getId() || s.finLe > 0) continue; float t = s.t(pt), k = SceneGardien.tourne(s.genre, t, s.scene.duree()); if (t > s.scene.duree()) continue;
+			return new SceneGardien.Jeu(s.genre, t, 0, (float) Math.toDegrees((s.genre == Scene.CANON ? Math.PI : 0) - s.tour), k, SceneGardien.pose(s.genre, t, s.e), s.e); }
+		for (EnCours s : SCENES) if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneSacre.voisin(s.genre, t, i), s.e); }
+		return null;
+	}
+	/** Où est le gardien et où il regarde, dans le repère de la scène. */
+	private static void suivre(EnCours s, float t, float pt) {
+		SceneJugement.Etat e = s.e; Entity g = monde.getEntity(s.cible);
+		if (g instanceof net.minecraft.world.entity.LivingEntity v) {
+			boolean mort = !v.isAlive(); if (mort && t < SceneGardien.TT && (s.genre == Scene.CANON || s.genre == Scene.TESLA)) s.finLe = Math.max(1, horloge - 100);
+			e.gardien.set(local(s, v.getPosition(pt))); if (s.genre != Scene.CANON && s.genre != Scene.TESLA) e.gardien.y = 0;
+			float k = SceneGardien.tourne(s.genre, t, s.scene.duree()), scene = (float) Math.toDegrees((s.genre == Scene.CANON ? Math.PI : 0) - s.tour), c = Mth.rotLerp(k, Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot), scene);
+			e.gCap = -c * Mth.DEG_TO_RAD - s.tour; e.echelle = s.genre == Scene.CAPITAINE ? 1 : v.getScale();
+		} else if (g == null && t < SceneGardien.TT) s.finLe = Math.max(1, horloge - 100);
+		if (e.caps.length != s.voisins.length) e.caps = new float[s.voisins.length];
+		if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity v) e.caps[i] = -Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot) * Mth.DEG_TO_RAD - s.tour;
+		int n = 0; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) n++; e.sobre = n > 4 || TOILE.oeil.lengthSquared() > 48 * 48;
 	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
@@ -446,7 +486,7 @@ public final class SceneClient {
 			List<Vector3f> v = new ArrayList<>();
 			for (int i = 0; i < s.voisins.length; i++) {
 				Entity n = mc.level.getEntity(s.voisins[i]);
-				if (n != null && t < (s.genre == Scene.JUGEMENT && i == 0 ? SceneJugement.V1 + .09f : s.scene.suit()) && (s.genre == Scene.JUGEMENT || n.isAlive())) s.lieux[i] = n.getPosition(pt);
+				if (n != null && t < (s.genre == Scene.JUGEMENT && i == 0 ? SceneJugement.V1 + .09f : s.scene.suit(s.e)) && (s.genre == Scene.JUGEMENT || n.isAlive())) s.lieux[i] = n.getPosition(pt);
 				if (s.lieux[i] != null) v.add(local(s, s.lieux[i]));
 			}
 			e.voisins = v.toArray(new Vector3f[0]);
@@ -455,6 +495,8 @@ public final class SceneClient {
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
 			if (siege(s.genre)) accorder(s, pt);
+			if (gardien(s.genre)) suivre(s, t, pt);
+			if (s.finLe > 0 && gardien(s.genre)) continue;
 			// une scène qui échoue s'arrête, elle ne ferme jamais le jeu
 			try { s.scene.dessiner(e, TOILE); } catch (RuntimeException ex) { com.mojang.logging.LogUtils.getLogger().error("[scène] {} arrêtée à {} s", s.genre, t, ex); TOILE.vider(); s.finLe = Math.max(1, horloge - 100); }
 			ps.pushPose();
@@ -603,7 +645,9 @@ public final class SceneClient {
 		float pt = (float) ev.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue(), f = 0;
 		retourner(pt, k);
 		Vec3 cam = ev.getCamera().getPosition();
-		for (EnCours s : SCENES) { float d = distance(s, cam); f = Math.max(f, s.scene.secousse(s.t(pt)) * Mth.clamp(1.25f - d / 28f, 0, 1)); }
+		for (EnCours s : SCENES) { float d = distance(s, cam); float pres = Mth.clamp(1.25f - d / 28f, 0, 1), loin = pres;
+			if (s.genre == Scene.CANON && s.e.voisins.length > 0) loin = Mth.clamp(1.25f - local(s, cam).distance(s.e.voisins[0]) / 28f, 0, 1);
+			f = Math.max(f, s.scene.secousse(s.e, s.t(pt), pres, loin)); }
 		if (f * k < .01f) return;
 		float b = (horloge % 72000 + pt) / 20f;
 		ev.setPitch(ev.getPitch() + (Mth.sin(b * 61) + Mth.sin(b * 97 + 2)) * .9f * f * k);

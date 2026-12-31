@@ -51,6 +51,7 @@ public class ModulesCouche extends RenderLayer<GardienEntity, GardienRenderer.Mo
 		GardienRenderer.Modele m = getParentModel();
 		int voile = LivingEntityRenderer.getOverlayCoords(e, 0f);
 		boolean actif = !e.enPanne();
+		var jeu = GardienRenderer.jeu;
 		for (int i = 0; i < 6; i++) {
 			Module.Emplacement emp = Module.Emplacement.values()[i % 3];
 			int code = i < 3 ? e.codeModule(emp) : e.codeModule2(emp);
@@ -62,12 +63,12 @@ public class ModulesCouche extends RenderLayer<GardienEntity, GardienRenderer.Mo
 				case LUNETTE -> dessiner(pose, tampons, m.tete(), "lunette", tex, lumiere, voile, actif, 0f);
 				case CANON -> {
 					dessiner(pose, tampons, m.corps(), "canon", tex, lumiere, voile, actif, 0f);
-					float recul = e.reculCanon > 0 ? (e.reculCanon - pt) / 6f * 2.2f : 0f;   // le fût recule au tir
-					dessiner(pose, tampons, m.corps(), "canon_fut", tex, lumiere, voile, actif, Math.max(0f, recul));
+					float recul = jeu != null && jeu.role() == 0 ? jeu.pose().fut : 0f;   // le fût recule au tir
+					dessiner(pose, tampons, m.corps(), "canon_fut", tex, lumiere, voile, actif, recul);
 				}
 				case TESLA -> {
 					dessiner(pose, tampons, m.corps(), "tesla", tex, lumiere, voile, actif, 0f);
-					boolean arc = e.eclairTesla > 0 || (actif && (e.tickCount / 3 + e.getId()) % 11 == 0);
+					boolean arc = jeu != null && jeu.pose().arcs || (actif && (e.tickCount / 3 + e.getId()) % 11 == 0);
 					if (arc && actif) dessiner(pose, tampons, m.corps(), "tesla_eclairs", tex, lumiere, voile, true, 0f);
 				}
 				case BLINDAGE -> {

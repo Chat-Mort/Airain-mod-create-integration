@@ -23,18 +23,46 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 
 	public GardienRenderer(EntityRendererProvider.Context ctx) {
 		super(ctx, new Modele(ctx.bakeLayer(ModelLayers.IRON_GOLEM)), 0.7f);
+		addLayer(new Peaux(this));
 		addLayer(new Fissures(this));
 		addLayer(new Mousse(this));
 		addLayer(new ModulesCouche(this, ctx));
 		addLayer(new EliteCouche(this, ctx));
+		addLayer(new Lueur(this));
 	}
 
+	/** 2.0 : la scène que joue le gardien en train d'être dessiné (réveil, tir, promotion), ou null. Lue par le modèle et ses couches. */
+	static fr.chatmort.airain.effets.scene.SceneGardien.Jeu jeu;
+
 	@Override
-	public ResourceLocation getTextureLocation(GardienEntity e) { return e.capitaine() ? CAPITAINE : e.echo() ? ECHO : TEXTURE; }
+	public void render(GardienEntity e, float lacet, float pt, PoseStack pose, MultiBufferSource tampon, int lumiere) {
+		jeu = fr.chatmort.airain.effets.scene.SceneClient.gardien(e, pt);
+		float a = e.yBodyRotO, b = e.yBodyRot, c = e.yHeadRotO, d = e.yHeadRot;
+		if (jeu != null && jeu.tourne() > 0) {                            // la scène tient son corps face à la cible ou à celui qui le promeut
+			float k = jeu.tourne(), ici = Mth.rotLerp(pt, a, b), corps = Mth.rotLerp(k, ici, jeu.cap()), tete = Mth.wrapDegrees(Mth.rotLerp(pt, c, d) - ici) * (1 - k);
+			e.yBodyRotO = e.yBodyRot = corps; e.yHeadRotO = e.yHeadRot = corps + tete;
+		}
+		try { super.render(e, lacet, pt, pose, tampon, lumiere); }
+		finally { e.yBodyRotO = a; e.yBodyRot = b; e.yHeadRotO = c; e.yHeadRot = d; jeu = null; }
+	}
+
+	/** Pendant que la nouvelle peau gagne le corps, le modèle est dessiné pixel par pixel (couche Peaux). */
+	@Override
+	protected net.minecraft.client.renderer.RenderType getRenderType(GardienEntity e, boolean visible, boolean fantome, boolean contour) { return jeu != null && jeu.peau() == 1 && visible ? null : super.getRenderType(e, visible, fantome, contour); }
+
+	static int couleur(float r, float g, float b) { return net.minecraft.util.FastColor.ARGB32.colorFromFloat(1, Math.min(1, r), Math.min(1, g), Math.min(1, b)); }
+
+	@Override
+	public ResourceLocation getTextureLocation(GardienEntity e) { return jeu != null && jeu.peau() == 0 ? TEXTURE : e.capitaine() ? CAPITAINE : e.echo() ? ECHO : TEXTURE; }
 
 	@Override
 	protected void setupRotations(GardienEntity e, PoseStack pose, float bob, float yRot, float pt, float echelle) {
 		super.setupRotations(e, pose, bob, yRot, pt, echelle);
+		if (jeu != null && jeu.role() == 0) {
+			var p = jeu.pose();
+			if (p.echelle != 1 || jeu.genre() == fr.chatmort.airain.effets.scene.Scene.CAPITAINE) { float k = p.echelle / echelle; pose.scale(k, k, k); }
+			pose.translate(0, 0, p.glisse); pose.mulPose(Axis.XP.rotation(-p.rx)); pose.mulPose(Axis.ZP.rotation(p.rz)); pose.translate(0, p.y - .8f * p.a, 0);
+		}
 		float a = Math.max(0, e.eveil(pt)), assis = 1 - lisse(a);
 		if (assis > 0) {
 			pose.translate(0f, -0.8f * assis, 0f);
@@ -87,6 +115,14 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 				brasD.zRot += (0.03f + s * 0.025f) * repos;
 				brasG.zRot -= (0.03f + s * 0.025f) * repos;
 			}
+			if (jeu != null) {                                             // 2.0 : la pose de la scène ; pendant la décharge il peut se remettre à marcher
+				var p = jeu.pose(); float k = p.tient;
+				if (jeu.genre() == fr.chatmort.airain.effets.scene.Scene.TESLA) k *= 1 - fr.chatmort.airain.effets.scene.SceneJugement.S(1.9f, 2.3f, jeu.t()) * Math.min(1, ampleur * 2.5f);
+				ModelPart[] m = {tete, brasD, brasG, jambeD, jambeG}; int n = jeu.role() == 0 ? 5 : 2;
+				for (int i = 0; i < n; i++) { m[i].xRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 0) - m[i].xRot) * k; m[i].yRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 1) - m[i].yRot) * k; m[i].zRot += (fr.chatmort.airain.effets.scene.SceneGardien.angle(p, i, 2) - m[i].zRot) * k; }
+				if (jeu.role() == 0) tete.y += (-7f - tete.y) * k;
+				return;
+			}
 			if (assis <= 0) return;
 			vers(tete, 0.75f, 0.25f, 0);
 			vers(brasD, -0.35f, 0, 0.12f);
@@ -126,8 +162,40 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 
 		@Override
 		public void render(PoseStack pose, MultiBufferSource tampon, int lumiere, GardienEntity e, float pas, float ampleur, float pt, float age, float lacet, float tangage) {
-			if (e.isInvisible() || !e.enPanne()) return;
+			if (e.isInvisible()) return;
+			float reste = jeu == null ? 0 : jeu.mousse();                    // au réveil, elle s'arrache peu à peu
+			if (reste > .02f && reste < 1) { getParentModel().renderToBuffer(pose, tampon.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(MOUSSE)), lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, (int) (reste * 255) << 24 | 0xFFFFFF); return; }
+			if (reste == 0 && (jeu != null && jeu.role() == 0 || !e.enPanne())) return;
 			renderColoredCutoutModel(getParentModel(), MOUSSE, pose, tampon, lumiere, e, -1);
+		}
+	}
+
+	/** 2.0 : la nouvelle peau gagne le corps pixel par pixel, du haut vers le bas (capitaine) ou depuis le cœur (Écho). */
+	static class Peaux extends RenderLayer<GardienEntity, Modele> {
+		Peaux(RenderLayerParent<GardienEntity, Modele> parent) { super(parent); }
+
+		@Override
+		public void render(PoseStack pose, MultiBufferSource tampon, int lumiere, GardienEntity e, float pas, float ampleur, float pt, float age, float lacet, float tangage) {
+			if (e.isInvisible() || jeu == null || jeu.peau() != 1) return;
+			var l = fr.chatmort.airain.effets.scene.SceneGardien.texels(); var m = getParentModel(); ModelPart[] pieces = {m.tete, m.brasD, m.brasG, m.jambeD, m.jambeG, m.corps};
+			boolean[] neuf = new boolean[l.length]; float[] d = new float[1]; for (int i = 0; i < l.length; i++) neuf[i] = jeu.nouvelle(l[i], d);
+			for (int k = 0; k < 2; k++) { var v = tampon.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(k == 0 ? TEXTURE : e.capitaine() ? CAPITAINE : ECHO)); int ici = -1;
+				for (int i = 0; i < l.length; i++) { var x = l[i]; if (neuf[i] != (k == 1)) continue;
+					if (x.piece() != ici) { if (ici >= 0) pose.popPose(); ici = x.piece(); pose.pushPose(); pieces[ici].translateAndRotate(pose); }
+					for (int c = 0; c < 4; c++) v.addVertex(pose.last(), x.p()[c * 3] / 16, x.p()[c * 3 + 1] / 16, x.p()[c * 3 + 2] / 16).setColor(-1).setUv(x.u() + (c == 1 || c == 2 ? x.du() : 0), x.v() + (c > 1 ? x.dv() : 0)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(lumiere).setNormal(pose.last(), x.nx(), x.ny(), x.nz()); }
+				if (ici >= 0) pose.popPose(); }
+		}
+	}
+
+	/** 2.0 : le métal rougeoie, bleuit ou se dore pendant les scènes. */
+	static class Lueur extends RenderLayer<GardienEntity, Modele> {
+		Lueur(RenderLayerParent<GardienEntity, Modele> parent) { super(parent); }
+
+		@Override
+		public void render(PoseStack pose, MultiBufferSource tampon, int lumiere, GardienEntity e, float pas, float ampleur, float pt, float age, float lacet, float tangage) {
+			if (e.isInvisible() || jeu == null) return;
+			float[] l = jeu.pose().emi; if (l[0] + l[1] + l[2] < .03f) return;
+			getParentModel().renderToBuffer(pose, tampon.getBuffer(net.minecraft.client.renderer.RenderType.eyes(getTextureLocation(e))), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, couleur(l[0] * 1.8f, l[1] * 1.8f, l[2] * 1.8f));
 		}
 	}
 }

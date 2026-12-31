@@ -850,6 +850,8 @@
  "airain.gardien.elite_base": "Le gardien doit être rattaché à une base.",
  "airain.gardien.elite_unique": "Cette base a déjà son gardien d'élite.",
  "airain.gardien.promu_capitaine": "Le gardien devient Capitaine impérial : deux modules par emplacement, il galvanise les gardiens proches.",
+ "gamerule.airainTirsCourts": "Gardiens : tirs courts",
+ "gamerule.airainTirsCourts.description": "Le canon et la bobine Tesla des gardiens jouent une animation abrégée.",
  "airain.gardien.promu_echo": "Le gardien s'éveille à l'Écho : onde sonique à distance, il soigne les gardiens proches.",
  "block.airain.imperial_throne": "Trône impérial",
  "block.airain.solium": "Solium de la Prêtresse",

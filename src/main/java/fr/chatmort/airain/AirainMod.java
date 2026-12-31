@@ -541,6 +541,7 @@ public class AirainMod {
 	}
 
 	public AirainMod(IEventBus bus) {
+		fr.chatmort.airain.gardien.Gardiens.regles();
 		alias(ITEMS, ANCIENS_OBJETS);
 		alias(BLOCKS, ANCIENS_BLOCS);
 		alias(ENTITES, ANCIENNES_ENTITES);

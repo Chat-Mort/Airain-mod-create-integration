@@ -54,13 +54,17 @@ public class EliteCouche extends RenderLayer<GardienEntity, GardienRenderer.Mode
 	}
 
 	private void dessiner(PoseStack pose, MultiBufferSource tampons, ModelPart porteur, String nom, int lumiere, int voile) {
+		float[] j = GardienRenderer.jeu == null ? null : GardienRenderer.jeu.piece(nom);        // pendant la promotion, chaque ornement attend son heure
+		if (j != null && j[0] == 0) return;
 		boolean a = EliteGeo.PARTIES.containsKey(nom), b = EliteGeo.PARTIES.containsKey(nom + "_lum");
 		if (!a && !b) return;
 		pose.pushPose();
 		porteur.translateAndRotate(pose);
+		if (j != null) { pose.translate(0, j[1] / 16, 0); pose.scale(1, j[2], 1); }
 		var tampon = tampons.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 		if (a) racine.getChild(nom).render(pose, tampon, lumiere, voile);
 		if (b) racine.getChild(nom + "_lum").render(pose, tampon, LightTexture.FULL_BRIGHT, voile);
+		if (a && j != null && j[3] + j[5] > .03f) racine.getChild(nom).render(pose, tampons.getBuffer(RenderType.eyes(TEXTURE)), LightTexture.FULL_BRIGHT, voile, GardienRenderer.couleur(j[3], j[4], j[5]));
 		pose.popPose();
 	}
 }

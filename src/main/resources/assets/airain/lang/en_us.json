@@ -850,6 +850,8 @@
  "airain.gardien.elite_base": "The guardian must be bound to a base.",
  "airain.gardien.elite_unique": "This base already has its elite guardian.",
  "airain.gardien.promu_capitaine": "The guardian becomes an Imperial Captain: two modules per slot, it rallies nearby guardians.",
+ "gamerule.airainTirsCourts": "Guardians: short shots",
+ "gamerule.airainTirsCourts.description": "Guardian cannon and Tesla coil play a shortened animation.",
  "airain.gardien.promu_echo": "The guardian awakens to the Echo: ranged sonic wave, it heals nearby guardians.",
  "block.airain.imperial_throne": "Imperial Throne",
  "block.airain.solium": "Solium of the Priestess",

@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
 
 /** Effets, montage et démontage des modules de gardien. */
 public final class GardienModules {
@@ -169,50 +168,32 @@ public final class GardienModules {
 		}
 	}
 
-	private static Vec3 bouche(GardienEntity g) {
-		float r = g.yBodyRot * Mth.DEG_TO_RAD;
-		Vec3 avant = new Vec3(-Mth.sin(r), 0, Mth.cos(r)), droite = new Vec3(-Mth.cos(r), 0, -Mth.sin(r));
-		return g.position().add(0, 1.95, 0).add(droite.scale(0.69)).add(avant.scale(0.6));
-	}
-
 	private static void tirer(GardienEntity g, ServerLevel sl, int n) {
 		LivingEntity t = g.getTarget();
-		if (t == null || !t.isAlive()) return;
+		if (g.enScene() || t == null || !t.isAlive()) return;
 		double d = g.distanceTo(t);
 		if (d > PORTEE_CANON[n] || d < 3 || !g.hasLineOfSight(t)) return;
 		g.rechargeCanon = 60;
-		Vec3 de = bouche(g), a = t.position().add(0, t.getBbHeight() * 0.5, 0);
-		t.hurt(g.damageSources().mobAttack(g), DEGATS_CANON[n]);
-		sl.broadcastEntityEvent(g, (byte) 60);
-		sl.playSound(null, g.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 0.7f, 1.5f);
-		sl.sendParticles(ParticleTypes.LARGE_SMOKE, de.x, de.y, de.z, 6, 0.1, 0.1, 0.1, 0.02);
-		int pas = (int) (d * 2);
-		for (int i = 1; i < pas; i++) {
-			Vec3 p = de.lerp(a, i / (double) pas);
-			sl.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-		}
-		sl.sendParticles(ParticleTypes.EXPLOSION, a.x, a.y, a.z, 1, 0, 0, 0, 0);
+		GardienScenes.canon(g, sl, t, DEGATS_CANON[n]);
+	}
+
+	/** Les ennemis à portée de la bobine, rangés comme l'éclair les parcourt : le plus proche, puis de voisin en voisin. */
+	static List<Mob> chaine(GardienEntity g, ServerLevel sl, int n) {
+		List<Mob> proches = new java.util.ArrayList<>(sl.getEntitiesOfClass(Mob.class, g.getBoundingBox().inflate(RAYON_TESLA[n]),
+			m -> GardienEntity.hostile(m) && m.isAlive() && g.hasLineOfSight(m)));
+		proches.sort(Comparator.comparingDouble(g::distanceToSqr));
+		List<Mob> reste = new java.util.ArrayList<>(proches.subList(0, Math.min(CIBLES_TESLA[n], proches.size()))), suite = new java.util.ArrayList<>();
+		net.minecraft.world.entity.Entity de = g;
+		while (!reste.isEmpty()) { var ici = de; Mob m = reste.stream().min(Comparator.comparingDouble(ici::distanceToSqr)).get(); reste.remove(m); suite.add(m); de = m; }
+		return suite;
 	}
 
 	private static void arc(GardienEntity g, ServerLevel sl, int n) {
-		List<Mob> proches = sl.getEntitiesOfClass(Mob.class, g.getBoundingBox().inflate(RAYON_TESLA[n]),
-			m -> GardienEntity.hostile(m) && m.isAlive() && g.hasLineOfSight(m));
-		if (proches.isEmpty()) { g.rechargeTesla = 20; return; }
-		proches.sort(Comparator.comparingDouble(g::distanceToSqr));
+		if (g.enScene()) return;
+		List<Mob> suite = chaine(g, sl, n);
+		if (suite.isEmpty()) { g.rechargeTesla = 20; return; }
 		g.rechargeTesla = 160;
-		Vec3 de = g.position().add(0, 2.9, 0);
-		for (Mob m : proches.subList(0, Math.min(CIBLES_TESLA[n], proches.size()))) {
-			m.hurt(g.damageSources().indirectMagic(g, g), DEGATS_TESLA[n]);
-			m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-			Vec3 a = m.position().add(0, m.getBbHeight() * 0.5, 0);
-			int pas = (int) (de.distanceTo(a) * 3);
-			for (int i = 1; i <= pas; i++) {
-				Vec3 p = de.lerp(a, i / (double) pas).add((sl.random.nextDouble() - 0.5) * 0.3, (sl.random.nextDouble() - 0.5) * 0.3, (sl.random.nextDouble() - 0.5) * 0.3);
-				sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-			}
-		}
-		sl.broadcastEntityEvent(g, (byte) 61);
-		sl.playSound(null, g.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.NEUTRAL, 0.6f, 1.8f);
+		GardienScenes.tesla(g, sl, suite, n, DEGATS_TESLA[n]);
 	}
 
 	// ------------------------------------------------------------ lumière de la tête-lanterne
@@ -249,7 +230,7 @@ public final class GardienModules {
 		double ax = -Mth.sin(r), az = Mth.cos(r);
 		if (g.niveau(Module.CHAUDIERE) > 0 && g.getRandom().nextInt(8) == 0)
 			lv.addParticle(ParticleTypes.CLOUD, g.getX() - ax * 0.62, g.getY() + 2.45, g.getZ() - az * 0.62, 0, 0.04, 0);
-		if (g.niveau(Module.TESLA) > 0 && g.getRandom().nextInt(g.eclairTesla > 0 ? 1 : 14) == 0)
+		if (g.niveau(Module.TESLA) > 0 && g.getRandom().nextInt(14) == 0)
 			lv.addParticle(ParticleTypes.ELECTRIC_SPARK, g.getX() - ax * 0.4 + (g.getRandom().nextDouble() - 0.5) * 0.4, g.getY() + 2.9,
 				g.getZ() - az * 0.4 + (g.getRandom().nextDouble() - 0.5) * 0.4, 0, 0.05, 0);
 		if (g.niveau(Module.LANTERNE) > 0 && g.getRandom().nextInt(40) == 0)
