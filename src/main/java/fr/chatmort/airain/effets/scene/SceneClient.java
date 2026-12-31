@@ -460,6 +460,8 @@ public final class SceneClient {
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
 			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));
+			// le brouillard du jeu ne ternit pas les scènes au loin (nuages de l'assaut, tracés au sol)
+			float brouillard = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(); com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(1e6f);
 			for (M m : M.values()) {
 				int n = TOILE.n[m.ordinal()];
 				if (n == 0) continue;
@@ -477,6 +479,7 @@ public final class SceneClient {
 				}
 				buf.endBatch(type);
 			}
+			com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(brouillard);
 			ps.popPose();
 		}
 	}
