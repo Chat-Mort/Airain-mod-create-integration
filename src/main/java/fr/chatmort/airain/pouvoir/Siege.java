@@ -133,7 +133,7 @@ public final class Siege {
 		if (l == null) return;
 		long t = Pouvoir.maintenant(s);
 		var d = p.getPersistentData();
-		if (t < d.getLong("airain_sauve") + 1200) return;
+		if (d.contains("airain_sauve") && t < d.getLong("airain_sauve") + 1200) return;   // sans marque, on sauve toujours, même dans la première minute d'un monde neuf
 		d.putLong("airain_sauve", t);
 		e.setCanceled(true);
 		p.setHealth(p.getMaxHealth() / 2);

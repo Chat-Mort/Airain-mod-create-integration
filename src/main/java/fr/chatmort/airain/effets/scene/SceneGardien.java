@@ -335,7 +335,14 @@ public final class SceneGardien {
 	/** Une image à plat dans le plan x, y de « t », de demi-côté l. */
 	/** Une grande lumière au contact du corps, avancée vers l'œil pour que le corps ne la coupe pas en deux. */
 	static void eclair(Toile w, float x, float y, float z, float l, float r, float g, float b, float a) {
-		Vector3f v = new Vector3f(w.oeil).sub(x, y, z); float d = v.length(), k = d < .01f ? 0 : Math.min(2, d * .4f) / d; w.image(M.HALO_B, x + v.x * k, y + v.y * k, z + v.z * k, l * (1 - k), l * (1 - k), r, g, b, a);
+		Vector3f v = new Vector3f(w.oeil).sub(x, y, z); float d = v.length(), k = d < .01f ? 0 : Math.min(2, d * .4f) / d; lampe(w, x + v.x * k, y + v.y * k, z + v.z * k, l * (1 - k), r, g, b, a, Math.max(.05f, Math.min(1.8f, y * .8f)));
+	}
+	/** Un halo qui s'éteint en douceur avant de toucher le sol, au lieu d'y être coupé net. fondu : la hauteur où il a toute sa force. */
+	private static void lampe(Toile w, float x, float y, float z, float l, float r, float g, float b, float a, float fondu) {
+		if (a <= .004f || l <= 0) return; int n = 10;
+		for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) for (int k = 0; k < 4; k++) {
+			float u = (i + (k == 1 || k == 2 ? 1 : 0)) / (float) n, v = (j + (k > 1 ? 1 : 0)) / (float) n, p = (u - .5f) * l, q = (v - .5f) * l, h = y + w.droite.y * p + w.haut.y * q;
+			float o = Math.min(1, a) * S(0, fondu, h); w.s(M.HALO_B, x + w.droite.x * p + w.haut.x * q, h, z + w.droite.z * p + w.haut.z * q, u, 1 - v, r * o, g * o, b * o, 1); }
 	}
 	/** Un trait de lumière couché à plat sur le sol. */
 	private static void couchee(Toile w, Vector3f a, Vector3f b, float l, float r, float g, float bl) {

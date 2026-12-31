@@ -89,7 +89,7 @@ public final class SceneChant {
 			// le passage se referme en couronne, puis la vague de runes
 			float kc = S(7.7f, TF + .1f, t) * (1 - S(D - 1.6f, D - .6f, t)); cercle(w, 2, aPlat(0, 2.35f, 0, t), L(2.5f, 1.3f, S(7.7f, TF + .1f, t)) * kc, 1, .9f * kc);
 			float b = t - TF; if (b > 0 && b < 1.7f) for (int i = 0; i < 44; i++) { float a = i / 44f * TAU + (i % 2 == 1 ? .3f : -.3f) * b, d = .8f + b * (10 + i % 3 * .6f); boolean x = i % 3 == 0; rune(w, i * 3 + 1, sin(a) * d, .7f + i % 3 * .6f + .2f * sin(t * 6 + i), cos(a) * d, .65f, x ? .72f : .62f, x ? .61f : .86f, 1, 1 - S(.8f, 1.7f, b)); }
-			ondes(e, w, t, .6f, .55f, 1, TF, 0, 0, 24, TF + .14f, 0, 0, 18); etincelles(w, E, t, 0, 0, 0, .9f, 1, .7f, .5f, .6f, 1, .05f); eclair(w, 0, 1.3f, .6f, 3 * ar + 13 * f, .85f, 1, .69f, Math.max(.5f * ar, f) * (e.moi ? .3f : 1));
+			ondes(e, w, t, .6f, .55f, 1, TF, 0, 0, 24, TF + .14f, 0, 0, 18); if (!e.moi || b > .14f) etincelles(w, E, t, 0, 0, 0, .9f, 1, .7f, .5f, .6f, 1, .05f); eclair(w, 0, 1.3f, .6f, 3 * ar + 13 * f, .85f, 1, .69f, Math.max(.5f * ar, f) * (e.moi ? .3f : 1));
 		}
 	}
 

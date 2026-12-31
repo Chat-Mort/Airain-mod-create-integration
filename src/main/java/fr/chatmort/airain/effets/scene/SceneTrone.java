@@ -24,7 +24,7 @@ public final class SceneTrone {
 	/** Le coup de sceau. */
 	public static final float TD = 2.7f;
 	static final float PY = 5.1f, PZ = 3.2f, LP = 3.1f, HP = 4.1f;
-	static final float[] ORV = {1, .9f, .6f}, ORB = {1, .45f, .1f}, FER = {.24f, .22f, .27f};
+	static final float[] ORV = {1, .9f, .6f}, ORB = {1, .45f, .1f}, FER = {.34f, .46f, .95f};
 
 	// ------------------------------------------------------------ outils communs aux deux sièges
 	/** Un éclat de lumière parti à l'instant h, qui s'éteint à la vitesse d. */
@@ -55,7 +55,7 @@ public final class SceneTrone {
 	private static float ph(int i) { return 3.7f + .7f * (2 - (i >> 1)); }
 	static {
 		var l = new ArrayList<Eclat[]>(); for (int i = 0; i < 6; i++) l.add(gerbe(12, .65f + i * .13f, px(i), ph(i), pz(i), 1.2f, 3, .03f, .4f)); PISTONS = joindre(l);
-		for (int i = 0; i < 24; i++) VAPEURS[i] = new Bouffee(.7f + i % 6 * .13f + al() * .2f, 0, px(i % 6), ph(i % 6), pz(i % 6), 0, 2.5f, 0, .7f + al() * .6f, .9f + al() * .6f, .91f, .86f, .8f, .5f);
+		for (int i = 0; i < 24; i++) VAPEURS[i] = new Bouffee(.7f + i % 6 * .13f + al() * .2f, 0, px(i % 6), ph(i % 6), pz(i % 6), 0, 2.5f, 0, .7f + al() * .6f, .9f + al() * .6f, .91f, .8f, .68f, .3f);
 		for (float[] d : LAMBEAUX) { d[0] = (al() - .5f) * LP; d[1] = (al() - .5f) * HP; d[2] = (al() - .5f) * 7; d[3] = al() * 5; d[4] = (al() - .5f) * 7; d[5] = al() * 12 - 6; d[6] = .16f + al() * .3f; }
 	}
 	static float voileD(float t, float D) { return .4f * S(.1f, 1, t) * (1 - S(D - 1.4f, D, t)); }
@@ -78,13 +78,13 @@ public final class SceneTrone {
 			m.translation(0, PY - .62f + 3 * kc, PZ + .1f + (1 - kb) * (2.2f + .9f * ka) + 3 * kc).scale(.15f + .8f * back((t - 1.7f) / .4f) * (1 - kc) + .001f);
 			tourner(w, M.AIRAIN, m, 20, LAITON, EA, 0, .05f, 1, .05f, 1, .35f, .8f, .35f, .45f, .8f, 0, .8f); tourner(w, M.VOXEL, m, 12, c(.35f, .1f, .1f), c(.11f, .015f, .015f), 0, .7f, .2f, .7f, .2f, 2.15f, 0, 2.15f); tourner(w, M.AIRAIN, m, 14, LAITON, EA, 0, 2.02f, .36f, 2.02f, .36f, 2.38f, 0, 2.38f);
 			rouage(w, new Matrix4f(m).translate(0, 0, .05f).rotateZ(t * 3 * (1 - kb)), 24, .09f, .9f, .24f, 0, 0, 1); }
-		boolean la = t > 1 && t < TD + .02f; if (la) halo(w, 0, PY, PZ - .4f, 7, 1, .69f, .25f, .4f * S(1.1f, 1.6f, t));
+		boolean la = t > 1 && t < TD + .02f; if (la) { Vector3f v = new Vector3f(0, PY, PZ).sub(w.oeil); float d = Math.max(.1f, v.length()), k = 1 + 2.6f / d; v.mul(k).add(w.oeil); halo(w, v.x, v.y, v.z, 7 * k, 1, .69f, .25f, .4f * S(1.1f, 1.6f, t)); }   // repoussé derrière la page, sinon il la traverse
 		nappe(e, w, 0, 0, 15, 1, .6f, .19f, .28f * S(.2f, 1, t) * fin + .4f * f);
 		ondes(e, w, t, 1, .75f, .38f, .35f, 0, 0, 14, TD, 0, 0, 20, TD + .12f, 0, 0, 16);
 		float a = t - TD; if (titre != 1 && a > 0 && a < 1.3f) for (float[] d : LAMBEAUX) { float s = d[6] * (1 - S(.9f, 1.3f, a)); m.translation(d[0] + d[2] * a, Math.max(.05f, PY + d[1] + d[3] * a - 8 * a * a), PZ + d[4] * a).rotate(axe(d[5] * a, .55f, .77f, .33f)).scale(s, s, .04f); boite(w, M.PARCHEMIN, m, 1, 1, 1, .6f, .4f, .2f); }
 		etincelles(w, SCEAU, t, 0, 0, 0, 1, .9f, .6f, 1, .45f, .1f, .05f); etincelles(w, PISTONS, t, 0, 0, 0, 1, .9f, .6f, 1, .45f, .1f, .05f);
 		for (Bouffee v : VAPEURS) bouffee(w, v, t, 0, 0, 0);
-		eclair(w, 0, PY - .5f, PZ + .4f, 15 * f, 1, .88f, .63f, f);
+		eclair(w, 0, PY - .5f, PZ + .4f, 15 * f, 1, .78f, .42f, f);
 	}
 
 	/** Le rouleau d'airain qui se déroule, son texte en lettres brûlantes. Au décret de la forge, il fond ensuite sur l'enclume. */
@@ -156,7 +156,7 @@ public final class SceneTrone {
 			if (t > TX - .4f && fin > .02f) for (int i = 0; i < 2; i++) { float s = i == 1 ? 1 : -1, k = vite(cl((t - TX + .4f) / .4f)), v = t - TX;
 				m.translation(s * (2.35f + 7 * (1 - k)), 3.6f + 4 * (1 - k) + (1 - fin) * 7, 2.6f - i * .16f).rotateZ(s * (.72f - .9f * (1 - k)) + (v > 0 ? s * .05f * exp(-v * 6) * sin(v * 40) : 0)); epee(w, m, 6.2f, .25f + 1.3f * fx + .2f * sin(t * 4)); }
 			ondes(e, w, t, 1, .69f, .31f, TX, 0, 0, 26); for (Motte d : MO) if (motte(d, t, 0, haut(e, d.x(), d.z()), 0, m)) terre(e, w, m, sol(e, d.x(), d.z()), 0, 0, 0, 0);
-			etincelles(w, E, t, 0, 0, 0, 1, .9f, .6f, 1, .45f, .1f, .05f); etincelles(w, EX, t, 0, 0, 0, 1, .95f, .75f, 1, .5f, .12f, .05f); eclair(w, 0, 5.9f, 3.1f, 17 * fx, 1, .9f, .69f, fx);
+			etincelles(w, E, t, 0, 0, 0, 1, .9f, .6f, 1, .45f, .1f, .05f); etincelles(w, EX, t, 0, 0, 0, 1, .95f, .75f, 1, .5f, .12f, .05f); eclair(w, 0, 5.9f, 3.1f, 17 * fx, 1, .8f, .46f, fx);
 		}
 	}
 
@@ -258,7 +258,7 @@ public final class SceneTrone {
 	static final class Forge implements Scene {
 		static final float D = 10.4f, AZ = 4.6f; private static final Eclat[][] E = new Eclat[4][]; private static final Bouffee[] VA = new Bouffee[48]; private static final Motte[] MO = new Motte[50];
 		static { for (int i = 0; i < 4; i++) E[i] = gerbe(70 + i * 30, COUPS[i], 0, 1.9f, AZ, 6 + i * 1.5f, 5 + i, .04f, .6f);
-			for (int i = 0; i < 48; i++) { float s = i % 2 == 1 ? 1 : -1; VA[i] = new Bouffee(COUPS[i % 4] + .05f + al() * .12f, 0, s * 1.2f, 2.3f, AZ + al() - .5f, s * (2.5f + al() * 3), .6f + al(), al() - .5f, .7f + al() * .8f, .8f + al() * .7f, .91f, .86f, .8f, .55f); }
+			for (int i = 0; i < 48; i++) { float s = i % 2 == 1 ? 1 : -1; VA[i] = new Bouffee(COUPS[i % 4] + .05f + al() * .12f, 0, s * 1.2f, 2.3f, AZ + al() - .5f, s * (2.5f + al() * 3), .6f + al(), al() - .5f, .7f + al() * .8f, .8f + al() * .7f, .91f, .8f, .68f, .32f); }
 			for (int i = 0; i < 50; i++) { float a = al() * TAU; MO[i] = new Motte(2.95f + al() * .2f, cos(a) * 1.4f, .1f, AZ + sin(a) * .9f, cos(a) * 3, 2 + al() * 3, sin(a) * 3, .1f + al() * .17f, al() * 9, 1 + al() * .4f, 1); } }
 		@Override public float duree() { return D; }
 		@Override public float fige() { return 0; }
@@ -275,17 +275,17 @@ public final class SceneTrone {
 		}
 		@Override public void dessiner(Etat e, Toile w) {
 			float t = e.t, fr = 0, fin = 1 - S(D - 1.3f, D - .2f, t); for (int i = 0; i < 4; i++) fr = Math.max(fr, ex(t, COUPS[i], 5) * (.6f + .13f * i)); decret(e, w, 1, D); Matrix4f m = new Matrix4f(), q = new Matrix4f(); Vector3f a = new Vector3f(), b = new Vector3f();
-			float[] ef = c(.05f + .35f * fr, .03f + .14f * fr, .03f); float sol = haut(e, 0, AZ);
-			// l'enclume
+			float[] ef = c(.06f + .3f * fr, .08f + .16f * fr, .14f); float sol = haut(e, 0, AZ);
+			// l'enclume : sur la matière dorée, ces teintes donnent un fer sombre qui rougit au coup
 			float ke = back((t - 2.95f) / .4f) * fin * (1 - S(7.2f, 7.9f, t)); if (ke > .02f) { m.translation(0, -2.1f * (1 - ke), AZ);
-				float[][] B = {{2, .4f, 1.3f, 0, .2f}, {1.4f, .25f, .95f, 0, .52f}, {.95f, .55f, .7f, 0, .9f}, {2.5f, .6f, 1.1f, 0, 1.45f}, {.7f, .42f, .8f, 1.55f, 1.52f}, {.5f, .28f, .5f, 2.1f, 1.58f}}; for (float[] k : B) bloc(w, M.VOXEL, m, k[0], k[1], k[2], k[3], k[4], 0, FER, ef); for (int s = -1; s < 2; s += 2) bloc(w, M.AIRAIN, m, 2.5f, .09f, .06f, 0, 1.68f, s * .56f, LAITON, EA); }
+				float[][] B = {{2, .4f, 1.3f, 0, .2f}, {1.4f, .25f, .95f, 0, .52f}, {.95f, .55f, .7f, 0, .9f}, {2.5f, .6f, 1.1f, 0, 1.45f}, {.7f, .42f, .8f, 1.55f, 1.52f}, {.5f, .28f, .5f, 2.1f, 1.58f}}; for (float[] k : B) bloc(w, M.AIRAIN, m, k[0], k[1], k[2], k[3], k[4], 0, FER, ef); for (int s = -1; s < 2; s += 2) bloc(w, M.AIRAIN, m, 2.5f, .09f, .06f, 0, 1.68f, s * .56f, LAITON, EA); }
 			// le rouleau fond et coule
 			if (t > 3.15f && t < 4.35f) { float k0 = S(3.15f, 3.45f, t), k1 = S(3.9f, 4.15f, t), ht = PY - 1.7f, y0 = L(ht, 1.8f, k0), yh = L(ht, 1.8f, k1), kf = S(3.4f, 4, t) * (1 - S(4.2f, 4.35f, t)); float[] cou = c(1, .71f, .28f); q.translation(0, 0, AZ).scale(1 + .15f * sin(t * 30), 1, 1);
 				if (yh - y0 > .02f) fut(w, M.VOXEL, q, 10, .2f, .13f, yh - y0, y0, ZERO, cou); if (k0 > .9f && k1 < 1) for (int i = 0; i < 10; i++) { float k = (t * 2.6f + i / 10f) % 1; boite(w, M.VOXEL, m.translation(.05f * sin(i * 9), L(yh, y0, k), AZ).rotateY(k * 5).scale(.27f), 0, 0, 0, 1, .71f, .28f); }
 				if (kf > .02f) fut(w, M.VOXEL, m.translation(0, 0, AZ).scale(.62f * kf, 1, .36f * kf), 18, 1, 1, .07f, 1.76f, ZERO, cou); halo(w, 0, L(yh, y0, .5f), AZ, 3.4f, 1, .6f, .2f, .45f * (1 - k1)); }
 			// le marteau à vapeur
 			float des = S(3.6f, 4, t) * (1 - S(7, 7.7f, t)), hy = 5.2f; for (float h : COUPS) if (t > h - .55f && t < h + .45f) { float v = cl((t - h + .16f) / .16f); hy = t < h ? 1.82f + 3.4f * (1 - v * v) : 1.82f + 3.4f * S(h + .1f, h + .45f, t); }
-			if (des > .01f) { m.translation(0, hy + 8 * (1 - des), AZ); bloc(w, M.VOXEL, m, 2.3f, 1.5f, 1.7f, 0, .75f, 0, FER, ef); bloc(w, M.AIRAIN, m, 2.46f, .24f, 1.86f, 0, .4f, 0, LAITON, EA); bloc(w, M.AIRAIN, m, 2.46f, .24f, 1.86f, 0, 1.25f, 0, LAITON, EA); fut(w, M.AIRAIN, m, 14, .36f, .36f, 12, 1.5f, LAITON, EA);
+			if (des > .01f) { m.translation(0, hy + 8 * (1 - des), AZ); bloc(w, M.AIRAIN, m, 2.3f, 1.5f, 1.7f, 0, .75f, 0, FER, ef); bloc(w, M.AIRAIN, m, 2.46f, .24f, 1.86f, 0, .4f, 0, LAITON, EA); bloc(w, M.AIRAIN, m, 2.46f, .24f, 1.86f, 0, 1.25f, 0, LAITON, EA); fut(w, M.AIRAIN, m, 14, .36f, .36f, 12, 1.5f, LAITON, EA);
 				for (int i = 0; i < 2; i++) rouage(w, new Matrix4f(m).translate(0, .82f, i == 1 ? .87f : -.99f).rotateZ((i == 1 ? 1 : -1) * t * 3), 14, .05f, .2f, .12f, 3, .1f, 1);
 				float Y = 8.3f + 8 * (1 - des); fut(w, M.AIRAIN, m.translation(0, 0, AZ), 18, 1.15f, 1, 2.6f, Y, LAITON, EA); rouage(w, m.translation(0, Y + .2f, AZ).rotateX(PI / 2).rotateZ(t * 1.5f), 30, .09f, 1.1f, .3f, 0, .2f + .6f * fr, 1); }
 			// les lingots se dédoublent à chaque coup
@@ -295,7 +295,7 @@ public final class SceneTrone {
 				m.translation(p).rotateY(n >= 3 ? kv > 0 ? L(i, a5, kv) : i + t * .8f * S(COUPS[2], COUPS[3] + .5f, t) : 0).rotateZ(n > 0 && k < 1 ? k * TAU : 0).scale(s); lingot(w, m, co, em); halo(w, p.x, p.y + .15f, p.z, 1.5f + 1.2f * fr, 1, .6f, .23f, (.12f + .6f * ch) * pres(e, w, p));
 				if (kv > 0) for (int j = 0; j < 4; j++) { a.set(p.x, p.y - .15f - j * .18f - (t * 1.5f + i * .3f) % 1 * .1f, p.z); seg(w, a, b.set(a).add(0, -.12f, 0), .03f, .03f, 1, .6f, .2f, (1 - S(7.8f, 9, t)) * (1 - j / 4f), 0); } }
 			for (int i = 0; i < 4; i++) ondes(e, w, t, 1, .69f, .31f, COUPS[i], 0, AZ, 12 + i * 3); for (Bouffee v : VA) bouffee(w, v, t, 0, 0, 0); for (Motte d : MO) if (motte(d, t, 0, sol, 0, m)) terre(e, w, m, sol(e, d.x(), d.z()), 0, 0, 0, 0);
-			for (Eclat[] l : E) etincelles(w, l, t, 0, 0, 0, 1, .95f, .7f, 1, .45f, .08f, .05f); eclair(w, 0, 2.1f, AZ + 1.7f, 13 * fr, 1, .87f, .6f, fr);
+			for (Eclat[] l : E) etincelles(w, l, t, 0, 0, 0, 1, .95f, .7f, 1, .45f, .08f, .05f); eclair(w, 0, 2.1f, AZ + 1.7f, 13 * fr, 1, .74f, .38f, fr);
 		}
 		/** Un lingot : une barre dont les flancs penchent. */
 		private static void lingot(Toile w, Matrix4f m, float[] co, float[] em) {
