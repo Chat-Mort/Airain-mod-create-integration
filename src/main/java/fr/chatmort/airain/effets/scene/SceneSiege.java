@@ -24,7 +24,7 @@ public final class SceneSiege {
 	/** Foreuses : la première crève le sol après ce délai ; l'automate apparaît quand le cône s'ouvre, puis il est libre. */
 	public static final float PERCE = 1.5f, OUVRE = 1, OUVRE_G = 1.35f, LIBRE = 2.1f, LIBRE_G = 3.1f;
 	/** Victoire : l'onde part, le cadran d'or s'ouvre, les rouages arrivent dans les mains. */
-	public static final float ONDE = 2.9f, CADRAN = 5.6f, MAINS = CADRAN + 1.95f + 1.3f;
+	public static final float SOUFFLE = 2.9f, CADRAN = 5.6f, MAINS = CADRAN + 1.95f + 1.3f;
 	private static final float VO = 40, PH = 5.9f;
 	static float rayon(Etat e) { return e.force + MARGE; }
 
@@ -103,7 +103,7 @@ public final class SceneSiege {
 		for (int j = 0; j < B; j++) { float q0 = trou > 0 ? L(Math.max(0, trou - .06f), 1, j / (float) B) : j / (float) B, q1 = trou > 0 ? L(Math.max(0, trou - .06f), 1, (j + 1) / (float) B) : (j + 1) / (float) B;
 			for (int i = 0; i < A; i++) for (int c = 0; c < 4; c++) { float a = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) A * TAU, q = c > 1 ? q1 : q0, v = t * .025f + .5f * sin(t * .05f) * (1.2f - q) + 1.6f * (1 - q);
 				float s = trou > 0 ? q - trou - .03f * sin(a * 7 + t) - .02f * sin(a * 17 - t) : 1, o = trou > 0 ? S(0, .09f, s) : 1, br = trou > 0 ? exp(-Math.abs(s) * 14) * .8f : 0;
-				w.s(M.NUAGES, cos(a) * q * R, y, sin(a) * q * R, .5f + cos(a + v) * q * .5f, .5f + sin(a + v) * q * .5f, Math.min(1, r + br), Math.min(1, g + br * .82f), Math.min(1, b + br * .5f), op * o); } }
+				w.s(M.NUAGES, cos(a) * q * R, y, sin(a) * q * R, .5f + cos(a + v) * q * .5f, .5f + sin(a + v) * q * .5f, Math.min(1, r + br), Math.min(1, g + br * .82f), Math.min(1, b + br * .5f), op * o * (1 - S(.45f, .98f, q))); } }
 	}
 	/** Un éclair brisé, du ciel au point b. */
 	private static void foudre(Toile w, Vector3f a, Vector3f b, int gr, float al, float am) {
@@ -154,7 +154,7 @@ public final class SceneSiege {
 		@Override public float secousse(float t) { return t > 9 ? .07f * exp(-Math.max(0, t - tombe(t)) * 7) * (t > tombe(t) ? 1 : 0) : 0; }
 		@Override public Ciel ciel(float t) {
 			float k = rougeoie(t), v = S(.3f, 2.5f, t), f = t > 9 ? eclat(t, tombe(t)) : 0;
-			return new Ciel(v * .96f, haut(k), bas(k), 1 - k, 0, .55f * v, new float[] {.17f * k + .3f * f, .06f * k + .16f * f, .05f * k + .14f * f});
+			return new Ciel(v * .96f, haut(k), bas(k), .6f * v * (1 - k), 0, .55f * v, new float[] {.17f * k + .3f * f, .06f * k + .16f * f, .05f * k + .14f * f});
 		}
 		@Override public void dessiner(Etat e, Toile w) {
 			float t = e.t, T = e.compte, vie = 1 - e.sortie, k = S(.25f, 1.1f, t) * vie, z = T - ZERO, e0 = T >= 0 && z > 0 ? exp(-z * 2.6f) : 0;
@@ -242,7 +242,7 @@ public final class SceneSiege {
 			var terre = j < e.terres.length && e.terres[j] != null ? e.terres[j] : new SceneJugement.Terre(e.bloc, e.herbe); Matrix4f m = new Matrix4f();
 			// la terre se soulève en un sillon qui fonce vers le cercle
 			for (int k = 0; k < 16; k++) { float q = t - (f[3] - 1.35f * k / 16f), o = cl(q / .12f) * (1 - S(f[3] + 2.5f, f[3] + 4, t)); if (o <= .01f) continue;
-				float d = k * .62f * (g ? 1.3f : 1), c = .6f * sin(k * 1.7f + j), x = X + sx * d + sz * c, z = Z + sz * d - sx * c, s = (g ? 1.6f : .85f) * (1 - .02f * k), y = Y + L(-s * .6f, s * .08f + (q < .3f ? .45f * sin(cl(q / .3f) * PI) : 0), o);
+				float d = k * .62f * (g ? 1.3f : 1), c = .6f * sin(k * 1.7f + j), x = X + sx * d + sz * c, z = Z + sz * d - sx * c, s = (g ? 1.6f : .85f) * (1 - .02f * k), y = Y + L(-s * .6f, s * .22f + (q < .3f ? .45f * sin(cl(q / .3f) * PI) : 0), o);
 				terre(e, w, m.translation(x, y, z).rotateY(k * 2.1f + j).scale(s * 1.2f, s * .7f, s), terre, 0, 0, 0, 0); }
 			if (a <= 0) return;
 			float d = g ? .75f : .42f, sort = out(a / d), o = back((a - (g ? 1.25f : 1)) / (g ? .7f : .5f)), r = S(g ? 2.95f : 2, g ? 3.7f : 2.6f, a), fin = 1 - S(g ? 4.6f : 3.6f, g ? 6 : 5, a);
@@ -256,7 +256,7 @@ public final class SceneSiege {
 				float vi = g ? 1.05f : .8f, x = Math.min(a, vi), rot = -(x * 26 - x * x * 26 / (2 * vi)) + (a < vi ? 0 : .05f * sin((a - vi) * 50) * exp(-(a - vi) * 9)) - r * 5, ch = exp(-a * 2.6f);
 				Matrix4f b = new Matrix4f().translate(X, Y + L(-H - .6f, -.05f, sort) - 3.4f * r * (g ? 1.3f : .7f) - (g ? H * .5f * r * r : 0), Z).rotateY(rot);
 				roue(w, new Matrix4f(b).translate(0, .02f, 0).rotateX(-PI / 2), 22, Rf * 1.32f / 22, Rf * .8f, .4f, 0, .15f + .6f * ch);
-				for (int k = 0; k < 4; k++) petale(w, b, k, Rf, H, 1.12f * o + .5f * r, .05f + .75f * ch, .03f + .2f * ch, .02f, loin > 45 ? 18 : g ? 48 : 34, loin > 45 ? 3 : g ? 7 : 5);
+				for (int k = 0; k < 4; k++) petale(w, b, k, Rf, H, 1.12f * o + .5f * r, .05f + .75f * ch, .03f + .2f * ch, .02f, loin > 45 ? 18 : g ? 48 : 34, loin > 45 ? 4 : g ? 9 : 6);
 				float ou = S(0, .3f, o) * (1 - S(.3f, .9f, r)), l = Rf * (3 + 4 * exp(-a * 4)); w.image(M.HALO_B, X, Y + Rf * 1.1f, Z, l, l, 1, .42f, .16f, .75f * exp(-a * 4) + .5f * ou * (1 - r));
 			}
 			if (a < .7f) anneau(e, w, X, Z, Y, a * (g ? 22 : 9), .9f * (1 - a / .7f));
@@ -280,18 +280,18 @@ public final class SceneSiege {
 				float a0 = k * PI / 2, mi = a0 + PI / 4, cx = cos(mi) * Rf, cz = sin(mi) * Rf; float[] o = new float[nu * nv * 18]; int n = 0;
 				Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; Vector3f u = new Vector3f(), v = new Vector3f(), d = new Vector3f();
 				for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) {
-					float hm = (i + .5f) / nu, am = a0 + (j + .5f) / nv * PI / 2, fm = ((hm * 5 + am / TAU) % 1 + 1) % 1; boolean fi = fm < .36f;
-					for (int c = 0; c < 4; c++) { float h = (i + (c > 1 ? 1 : 0)) / (float) nu, a = a0 + (j + (c == 1 || c == 2 ? 1 : 0)) / (float) nv * PI / 2, q = ((h * 5 + a / TAU) % 1 + 1) % 1, r = Rf * (float) Math.pow(1 - Math.pow(h * .998, 2.1), .8) * (q < .36f ? 1.13f : q < .44f ? 1.05f : .93f) * (h > .9f ? .95f : 1);
+					float hm = (i + .5f) / nu, am = a0 + (j + .5f) / nv * PI / 2, fm = ((hm * 3.5f - am / PI) % 1 + 1) % 1; boolean fi = fm < .32f;
+					for (int c = 0; c < 4; c++) { float h = (i + (c > 1 ? 1 : 0)) / (float) nu, a = a0 + (j + (c == 1 || c == 2 ? 1 : 0)) / (float) nv * PI / 2, q = ((h * 3.5f - a / PI) % 1 + 1) % 1, r = Rf * (float) Math.pow(1 - Math.pow(h * .998, 2.1), .8) * (q < .32f ? 1.09f : .95f) * (h > .9f ? .95f : 1);
 						p[c].set(cos(a) * r - cx, h * H, sin(a) * r - cz); o[n++] = p[c].x; o[n++] = p[c].y; o[n++] = p[c].z; }
 					p[2].sub(p[0], u); p[1].sub(p[3], v); u.cross(v, d); if (d.lengthSquared() < 1e-10f) d.set(cos(am), 0, sin(am)); d.normalize(); if (d.x * cos(am) + d.z * sin(am) < 0) d.negate();
 					o[n++] = d.x; o[n++] = d.y; o[n++] = d.z; float s = (hm > .9f ? .95f : 1) * (.88f + .24f * hs(i * 7.1f + j * 3.3f + k * 11));
-					o[n++] = (hm > .9f ? .9f : fi ? .86f : .34f) * s; o[n++] = (hm > .9f ? .88f : fi ? .5f : .32f) * s; o[n++] = (hm > .9f ? .86f : fi ? .2f : .36f) * s;
+					o[n++] = (hm > .92f ? .6f : fi ? .66f : .19f) * s; o[n++] = (hm > .92f ? .58f : fi ? .36f : .175f) * s; o[n++] = (hm > .92f ? .55f : fi ? .12f : .19f) * s;
 				}
 				return o; });
 		}
 		/** Un quart du cône fileté, articulé à sa base. */
 		private static void petale(Toile w, Matrix4f b, int k, float Rf, float H, float ouv, float er, float eg, float eb, int nu, int nv) {
-			float mi = k * PI / 2 + PI / 4; Matrix4f m = new Matrix4f(b).translate(cos(mi) * Rf, .2f, sin(mi) * Rf).rotate(-ouv, new Vector3f(sin(mi), 0, -cos(mi)));
+			float mi = k * PI / 2 + PI / 4; Matrix4f m = new Matrix4f(b).translate(cos(mi) * Rf, .2f, sin(mi) * Rf).rotate(ouv, new Vector3f(sin(mi), 0, -cos(mi)));
 			float[] f = forme(k, Rf, H, nu, nv); Vector3f p = new Vector3f(), n = new Vector3f(), v = new Vector3f();
 			for (int i = 0; i < f.length; i += 18) {
 				m.transformDirection(n.set(f[i + 12], f[i + 13], f[i + 14])); m.transformPosition(p.set(f[i], f[i + 1], f[i + 2])); boolean dedans = w.oeil.sub(p, v).dot(n) < 0; if (dedans) n.negate();      // l'intérieur du cône se voit quand il s'ouvre
@@ -303,7 +303,7 @@ public final class SceneSiege {
 
 	// ============================================================ LA VICTOIRE
 	static final class Victoire implements Scene {
-		private static final float TK = .1f, T1 = .9f, TB = ONDE, TQ = CADRAN, TF = 9.4f, YC = 16.5f;
+		private static final float TK = .1f, T1 = .9f, TB = SOUFFLE, TQ = CADRAN, TF = 9.4f, YC = 16.5f;
 		private final Eclat[] feu = new Eclat[320];
 		Victoire() { for (int i = 0; i < feu.length; i++) { float a = al() * TAU, b = al() * 1.4f, v = 9 + al() * 24; feu[i] = new Eclat(TB, 0, 0, 0, 0, cos(a) * cos(b) * v, sin(b) * v + 2, sin(a) * cos(b) * v, -10, .9f + al() * 1.5f, .1f, .7f); } }
 		@Override public float duree() { return 11.6f; }
@@ -342,7 +342,7 @@ public final class SceneSiege {
 				float so = S(1, 2.4f, B) * (1 - S(8.2f, 11.2f, t)); w.image(M.HALO_B, 0, 76, 0, 95 * so, 95 * so, 1, .85f, .56f, .85f * so); w.image(M.HALO_B, 0, 76, 0, 46 * so * (1 + .02f * sin(t * 3)), 46 * so, 1, .96f, .85f, so);
 			}
 			float nap = B > 0 ? .3f * exp(-B * .9f) + .07f * (1 - fin) : .12f * ch; tapis(e, w, M.HALO_B, 0, 0, 20, 0, .05f, 1, .69f, .25f, r -> nap);
-			float gl = B < 0 ? ch * (1 - q0 * .93f) : 0, s1 = 5 * gl + 50 * ec + (q0 > 0 ? .7f : 0), s2 = 13 * gl + 90 * ec; w.image(M.HALO_B, 0, PH, 0, s1, s1, 1, .89f, .63f, cl(gl + ec + q0)); w.image(M.HALO_B, 0, PH, 0, s2, s2, 1, .6f, .235f, cl(.6f * gl + ec));
+			float gl = B < 0 ? ch * (1 - q0 * .93f) : 0, s1 = 5 * gl + 32 * ec + (q0 > 0 ? .7f : 0), s2 = 13 * gl + 60 * ec; w.image(M.HALO_B, 0, PH, 0, s1, s1, 1, .89f, .63f, cl(gl + ec + q0)); w.image(M.HALO_B, 0, PH, 0, s2, s2, 1, .6f, .235f, cl(.6f * gl + .75f * ec));
 			// la muraille vole en éclats
 			muraille(e, w, mel(ROUGE, OR, .35f * ch), new float[] {1, .69f, .25f}, (i, a, s, o) -> { float b = B - casse - hs(i * 3 + s) * .14f - s * .03f; o[1] = Math.max(0, b); o[0] = b > 0 ? .75f : ordinaire(a, t, s) - .3f * q0; });
 			if (B < casse) { rond(e, w, .3f, .3f, 1, .35f, .2f, .9f, -PI, PI); rond(e, w, 5, .1f, 1, .45f, .3f, .5f, -PI, PI); } else rond(e, w, .3f, .22f, 1, .75f, .3f, (.9f * exp(-(B - casse) * .5f) + .35f) * (1 - S(10.3f, 11.4f, t)), -PI, PI);

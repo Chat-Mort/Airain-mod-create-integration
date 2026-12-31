@@ -310,8 +310,8 @@ public final class Assaut {
 		for (int i = 0; i < noyaux.length; i++) { BlockPos c = s.chutes.get(s.chutes.size() - 1 - i); noyaux[i] = SceneSiege.coder(c.getX() - s.pos.getX(), c.getY() - s.pos.getY(), c.getZ() - s.pos.getZ(), SceneSiege.PERCE, false); }
 		ScenePaquet.siege(s.level, Scene.VICTOIRE, -1, s.centre(), s.rayon, 0, noyaux);
 		son(s, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 6f, .6f);
-		Spectacle.plusTard(s.level, Math.round(SceneSiege.ONDE * 20), () -> { son(s, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 5f, .7f); son(s, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 6f, .6f); });
-		Spectacle.plusTard(s.level, Math.round((SceneSiege.ONDE + (s.rayon + SceneSiege.MARGE) / 40) * 20), () -> son(s, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 8f, .5f));
+		Spectacle.plusTard(s.level, Math.round(SceneSiege.SOUFFLE * 20), () -> { son(s, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 5f, .7f); son(s, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 6f, .6f); });
+		Spectacle.plusTard(s.level, Math.round((SceneSiege.SOUFFLE + (s.rayon + SceneSiege.MARGE) / 40) * 20), () -> son(s, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 8f, .5f));
 		for (int i = 0; i < 5; i++) { float h = .7f + i * .12f; Spectacle.plusTard(s.level, Math.round((SceneSiege.CADRAN + .5f + i * .24f) * 20), () -> son(s, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 5f, h)); }
 		Spectacle.plusTard(s.level, Math.round((SceneSiege.CADRAN + 1.95f) * 20), () -> son(s, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 64f, 1f));
 		fin(s.cle, "airain.balise.victoire");
@@ -360,7 +360,7 @@ public final class Assaut {
 		dire(s, Component.translatable("airain.balise.appel").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
 		alerte(s, true);
 		ScenePaquet.siege(l, Scene.COMPTE, -1, s.centre(), rayon, 0);
-		barre(s, "airain.balise.compte", s.attente, 0, COMPTE);
+		barre(s, "airain.balise.compte", s.vague, 0, COMPTE);
 		return s;
 	}
 

@@ -38,8 +38,7 @@ public final class Captures {
 	/** Mode film (FILM=true) : l'Iai de l'Empire et celui de l'Écho, image par image, pour un montage côte à côte. */
 	private static final boolean FILM = "true".equals(System.getenv("FILM"));
 	private static final List<Plan> TOUS = List.of(
-		new Plan("compte_ami", 6000, 0, 11, "imperial_katana"), new Plan("foreuses_ami", 18000, 0, 12, "imperial_katana"), new Plan("victoire_ami", 18000, 0, 13, "imperial_katana"), new Plan("compte_toi", 18000, 1, 11, "imperial_katana"),
-		new Plan("victoire_toi", 6000, 1, 13, "imperial_katana"), new Plan("foreuses_toi", 6000, 1, 12, "imperial_katana"));
+		new Plan("foreuses_toi", 6000, 1, 12, "imperial_katana"), new Plan("victoire_ami", 6000, 0, 13, "imperial_katana"), new Plan("victoire_toi", 18000, 1, 13, "imperial_katana"), new Plan("compte_ami", 6000, 0, 11, "imperial_katana"));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
