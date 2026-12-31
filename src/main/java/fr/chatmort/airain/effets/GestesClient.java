@@ -61,9 +61,10 @@ public final class GestesClient {
 
 	private static final Suite[] SUITES = new Suite[Geste.values().length];
 	static {
-		// Jugement : petit élan, la lame monte au ciel (la foudre tombe à 0,3 s), tenue, puis redescente
-		SUITES[Geste.JUGEMENT.ordinal()] = new Suite(R1).k(.1f, IO, RP, 140, IT, 20, LEAN, -3, HX, -8)
-			.k(.3f, BACK, RP, 180, RY, 0, IT, -90, LEAN, -12, HX, -30, LP, 28, LR, 38, Y, 1).k(.45f, IO, Y, 0).k(1.8f, IO).vers(2.4f, IO, R1);
+		// Jugement : la lame monte au ciel pendant que l'épée géante descend ; on l'abat, et elle tombe avec elle (impact à 1,16 s)
+		SUITES[Geste.JUGEMENT.ordinal()] = new Suite(R1).k(.12f, IO, RP, 120, IT, 20, LEAN, -2, HX, -6)
+			.k(.42f, BACK, RP, 172, RY, 0, IT, -90, LEAN, -8, HX, -34, LP, 28, LR, 42, Y, 1).k(.55f, IO, Y, 0).k(.98f, IO, LEAN, -11, RP, 178)
+			.k(1.16f, IN, RP, 42, IT, -80, LEAN, 20, HX, 7, LP, -38, LR, 16, GR, 24, GL, -26, Y, -2).k(1.7f, IO).vers(2.3f, IO, R1);
 		// Onde : le bras recule, puis la poussée (l'onde part à 0,25 s)
 		SUITES[Geste.ONDE.ordinal()] = new Suite(R1).k(.09f, IO, RP, 55, IT, 0, LEAN, -5, TW, -12)
 			.k(.24f, BACK, RP, 90, IT, -90, LEAN, 14, TW, 0, GR, 22, GL, -16).k(1.6f, IO).vers(2.2f, IO, R1);
@@ -137,7 +138,7 @@ public final class GestesClient {
 	/** Le geste s'efface en 3 ticks quand le joueur change d'objet ou enchaîne un coup. */
 	private static final float RELACHE = 3f;
 	/** Moment (s) où le geste a porté : après, un nouveau coup reprend la main. */
-	private static float porte(Geste g) { return g == Geste.TOURBILLON ? .65f : g == Geste.JUGEMENT ? .3f : .25f; }
+	private static float porte(Geste g) { return g == Geste.TOURBILLON ? .65f : g == Geste.JUGEMENT ? 1.16f : .25f; }
 	private static final Map<Integer, EnCours> EN_COURS = new HashMap<>();
 
 	public static void demarrer(Geste.Paquet m) {
@@ -245,6 +246,7 @@ public final class GestesClient {
 		if (v[IR] != 0) ps.mulPose(Axis.YP.rotationDegrees(v[IR] * w));
 		if (v[IT] != 40) ps.mulPose(Axis.XP.rotationDegrees((40 - v[IT]) * w));
 		ps.translate(0, -0.625f, 0);
+		fr.chatmort.airain.effets.scene.SceneClient.lame(p, ps);       // le Jugement illumine la lame
 	}
 
 	// corps baissé ou soulevé, tremblement
@@ -283,7 +285,6 @@ public final class GestesClient {
 		float pitch = 0, yaw = 0, roll = 0, t;
 		float bruit = (mc.player.tickCount + pt) * 2.7f;
 		if ((t = local(Geste.FRACAS, pt)) >= 0) { float f = impulsion(t, .25f, .45f); f *= f; pitch += Mth.sin(bruit * 3.1f) * 2.2f * f + 1.5f * f; yaw += Mth.cos(bruit * 2.3f) * 1.6f * f; }
-		if ((t = local(Geste.JUGEMENT, pt)) >= 0) { float f = impulsion(t, .3f, .3f); pitch += Mth.sin(bruit * 3.7f) * 1.1f * f; yaw += Mth.cos(bruit * 2.9f) * .9f * f; }
 		if ((t = local(Geste.IAI, pt)) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
 		if ((t = local(Geste.TOURBILLON, pt)) >= 0 && t < .8f) roll += Mth.sin(t * 25) * 2.5f * (1 - t / .8f);
 		if ((t = local(Geste.ONDE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .24f, .25f);
@@ -302,6 +303,7 @@ public final class GestesClient {
 		float m = 0, t;
 		if ((t = local(Geste.IAI, pt)) >= 0) m += .12f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
 		if ((t = local(Geste.FRACAS, pt)) >= 0) m -= .06f * impulsion(t, .25f, .35f);                              // l'impact la resserre
+		if ((t = local(Geste.JUGEMENT, pt)) >= 0) m += .08f * impulsion(t, 1.16f, .5f);                             // la chute de l'épée ouvre la vue
 		if ((t = local(Geste.ONDE, pt)) >= 0) m += .04f * impulsion(t, .24f, .3f);
 		if ((t = local(Geste.ECHO, pt)) >= 0) m += .05f * Mth.sin(Mth.clamp(t / .6f, 0, 1) * Mth.PI);      // l'onde d'Écho fait respirer la vue
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) m -= .03f * impulsion(t, 0, .25f);

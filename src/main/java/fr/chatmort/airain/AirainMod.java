@@ -712,6 +712,8 @@ public class AirainMod {
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.chroniques(m)))
 			.playToClient(fr.chatmort.airain.effets.Geste.Paquet.TYPE, fr.chatmort.airain.effets.Geste.Paquet.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.geste(m)))
+			.playToClient(fr.chatmort.airain.effets.scene.ScenePaquet.TYPE, fr.chatmort.airain.effets.scene.ScenePaquet.CODEC,
+				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.scene(m)))
 			.playToClient(fr.chatmort.airain.codex.OuvrirCodex.TYPE, fr.chatmort.airain.codex.OuvrirCodex.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.codex(m)))
 			.playToClient(fr.chatmort.airain.borne.PaquetsBorne.Ouvrir.TYPE, fr.chatmort.airain.borne.PaquetsBorne.Ouvrir.CODEC,

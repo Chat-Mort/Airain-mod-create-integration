@@ -74,17 +74,6 @@ public final class Spectacle {
 		}
 	}
 
-	// ------------------------------------------------------------ Verdict : Jugement
-	public static void jugement(ServerLevel sl, Vec3 cible, Vec3 pied, List<Vec3> voisins) {
-		cercle(sl, pied, 1.3, 28, Effets.ETINCELLE.get());
-		cercle(sl, pied, 0.8, 18, OR);
-		eclair(sl, cible.add(0, 9, 0), cible, OR);
-		sl.sendParticles(ParticleTypes.FLASH, cible.x, cible.y, cible.z, 1, 0, 0, 0, 0);
-		sl.sendParticles(Effets.ETINCELLE.get(), cible.x, cible.y, cible.z, 40, 0.3, 0.3, 0.3, 0.3);
-		int k = 0;
-		for (Vec3 v : voisins) { int d = 2 + 2 * k++; plusTard(sl, d, () -> { eclair(sl, cible, v, OR); sl.sendParticles(Effets.ETINCELLE.get(), v.x, v.y, v.z, 16, 0.2, 0.2, 0.2, 0.2); }); }
-	}
-
 	// ------------------------------------------------------------ Aube : Iai
 	/** À chaque tick de la ruée : une silhouette de lumière d'aube reste là où était le joueur. */
 	public static void ruee(ServerLevel sl, Vec3 pied, double haut) {

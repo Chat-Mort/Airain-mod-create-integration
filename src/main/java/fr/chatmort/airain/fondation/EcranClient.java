@@ -9,6 +9,9 @@ public final class EcranClient {
 
 	public static void geste(fr.chatmort.airain.effets.Geste.Paquet m) { fr.chatmort.airain.effets.GestesClient.demarrer(m); }
 
+	/** Une grande scène d'arme (Jugement). */
+	public static void scene(fr.chatmort.airain.effets.scene.ScenePaquet m) { fr.chatmort.airain.effets.scene.SceneClient.recevoir(m); }
+
 	public static void codex(fr.chatmort.airain.codex.OuvrirCodex m) {
 		Minecraft.getInstance().setScreen(new fr.chatmort.airain.codex.CodexScreen(m));
 	}

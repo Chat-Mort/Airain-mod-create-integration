@@ -46,6 +46,12 @@ public class AirainClient {
 			net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
 		// flou derrière les menus mis à 0 une fois, au premier écran titre (monde net derrière le menu pause)
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gui.FlouMenus::ecran);
+		// 2.0 : grandes scènes des armes (Jugement), dessinées chez tous les joueurs proches
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::tick);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::rendu);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::camera);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+			net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> fr.chatmort.airain.effets.scene.SceneClient.ecraser(e));
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.EffetsClient::auras);   // 2.0 : armes au repos
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pack.Infobulles::infobulle);   // 1.92 : infobulles ex-KubeJS
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::brouillard);   // 1.71.3

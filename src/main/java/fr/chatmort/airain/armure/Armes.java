@@ -151,27 +151,51 @@ public final class Armes {
 		int seuil = palier == 2 ? 4 : 5;
 		if (n < seuil) { d.putInt("airain_jugement", n); return; }
 		d.putInt("airain_jugement", 0);
-		fr.chatmort.airain.effets.Geste.JUGEMENT.envoyer(p);                   // 2.0 : la lame levée au ciel
-		fr.chatmort.airain.effets.Spectacle.plusTard(sl, 6, () -> jugementFrappe(sl, p, cible, palier));   // la foudre tombe quand la lame est en haut
+		fr.chatmort.airain.effets.Geste.JUGEMENT.envoyer(p);                   // 2.0 : la lame levée, puis abattue avec l'épée du ciel
+		int id = fr.chatmort.airain.effets.scene.ScenePaquet.nouveau();
+		int arme = net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(p.getMainHandItem().getItem());
+		fr.chatmort.airain.effets.scene.ScenePaquet.envoyer(sl, id, false, p.getId(), cible.getId(), arme, cible.position());
+		// la scène en sons : le sceau, les engrenages, la tension, la chute
+		son(sl, cible, 0, SoundEvents.BEACON_ACTIVATE, 0.9f, 1.5f);
+		for (int k = 0; k < 4; k++) son(sl, cible, 5 + k * 3, SoundEvents.CHAIN_PLACE, 0.8f, 0.6f + k * 0.08f);
+		son(sl, cible, 10, SoundEvents.PISTON_EXTEND, 0.7f, 0.5f);
+		son(sl, cible, 18, SoundEvents.BELL_BLOCK, 1f, 0.6f);
+		son(sl, cible, 20, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.7f, 0.7f);
+		fr.chatmort.airain.effets.Spectacle.plusTard(sl, 23, () -> jugementFrappe(sl, p, cible, palier, id));   // l'épée touche le sol à 1,16 s
+		son(sl, cible, 54, SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.3f);
 	}
 
-	private static void jugementFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier) {
-		if (!p.isAlive() || p.level() != sl || !cible.isAlive()) return;
-		float force = palier == 2 ? 8f : 5f;
-		List<Vec3> chaine = new ArrayList<>();                          // 2.0 : le spectacle (foudre dorée, rebonds)
-		cible.invulnerableTime = 0;
-		cible.hurt(sl.damageSources().indirectMagic(p, p), force);
-		if (palier == 2) {
-			List<LivingEntity> voisins = sl.getEntitiesOfClass(LivingEntity.class, cible.getBoundingBox().inflate(6), e -> e != cible && ennemi(p, e));
-			voisins.sort(java.util.Comparator.comparingDouble(cible::distanceToSqr));
-			for (LivingEntity v : voisins.subList(0, Math.min(2, voisins.size()))) {
-				chaine.add(centre(v));
-				v.invulnerableTime = 0;
-				v.hurt(sl.damageSources().indirectMagic(p, p), 6f);
-			}
-		}
-		fr.chatmort.airain.effets.Spectacle.jugement(sl, centre(cible), cible.position(), chaine);
-		sl.playSound(null, cible.blockPosition(), fr.chatmort.airain.effets.Sons.JUGEMENT.get(), SoundSource.PLAYERS, 1f, 1f);
+	private static void son(ServerLevel sl, LivingEntity c, int ticks, net.minecraft.sounds.SoundEvent s, float volume, float hauteur) {
+		Runnable r = () -> sl.playSound(null, c.getX(), c.getY(), c.getZ(), s, SoundSource.PLAYERS, volume, hauteur);
+		if (ticks == 0) r.run(); else fr.chatmort.airain.effets.Spectacle.plusTard(sl, ticks, r);
+	}
+
+	/** L'impact. Si la cible est morte ou partie entre-temps, l'épée tombe quand même : au palier 2, les voisins sont touchés. */
+	private static void jugementFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier, int id) {
+		if (cible.level() != sl) return;
+		sl.playSound(null, cible.blockPosition(), fr.chatmort.airain.effets.Sons.JUGEMENT.get(), SoundSource.PLAYERS, 1.2f, 0.7f);
+		sl.playSound(null, cible.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.7f, 0.5f);
+		sl.playSound(null, cible.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
+		if (!p.isAlive() || p.level() != sl) return;
+		if (cible.isAlive()) jugementTouche(sl, p, cible, palier == 2 ? 8f : 5f);
+		if (palier < 2) return;
+		List<LivingEntity> voisins = sl.getEntitiesOfClass(LivingEntity.class, cible.getBoundingBox().inflate(6), e -> e != cible && ennemi(p, e));
+		voisins.sort(java.util.Comparator.comparingDouble(cible::distanceToSqr));
+		voisins = voisins.subList(0, Math.min(2, voisins.size()));
+		if (voisins.isEmpty()) return;
+		fr.chatmort.airain.effets.scene.ScenePaquet.envoyer(sl, id, true, p.getId(), cible.getId(), 0, cible.position(), voisins.stream().mapToInt(LivingEntity::getId).toArray());
+		int k = 0;
+		for (LivingEntity v : voisins)                                          // les petites épées tombent à 1,51 s puis 1,65 s
+			fr.chatmort.airain.effets.Spectacle.plusTard(sl, k++ == 0 ? 7 : 10, () -> {
+				if (!v.isAlive() || v.level() != sl || !p.isAlive()) return;
+				jugementTouche(sl, p, v, 6f);
+				sl.playSound(null, v.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.35f, 1.7f);
+			});
+	}
+
+	private static void jugementTouche(ServerLevel sl, ServerPlayer p, LivingEntity e, float force) {
+		e.invulnerableTime = 0;
+		e.hurt(sl.damageSources().indirectMagic(p, p), force);
 	}
 
 	// ------------------------------------------------------------ twinblade : second coup différé, tourbillon
