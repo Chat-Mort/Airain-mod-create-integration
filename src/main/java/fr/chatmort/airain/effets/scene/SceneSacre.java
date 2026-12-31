@@ -128,7 +128,7 @@ public final class SceneSacre {
 			float[] ho = {T1, T2, T3, T3 + .14f, TL + .45f, TL + .6f}; for (int i = 0; i < 6; i++) { float a = t - ho[i], v = i > 3 ? 1.2f : .8f; if (a > 0 && a < v) choc(e, w, 0, 0, a * (i > 3 ? 26 : 13), 1, .82f, .48f, 1 - a / v); }
 			nappe(e, w, 0, 0, 16, 1, .66f, .25f, .22f * S(1, 2, t) * (1 - S(9.5f, 11, t)) + .35f * fr);
 			float kc = Math.max(S(T3 - .25f, T3, t) * (1 - S(T3 + .1f, T3 + .55f, t)), S(TL + .4f, TL + .5f, t) * (1 - S(TL + 1, TL + 2, t))); if (kc > .01f) tube(w, m.translation(0, sol, 0).scale(.3f + .5f * kc, 1, .3f + .5f * kc), 1.5f, 1.9f, 16, 6, 1, .81f, .5f, .5f * kc);
-			float lf = (t > T3 ? 10 : 5) * fr; w.image(M.HALO_B, t > T1 && t < T3 ? t < T2 ? -.8f : .8f : 0, t > TL + .4f ? 1.8f : t > T3 ? 2.6f : 1.8f, .4f, lf, lf, 1, .94f, .78f, fr);
+			float lf = (t > T3 ? 10 : 5) * fr; eclair(w, t > T1 && t < T3 ? t < T2 ? -.8f : .8f : 0, t > TL + .4f ? 1.8f : t > T3 ? 2.6f : 1.8f, .4f, lf, 1, .94f, .78f, fr);
 			// la roue d'or derrière lui et ses rayons
 			float ka = back((t - TL - .5f) / .6f) * (1 - S(10, 10.8f, t)); if (t > TL + .5f && ka > .01f) { rouage(w, m.translation(0, 2.58f, -.95f).rotateZ(t * .4f).scale(ka), 48, .05f, 1.95f, .1f, 2, .1f + yL, cl(ka));
 				for (int i = 0; i < 18; i++) { float a = i / 18f * TAU - t * .12f, h = 3.4f * ka * (.7f + .35f * (i % 2) + .1f * sin(t * 5 + i)); m.translation(cos(a) * 2.45f, 2.58f + sin(a) * 2.45f, -1).rotateZ(a - PI / 2); for (int s = 0; s < 4; s++) { boolean x = s == 1 || s == 2, y = s > 1; m.transformPosition(x ? .18f : -.18f, y ? h : 0, 0, q); w.s(M.MUR_B, q.x, q.y, q.z, x ? 1 : 0, y ? 0 : 1, 1, .85f, .56f, .42f * ka); } } }
@@ -140,7 +140,7 @@ public final class SceneSacre {
 		}
 		private static final Vector3f[][] ET = new Vector3f[19][15]; static { for (Vector3f[] a : ET) for (int i = 0; i < 15; i++) a[i] = new Vector3f(); }
 		private static void cape(Toile w, float u, float l) {
-			float k = S(0, .95f, u), de = S(0, .35f, u), a = S(.35f, .9f, u), b = S(.3f, .95f, u); float[] c = mix(SceneGardien.c(1, .88f, .63f), SceneGardien.c(.56f, .08f, .09f), a), em = mix(SceneGardien.c(1, .72f, .29f), SceneGardien.c(.1f, .01f, .015f), b);
+			float k = S(0, .95f, u), de = S(0, .35f, u), a = S(.35f, .9f, u), b = S(.3f, .95f, u); float[] c = mix(SceneGardien.c(.72f, .52f, .24f), SceneGardien.c(.56f, .08f, .09f), a), em = mix(SceneGardien.c(.3f, .19f, .05f), SceneGardien.c(.1f, .01f, .015f), b);
 			for (int j = 0; j < 19; j++) for (int i = 0; i < 15; i++) { float x = i / 14f - .5f, v = j / 18f, g = L(4.6f - 1.6f * v * (1 - de), 17 / 16f, S(.25f, .9f, u)), on = (1 - k) * .45f * sin(x * 9 + v * 5 - u * 9) + (1 - k) * .25f * sin(v * 8 + u * 6); ET[j][i].set(x * g, L((5.4f - v * 4.6f * de) * (.6f + .4f * l), 1.92f - v * 1.5f, k), L(-1.1f - .9f * v * sin(u * 3), -.37f - .05f * v, k) + on * v); }
 			Vector3f n = new Vector3f(), x = new Vector3f(), y = new Vector3f(); w.op = S(0, .12f, u);
 			for (int j = 0; j < 18; j++) for (int i = 0; i < 14; i++) { Vector3f p = ET[j][i], q = ET[j][i + 1], r = ET[j + 1][i + 1], s = ET[j + 1][i]; q.sub(p, x).cross(s.sub(p, y), n); if (n.lengthSquared() < 1e-12f) continue; n.normalize(); if (w.oeil.sub(p, x).dot(n) < 0) n.negate();
@@ -214,7 +214,7 @@ public final class SceneSacre {
 			// les gardiens abîmés autour de lui se referment
 			float gu = S(9, 10.1f, t), kv = S(8.75f, 9, t) * (1 - S(10.2f, 11, t)); if (kv > .01f) for (int i = 0; i < e.voisins.length; i++) { Corps v = voisin(e, i); for (int n = 0; n < 6; n++) { float[] l = FI[i % 4][n]; for (int s = 1; s < 5; s++) { float g = (1 - S(s / 5f * .8f, s / 5f * .8f + .3f, gu)) * .9f * kv; if (g > .01f) seg(w, v.pt(CO, l[s * 2 - 2], l[s * 2 - 1], -6.3f), v.pt(CO, l[s * 2], l[s * 2 + 1], -6.3f), .05f, .05f, .5f, .6f, 1, g, g); } }
 				filets(w, c, v.pt(CO, 0, 3, -6), S(8.75f, 9.1f, t), t, .9f, .18f, 12, 18, .8f * kv, .55f, .6f, 1); }
-			float l1 = 14 * fL + 5 * apres(t, 7.5f, 5); w.image(M.HALO_B, c.x, c.y, c.z, l1, l1, .78f, .72f, 1, Math.max(fL, fF * .6f)); nappe(e, w, 0, 0, 18, .35f, .29f, 1, .25f * S(1, 2, t) * (1 - S(9.5f, 11.2f, t)) + .4f * fL);
+			float l1 = 14 * fL + 5 * apres(t, 7.5f, 5); eclair(w, c.x, c.y, c.z, l1, .78f, .72f, 1, Math.max(fL, fF * .6f)); nappe(e, w, 0, 0, 18, .35f, .29f, 1, .25f * S(1, 2, t) * (1 - S(9.5f, 11.2f, t)) + .4f * fL);
 			etincelles(w, EX, t, 0, sol, 0, .85f, .8f, 1, .5f, .4f, 1, .05f); etincelles(w, EG, t, 0, sol, 0, .8f, .85f, 1, .4f, .45f, 1, .05f);
 		}
 	}

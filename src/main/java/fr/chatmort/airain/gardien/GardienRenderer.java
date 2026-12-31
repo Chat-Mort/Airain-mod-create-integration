@@ -177,12 +177,16 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 		@Override
 		public void render(PoseStack pose, MultiBufferSource tampon, int lumiere, GardienEntity e, float pas, float ampleur, float pt, float age, float lacet, float tangage) {
 			if (e.isInvisible() || jeu == null || jeu.peau() != 1) return;
-			var l = fr.chatmort.airain.effets.scene.SceneGardien.texels(); var m = getParentModel(); ModelPart[] pieces = {m.tete, m.brasD, m.brasG, m.jambeD, m.jambeG, m.corps};
+			peindre(getParentModel(), pose, tampon, e, net.minecraft.client.renderer.RenderType::entityCutoutNoCull, lumiere, -1);
+		}
+		/** Les deux peaux, chaque pixel avec la sienne. La lueur repasse par les mêmes facettes : dessinée sur le modèle entier, elle se battrait avec elles en profondeur. */
+		static void peindre(Modele m, PoseStack pose, MultiBufferSource tampon, GardienEntity e, java.util.function.Function<ResourceLocation, net.minecraft.client.renderer.RenderType> type, int lumiere, int teinte) {
+			var l = fr.chatmort.airain.effets.scene.SceneGardien.texels(); ModelPart[] pieces = {m.tete, m.brasD, m.brasG, m.jambeD, m.jambeG, m.corps};
 			boolean[] neuf = new boolean[l.length]; float[] d = new float[1]; for (int i = 0; i < l.length; i++) neuf[i] = jeu.nouvelle(l[i], d);
-			for (int k = 0; k < 2; k++) { var v = tampon.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(k == 0 ? TEXTURE : e.capitaine() ? CAPITAINE : ECHO)); int ici = -1;
+			for (int k = 0; k < 2; k++) { var v = tampon.getBuffer(type.apply(k == 0 ? TEXTURE : e.capitaine() ? CAPITAINE : ECHO)); int ici = -1;
 				for (int i = 0; i < l.length; i++) { var x = l[i]; if (neuf[i] != (k == 1)) continue;
 					if (x.piece() != ici) { if (ici >= 0) pose.popPose(); ici = x.piece(); pose.pushPose(); pieces[ici].translateAndRotate(pose); }
-					for (int c = 0; c < 4; c++) v.addVertex(pose.last(), x.p()[c * 3] / 16, x.p()[c * 3 + 1] / 16, x.p()[c * 3 + 2] / 16).setColor(-1).setUv(x.u() + (c == 1 || c == 2 ? x.du() : 0), x.v() + (c > 1 ? x.dv() : 0)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(lumiere).setNormal(pose.last(), x.nx(), x.ny(), x.nz()); }
+					for (int c = 0; c < 4; c++) v.addVertex(pose.last(), x.p()[c * 3] / 16, x.p()[c * 3 + 1] / 16, x.p()[c * 3 + 2] / 16).setColor(teinte).setUv(x.u() + (c == 1 || c == 2 ? x.du() : 0), x.v() + (c > 1 ? x.dv() : 0)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(lumiere).setNormal(pose.last(), x.nx(), x.ny(), x.nz()); }
 				if (ici >= 0) pose.popPose(); }
 		}
 	}
@@ -195,6 +199,7 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 		public void render(PoseStack pose, MultiBufferSource tampon, int lumiere, GardienEntity e, float pas, float ampleur, float pt, float age, float lacet, float tangage) {
 			if (e.isInvisible() || jeu == null) return;
 			float[] l = jeu.pose().emi; if (l[0] + l[1] + l[2] < .03f) return;
+			if (jeu.peau() == 1) { Peaux.peindre(getParentModel(), pose, tampon, e, net.minecraft.client.renderer.RenderType::eyes, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, couleur(l[0] * 1.8f, l[1] * 1.8f, l[2] * 1.8f)); return; }
 			getParentModel().renderToBuffer(pose, tampon.getBuffer(net.minecraft.client.renderer.RenderType.eyes(getTextureLocation(e))), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, couleur(l[0] * 1.8f, l[1] * 1.8f, l[2] * 1.8f));
 		}
 	}

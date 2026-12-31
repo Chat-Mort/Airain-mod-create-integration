@@ -71,7 +71,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, TOUS.size()).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(TOUS::get).toList();
+	private static final List<Plan> PLANS = java.util.stream.IntStream.of(1, 2, 3, 4, 7).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(TOUS::get).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[][] INSTANTS = {{},
 		{.2f, .5f, .8f, 1f, 1.1f, 1.16f, 1.25f, 1.45f, 1.65f, 1.9f, 2.3f, 3f}, {.3f, .6f, .9f, 1.05f, 1.14f, 1.4f, 1.75f, 2f, 2.7f, 2.85f, 3.4f, 4.2f},
@@ -130,6 +130,7 @@ public final class Captures {
 		Class<?> c = Class.forName("fr.chatmort.airain.gardien.GardienScenes"), e = g.getClass(); Method m = null; for (Method x : c.getDeclaredMethods()) if (x.getName().equals(new String[] {"canon", "tesla", "capitaine", "echo"}[p.pouvoir - 15])) m = x; m.setAccessible(true);
 		var cibles = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(-12, Y - 2, -30, 13, Y + 6, 17), x -> x.getTags().contains("cible"));
 		for (String n : new String[] {"rechargeCanon", "rechargeTesla"}) { Field f = e.getDeclaredField(n); f.setAccessible(true); f.setInt(g, 9999); }
+		if (p.pouvoir < 17) { var mod = fr.chatmort.airain.gardien.Module.valueOf(p.pouvoir == 15 ? "CANON" : "TESLA"); Method q = e.getDeclaredMethod("poserModule", fr.chatmort.airain.gardien.Module.Emplacement.class, int.class); q.setAccessible(true); q.invoke(g, mod.emplacement, mod.ordinal() * 2 + 1); }   // monté au dernier moment, sinon il tire tout seul avant la photo
 		if (p.pouvoir == 15) { cmd("gamerule airainTirsCourts " + p.nom.contains("court")); g.setTarget(cibles.get(0)); m.invoke(null, g, sl, cibles.get(0), 7f); }
 		else if (p.pouvoir == 16) m.invoke(null, g, sl, cibles, 2, 1f);
 		else { Method q = e.getDeclaredMethod("promouvoir", int.class); q.setAccessible(true); q.invoke(g, p.pouvoir - 16); Field f = e.getDeclaredField("sacre"); f.setAccessible(true); f.setInt(g, (int) m.invoke(null, g, sl, sp, l)); }
@@ -238,10 +239,10 @@ public final class Captures {
 			if (p.nom.contains("jour")) cmd("fill 6 -60 6 12 -60 14 minecraft:grass_block", "fill 9 -59 8 12 -59 14 minecraft:grass_block", "fill -14 -61 2 -9 -61 12 air");
 		}
 		if (p.pouvoir >= 14) {
-			String m = "Modules:" + (p.pouvoir == 15 || p.pouvoir == 16 ? "%MOD%" : "0"); boolean canon = p.pouvoir == 15; double[] j = {0, 2.9, 2.6, .3, 3.4, 3.6, 1, 4.2, -.9, 4.4}; int n = (p.pouvoir - 14) * 2;
+			String m = "Modules:" + (p.pouvoir == 15 ? "%MOD%" : "0"); boolean canon = p.pouvoir == 15; double[] j = {0, 2.9, 2.6, .3, 3.4, 3.6, 1, 4.2, -.9, 4.4}; int n = (p.pouvoir - 14) * 2;
 			cmd("weather clear", "setblock 0 -60 4 air", "fill 11 -60 8 12 -58 12 air", "fill -30 -61 -30 30 -61 30 minecraft:grass_block", "item replace entity @a weapon.mainhand with create:wrench", "tp @a %s -60 %s 180 0".formatted(j[n] + .5, j[n + 1] + 4.5),
 				"summon airain:guardian 0.5 -60 4.5 {Tags:[\"heros\"],Panne:%s,%s,Rotation:[%sf,0f]}".formatted(p.pouvoir == 14 ? "1b" : "0b", m.replace("%MOD%", canon ? "%CANON%" : "%TESLA%").replace("%CANON%", String.valueOf(module("CANON"))).replace("%TESLA%", String.valueOf(module("TESLA"))), canon ? 180 : 0));
-			if (p.nom.contains("mur")) cmd("fill -6 -60 3 6 -54 3 minecraft:stone_bricks", "fill -6 -60 0 6 -54 2 air");
+			if (p.nom.contains("mur")) cmd("fill -6 -60 2 6 -54 2 minecraft:stone_bricks", "fill -6 -60 0 6 -54 1 air");
 			double[] z = canon ? new double[] {0, -19, -2.8, -20.5, 2.9, -20.9} : p.pouvoir == 16 ? new double[] {-5.2, 3.6, -6.2, -2.6, -.6, -6.6, 5.4, -3.8, 6, 2.6} : new double[0];
 			for (int i = 0; i < z.length; i += 2) cmd("summon husk %s -60 %s {NoAI:1b,Tags:[\"cible\"],Silent:1b}".formatted(z[i] + .5, z[i + 1] + 4.5));
 			if (p.pouvoir > 16) for (int i = -1; i < 2; i += 2) cmd("summon airain:guardian %s -60 %s {NoAI:1b,Rotation:[%sf,0f],Health:%sf}".formatted(i * (p.pouvoir == 17 ? 4.6 : 5) + .5, p.pouvoir == 17 ? 2.9 : 3.3, i * 20, p.pouvoir == 17 ? 100 : 30));

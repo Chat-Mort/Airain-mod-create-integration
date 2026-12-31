@@ -238,7 +238,7 @@ public final class SceneGardien {
 			float og = S(1.7f, 1.9f, t) * (1 - S(4.3f, 4.8f, t)); if (og > .02f) { int[] n = {9, 12, 8, 10, 14}; float[] rr = {0, .5f, .42f, .46f, .56f}, an = {.9f, .5f, 2.5f, 4.2f, 5.6f};
 				for (int i = 0; i < 5; i++) rouage(w, m.translation(cos(an[i]) * rr[i], gy - .05f + sin(an[i]) * rr[i], .62f + .03f * i).rotateZ((i % 2 == 0 ? 1 : -1) * (kt * 1.2f + (t > T0 ? (t - T0) * 5 : 0)) / n[i] * 10), n[i], .024f, .07f, .07f, 2, -.15f + .4f * ch, og); }
 			for (int i = 0; i < 5; i++) { float a = t - (i < 3 ? K[i] + .1f : i == 3 ? T0 : TS), l = i == 4 ? 1.3f : .7f; if (a > 0 && a < l) choc(e, w, i == 4 ? -.9f : 0, i == 4 ? 1.2f : 0, a * (i == 4 ? 26 : i == 3 ? 20 : 11), 1, i > 3 ? .81f : .69f, i > 3 ? .44f : .25f, .9f * (1 - a / l)); }
-			nappe(e, w, 0, 0, 11, 1, .6f, .19f, .3f * ch * (1 - S(7.6f, 9, t)) + .4f * fT); w.image(M.HALO_B, 0, gy, .3f, 12 * fT, 12 * fT, 1, .85f, .56f, fT);
+			nappe(e, w, 0, 0, 11, 1, .6f, .19f, .3f * ch * (1 - S(7.6f, 9, t)) + .4f * fT); eclair(w, 0, gy, .3f, 12 * fT, 1, .85f, .56f, fT);
 			if (t > 5.72f && t < 7) { float o = S(5.72f, 5.8f, t) * (1 - S(6.3f, 7, t)); Vector3f av = c.m[TE].transformDirection(new Vector3f(0, 1.2f, -16)); for (int s = -2; s <= 2; s += 4) { q.set(c.pt(TE, s, -6.5f, -6)); r.set(q).add(av.x * 4.6f - s * .05f, av.y * 4.6f, av.z * 4.6f); seg(w, q, r, .03f, .16f, 1, .75f, .35f, .3f * o, 0); } }
 			// les circuits dorés montent sur le corps
 			float cc = t - T0; if (cc > 0 && cc < 1.4f) for (int i = 0; i < 9; i++) { float k = cc * 1.3f - i * .06f, an = i / 9f * TAU; boolean a = false; for (int j = 0; j < 9; j++) { float h = k - j * .05f; if (h < 0 || h > 1) continue; q.set(cos(an + h * 5) * (.95f - .25f * h), .1f + h * 2.4f, sin(an + h * 5) * (.8f - .25f * h)); if (a) seg(w, q, r, .06f * (1 - j / 9f), .06f * (1 - j / 9f), 1, .7f, .3f, 1 - j / 9f, 1 - j / 9f); r.set(q); a = true; } }
@@ -312,7 +312,7 @@ public final class SceneGardien {
 				tourner(w, M.AIRAIN, m, 12, LAITON, em, 0, -.28f, .2f, -.28f, .2f, .27f, .02f, .69f, 0, .69f); tourner(w, M.AIRAIN, m, 12, c(.6f, .4f, .3f), es, .2f, -.17f, .23f, -.17f, .23f, -.07f, .2f, -.07f); tourner(w, M.AIRAIN, m, 12, c(.6f, .4f, .3f), es, .2f, .16f, .23f, .16f, .23f, .24f, .2f, .24f);
 				for (int j = 0; j < 4; j++) bloc(w, M.AIRAIN, new Matrix4f(m).rotateZ(j * PI / 2), .3f, .05f, .22f, .22f, 0, -.3f, c(.6f, .4f, .3f), es);
 				w.image(M.HALO_B, q.x, q.y, q.z, 2.8f, 2.8f, 1, .6f, .25f, .9f); w.image(M.HALO_B, q.x, q.y, q.z, .9f, .9f, 1, .94f, .75f, .7f); }
-			if (b > 0 && i < .5f) { float f = i > 0 ? 1 - i / .5f : 1; for (int s = 0; s < 3; s++) { boolean a = false; int n = s < 2 ? 44 : 20; for (int j = 0; j < n; j++) { float h = k - j * (s < 2 ? .014f : .03f), o = (1 - j / (float) n) * f; if (h < 0) break; obus(M0, but, cloche, h, q); if (s < 2) { float rr = .06f + .012f * j; q.add(cos(h * 60 + s * PI) * rr, sin(h * 60 + s * PI) * rr, 0); }
+			if (b > 0 && i < .5f) { float f = i > 0 ? 1 - i / .5f : 1; for (int s = 0; s < 3; s++) { boolean a = false; int n = s < 2 ? 88 : 20; for (int j = 0; j < n; j++) { float h = k - j * (s < 2 ? .007f : .03f), o = (1 - j / (float) n) * f; if (h < 0) break; obus(M0, but, cloche, h, q); if (s < 2) { float rr = .06f + .006f * j; q.add(cos(h * 60 + s * PI) * rr, sin(h * 60 + s * PI) * rr, 0); }
 				if (a) { if (s < 2) w.ruban(r, q, .11f * o + .02f, .11f * o, o, .8f * o, .4f * o, o, .4f * o, .1f * o); else w.ruban(r, q, .2f * o, .2f * o, .5f * o, .27f * o, .1f * o, .5f * o, .2f * o, .05f * o); } r.set(q); a = true; } } }
 			// l'impact : boule de feu, engrenage de choc, terre qui saute, cratère qui rougeoie
 			if (i > 0) {
@@ -333,6 +333,15 @@ public final class SceneGardien {
 		}
 	}
 	/** Une image à plat dans le plan x, y de « t », de demi-côté l. */
+	/** Une grande lumière au contact du corps, avancée vers l'œil pour que le corps ne la coupe pas en deux. */
+	static void eclair(Toile w, float x, float y, float z, float l, float r, float g, float b, float a) {
+		Vector3f v = new Vector3f(w.oeil).sub(x, y, z); float d = v.length(), k = d < .01f ? 0 : Math.min(2, d * .4f) / d; w.image(M.HALO_B, x + v.x * k, y + v.y * k, z + v.z * k, l * (1 - k), l * (1 - k), r, g, b, a);
+	}
+	/** Un trait de lumière couché à plat sur le sol. */
+	private static void couchee(Toile w, Vector3f a, Vector3f b, float l, float r, float g, float bl) {
+		float dx = b.x - a.x, dz = b.z - a.z, n = Math.max(1e-4f, (float) Math.hypot(dx, dz)), px = -dz / n * l, pz = dx / n * l;
+		w.s(M.LUM, a.x + px, a.y, a.z + pz, 0, 0, r, g, bl, 1); w.s(M.LUM, b.x + px, b.y, b.z + pz, 0, 0, r, g, bl, 1); w.s(M.LUM, b.x - px, b.y, b.z - pz, 0, 0, r, g, bl, 1); w.s(M.LUM, a.x - px, a.y, a.z - pz, 0, 0, r, g, bl, 1);
+	}
 	static void image(Toile w, M m, Matrix4f t, float l, float r, float g, float b, float a) {
 		if (a <= .004f) return; Vector3f p = new Vector3f(); for (int i = 0; i < 4; i++) { boolean x = i == 1 || i == 2, y = i > 1; t.transformPosition(x ? l : -l, y ? l : -l, 0, p); w.s(m, p.x, p.y, p.z, x ? 1 : 0, y ? 0 : 1, r, g, b, Math.min(1, a)); }
 	}
@@ -393,7 +402,7 @@ public final class SceneGardien {
 				w.image(M.HALO_B, V[i].x, V[i].y, V[i].z, l, l, .55f, .9f, 1, .9f * x + .35f * k); if (h < .6f) choc(e, w, X, Z, h * 15, .55f, .9f, 1, 1 - h / .6f);
 				// brûlure en étoile sous ses pieds, là où l'éclair est tombé
 				float sol = e.sol.y(X, Z), oo = (.3f + .7f * x + .3f * k * scin) * (1 - S(3, 4.2f, h)) * abr, ray = 2.7f * out(h / .2f); if (!Float.isNaN(sol) && Math.abs(sol - Y) < 1.5f) { float on = .75f * S(0, .2f, h) * (1 - S(3.4f, 4.4f, h)) * abr; tapis(e, w, M.FUMEE, X, Z, 1.7f, 0, .05f, .05f, .04f, .06f, z -> on);
-					float ci = cos(no), si = sin(no); for (float[] s : BRU) { if (s[5] > ray) continue; float x0 = s[0] * ci - s[1] * si, z0 = s[0] * si + s[1] * ci, x1 = s[2] * ci - s[3] * si, z1 = s[2] * si + s[3] * ci; q.set(X + x0, sol + .07f, Z + z0); r.set(X + x1, sol + .07f, Z + z1); seg(w, q, r, s[4] * 1.6f, s[4] * 1.6f, .49f, .78f, 1, oo, oo); } }
+					float ci = cos(no), si = sin(no); for (float[] s : BRU) { if (s[5] > ray) continue; float x0 = s[0] * ci - s[1] * si, z0 = s[0] * si + s[1] * ci, x1 = s[2] * ci - s[3] * si, z1 = s[2] * si + s[3] * ci; q.set(X + x0, sol + .07f, Z + z0); r.set(X + x1, sol + .07f, Z + z1); couchee(w, q, r, s[4] * 1.3f, .49f * oo, .78f * oo, oo); } }
 				if (k > .02f) { for (int j = 0; j < 2; j++) rond(w, m.translation(V[i]).rotateXYZ(j == 1 ? PI / 2 + .5f * sin(t * 4 + i) : .4f * sin(t * 5), t * (j == 1 ? 5 : -6) + i, j == 1 ? .4f : 0).scale((.6f + .45f * k + .05f * scin) * g), .95f, .03f, 28, .66f, .93f, 1, k * (.5f + .5f * scin));
 					for (int j = 0; j < 3; j++) { float a = hs(gr * 3 + j * 5 + i) * TAU, y = .1f + hs(gr + j + i * 3) * 1.9f; q.set(X + cos(a) * .95f * g, Y + .05f, Z + sin(a) * .95f * g); r.set(X + cos(a + 1.2f) * .5f * g, Y + (y + .2f) * g, Z + sin(a + 1.2f) * .5f * g); foudre(w, q, r, gr * 7 + j + i * 13, k * .85f, .4f, .75f, 1, .4f, .08f, 7); } }
 				if (h < 1.1f) etincelles(w, EZ, h, X, Y, Z, .8f, .95f, 1, .3f, .6f, 1, .05f); }
