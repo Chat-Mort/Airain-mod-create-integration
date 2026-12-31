@@ -186,7 +186,8 @@ public class GardienRenderer extends MobRenderer<GardienEntity, GardienRenderer.
 			for (int k = 0; k < 2; k++) { var v = tampon.getBuffer(type.apply(k == 0 ? TEXTURE : e.capitaine() ? CAPITAINE : ECHO)); int ici = -1;
 				for (int i = 0; i < l.length; i++) { var x = l[i]; if (neuf[i] != (k == 1)) continue;
 					if (x.piece() != ici) { if (ici >= 0) pose.popPose(); ici = x.piece(); pose.pushPose(); pieces[ici].translateAndRotate(pose); }
-					for (int c = 0; c < 4; c++) v.addVertex(pose.last(), x.p()[c * 3] / 16, x.p()[c * 3 + 1] / 16, x.p()[c * 3 + 2] / 16).setColor(teinte).setUv(x.u() + (c == 1 || c == 2 ? x.du() : 0), x.v() + (c > 1 ? x.dv() : 0)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(lumiere).setNormal(pose.last(), x.nx(), x.ny(), x.nz()); }
+					for (int n = 0; n < 4; n++) { int c = x.ny() > 0 ? n : 3 - n;             // sens des faces : la couche lumineuse masque celles vues de dos
+						v.addVertex(pose.last(), x.p()[c * 3] / 16, x.p()[c * 3 + 1] / 16, x.p()[c * 3 + 2] / 16).setColor(teinte).setUv(x.u() + (c == 1 || c == 2 ? x.du() : 0), x.v() + (c > 1 ? x.dv() : 0)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(lumiere).setNormal(pose.last(), x.nx(), x.ny(), x.nz()); } }
 				if (ici >= 0) pose.popPose(); }
 		}
 	}
