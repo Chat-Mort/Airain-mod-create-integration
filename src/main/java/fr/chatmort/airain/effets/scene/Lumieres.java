@@ -120,7 +120,7 @@ public abstract class Lumieres extends RenderType {
 	public static RenderType type(M m) { return TYPES.computeIfAbsent(m, Lumieres::creer); }
 
 	private static RenderType creer(M m) {
-		boolean solide = m.ordinal() <= M.PLASMA.ordinal(), fondu = solide && m.ordinal() > M.BLOC.ordinal() && m != M.PLASMA, sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN_ECLAT || m == M.ANNEAU_B;
+		boolean solide = m.ordinal() <= M.PLASMA.ordinal(), fondu = solide && m.ordinal() > M.BLOC.ordinal() && m != M.PLASMA, sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN5 || m == M.CADRAN_ECLAT || m == M.ANNEAU_B;
 		var tex = switch (m) {
 			case VOXEL, VOXEL_T, LUM -> NO_TEXTURE;
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
@@ -141,6 +141,11 @@ public abstract class Lumieres extends RenderType {
 			case RAYONS, ECLIPSE, RUNES, AMES, CLOCHE_ECLAT, DOME, NAPPE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE_ECLAT, true), true, true);
 			case LUEUR, HALO_B -> new TextureStateShard(texture("scene/halo", false, true), true, true);
 			case ANNEAU_B -> new TextureStateShard(texture("scene/anneau", false, true), true, true);
+			case NUAGES -> new TextureStateShard(texture("scene/nuages", false, false), true, true);
+			case MUR_SEUIL, MUR_ETAGE, MUR_CRETE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), true, true), true, true);
+			case CADRAN8 -> new TextureStateShard(texture("scene/cadran_huit", false, true), true, true);
+			case CADRAN5 -> new TextureStateShard(texture("scene/cadran_cinq", false, true), true, true);
+			case CHIFFRES -> new TextureStateShard(texture("scene/chiffres", false, true), true, true);
 			case MUR_B -> new TextureStateShard(texture("scene/mur", true, true), true, true);
 		};
 		boolean nu = nu(m);

@@ -12,6 +12,9 @@ public final class EcranClient {
 	/** Une grande scène d'arme (Jugement). */
 	public static void scene(fr.chatmort.airain.effets.scene.ScenePaquet m) { fr.chatmort.airain.effets.scene.SceneClient.recevoir(m); }
 
+	/** Une balise en alerte tient sa muraille debout. */
+	public static void siege(BlockPos p, int rayon, int depuis, float angle, float avant) { fr.chatmort.airain.effets.scene.SceneClient.siege(p, rayon, depuis, angle, avant); }
+
 	public static void codex(fr.chatmort.airain.codex.OuvrirCodex m) {
 		Minecraft.getInstance().setScreen(new fr.chatmort.airain.codex.CodexScreen(m));
 	}

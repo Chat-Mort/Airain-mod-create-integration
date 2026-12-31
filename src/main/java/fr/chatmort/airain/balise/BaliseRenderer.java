@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 /** Dessine toute la tour depuis le cœur : bâtisse, jambes, sirène tournante, phare et ses faisceaux. */
 public class BaliseRenderer implements BlockEntityRenderer<BaliseBlockEntity> {
 	private static final ResourceLocation TEX = ResourceLocation.fromNamespaceAndPath("airain", "textures/block/beacon_tower.png");
-	private static final int FONTE = 0, LAITON = 2, LAITON_S = 11, FAISCEAU = 12;
+	private static final int FONTE = 0, LAITON = 2;
 	private static final float C = 24f;
 
 	public BaliseRenderer(BlockEntityRendererProvider.Context ctx) {}
@@ -65,42 +65,11 @@ public class BaliseRenderer implements BlockEntityRenderer<BaliseBlockEntity> {
 		// vitres du phare
 		VertexConsumer vitre = buf.getBuffer(RenderType.entityTranslucent(TEX));
 		for (float[] b : BaliseGeo.VITRES) boite(vitre, ms.last(), b, lum[5], 255);
-		// faisceaux tournants
-		if (regime > 0.05f) {
-			VertexConsumer f = buf.getBuffer(RenderType.entityTranslucentEmissive(TEX));
-			ms.pushPose();
-			ms.translate(C, 94, C);
-			ms.mulPose(Axis.YP.rotationDegrees(-angle * 0.6f));
-			for (int s = 0; s < 2; s++) {
-				ms.mulPose(Axis.YP.rotationDegrees(180));
-				faisceau(f, ms.last(), regime);
-			}
-			ms.popPose();
-		}
+		// 2.0 : les faisceaux du phare balaient toute l'arène, ils sont dessinés avec la muraille (SceneSiege)
 		ms.popPose();
 	}
 
 	private static int ligne(float[] b) { return Mth.clamp((int) ((b[1] + b[4]) / 32f), 0, 7); }
-
-	/** Faisceau : pyramide tronquée qui s'élargit et s'efface en s'éloignant (5 blocs). */
-	private static void faisceau(VertexConsumer vc, PoseStack.Pose p, float regime) {
-		float x0 = 7, x1 = 80, r0 = 3, r1 = 14;
-		int a = (int) (200 * regime);
-		float u0 = (FAISCEAU % 4) * 16 / 64f, v0 = (FAISCEAU / 4) * 16 / 64f, u1 = u0 + 16 / 64f, v1 = v0 + 16 / 64f;
-		// quatre faces : dessus, dessous, gauche, droite
-		quadF(vc, p, x0, r0, -r0, x1, r1, -r1, x1, r1, r1, x0, r0, r0, u0, v0, u1, v1, a);
-		quadF(vc, p, x0, -r0, -r0, x1, -r1, -r1, x1, -r1, r1, x0, -r0, r0, u0, v0, u1, v1, a);
-		quadF(vc, p, x0, -r0, -r0, x1, -r1, -r1, x1, r1, -r1, x0, r0, -r0, u0, v0, u1, v1, a);
-		quadF(vc, p, x0, -r0, r0, x1, -r1, r1, x1, r1, r1, x0, r0, r0, u0, v0, u1, v1, a);
-	}
-
-	private static void quadF(VertexConsumer vc, PoseStack.Pose p, float ax, float ay, float az, float bx, float by, float bz,
-							  float cx, float cy, float cz, float dx, float dy, float dz, float u0, float v0, float u1, float v1, int a) {
-		vc.addVertex(p, ax, ay, az).setColor(255, 90, 60, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
-		vc.addVertex(p, bx, by, bz).setColor(255, 90, 60, 0).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
-		vc.addVertex(p, cx, cy, cz).setColor(255, 90, 60, 0).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
-		vc.addVertex(p, dx, dy, dz).setColor(255, 90, 60, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(p, 0, 1, 0);
-	}
 
 	/** Boîte texturée : chaque face est découpée en carreaux de 16 px pour répéter la texture du matériau. */
 	static void boite(VertexConsumer vc, PoseStack.Pose p, float[] b, int lum, int teinte) {

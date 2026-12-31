@@ -13,13 +13,13 @@ public final class Toile {
 	public enum M {
 		VOXEL, AIRAIN, BLOC,                                                                    // solides
 		VOXEL_T, AIRAIN_T, ETOFFE, PLASMA,                                          // les mêmes quand elles s'effacent, les âmes d'Elias et d'Ada, le soleil d'airain
-		RAYONS, LUEUR, SOLEIL,                                                      // derrière tout le reste : le soleil de l'Iai
+		RAYONS, LUEUR, NUAGES, SOLEIL,                                                      // derrière tout le reste : le soleil de l'Iai
 		EAU, ECLIPSE,                                                        // l'eau noire et l'éclipse de l'Iai de l'Écho
 		FISSURES_NOIRES, FISSURES_OR, CADRAN_SOL, CADRAN_CIEL, ANNEAU,              // tracés qui couvrent un peu le décor
 		MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS, LUNE,                 // les cercles de magie de l'Écho
 		OMBRE, CLOCHE, FUMEE,
 		CADRAN_ECLAT, HALO, COLONNE,                                                // lumières qui s'ajoutent
-		CLOCHE_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		CLOCHE_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, MUR_SEUIL, MUR_ETAGE, MUR_CRETE, CADRAN8, CADRAN5, CHIFFRES, HALO_B, LUM,                    // les mêmes en blanc, à teinter
 		FOND, IRIS, PUPILLE,                                                        // l'œil de l'Onde, devant ses propres lumières
 		NOIR                                                                        // le disque de l'éclipse, devant tout
 	}

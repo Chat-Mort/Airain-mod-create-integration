@@ -52,6 +52,12 @@ public final class SceneJugement {
 		public boolean couvert;                                          // il y a un toit au-dessus
 		public float coeur = 3.05f;                                      // hauteur du Cœur au-dessus du sol
 		public java.util.function.Function<String, Voxels> objet;        // un objet du jeu, pixel par pixel
+		// 2.0 : ce dont l'assaut de la balise a besoin
+		public float[] bord = {};                                        // hauteur du sol au pied de la muraille, tout autour
+		public int[] donnees = {};                                       // foreuses ou noyaux (SceneSiege.lire)
+		public Terre[] terres = {};                                      // la terre de chaque foreuse
+		public Vector3f[] joueurs = {};                                  // les défenseurs présents
+		public float phare, compte = -1, perce = -1, sortie;             // angle du phare ; temps du compte à rebours et des foreuses en cours ; muraille qui s'efface
 		boolean touche() { return voisins.length > 0; }
 	}
 	public interface Sol { float y(float x, float z); }

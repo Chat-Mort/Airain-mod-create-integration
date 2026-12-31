@@ -19,7 +19,7 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 	public static final StreamCodec<FriendlyByteBuf, ScenePaquet> CODEC = StreamCodec.of((b, m) -> {
 		b.writeByte(m.genre); b.writeVarInt(m.id); b.writeBoolean(m.suite); b.writeVarInt(m.lanceur); b.writeVarInt(m.cible); b.writeVarInt(m.arme);
 		b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.cap); b.writeFloat(m.force); b.writeFloat(m.pente); b.writeVarIntArray(m.voisins);
-	}, b -> new ScenePaquet(b.readByte(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(), b.readVarIntArray(MAX)));
+	}, b -> new ScenePaquet(b.readByte(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readFloat(), b.readVarIntArray(48)));
 	@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
 	/** Nombre d'ennemis montrés au plus. */
@@ -39,6 +39,12 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 	/** Les deux fins se voient de très loin : la tour monte à cinquante blocs, l'onde traverse le paysage. */
 	public static void fin(ServerLevel sl, int genre, int lanceur, Vec3 p, float cap, float coeur) {
 		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, cap, 1, coeur, new int[0]));
+	}
+
+	/** 2.0 : l'assaut de la balise. rayon : celui du cercle d'arrivée ; suite : 1 si le compte à rebours reprend entre deux vagues ; donnees : foreuses ou noyaux (SceneSiege.coder). */
+	public static void siege(ServerLevel sl, int genre, int lanceur, Vec3 p, int rayon, float suite, int... donnees) {
+		if (donnees.length > 48) donnees = java.util.Arrays.copyOf(donnees, 48);
+		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, 180, rayon, suite, donnees));
 	}
 
 	/** Ceux qui sont autour du lieu du choix sont emmenés dans le vide pendant la scène. Même règle au serveur (protection) et chez les joueurs (image). */

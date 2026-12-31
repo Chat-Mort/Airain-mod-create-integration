@@ -10,6 +10,11 @@ import org.joml.Vector3f;
 
 import fr.chatmort.airain.AirainMod;
 import fr.chatmort.airain.balise.BaliseBlockEntity;
+import fr.chatmort.airain.effets.Geste;
+import fr.chatmort.airain.effets.Spectacle;
+import fr.chatmort.airain.effets.scene.Scene;
+import fr.chatmort.airain.effets.scene.ScenePaquet;
+import fr.chatmort.airain.effets.scene.SceneSiege;
 import fr.chatmort.airain.balise.BalisePartieBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -84,6 +89,7 @@ public final class Assaut {
 	static final class Session {
 		String cle; ServerLevel level; BlockPos pos; int rayon; double facteur;
 		int vague = 1, attente = COMPTE, duree, total, absence; Etat etat = Etat.COMPTE;
+		int phase, aVenir, lancement; final List<BlockPos> chutes = new ArrayList<>();   // seconde de départ ; automates encore sous terre ; où ils sont tombés
 		boolean orage; ServerBossEvent barre; final List<Mob> suivi = new ArrayList<>();
 		Vec3 centre() { return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5); }
 		List<ServerPlayer> qui() { return Echo.proches(level, centre(), rayon + 32); }
@@ -99,8 +105,14 @@ public final class Assaut {
 		NeoForge.EVENT_BUS.addListener(Assaut::clic);
 		NeoForge.EVENT_BUS.addListener(Assaut::casse);
 		NeoForge.EVENT_BUS.addListener(Assaut::tick);
-		NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> { SESSIONS.clear(); APERCUS.clear(); orages = 0; meteo = null; });
+		NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> { SESSIONS.clear(); APERCUS.clear(); orages = 0; meteo = null; for (java.util.UUID u : new ArrayList<>(DUS.keySet())) remettre(e.getServer(), u); DUS.clear(); });
+		NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) remettre(p); });
 	}
+
+	// ---------- la récompense tombe du cadran d'or ; elle est remise tout de suite à celui qui s'en va avant ----------
+	private static final Map<java.util.UUID, List<ItemStack>> DUS = new HashMap<>();
+	private static void remettre(MinecraftServer srv, java.util.UUID u) { ServerPlayer p = srv.getPlayerList().getPlayer(u); if (p != null) remettre(p); }
+	private static void remettre(ServerPlayer p) { List<ItemStack> l = DUS.remove(p.getUUID()); if (l != null) for (ItemStack x : l) Echo.donner(p, x); }
 
 	// ---------- rayon et victoires de chaque balise (gardés avec la partie) ----------
 	static String cle(ServerLevel l, BlockPos p) { return l.dimension().location() + "|" + p.getX() + "|" + p.getY() + "|" + p.getZ(); }
@@ -193,7 +205,7 @@ public final class Assaut {
 	}
 
 	static void alerte(Session s, boolean on) {
-		if (s.level.getBlockEntity(s.pos) instanceof BaliseBlockEntity b) b.alerter(on);
+		if (s.level.getBlockEntity(s.pos) instanceof BaliseBlockEntity b) b.alerter(on, s.rayon);
 	}
 
 	static void fin(String cle, String message) {
@@ -208,8 +220,9 @@ public final class Assaut {
 
 	static void lancer(Session s) {
 		RandomSource r = s.level.random;
-		int total = 0;
-		s.suivi.clear();
+		int total = 0, lancement = ++s.lancement;
+		List<Integer> foreuses = new ArrayList<>();
+		s.suivi.clear(); s.aVenir = 0;
 		for (Groupe g : VAGUES[s.vague - 1]) {
 			int nb = g.id.equals(CENTURION) ? g.nombre : Math.min(g.plafond, Math.max(1, (int) Math.round(g.nombre * s.facteur)));
 			for (int i = 0; i < nb; i++) {
@@ -227,11 +240,31 @@ public final class Assaut {
 				m.addTag("airain_vague");
 				m.setPersistenceRequired();
 				if (s.vague == VAGUE_FORCE) m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, MobEffectInstance.INFINITE_DURATION, 0, false, false));
-				if (!s.level.addFreshEntity(m)) {
-					com.mojang.logging.LogUtils.getLogger().warn("[balise] invocation refusée : {} en {} {} {}", g.id, pos[0], pos[1], pos[2]);
-					continue;
-				}
-				s.suivi.add(m);
+				// 2.0 : chaque automate arrive dans une foreuse ; il paraît quand elle s'ouvre et reste figé, à l'abri, le temps d'en sortir
+				boolean geante = g.id.equals(CENTURION);
+				float t = SceneSiege.PERCE + (geante ? 1.1f + i * .5f : r.nextFloat() * .9f);
+				foreuses.add(SceneSiege.coder(pos[0] - s.pos.getX(), pos[1] - s.pos.getY(), pos[2] - s.pos.getZ(), t, geante));
+				BlockPos trou = new BlockPos(pos[0], pos[1], pos[2]);
+				Spectacle.plusTard(s.level, Math.round(t * 20), () -> {
+					if (SESSIONS.get(s.cle) != s || s.lancement != lancement) return;
+					s.level.playSound(null, trou, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, geante ? 5 : 1.6f, geante ? .5f : .9f);
+					s.level.playSound(null, trou, SoundEvents.GRINDSTONE_USE, SoundSource.HOSTILE, geante ? 5 : 2f, geante ? .5f : .8f);
+				});
+				int sort = Math.round((t + (geante ? SceneSiege.OUVRE_G : SceneSiege.OUVRE)) * 20), libre = Math.round((geante ? SceneSiege.LIBRE_G - SceneSiege.OUVRE_G : SceneSiege.LIBRE - SceneSiege.OUVRE) * 20);
+				s.aVenir++;
+				Spectacle.plusTard(s.level, sort, () -> {
+					if (SESSIONS.get(s.cle) != s || s.lancement != lancement) return;
+					s.aVenir--;
+					m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, libre, 9, false, false));
+					m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, libre, 4, false, false));
+					if (!s.level.addFreshEntity(m)) {
+						com.mojang.logging.LogUtils.getLogger().warn("[balise] invocation refusée : {} en {}", g.id, trou);
+						s.total--;
+						return;
+					}
+					s.suivi.add(m);
+					s.level.playSound(null, trou, SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, geante ? 4 : 1.5f, geante ? .5f : .8f);
+				});
 				total++;
 			}
 		}
@@ -240,6 +273,7 @@ public final class Assaut {
 		s.etat = Etat.COMBAT;
 		s.duree = 0;
 		if (total == 0) { fin(s.cle, "airain.balise.pas_de_sol"); return; }
+		ScenePaquet.siege(s.level, Scene.FOREUSES, -1, s.centre(), s.rayon, 0, foreuses.stream().mapToInt(Integer::intValue).toArray());
 		silence(s);
 		son(s, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 64f, 0.8f);
 		Component t = Component.translatable("airain.balise.vague", String.valueOf(s.vague)).withStyle(ChatFormatting.RED);
@@ -259,15 +293,27 @@ public final class Assaut {
 		for (Rare x : RARES) poids += x.poids;
 		for (ServerPlayer p : s.qui()) {
 			DonneesPack.etape(p, "airain_assaut");
-			Echo.donner(p, pile("numismatics:cog", Math.min(1 + victoires, 6)));
+			List<ItemStack> du = DUS.computeIfAbsent(p.getUUID(), u -> new ArrayList<>());
+			du.add(pile("numismatics:cog", Math.min(1 + victoires, 6)));
 			// un objet rare garanti, et une chance d'en avoir un second
 			int tirages = r.nextDouble() < 0.5 ? 2 : 1;
 			for (int t = 0; t < tirages; t++) {
 				double v = r.nextDouble() * poids;
-				for (Rare x : RARES) { v -= x.poids; if (v <= 0) { Echo.donner(p, pile(x.id, x.nombre)); break; } }
+				for (Rare x : RARES) { v -= x.poids; if (v <= 0) { du.add(pile(x.id, x.nombre)); break; } }
 			}
+			// 2.0 : les rouages tombent du cadran d'or jusque dans les mains
+			java.util.UUID u = p.getUUID();
+			Spectacle.plusTard(s.level, Math.round(SceneSiege.MAINS * 20), () -> { remettre(srv, u); ServerPlayer q = srv.getPlayerList().getPlayer(u); if (q != null) q.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1, .8f); });
+			Geste.VICTOIRE.envoyer(p);
 		}
-		son(s, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 64f, 1f);
+		int[] noyaux = new int[Math.min(24, s.chutes.size())];
+		for (int i = 0; i < noyaux.length; i++) { BlockPos c = s.chutes.get(s.chutes.size() - 1 - i); noyaux[i] = SceneSiege.coder(c.getX() - s.pos.getX(), c.getY() - s.pos.getY(), c.getZ() - s.pos.getZ(), SceneSiege.PERCE, false); }
+		ScenePaquet.siege(s.level, Scene.VICTOIRE, -1, s.centre(), s.rayon, 0, noyaux);
+		son(s, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 6f, .6f);
+		Spectacle.plusTard(s.level, Math.round(SceneSiege.ONDE * 20), () -> { son(s, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 5f, .7f); son(s, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 6f, .6f); });
+		Spectacle.plusTard(s.level, Math.round((SceneSiege.ONDE + (s.rayon + SceneSiege.MARGE) / 40) * 20), () -> son(s, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 8f, .5f));
+		for (int i = 0; i < 5; i++) { float h = .7f + i * .12f; Spectacle.plusTard(s.level, Math.round((SceneSiege.CADRAN + .5f + i * .24f) * 20), () -> son(s, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 5f, h)); }
+		Spectacle.plusTard(s.level, Math.round((SceneSiege.CADRAN + 1.95f) * 20), () -> son(s, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 64f, 1f));
 		fin(s.cle, "airain.balise.victoire");
 	}
 
@@ -298,16 +344,24 @@ public final class Assaut {
 			APERCUS.put(cle, new Apercu(l, c, rayon, new int[]{6}));
 			return;
 		}
-		int victoires = lire(srv, cle, "victoires", 0);
+		demarrer(l, c, cle, rayon);
+		if (p instanceof ServerPlayer sp) Geste.BALISE.envoyer(sp);
+	}
+
+	static Session demarrer(ServerLevel l, BlockPos c, String cle, int rayon) {
+		int victoires = lire(l.getServer(), cle, "victoires", 0);
 		Session s = new Session();
 		s.cle = cle; s.level = l; s.pos = c; s.rayon = rayon;
 		s.facteur = (1 + 0.25 * Math.min(victoires, 4)) * (s.qui().size() >= 2 ? 1.5 : 1);
+		s.phase = l.getServer().getTickCount();
 		s.barre = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 		SESSIONS.put(cle, s);
 		APERCUS.remove(cle);
 		dire(s, Component.translatable("airain.balise.appel").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
 		alerte(s, true);
+		ScenePaquet.siege(l, Scene.COMPTE, -1, s.centre(), rayon, 0);
 		barre(s, "airain.balise.compte", s.attente, 0, COMPTE);
+		return s;
 	}
 
 	static void casse(BlockEvent.BreakEvent e) {
@@ -319,20 +373,25 @@ public final class Assaut {
 
 	// ---------- chaque seconde ----------
 	static void tick(ServerTickEvent.Post e) {
-		if (e.getServer().getTickCount() % 20 != 0) return;
+		// chaque assaut compte ses secondes depuis le clic : le cadran et la corne tombent ensemble
+		int tic = e.getServer().getTickCount();
+		for (Session s : new ArrayList<>(SESSIONS.values())) {
+			if (s.etat == Etat.COMBAT) for (Mob m : s.suivi) if (m.isDeadOrDying() && m.addTag("airain_compte")) s.chutes.add(m.blockPosition());
+			if (tic > s.phase && (tic - s.phase) % 20 == 0) seconde(s);
+		}
+		if (tic % 20 != 0) return;
 		for (Iterator<Map.Entry<String, Apercu>> it = APERCUS.entrySet().iterator(); it.hasNext(); ) {
 			Apercu a = it.next().getValue();
 			cercle(a.level, a.pos, a.rayon);
 			if (--a.reste[0] <= 0) it.remove();
 		}
-		for (Session s : new ArrayList<>(SESSIONS.values())) seconde(s);
 	}
 
 	static void seconde(Session s) {
 		RandomSource r = s.level.random;
 		// tout le monde est mort ou parti : la vague en cours est retirée, elle recommencera
 		if (s.qui().isEmpty()) {
-			if (s.etat == Etat.COMBAT) vider(s);
+			if (s.etat == Etat.COMBAT) { s.lancement++; s.aVenir = 0; vider(s); }
 			if (s.etat != Etat.ABSENCE) { s.etat = Etat.ABSENCE; s.absence = 0; }
 			if (++s.absence >= ATTENTE_MAX) fin(s.cle, null);
 			return;
@@ -344,7 +403,7 @@ public final class Assaut {
 		}
 		if (s.etat == Etat.COMPTE || s.etat == Etat.REPIT) {
 			boolean compte = s.etat == Etat.COMPTE;
-			if (compte) cercle(s.level, s.pos, s.rayon);
+			if (!compte && s.attente == COMPTE) ScenePaquet.siege(s.level, Scene.COMPTE, -1, s.centre(), s.rayon, 1);   // le cadran revient pour les huit dernières secondes
 			s.attente--;
 			if (compte) son(s, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.BLOCKS, 2f, 0.6f);
 			if ((compte || s.attente <= SIRENE) && s.attente > 0 && s.attente % 4 == 0) {
@@ -359,9 +418,9 @@ public final class Assaut {
 			if (s.attente <= 0) lancer(s);
 			return;
 		}
-		// combat
-		s.duree++;
-		int restants = (int) s.suivi.stream().filter(m -> !m.isRemoved() && m.isAlive()).count();
+		// combat ; tant que des automates sont encore sous terre, la vague n'est pas finie
+		if (s.aVenir == 0) s.duree++;
+		int restants = s.aVenir + (int) s.suivi.stream().filter(m -> !m.isRemoved() && m.isAlive()).count();
 		barre(s, "airain.balise.barre", s.vague, restants, s.total);
 		if (s.duree == LUEUR)
 			for (Mob m : s.suivi) if (m.isAlive()) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));

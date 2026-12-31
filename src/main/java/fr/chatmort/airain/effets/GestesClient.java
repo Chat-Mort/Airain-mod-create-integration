@@ -96,6 +96,10 @@ public final class GestesClient {
 			.k(1.2f, IO, RP, 74, LEAN, 3).k(2, IO, RP, 166, LP, 17, LR, 17, LEAN, -7, GR, 0, GL, 0).k(4.6f, IO, RP, 169, LP, 20, LR, 20, LEAN, -9).k(5.3f, IO, RP, 34, LP, 34, LR, 0, LEAN, 3)
 			.k(6.9f, IO, RP, 46, RR, 17, LP, 46, LR, 17).k(7.68f, SNAP, RP, 109, RR, 40, LP, 109, LR, 40, LEAN, -16, GR, -20, GL, 6).k(8.7f, IO, RP, 6, RR, 9, LP, 6, LR, 9, LEAN, 0, GR, 0, GL, 0)
 			.k(13, IO, LEAN, -6).k(14.2f, IO, RP, 11, LP, 109, LY, 40, LEAN, 7, HX, 14).k(15.3f, IO, LP, 6, LY, 0, LEAN, 0, HX, 0).vers(16, IO, R1);
+		// L'assaut de la balise : la main tire la commande, puis on lève les yeux vers la muraille ; à la victoire, le souffle repousse puis le poing se lève
+		SUITES[Geste.BALISE.ordinal()] = new Suite(R1).k(.05f, IO, RP, 63, LEAN, 3).k(.22f, IN, RP, 97, LEAN, 7).k(.45f, IO, RP, 83, LEAN, 3).k(1.1f, SNAP, RP, 11, RR, 11, LP, 6, LR, 11, LEAN, -3, HX, -20).k(1.9f, IO, RP, 6, RR, 0, LR, 0, LEAN, 0).vers(2.6f, IO, R1);
+		SUITES[Geste.VICTOIRE.ordinal()] = new Suite(R1).k(1.9f, IO, RP, 6, RR, 9, LP, 6, LR, 9, HX, -14).k(2.85f, IO, HX, -20).k(3.02f, SNAP, RP, 69, RR, 17, LP, 97, LR, 17, LEAN, -11, HX, -6, GR, -20, GL, 14).k(4.4f, IO, RP, 11, RR, 11, LP, 11, LR, 11, LEAN, 0, HX, -22, GR, 0, GL, 0)
+			.k(5.4f, SNAP, RP, 172, RR, 9, LP, 6, LEAN, -6).k(7.3f, IO, RP, 175).k(8, IO, RP, 11, LP, 77, LR, 0, LEAN, 0, HX, 0).k(9.2f, IO, LP, 77, HX, 14).vers(10.2f, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
@@ -185,8 +189,8 @@ public final class GestesClient {
 			var tenu = p.getMainHandItem().getItem();
 			Suite s = e.g == Geste.FRACAS && tenu instanceof ArmeItem f && f.lignee != fr.chatmort.airain.armure.Lignee.ECHO ? MARTEAU : SUITES[e.g.ordinal()];
 			if (e.objet == null) e.objet = tenu;
-			if (e.g == Geste.RALLUMER || e.g == Geste.LIBERER) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
-				if (e.lache < 0 && t > 1.3f && (Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06 || p.swinging)) e.lache = maintenant;
+			if (e.g == Geste.RALLUMER || e.g == Geste.LIBERER || e.g == Geste.BALISE || e.g == Geste.VICTOIRE) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
+				if (e.lache < 0 && t > (e.g.ordinal() >= Geste.BALISE.ordinal() ? .5f : 1.3f) && (Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06 || p.swinging)) e.lache = maintenant;
 			} else if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
 			if (e.g == Geste.ECHO || e.g == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)

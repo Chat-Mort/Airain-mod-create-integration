@@ -19,7 +19,9 @@ public enum Geste {
 	/** Les pouvoirs propres à l'Écho : la lune qui refrappe, la tour de cercles. */
 	IAI_ECHO, TOURBILLON_ECHO,
 	/** Le choix final : loger l'étoile et accueillir la couronne ; frapper le résonateur et accueillir le diadème. */
-	RALLUMER, LIBERER;
+	RALLUMER, LIBERER,
+	/** L'assaut : actionner la balise ; le poing levé à la victoire. */
+	BALISE, VICTOIRE;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

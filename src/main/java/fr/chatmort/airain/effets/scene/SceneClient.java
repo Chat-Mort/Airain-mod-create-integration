@@ -48,13 +48,16 @@ public final class SceneClient {
 		float tour;                                                        // rotation de la scène autour de la verticale (radians)
 		float vueY, vueX;                                                  // ce dont la vue du joueur a déjà tourné
 		boolean vide;                                                      // choix final : le décor disparaît autour du joueur
+		int vuLe, finLe, bordLe; float angle, angleAvant;                  // assaut : la balise en alerte, et l'angle de son phare
 		boolean pose;                                                      // la place définitive est arrivée du serveur
 		int[] voisins = {};
 		Vec3[] lieux = {};
 		BlockPos base = null;
 		final float[] sol = new float[COTE * COTE];
 		final SceneJugement.Terre[] terres = new SceneJugement.Terre[COTE * COTE];
-		EnCours(ScenePaquet m) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = horloge; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
+		EnCours(ScenePaquet m) { this(m, horloge); }
+		boolean meme(EnCours q) { return x == q.x && z == q.z && Math.abs(y - q.y) < .1; }
+		EnCours(ScenePaquet m, int depuis) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = depuis; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
 		float t(float pt) { return (horloge - debut + pt) / 20f; }
 	}
 	private static final List<EnCours> SCENES = new ArrayList<>();
@@ -78,8 +81,9 @@ public final class SceneClient {
 			}
 			return;
 		}
-		if (SCENES.size() >= 8) SCENES.remove(0);
+		if (SCENES.size() >= 8) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0);
 		EnCours s = new EnCours(m);
+		if (siege(m.genre())) { assieger(s, mc.level, m.voisins()); return; }
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
 		s.e.echo = m.genre() != Scene.JUGEMENT && BuiltInRegistries.ITEM.byId(m.arme()) instanceof fr.chatmort.airain.armure.ArmeItem a && a.lignee == fr.chatmort.airain.armure.Lignee.ECHO;
@@ -91,6 +95,50 @@ public final class SceneClient {
 	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
+	// ------------------------------------------------------------ l'assaut de la balise
+	private static boolean siege(int genre) { return genre >= Scene.SIEGE && genre <= Scene.VICTOIRE; }
+	private static void assieger(EnCours s, ClientLevel l, int[] donnees) {
+		s.pose = true; s.tour = 0; sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); s.e.loin = paysage(s, l); s.e.donnees = donnees;
+		if (s.genre != Scene.FOREUSES) border(s, l);
+		else { s.e.terres = new SceneJugement.Terre[donnees.length]; for (int i = 0; i < donnees.length; i++) { float[] f = SceneSiege.lire(donnees[i]); s.e.terres[i] = lire(l, BlockPos.containing(s.x - .5 + f[0], s.y + f[1] - .5, s.z - .5 + f[2])); } }
+		if (s.genre == Scene.VICTOIRE) for (EnCours q : SCENES) if (q.genre == Scene.SIEGE && q.meme(s)) s.e.phare = q.e.phare;
+		SCENES.removeIf(q -> q.meme(s) && (q.genre == s.genre || s.genre == Scene.VICTOIRE && siege(q.genre)));       // la victoire reprend la muraille à son compte
+		if (s.genre == Scene.SIEGE) SCENES.add(0, s); else SCENES.add(s);
+	}
+	/** Appelé à chaque tick par une balise en alerte : sa muraille reste debout tant que dure l'assaut. depuis : âge de l'alerte, en ticks. */
+	public static void siege(BlockPos b, int rayon, int depuis, float angle, float avant) {
+		var l = Minecraft.getInstance().level; if (l == null || l != monde || rayon <= 0) return;
+		EnCours s = null; double x = b.getX() + .5, z = b.getZ() + .5;
+		for (EnCours q : SCENES) if (siege(q.genre) && q.x == x && q.z == z && Math.abs(q.y - b.getY()) < .1) { if (q.genre == Scene.VICTOIRE) return; if (q.genre == Scene.SIEGE) s = q; }
+		if (s == null) { s = new EnCours(new ScenePaquet(Scene.SIEGE, 0, false, -1, -1, 0, x, b.getY(), z, 180, rayon, 0, new int[0]), horloge - depuis); assieger(s, l, new int[0]); }
+		s.vuLe = horloge; s.finLe = 0; s.angle = angle; s.angleAvant = avant;
+	}
+	/** Le sol au pied de la muraille, lissé pour qu'elle coure d'un trait sur les bosses et les arbres. */
+	private static void border(EnCours s, ClientLevel l) {
+		float R = SceneSiege.rayon(s.e); int n = Math.round(Mth.TWO_PI * R / 2.5f); float[] h = new float[n], q = new float[n]; float der = 0;
+		for (int k = 0; k < 2; k++) for (int i = 0; i < n; i++) { float a = i / (float) n * Mth.TWO_PI, y = s.e.loin.y((float) Math.sin(a) * R, (float) Math.cos(a) * R); if (Float.isNaN(y)) y = der; h[i] = der = y; }
+		float[] v = new float[7]; for (int i = 0; i < n; i++) { for (int j = 0; j < 7; j++) v[j] = h[(i + j - 3 + n) % n]; Arrays.sort(v); q[i] = v[3]; }
+		float[] b = new float[n + 1]; for (int i = 0; i <= n; i++) b[i] = (q[(i + n - 1) % n] + 2 * q[i % n] + q[(i + 1) % n]) / 4;
+		s.e.bord = b; s.bordLe = horloge;
+	}
+	private static SceneJugement.Sol paysage(EnCours s, ClientLevel l) {
+		return (x, z) -> {
+			float c = Mth.cos(s.tour), n = Mth.sin(s.tour); int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c);
+			if (!l.hasChunk(bx >> 4, bz >> 4)) return RIEN;
+			float y = (float) (l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, bx, bz) - s.y);
+			return Math.abs(y) > 48 ? RIEN : y;
+		};
+	}
+	/** Ce que les scènes d'un même assaut savent les unes des autres, et la place des défenseurs. */
+	private static void accorder(EnCours s, float pt) {
+		SceneJugement.Etat e = s.e; e.compte = e.perce = -1;
+		if (s.genre == Scene.SIEGE) { e.phare = -Mth.lerp(pt, s.angleAvant, s.angle) * .6f * Mth.DEG_TO_RAD; e.sortie = s.finLe == 0 ? 0 : Mth.clamp((horloge - s.finLe + pt) / 24f, 0, 1);
+			for (EnCours q : SCENES) if (q.meme(s)) { if (q.genre == Scene.COMPTE) e.compte = q.t(pt); if (q.genre == Scene.FOREUSES) e.perce = q.t(pt); } }
+		if (s.genre == Scene.VICTOIRE) { var l = new ArrayList<Vector3f>(); for (var p : monde.players()) if (!p.isSpectator() && Math.hypot(p.getX() - s.x, p.getZ() - s.z) < SceneSiege.rayon(e) + 32) l.add(local(s, p.getPosition(pt))); e.joueurs = l.toArray(new Vector3f[0]); }
+	}
+	/** Dans l'arène on ressent tout ; au-delà, de moins en moins. */
+	private static float distance(EnCours s, Vec3 cam) { double d = Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)); return (float) (siege(s.genre) ? Math.max(0, d - s.e.force) : d); }
+
 	private static boolean fin(int genre) { return genre == Scene.RALLUMER || genre == Scene.LIBERER; }
 	/** La scène reste là où est la machine (ou le résonateur) ; elle se fait plus petite sous un plafond. */
 	private static void planter(EnCours s, ClientLevel l, float cap) {
@@ -103,12 +151,7 @@ public final class SceneClient {
 		for (; h < 60; h++) { p.set(s.x, s.y + h, s.z); if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) break; }
 		if (s.vide) return;                                                     // sol plat, ni murs ni plafond : la scène a toute sa taille
 		s.e.couvert = h < 60; s.e.place = Mth.clamp((h - 1) / 21f, .35f, 1);
-		s.e.loin = (x, z) -> {
-			float c = Mth.cos(s.tour), n = Mth.sin(s.tour); int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c);
-			if (!l.hasChunk(bx >> 4, bz >> 4)) return RIEN;
-			float y = (float) (l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, bx, bz) - s.y);
-			return Math.abs(y) > 48 ? RIEN : y;
-		};
+		s.e.loin = paysage(s, l);
 	}
 	private static final Map<String, SceneJugement.Voxels> OBJETS = new HashMap<>();
 	/** Un objet du jeu pixel par pixel, lu dans sa vraie texture ; null s'il n'existe pas. */
@@ -129,7 +172,7 @@ public final class SceneClient {
 	private static Voulu ciel(float pt) {
 		Voulu v = null; Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 		for (EnCours s : SCENES) { float t = s.t(pt); Scene.Ciel c = t > s.scene.duree() ? null : s.scene.ciel(t); if (c == null) continue;
-			float k = Mth.clamp((380 - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z))) / 160, 0, 1); if (v == null || k > v.k) v = new Voulu(c, k, t); }
+			float k = Mth.clamp((380 - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z))) / 160, 0, 1) * (s.finLe == 0 ? 1 : 1 - Mth.clamp((horloge - s.finLe + pt) / 24f, 0, 1)); if (v == null || k >= v.k) v = new Voulu(c, k, t); }
 		return v == null || v.k < .01f ? null : v;
 	}
 	/** Appelé pendant le calcul des lumières du monde : l'aube ou la nuit de la scène éclaire vraiment les blocs. */
@@ -149,7 +192,7 @@ public final class SceneClient {
 	public static void champ(ViewportEvent.ComputeFov ev) {
 		if (SCENES.isEmpty() || !ev.usedConfiguredFov()) return;
 		float k = Minecraft.getInstance().options.fovEffectScale().get().floatValue(), m = 0; Vec3 cam = ev.getCamera().getPosition();
-		for (EnCours s : SCENES) m += s.scene.champ(s.t((float) ev.getPartialTick())) * Mth.clamp(1.5f - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)) / 40, 0, 1);
+		for (EnCours s : SCENES) m += s.scene.champ(s.t((float) ev.getPartialTick())) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1);
 		if (m != 0) ev.setFOV(ev.getFOV() * (1 + m * k));
 	}
 
@@ -224,7 +267,11 @@ public final class SceneClient {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); monde = mc.level; }
 		if (!mc.isPaused()) horloge++;
-		SCENES.removeIf(s -> s.t(0) > s.scene.duree());
+		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
+		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
+			if (horloge - s.vuLe > 2 && s.finLe == 0) s.finLe = horloge;               // l'assaut s'arrête sans victoire : la muraille s'éteint
+			if (horloge - s.bordLe > 100) border(s, monde);
+		}
 		if (SCENES.isEmpty()) { POINTES.clear(); TENUES.clear(); }
 	}
 
@@ -407,6 +454,7 @@ public final class SceneClient {
 			TOILE.oeil.set(local(s, cam));
 			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
 			e.arme = arme(s, e, t, camera);
+			if (siege(s.genre)) accorder(s, pt);
 			s.scene.dessiner(e, TOILE);
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
@@ -480,7 +528,7 @@ public final class SceneClient {
 	/** Le monde s'assombrit derrière les grandes lumières, moins fort pour ceux qui regardent de loin. */
 	private static void voile(PoseStack ps, net.minecraft.client.Camera c, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, float pt) {
 		float a = 0; Vec3 cam = c.getPosition();
-		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.t(pt)) * Mth.clamp(1.5f - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)) / 40, 0, 1));
+		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.t(pt)) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1));
 		if (a < .004f) return;
 		VertexConsumer v = buf.getBuffer(Lumieres.VOILE);
 		Vector3f d = c.getLookVector(), g = c.getLeftVector(), h = c.getUpVector();
@@ -551,7 +599,7 @@ public final class SceneClient {
 		float pt = (float) ev.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue(), f = 0;
 		retourner(pt, k);
 		Vec3 cam = ev.getCamera().getPosition();
-		for (EnCours s : SCENES) { float d = (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)); f = Math.max(f, s.scene.secousse(s.t(pt)) * Mth.clamp(1.25f - d / 28f, 0, 1)); }
+		for (EnCours s : SCENES) { float d = distance(s, cam); f = Math.max(f, s.scene.secousse(s.t(pt)) * Mth.clamp(1.25f - d / 28f, 0, 1)); }
 		if (f * k < .01f) return;
 		float b = (horloge % 72000 + pt) / 20f;
 		ev.setPitch(ev.getPitch() + (Mth.sin(b * 61) + Mth.sin(b * 97 + 2)) * .9f * f * k);

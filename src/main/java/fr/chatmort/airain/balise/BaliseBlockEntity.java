@@ -50,11 +50,15 @@ public class BaliseBlockEntity extends BlockEntity {
 		super(AirainMod.BALISE_BE.get(), pos, state);
 	}
 
+	private int rayon, depuis; private boolean vue;                     // chez le joueur : âge de l'alerte, en ticks
 	public boolean alerte() { return alerte; }
 
 	/** Allume ou éteint l'alerte (sirène, phare, faisceaux) pendant un assaut. */
-	public void alerter(boolean on) {
-		if (alerte == on) return;
+	public void alerter(boolean on) { alerter(on, rayon); }
+	/** rayon : celui du cercle d'arrivée, pour la muraille que dessinent les joueurs. */
+	public void alerter(boolean on, int r) {
+		if (alerte == on && rayon == r) return;
+		rayon = r;
 		alerte = on; setChanged();
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
 	}
@@ -70,9 +74,10 @@ public class BaliseBlockEntity extends BlockEntity {
 	}
 
 	public void tickClient() {
-		oRegime = regime; oAngle = angle;
+		oRegime = regime; oAngle = angle; vue = true;
 		regime = alerte ? Math.min(1f, regime + 0.02f) : Math.max(0f, regime - 0.01f);
 		angle += regime * 9f;                                         // degrés par tick à plein régime
+		if (alerte) fr.chatmort.airain.fondation.EcranClient.siege(worldPosition, rayon, depuis++, angle, oAngle);
 		if (sacree && level != null && level.random.nextInt(alerte ? 4 : 30) == 0)   // éclats d'or autour du phare
 			level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 1.6,
 				worldPosition.getY() + 5.5, worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 1.6, 0, 0.02, 0);
@@ -84,12 +89,16 @@ public class BaliseBlockEntity extends BlockEntity {
 		super.saveAdditional(tag, r);
 		tag.putBoolean("alerte", alerte);
 		tag.putBoolean("sacree", sacree);
+		tag.putInt("rayon", rayon);
 	}
 
 	@Override
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider r) {
 		super.loadAdditional(tag, r);
+		boolean avant = alerte;
 		alerte = tag.getBoolean("alerte");
+		rayon = tag.getInt("rayon");
+		if (alerte && !avant) depuis = vue ? 0 : 200;                      // celui qui arrive en plein assaut trouve la muraille déjà debout
 		sacree = tag.getBoolean("sacree");
 	}
 

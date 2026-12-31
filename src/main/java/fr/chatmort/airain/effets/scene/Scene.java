@@ -25,12 +25,13 @@ public interface Scene {
 	/** voile : opacité du ciel repeint ; haut, bas : ses couleurs ; etoiles, aurore : leur éclat ; nuit : assombrit le jour ; lueur : lumière ajoutée au décor. */
 	record Ciel(float voile, float[] haut, float[] bas, float etoiles, float aurore, float nuit, float[] lueur) {}
 
-	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9;
+	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9, SIEGE = 10, COMPTE = 11, FOREUSES = 12, VICTOIRE = 13;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
 		@Override public float suit() { return SceneJugement.V2 + .09f; }
 		@Override public float secousse(float t) { return SceneJugement.secousse(t); }
 		@Override public void dessiner(Etat e, Toile w) { SceneJugement.dessiner(e, w); }
-	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho(), new SceneRallumer(), new SceneLiberer()};
+	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho(), new SceneRallumer(), new SceneLiberer(),
+		new SceneSiege.Mur(), new SceneSiege.Compte(), new SceneSiege.Foreuses(), new SceneSiege.Victoire()};
 }
