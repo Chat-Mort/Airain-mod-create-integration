@@ -72,7 +72,7 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 	public void render(SocleBlockEntity be, float pt, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
 		if (be.getLevel() == null) return;
 		Direction face = be.getBlockState().hasProperty(SocleBlock.FACING) ? be.getBlockState().getValue(SocleBlock.FACING) : Direction.NORTH;
-		dessiner(ms, buffers, be.apparence(), be.trophee(), be.plaque(), be.jour(), be.getLevel().getGameTime() + pt, light, face, be.getLevel(), be.sacre());
+		dessiner(ms, buffers, be.apparence(), be.trophee(), be.plaque(), be.jour(), fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt), light, face, be.getLevel(), be.sacre());
 	}
 
 	/** Dessine tout le piédestal ; l'origine est le coin du bloc du bas. */

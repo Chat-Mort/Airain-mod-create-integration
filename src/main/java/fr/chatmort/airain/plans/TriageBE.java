@@ -57,6 +57,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 public class TriageBE extends CoeurBE {
 	public static final int RAYON = 24, FICHES = 9;
 	static final String MARQUE = "AirainTriage";
+	/** Le tableau (position du cœur) qui a posé le détour. */
+	static final String PAR = "AirainTriagePar";
 
 	static final String TOUTES = "Toutes directions", ALL = "All directions";
 
@@ -103,6 +105,13 @@ public class TriageBE extends CoeurBE {
 		ScheduleRuntime rt = train.runtime;
 		Schedule sch = rt.getSchedule();
 		if (sch == null || rt.paused || rt.state != ScheduleRuntime.State.POST_TRANSIT) return;
+		// 1.99.10 : arrivé à la gare de sortie choisie par ce même tableau : il est à destination, on ne le renvoie pas ailleurs
+		// (sinon, une sortie à moins de 24 blocs du cœur le faisait tourner en rond)
+		if (rt.currentEntry >= 0 && rt.currentEntry < sch.entries.size()) {
+			ScheduleEntry arret = sch.entries.get(rt.currentEntry);
+			if (arret.instruction != null && arret.instruction.getData().getBoolean(MARQUE)
+				&& arret.instruction.getData().contains(PAR) && arret.instruction.getData().getLong(PAR) == worldPosition.asLong()) return;
+		}
 		Long deja = traites.get(train.id);
 		if (deja != null && l.getGameTime() - deja < 200) return;
 		String cible = destination(l, train, gs.name);
@@ -115,13 +124,18 @@ public class TriageBE extends CoeurBE {
 		int ici = rt.currentEntry, nouvelIci = 0;
 		for (int i = 0; i < sch.entries.size(); i++) {
 			ScheduleEntry e = sch.entries.get(i);
-			if (e.instruction != null && e.instruction.getData().getBoolean(MARQUE)) continue;
+			if (e.instruction != null && e.instruction.getData().getBoolean(MARQUE)) {
+				// 1.99.10 : à quai sur le détour d'une autre rotonde : on reprendra l'horaire après l'arrêt qui le précède, pas au début
+				if (i == ici) nouvelIci = entrees.size() - 1;
+				continue;
+			}
 			if (i == ici) nouvelIci = entrees.size();
 			entrees.add(e.clone(reg));
 		}
 		DestinationInstruction d = new DestinationInstruction();
 		d.getData().putString("Text", cible);
 		d.getData().putBoolean(MARQUE, true);
+		d.getData().putLong(PAR, worldPosition.asLong());
 		ScheduledDelay attente = new ScheduledDelay();           // gare de passage : départ immédiat
 		attente.getData().putInt("Value", 0);
 		attente.getData().putInt("TimeUnit", TimedWaitCondition.TimeUnit.TICKS.ordinal());

@@ -9,8 +9,6 @@ public final class EcranClient {
 
 	public static void geste(fr.chatmort.airain.effets.Geste.Paquet m) { fr.chatmort.airain.effets.GestesClient.demarrer(m); }
 
-	public static void tourbillon(fr.chatmort.airain.armure.TourbillonPaquet m) { fr.chatmort.airain.armure.TourbillonClient.demarrer(m); }
-
 	public static void codex(fr.chatmort.airain.codex.OuvrirCodex m) {
 		Minecraft.getInstance().setScreen(new fr.chatmort.airain.codex.CodexScreen(m));
 	}

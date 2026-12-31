@@ -69,7 +69,7 @@ public class BancEntretienRenderer extends KineticBlockEntityRenderer<BancEntret
 		ItemStack b = be.inventaire.getStackInSlot(1);
 		ItemStack c = be.inventaire.getStackInSlot(2);
 		if (be.travaille() && !a.isEmpty()) {                     // l'objet est tenu contre la meule, il vibre légèrement
-			float t = be.getLevel().getGameTime() + partialTicks;
+			float t = fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), partialTicks);
 			ms.pushPose();
 			ms.translate(0.5 + net.minecraft.util.Mth.sin(t * 0.9f) * 0.012, 18.4f / 16f, 6.2f / 16f + net.minecraft.util.Mth.sin(t * 1.7f) * 0.004);
 			ms.mulPose(Axis.XP.rotationDegrees(62));

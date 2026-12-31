@@ -114,7 +114,7 @@ public class VoyantScreen extends Screen {
 		int[] coul = r.getIntArray("couleur"), eff = r.getIntArray("effet");
 		creux(g, x + 206, y + 54, 106, 48);
 		int etat = be == null ? 0 : be.etat;
-		double t = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime() + pt;
+		double t = Minecraft.getInstance().level == null ? 0 : fr.chatmort.airain.effets.Temps.fluide(Minecraft.getInstance().level, pt);
 		String[] noms = {"ok", "warn", "alarm"};
 		for (int i = 0; i < 3; i++) {
 			lampe(g, x + 210 + i * 34 + 3, y + 58, coul[i], i == etat ? VoyantRendu.eclat(eff[i], t) : 0);

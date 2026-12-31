@@ -165,7 +165,7 @@ public class SocleScreen extends Screen {
 		ItemStack t = ItemStack.EMPTY; int jour = 1;
 		if (minecraft.level.getBlockEntity(pos) instanceof SocleBlockEntity s) { t = s.trophee(); jour = s.jour(); }
 		if (t.isEmpty()) t = new ItemStack(Items.NETHER_STAR);       // pour voir la présentation
-		float temps = minecraft.level.getGameTime() + pt;
+		float temps = fr.chatmort.airain.effets.Temps.fluide(minecraft.level, pt);
 		float S = a.haute() ? 38 : 52;
 		g.pose().pushPose();
 		g.pose().translate(x + 252, y + 140, 120);

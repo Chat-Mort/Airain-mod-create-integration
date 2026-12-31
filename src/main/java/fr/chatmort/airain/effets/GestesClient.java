@@ -86,7 +86,6 @@ public final class GestesClient {
 		// Charge : le bras recule puis désigne l'avant
 		SUITES[Geste.CHARGE.ordinal()] = new Suite(R1).k(.08f, IO, RP, 40, LEAN, -4, TW, -10)
 			.k(.3f, BACK, RP, 90, RY, 4, IT, -90, LEAN, 16, TW, 0, GL, 26, GR, -16, LP, -28, LR, 8, HX, -12, Y, -1).k(1.5f, IO).vers(2f, IO, R1);
-		// Onde du sceptre : les mains se rejoignent, puis la poussée (l'onde part à 0,25 s)
 		// Marteau-pilon : on le soulève à deux mains pour régler la tête, puis on le repose
 		SUITES[Geste.MARTEAU_BASCULE.ordinal()] = new Suite(R1).k(.12f, BACK, RP, 72, RY, 20, LP, 62, LY, 40, IT, 15, HX, 12, LEAN, 4)
 			.k(.55f, IO, IT, 25).vers(.9f, IO, R1);
@@ -99,6 +98,7 @@ public final class GestesClient {
 		// cordeau : on tire le fil à deux mains et on le lâche
 		SUITES[Geste.CORDEAU.ordinal()] = new Suite(R1).k(.12f, IO, RP, 64, LP, 52, LY, 30, LEAN, 4).k(.2f, SNAP, RP, 44, LP, 34).vers(.6f, IO, R1);
 		SUITES[Geste.ECHO.ordinal()] = new Suite(R1).k(.6f, IO);
+		// Onde du sceptre : les mains se rejoignent, puis la poussée (l'onde part à 0,25 s)
 		SUITES[Geste.ONDE_SCEPTRE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 68, RY, 42, LP, 70, LY, 44, IT, -160, LEAN, -6, Y, -1)
 			.k(.25f, BACK, RP, 96, RY, 6, LP, 96, LY, 6, IT, -90, LEAN, 18, GR, 26, GL, -20, Y, 0).k(1.4f, IO).vers(2f, IO, R1);
 	}
@@ -126,30 +126,50 @@ public final class GestesClient {
 	static float[] melange(float[] a, float[] b, float k) { float[] r = new float[N]; for (int i = 0; i < N; i++) r[i] = a[i] + (b[i] - a[i]) * k; return r; }
 
 	// ------------------------------------------------------------ gestes en cours
-	private record EnCours(Geste g, long debut) {}
+	/** Un geste en cours. Compté sur l'âge du joueur (et non l'heure du monde, que le serveur recale chaque seconde et qui perd
+	 *  sa fraction de tick dans un « float » sur un vieux monde) : le mouvement ne saute pas et ne revient pas en arrière. */
+	private static final class EnCours {
+		final Geste g; final int debut;
+		net.minecraft.world.item.Item objet;                       // l'arme du geste
+		float lache = -1;                                            // instant (ticks) où le joueur est passé à autre chose
+		EnCours(Geste g, int debut) { this.g = g; this.debut = debut; }
+	}
+	/** Le geste s'efface en 3 ticks quand le joueur change d'objet ou enchaîne un coup. */
+	private static final float RELACHE = 3f;
+	/** Moment (s) où le geste a porté : après, un nouveau coup reprend la main. */
+	private static float porte(Geste g) { return g == Geste.TOURBILLON ? .65f : g == Geste.JUGEMENT ? .3f : .25f; }
 	private static final Map<Integer, EnCours> EN_COURS = new HashMap<>();
 
 	public static void demarrer(Geste.Paquet m) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null || m.geste() < 0 || m.geste() >= Geste.values().length) return;
 		if (EN_COURS.size() > 64) EN_COURS.clear();
-		EN_COURS.put(m.entite(), new EnCours(Geste.values()[m.geste()], mc.level.getGameTime()));
+		if (!(mc.level.getEntity(m.entite()) instanceof Player p)) return;
+		EN_COURS.put(m.entite(), new EnCours(Geste.values()[m.geste()], p.tickCount));
 	}
 
 	/** La pose du joueur à cet instant, ou null s'il n'y a rien à changer au jeu. */
 	static float[] pose(Player p, float pt) {
-		var mc = Minecraft.getInstance();
-		if (mc.level == null) return null;
-		float maintenant = mc.level.getGameTime() + pt;
+		float maintenant = p.tickCount + pt;
 		float[] v = null;
+		float relache = 0;
 		EnCours e = EN_COURS.get(p.getId());
 		if (e != null) {
-			float t = (maintenant - e.debut()) / 20f;
-			Suite s = SUITES[e.g().ordinal()];
-			if (e.g() == Geste.ECHO || e.g() == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
+			float t = (p.tickCount - e.debut + pt) / 20f;
+			Suite s = SUITES[e.g.ordinal()];
+			var tenu = p.getMainHandItem().getItem();
+			if (e.objet == null) e.objet = tenu;
+			if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
+			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }
+			if (e.g == Geste.ECHO || e.g == Geste.MARTEAU_COUP) { if (t >= s.duree() || t < 0) EN_COURS.remove(p.getId()); }   // 1re personne seulement (le minage garde son geste)
 			else if (t >= 0 && t < s.duree()) { v = lire(s, t);
-				boolean enchaine = e.g() == Geste.IAI || e.g() == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
-				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g() == Geste.IAI ? 1 : Math.min(1, (s.duree() - t) / .3f)); }
+				boolean enchaine = e.g == Geste.IAI || e.g == Geste.FRACAS;          // partent d'une pose déjà tenue (garde du katana, espadon levé)
+				v[W] = (enchaine ? 1 : Math.min(1, t / .08f)) * (e.g == Geste.IAI ? 1 : Math.min(1, (s.duree() - t) / .3f));
+				if (relache > 0) {
+					// le katana revient à sa garde (ou à son coup) à deux mains ; les autres armes à la pose du jeu
+					if (p.getMainHandItem().getItem() instanceof ArmeItem a && a.type == ArmeItem.Type.KATANA) v = melange(v, garde(p, pt), relache);
+					else v[W] *= 1 - relache;
+				} }
 			else EN_COURS.remove(p.getId());
 		}
 		if (v == null) {
@@ -163,31 +183,47 @@ public final class GestesClient {
 				if (u >= 15) v[SH] = maintenant;                                                    // prêt : l'espadon tremble
 				v[W] = Math.min(1, u / 3f);
 			} else if (a.type == ArmeItem.Type.KATANA) {                                          // tenue à deux mains, coup normal coordonné
-				float at = p.getAttackAnim(pt);
-				if (at > 0) v = melange(RK, COUPE, at < .5f ? ease(BACK, at / .5f) : 1 - ease(IO, (at - .5f) / .5f));
-				else v = RK.clone();
-				v[W] = 1;
+				v = garde(p, pt);
 			} else return null;
 		}
 		if (p.getMainArm() == HumanoidArm.LEFT) {                                                 // gaucher : poses en miroir
-			for (int[] x : new int[][] {{RP, LP}, {RY, LY}, {RR, LR}, {GR, GL}}) { float t = v[x[0]]; v[x[0]] = v[x[1]]; v[x[1]] = t; }
-			v[TW] = -v[TW];
+			miroir(v);
 		}
 		return v;
 	}
 
+	/** Échange la gauche et la droite d'une pose. */
+	private static void miroir(float[] v) {
+		for (int[] x : new int[][] {{RP, LP}, {RY, LY}, {RR, LR}, {GR, GL}}) { float t = v[x[0]]; v[x[0]] = v[x[1]]; v[x[1]] = t; }
+		v[TW] = -v[TW];
+	}
+
+	/** Katana : la garde à deux mains, ou le coup normal qui en part. */
+	private static float[] garde(Player p, float pt) {
+		float at = p.getAttackAnim(pt);
+		float[] v = at > 0 ? melange(RK, COUPE, at < .5f ? ease(BACK, at / .5f) : 1 - ease(IO, (at - .5f) / .5f)) : RK.clone();
+		v[W] = 1;
+		return v;
+	}
+
+	/** Couché, en nage ou en vol plané : le corps du jeu n'est plus debout, on lui laisse sa pose. */
+	private static boolean couche(Player p) { return p.isSleeping() || p.isFallFlying() || p.isVisuallySwimming() || p.isAutoSpinAttack(); }
+
 	// ------------------------------------------------------------ 3e personne : le modèle du joueur
 	public static void appliquer(HumanoidModel<?> m, LivingEntity ent, float age) {
-		if (!(ent instanceof Player p)) return;
+		if (!(ent instanceof Player p) || couche(p)) return;
 		float pt = Mth.clamp(age - p.tickCount, 0, 1);
 		float[] v = pose(p, pt);
 		if (v == null || v[W] <= 0) return;
 		float w = ease(IO, Mth.clamp(v[W], 0, 1));                  // fondu avec la pose du jeu : pas de saut au début ni à la fin
 		float L = v[LEAN] * Mth.DEG_TO_RAD, tw = v[TW] * Mth.DEG_TO_RAD;
+		// 1.99.10 : accroupi, le jeu penche le buste de 0,5 radian et recule les hanches ; la pose s'ajoute à cette inclinaison
+		float hy = 12, hz = 0, tete = 0;
+		if (m.crouching) { L += 0.5f; hy = 13.73f; hz = 5.75f; tete = 1; }
 		float cl = Mth.cos(L), sl = Mth.sin(L), ct = Mth.cos(tw), st = Mth.sin(tw);
-		float ny = 12 - 12 * cl, nz = -12 * sl;                     // le cou, quand le buste se penche autour des hanches
+		float ny = hy - 12 * cl, nz = hz - 12 * sl;                     // le cou, quand le buste se penche autour des hanches
 		vers(m.body, 0, ny, nz, L, tw, m.body.zRot, w);
-		vers(m.head, m.head.x, ny, nz, m.head.xRot + v[HX] * Mth.DEG_TO_RAD, m.head.yRot, m.head.zRot, w);
+		vers(m.head, m.head.x, ny + tete, nz, m.head.xRot + v[HX] * Mth.DEG_TO_RAD, m.head.yRot, m.head.zRot, w);
 		vers(m.rightArm, -ct * 5, ny + 2 * cl, nz + 2 * sl + st * 5, -v[RP] * Mth.DEG_TO_RAD + L, -v[RY] * Mth.DEG_TO_RAD + tw, v[RR] * Mth.DEG_TO_RAD, w);
 		vers(m.leftArm, ct * 5, ny + 2 * cl, nz + 2 * sl - st * 5, -v[LP] * Mth.DEG_TO_RAD + L, v[LY] * Mth.DEG_TO_RAD + tw, -v[LR] * Mth.DEG_TO_RAD, w);
 		m.rightLeg.xRot -= v[GR] * Mth.DEG_TO_RAD * w; m.leftLeg.xRot -= v[GL] * Mth.DEG_TO_RAD * w;
@@ -201,7 +237,7 @@ public final class GestesClient {
 
 	/** L'arme tenue suit l'inclinaison voulue (appelé juste après le placement dans la main). */
 	public static void tenue(LivingEntity ent, ItemStack s, HumanoidArm bras, PoseStack ps) {
-		if (!(ent instanceof Player p) || bras != p.getMainArm() || s != p.getMainHandItem()) return;
+		if (!(ent instanceof Player p) || bras != p.getMainArm() || s != p.getMainHandItem() || couche(p)) return;
 		float[] v = pose(p, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
 		if (v == null) return;
 		float w = ease(IO, Mth.clamp(v[W], 0, 1));
@@ -215,6 +251,7 @@ public final class GestesClient {
 	private static final Set<Integer> DECALES = new HashSet<>();
 
 	public static void avant(RenderPlayerEvent.Pre e) {
+		if (couche(e.getEntity())) return;
 		float[] v = pose(e.getEntity(), e.getPartialTick());
 		if (v == null || (v[Y] == 0 && v[SH] == 0)) return;
 		e.getPoseStack().pushPose();
@@ -232,8 +269,8 @@ public final class GestesClient {
 		var mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return -1;
 		EnCours e = EN_COURS.get(mc.player.getId());
-		if (e == null || e.g() != g) return -1;
-		return (mc.level.getGameTime() + pt - e.debut()) / 20f;
+		if (e == null || e.g != g) return -1;
+		return (mc.player.tickCount - e.debut + pt) / 20f;
 	}
 
 	private static float impulsion(float t, float a, float duree) { return t < a || t > a + duree ? 0 : 1 - (t - a) / duree; }
@@ -244,7 +281,7 @@ public final class GestesClient {
 		float pt = (float) e.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue();
 		if (k <= 0) return;
 		float pitch = 0, yaw = 0, roll = 0, t;
-		float bruit = (mc.level.getGameTime() + pt) * 2.7f;
+		float bruit = (mc.player.tickCount + pt) * 2.7f;
 		if ((t = local(Geste.FRACAS, pt)) >= 0) { float f = impulsion(t, .25f, .45f); f *= f; pitch += Mth.sin(bruit * 3.1f) * 2.2f * f + 1.5f * f; yaw += Mth.cos(bruit * 2.3f) * 1.6f * f; }
 		if ((t = local(Geste.JUGEMENT, pt)) >= 0) { float f = impulsion(t, .3f, .3f); pitch += Mth.sin(bruit * 3.7f) * 1.1f * f; yaw += Mth.cos(bruit * 2.9f) * .9f * f; }
 		if ((t = local(Geste.IAI, pt)) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
@@ -279,9 +316,20 @@ public final class GestesClient {
 			float[] v = pose(p, pt);
 			if (v == null) return false;
 			int i = bras == HumanoidArm.RIGHT ? 1 : -1;
+			if (i < 0) miroir(v);                                         // gaucher : on relit la pose côté droit, « i » la retourne à l'écran
 			float w = ease(IO, Mth.clamp(v[W], 0, 1));
 			for (int k = 0; k < N; k++) if (k != W && k != SH) v[k] = Mth.lerp(w, R1[k], v[k]);   // fondu depuis la tenue du jeu
+			// 1.99.10 : le coup normal du jeu, dosé par ce que la pose lui laisse : on enchaîne sans saut en entrant et en sortant du geste
+			float d = coup > 0 ? 1 - w : 0, rc = Mth.sqrt(coup);
+			if (d > 0) ps.translate(i * -0.4f * Mth.sin(rc * Mth.PI) * d, 0.2f * Mth.sin(rc * Mth.TWO_PI) * d, -0.2f * Mth.sin(coup * Mth.PI) * d);
 			ps.translate(i * 0.56f, -0.52f + equipe * -0.6f, -0.72f);     // place de la main dans le jeu
+			if (d > 0) {
+				float f1 = Mth.sin(rc * Mth.PI) * d;
+				ps.mulPose(Axis.YP.rotationDegrees(i * (45 - 20 * Mth.sin(coup * coup * Mth.PI) * d)));
+				ps.mulPose(Axis.ZP.rotationDegrees(i * f1 * -20));
+				ps.mulPose(Axis.XP.rotationDegrees(f1 * -80));
+				ps.mulPose(Axis.YP.rotationDegrees(i * -45));
+			}
 			if (v[SH] != 0) ps.translate(Mth.sin(v[SH] * 3.1f) * 0.012f, Mth.cos(v[SH] * 2.3f) * 0.012f, 0);
 			ps.translate(0, 0, -v[LEAN] * 0.004f);                       // on se fend vers l'avant
 			// le bras tourne autour de l'épaule (derrière et au-dessus de la main)

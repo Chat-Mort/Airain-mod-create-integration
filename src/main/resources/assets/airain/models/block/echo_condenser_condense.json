@@ -780,36 +780,36 @@
     "north": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -0.5,
+      0,
       5,
-      1,
+      1.5,
       11
      ]
     },
     "south": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -1,
+      0,
       5,
-      0.5,
+      1.5,
       11
      ]
     },
     "up": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -1,
+      0,
       5,
-      0.5,
+      1.5,
       11
      ]
     },
     "down": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -1,
+      0,
       5,
-      0.5,
+      1.5,
       11
      ]
     },
@@ -839,36 +839,36 @@
     "north": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -1,
+      0,
       5,
-      0.5,
+      1.5,
       11
      ]
     },
     "south": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -0.5,
+      0,
       5,
-      1,
+      1.5,
       11
      ]
     },
     "up": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -0.5,
+      0,
       5,
-      1,
+      1.5,
       11
      ]
     },
     "down": {
      "texture": "#tuyau_cuivre",
      "uv": [
-      -0.5,
+      0,
       5,
-      1,
+      1.5,
       11
      ]
     },

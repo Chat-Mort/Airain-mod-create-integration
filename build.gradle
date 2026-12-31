@@ -51,3 +51,10 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// Le numéro affiché dans la liste des mods suit gradle.properties
+tasks.named('processResources', ProcessResources) {
+    def v = [mod_version: project.mod_version]
+    inputs.properties(v)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(v) }
+}

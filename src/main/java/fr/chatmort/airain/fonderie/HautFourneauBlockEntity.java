@@ -239,11 +239,12 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 	}
 
 	/** 2.0 (client) : le feu monte et retombe en fondu (0 à 1) au lieu de s'allumer ou de s'éteindre d'un coup. */
-	private float flamme;
+	private float flamme = -1;
 
 	void tickClient() {
 		if (level == null) return;
 		boolean lit = getBlockState().getValue(FourneauBlocs.LIT);
+		if (flamme < 0) flamme = lit ? 1 : 0;                                // déjà allumé quand on arrive : pas de gerbe d'allumage
 		float avant = flamme;
 		flamme = lit ? Math.min(1, flamme + 0.025f) : Math.max(0, flamme - 0.015f);
 		var r = level.random;

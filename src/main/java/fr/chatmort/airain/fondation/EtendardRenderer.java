@@ -45,7 +45,7 @@ public class EtendardRenderer implements BlockEntityRenderer<FondationBlockEntit
 	public void render(FondationBlockEntity be, float pt, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
 		if (be.getLevel() == null) return;
 		Apparence a = be.apparence();
-		float t = be.getLevel().getGameTime() + pt + (a.synchronise() ? 0 : be.getBlockPos().asLong() % 97);   // vent commun : même phase partout
+		float t = fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt) + (a.synchronise() ? 0 : be.getBlockPos().asLong() % 97);   // vent commun : même phase partout
 		boolean grand = be.grand(), murale = be.murale();
 		float meteo = be.meteo(), hisse = be.hisse(pt);
 		int lum = LevelRenderer.getLightColor(be.getLevel(), murale ? be.getBlockPos() : be.getBlockPos().above(grand ? be.hauteur() - 1 : 1));

@@ -43,7 +43,7 @@ public class VoyantRendu implements BlockEntityRenderer<Voyant.BE> {
 		if (be.getLevel() == null) return;
 		BlockState s = be.getBlockState();
 		int k = Math.max(0, Math.min(2, be.etat));
-		float e = eclat(be.effet[k], be.getLevel().getGameTime() + pt);
+		float e = eclat(be.effet[k], fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt));
 		int c0 = teinte(be.couleur[k], e);
 		// 2.0 : changement d'état en fondu (la couleur passe, ne saute pas)
 		int c = (int) fr.chatmort.airain.effets.Ressort.fondu(be, 0, c0 >> 16 & 255, 14) << 16 | (int) fr.chatmort.airain.effets.Ressort.fondu(be, 1, c0 >> 8 & 255, 14) << 8

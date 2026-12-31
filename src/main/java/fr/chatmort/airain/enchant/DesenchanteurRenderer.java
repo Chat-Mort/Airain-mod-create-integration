@@ -47,7 +47,7 @@ public class DesenchanteurRenderer extends KineticBlockEntityRenderer<Desenchant
 		ms.mulPose(Axis.YP.rotation(angle));
 		ms.translate(-8 / 16f, 0, -11 / 16f);
 		if (be.travaille()) {                                   // le cristal pulse et s'illumine au rythme du travail
-			float t = be.getLevel().getGameTime() + partialTicks;
+			float t = fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), partialTicks);
 			float s = 1f + 0.07f * net.minecraft.util.Mth.sin(t * (0.25f + 0.35f * be.avancement()));
 			ms.translate(8 / 16f, 22.9f / 16f, 11 / 16f);
 			ms.scale(s, s, s);

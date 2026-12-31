@@ -44,12 +44,15 @@ public class SceptreItem extends Item {
 		if (!Armes.autorise(p, lignee) || p.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(s);
 		ServerPlayer sp = (ServerPlayer) p;
 		if (lignee == Lignee.EMPIRE) {
-			if (p.isShiftKeyDown()) { charge(sp); fr.chatmort.airain.effets.Geste.CHARGE.envoyer(sp); } else { rappel(sp); fr.chatmort.airain.effets.Geste.RAPPEL.envoyer(sp); }
-		} else { fr.chatmort.airain.effets.Geste.ONDE_SCEPTRE.envoyer(sp); p.getCooldowns().addCooldown(this, 60);
+			if (p.isShiftKeyDown()) { charge(sp); geste(sp, main, fr.chatmort.airain.effets.Geste.CHARGE); } else { rappel(sp); geste(sp, main, fr.chatmort.airain.effets.Geste.RAPPEL); }
+		} else { geste(sp, main, fr.chatmort.airain.effets.Geste.ONDE_SCEPTRE); p.getCooldowns().addCooldown(this, 60);
 			fr.chatmort.airain.effets.Spectacle.plusTard(sp.serverLevel(), 5, () -> { if (sp.isAlive()) onde(sp); }); }   // 2.0 : l'onde part à la poussée
 		p.swing(main, false);                                       // 2.0 : les autres joueurs voient le geste (le lanceur le voit déjà chez lui)
 		return InteractionResultHolder.consume(s);
 	}
+
+	/** La pose du corps lève le bras principal : sceptre en main gauche, on garde le geste du jeu. */
+	private static void geste(ServerPlayer p, InteractionHand main, fr.chatmort.airain.effets.Geste g) { if (main == InteractionHand.MAIN_HAND) g.envoyer(p); }
 
 	/** Rappel : tous les gardiens chargés rattachés au joueur (escorte) ou proches de lui accourent. */
 	private void rappel(ServerPlayer p) {

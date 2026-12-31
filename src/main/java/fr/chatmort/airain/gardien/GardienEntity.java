@@ -128,7 +128,7 @@ public class GardienEntity extends IronGolem {
 
 	@Override
 	public void handleEntityEvent(byte id) {
-		if (id == 60) reculCanon = 6;
+		if (id == 60 && !isDeadOrDying()) reculCanon = 6;   // à la mort, le jeu envoie aussi 60 : son nuage de fumée
 		else if (id == 61) eclairTesla = 8;
 		else super.handleEntityEvent(id);
 	}
@@ -181,7 +181,7 @@ public class GardienEntity extends IronGolem {
 	/** 2.0 (client) : 0 = assis en panne, 1 = debout ; le gardien se relève ou s'effondre en une seconde au lieu de changer de pose d'un coup. */
 	public float eveil = -1, eveilAvant;
 
-	public float eveil(float pt) { return eveilAvant + (eveil - eveilAvant) * pt; }
+	public float eveil(float pt) { return eveil < 0 ? (enPanne() ? 0 : 1) : eveilAvant + (eveil - eveilAvant) * pt; }   // pas encore de tick : déjà dans sa pose
 
 	private void eveilClient() {
 		float cible = enPanne() ? 0 : 1;
