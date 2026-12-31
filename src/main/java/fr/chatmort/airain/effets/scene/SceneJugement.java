@@ -406,7 +406,7 @@ public final class SceneJugement {
 			if (a > -.2f && a < .4f) eclair(w, garde, but.set(z.x, z.y + L(4.6f, 1.2f, S(0, .09f, a)), z.z), t, i * 50, S(-.2f, -.08f, a) * (1 - S(.15f, .4f, a)));
 			if (a > -.2f && a < 1.3f && e.epee != null) {
 				float f = cl(a / .09f), y = ha < 0 ? L(5, -.35f, f * f) : -.35f;
-				epee(w, e.epee, z.x, z.y + y, z.z, .095f, e.face + .4f - i * .8f, 0, 0, null, 2, 0, 0, 0, S(-.2f, -.02f, a) * (1 - S(.7f, 1.3f, a)) * .6f);
+				epee(w, e.epee, z.x, z.y + y, z.z, .095f, e.face + .4f - i * .8f, 0, 0, null, 2, 0, 0, 0, S(-.2f, -.02f, a) * (1 - S(.7f, 1.3f, a)));
 			}
 			if (ha > 0 && ha < .6f) w.halo(z.x, z.y + 1, z.z, 3 + out(ha * 3) * 4, exp(-ha * 8));
 		}
