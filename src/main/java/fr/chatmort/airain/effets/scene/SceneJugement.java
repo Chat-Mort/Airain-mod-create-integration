@@ -90,6 +90,11 @@ public final class SceneJugement {
 	static float hs(float n) { double x = Math.sin(n * 127.1) * 43758.5453; return (float) (x - Math.floor(x)); }
 
 	/** Lumière de la scène sur une face : ciel, sol et une lueur de côté, pour que l'épée se lise de jour comme de nuit. */
+	/** Éclairage du terrain soulevé : bleuté la nuit, celui des blocs du jeu en plein jour. */
+	static float terrain(Vector3f n, int canal, float jour) {
+		float k = S(.5f, 1, jour), g = n.y * n.y * (n.y > 0 ? 1 : .5f) + n.z * n.z * .8f + n.x * n.x * .6f;
+		return (lumiere(n, canal) / .82f * (1 - k) + g * k) * jour;
+	}
 	static float lumiere(Vector3f n, int canal) {
 		float h = .5f * n.y + .5f, dir = Math.max(0, (-6 * n.x + 12 * n.y + 8 * n.z) / 15.62f) * .55f;
 		return (L(SOL[canal], AIR[canal], h) * .85f + LUNE[canal] * dir);
@@ -385,7 +390,7 @@ public final class SceneJugement {
 
 	/** Un morceau du vrai bloc du sol, puis la chaleur de l'or par-dessus. */
 	static void bloc(Etat e, Toile w, Matrix4f m, boolean dessus, float r, float g, float b) {
-		w.cube(M.BLOC, m, false, dessus ? e.bloc : new float[][] {e.bloc[0], e.bloc[0]}, (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, lumiere(n, i) * e.jour / .82f * (dessus && f == 2 ? e.herbe[i] : 1)); k[3] = 1; });
+		w.cube(M.BLOC, m, false, dessus ? e.bloc : new float[][] {e.bloc[0], e.bloc[0]}, (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, terrain(n, i, e.jour) * (dessus && f == 2 ? e.herbe[i] : 1)); k[3] = 1; });
 		w.cube(M.LUM, m, false, null, (f, n, k) -> { k[0] = r; k[1] = g; k[2] = b; k[3] = 1; });
 	}
 

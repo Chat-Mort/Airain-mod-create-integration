@@ -46,7 +46,7 @@ final class Pinceau {
 
 	/** Un morceau du vrai sol, en (x, y, z), avec la chaleur du coup par-dessus. */
 	static void terre(Etat e, Toile w, Matrix4f m, Terre s, float r, float g, float b, float dessus) {
-		w.cube(M.BLOC, m, false, s.bloc(), (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, lumiere(n, i) * e.jour / .82f * (f == 2 ? s.herbe()[i] : 1)); k[3] = 1; });
+		w.cube(M.BLOC, m, false, s.bloc(), (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, SceneJugement.terrain(n, i, e.jour) * (f == 2 ? s.herbe()[i] : 1)); k[3] = 1; });
 		if (r > .01f || b > .01f) w.cube(M.LUM, m, false, null, (f, n, k) -> { float q = f == 2 ? dessus : 1; k[0] = Math.min(1, r * q); k[1] = Math.min(1, g * q); k[2] = Math.min(1, b * q); k[3] = 1; });
 	}
 	static Terre sol(Etat e, float x, float z) { return e.matiere == null ? new Terre(e.bloc, e.herbe) : e.matiere.en(x, z); }
