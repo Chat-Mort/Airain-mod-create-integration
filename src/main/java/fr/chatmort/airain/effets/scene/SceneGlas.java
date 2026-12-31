@@ -86,6 +86,7 @@ final class SceneGlas implements Scene {
 		float ob = S(.35f, .8f, t) * (1 - S(3.8f, 4.2f, t));
 		if (ob > .01f) { Matrix4f b = new Matrix4f(clo).translate(0, -1.2f, 0).rotateZ(bz - sw * .6f);
 			lueur(w, M.OMBRE, en(b, 0, -2.7f, 0, .28f, 5.4f, .28f), false, .4f, .65f, .8f, ob); lueur(w, M.OMBRE, en(b, 0, -5.6f, 0, 1.1f, 1.1f, 1.1f), false, .56f, .86f, 1, ob);
+			lueur(w, M.LUM, en(b, 0, -5.6f, 0, 1.1f, 1.1f, 1.1f), false, .2f, .34f, .42f, ob); lueur(w, M.LUM, en(b, 0, -2.7f, 0, .28f, 5.4f, .28f), false, .1f, .17f, .22f, ob);   // il reste visible devant l'intérieur de la cloche
 			b.transformPosition(0, -5.6f, 0, v); float g = (4 + 7 * k) * e.k; w.image(M.HALO_B, v.x, v.y, v.z, g, g, .56f, .85f, 1, ob * .3f); }
 		float oj = S(.35f, .7f, t) * (1 - S(4.8f, 5, t));
 		lueur(w, M.OMBRE, en(clo, 0, -.15f, 0, 2.6f, .5f, .7f), false, .3f, .25f, .56f, oj);

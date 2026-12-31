@@ -14,6 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * genre : voir Scene ; cap : direction de celui qui frappe (degrés) ; force : taille ou portée ; pente : l'onde monte ou descend.
  */
 public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cible, int arme, double x, double y, double z, float cap, float force, float pente, int[] voisins) implements CustomPacketPayload {
+	public static final int MAX = 12;
 	public static final Type<ScenePaquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "scene"));
 	public static final StreamCodec<FriendlyByteBuf, ScenePaquet> CODEC = StreamCodec.of((b, m) -> {
 		b.writeByte(m.genre); b.writeVarInt(m.id); b.writeBoolean(m.suite); b.writeVarInt(m.lanceur); b.writeVarInt(m.cible); b.writeVarInt(m.arme);
@@ -22,7 +23,6 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 	@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
 	/** Nombre d'ennemis montrés au plus. */
-	public static final int MAX = 12;
 	/** Portée d'affichage : l'épée fait onze blocs, on la voit de loin. */
 	private static final double PORTEE = 128;
 	private static int suivant;
