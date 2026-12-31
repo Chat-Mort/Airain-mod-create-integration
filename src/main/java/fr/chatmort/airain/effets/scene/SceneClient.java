@@ -69,6 +69,8 @@ public final class SceneClient {
 		EnCours s = new EnCours(m);
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
 		s.e.k = plafond(mc.level, BlockPos.containing(m.x(), m.y() + .2, m.z()));
+		Vec3 v = mc.gameRenderer.getMainCamera().getPosition();                // chacun voit l'épée de face, jamais par la tranche
+		s.e.face = (float) Math.atan2(-(v.x - s.x), v.z - s.z);
 		SCENES.add(s);
 	}
 
@@ -233,8 +235,11 @@ public final class SceneClient {
 				boolean nu = m == M.VOXEL || m == M.LUM;
 				for (int i = 0; i < n; i += 9) {
 					vc.addVertex(ps.last(), d[i], d[i + 1], d[i + 2]);
+					float a = d[i + 8];
+					if (Lumieres.eclat(m)) vc.setColor(d[i + 5] * a, d[i + 6] * a, d[i + 7] * a, 1);        // lumière pure : l'opacité est dans la couleur
+					else vc.setColor(d[i + 5], d[i + 6], d[i + 7], a);
 					if (!nu) vc.setUv(d[i + 3], d[i + 4]);
-					vc.setColor(d[i + 5], d[i + 6], d[i + 7], d[i + 8]);
+					if (Lumieres.decalque(m)) vc.setLight(15728880).setNormal(0, 1, 0);
 				}
 				buf.endBatch(type);
 			}

@@ -35,10 +35,23 @@ public abstract class Lumieres extends RenderType {
 		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
 	}, () -> { RenderSystem.disableBlend(); RenderSystem.defaultBlendFunc(); });
 
+	/** Lumière pure : tout s'ajoute, sans tenir compte de l'opacité. */
+	private static final TransparencyStateShard PUR = new TransparencyStateShard("airain_pur", () -> {
+		RenderSystem.enableBlend();
+		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+	}, () -> { RenderSystem.disableBlend(); RenderSystem.defaultBlendFunc(); });
+
+	/*
+	 * Le shader « position_tex_color » jette tout pixel d'opacité inférieure à 0,1 : les halos auraient un bord net.
+	 * Les lumières passent donc en couleur pure (opacité 1, noir = rien), et les décalques par le shader du faisceau de balise, qui ne jette rien.
+	 */
+	public static boolean eclat(M m) { return m == M.HALO || m == M.COLONNE || m == M.CADRAN_ECLAT; }
+	public static boolean decalque(M m) { return m.ordinal() > M.BLOC.ordinal() && m.ordinal() <= M.ANNEAU.ordinal(); }
+
 	/** Texture lissée avec ses réductions (mipmaps) : les traits fins du cadran ne scintillent pas de loin. */
 	private static final class Lisse extends AbstractTexture {
-		final ResourceLocation lieu; final boolean repete;
-		Lisse(ResourceLocation lieu, boolean repete) { this.lieu = lieu; this.repete = repete; }
+		final ResourceLocation lieu; final boolean repete, pur;
+		Lisse(ResourceLocation lieu, boolean repete, boolean pur) { this.lieu = lieu; this.repete = repete; this.pur = pur; }
 		@Override public void load(ResourceManager rm) throws IOException {
 			NativeImage im;
 			try (var in = rm.open(lieu)) { im = NativeImage.read(in); }
@@ -50,8 +63,13 @@ public abstract class Lumieres extends RenderType {
 			while (n < 5 && (im.getWidth() >> n + 1) > 1 && (im.getHeight() >> n + 1) > 1) n++;
 			TextureUtil.prepareImage(getId(), n, im.getWidth(), im.getHeight());
 			for (int i = 0; i <= n; i++) {
+				NativeImage p = i < n ? moitie(im) : null;
+				if (pur) for (int y = 0; y < im.getHeight(); y++) for (int x = 0; x < im.getWidth(); x++) {
+					int c = im.getPixelRGBA(x, y), o = c >>> 24;
+					im.setPixelRGBA(x, y, 0xFF000000 | (c >> 16 & 255) * o / 255 << 16 | (c >> 8 & 255) * o / 255 << 8 | (c & 255) * o / 255);
+				}
 				im.upload(i, 0, 0, 0, 0, im.getWidth(), im.getHeight(), true, false);
-				if (i < n) { NativeImage p = moitie(im); im.close(); im = p; }
+				if (p != null) { im.close(); im = p; }
 			}
 			im.close();
 			setFilter(true, n > 0);
@@ -72,10 +90,10 @@ public abstract class Lumieres extends RenderType {
 	}
 
 	private static final Set<ResourceLocation> PRETES = new HashSet<>();
-	private static ResourceLocation texture(String n, boolean repete) {
-		ResourceLocation r = ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/" + n + ".png");
-		if (PRETES.add(r)) Minecraft.getInstance().getTextureManager().register(r, new Lisse(r, repete));
-		return r;
+	private static ResourceLocation texture(String n, boolean repete, boolean pur) {
+		ResourceLocation r = ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/" + n + ".png"), id = r.withSuffix(pur ? "_pur" : "_lisse");
+		if (PRETES.add(id)) Minecraft.getInstance().getTextureManager().register(id, new Lisse(r, repete, pur));
+		return id;
 	}
 
 	private static final Map<M, RenderType> TYPES = new EnumMap<>(M.class);
@@ -87,21 +105,22 @@ public abstract class Lumieres extends RenderType {
 			case VOXEL, LUM -> NO_TEXTURE;
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
 			case AIRAIN -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
-			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false), true, true);
-			case FISSURES_OR -> new TextureStateShard(texture("fissures_or", false), true, true);
-			case CADRAN_SOL, CADRAN_ECLAT -> new TextureStateShard(texture("cadran_sol", false), true, true);
-			case CADRAN_CIEL -> new TextureStateShard(texture("cadran_ciel", false), true, true);
-			case ANNEAU -> new TextureStateShard(texture("anneau", false), true, true);
-			case HALO -> new TextureStateShard(texture("halo", false), true, true);
-			case COLONNE -> new TextureStateShard(texture("colonne", true), true, true);
+			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
+			case FISSURES_OR -> new TextureStateShard(texture("fissures_or", false, false), true, true);
+			case CADRAN_SOL -> new TextureStateShard(texture("cadran_sol", false, false), true, true);
+			case CADRAN_ECLAT -> new TextureStateShard(texture("cadran_sol", false, true), true, true);
+			case CADRAN_CIEL -> new TextureStateShard(texture("cadran_ciel", false, false), true, true);
+			case ANNEAU -> new TextureStateShard(texture("anneau", false, false), true, true);
+			case HALO -> new TextureStateShard(texture("halo", false, true), true, true);
+			case COLONNE -> new TextureStateShard(texture("colonne", true, true), true, true);
 		};
 		boolean nu = m == M.VOXEL || m == M.LUM;
 		CompositeState e = CompositeState.builder()
-			.setShaderState(new ShaderStateShard(nu ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader))
+			.setShaderState(decalque(m) ? RENDERTYPE_BEACON_BEAM_SHADER : new ShaderStateShard(nu ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader))
 			.setTextureState(tex).setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
-			.setTransparencyState(solide ? NO_TRANSPARENCY : m.ordinal() <= M.ANNEAU.ordinal() ? TRANSLUCENT_TRANSPARENCY : AJOUT)
+			.setTransparencyState(solide ? NO_TRANSPARENCY : m.ordinal() <= M.ANNEAU.ordinal() ? TRANSLUCENT_TRANSPARENCY : eclat(m) ? PUR : AJOUT)
 			.setWriteMaskState(solide ? COLOR_DEPTH_WRITE : COLOR_WRITE)
 			.setLayeringState(sol ? POLYGON_OFFSET_LAYERING : NO_LAYERING).createCompositeState(false);
-		return create("airain_scene_" + m.name().toLowerCase(java.util.Locale.ROOT), nu ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65536, e);
+		return create("airain_scene_" + m.name().toLowerCase(java.util.Locale.ROOT), decalque(m) ? DefaultVertexFormat.BLOCK : nu ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 65536, e);
 	}
 }

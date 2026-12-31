@@ -37,7 +37,7 @@ public final class Captures {
 	/** nom, heure, vue (0 = ami, 1 = soi, 2 = ami tout près), toit bas */
 	private record Plan(String nom, int heure, int vue, boolean toit) {}
 	private static final List<Plan> PLANS = List.of(new Plan("nuit_ami", 18000, 0, false), new Plan("nuit_toi", 18000, 1, false), new Plan("jour_ami", 6000, 0, false),
-		new Plan("jour_toi", 6000, 1, false), new Plan("salle_basse", 18000, 2, true));
+		new Plan("jour_toi", 6000, 1, false), new Plan("pente", 6000, 3, false), new Plan("salle_basse", 18000, 2, true));
 	private static final int Y = -60;
 	private static boolean lance;
 	private static int plan = -1, attente = 100, prise, images;
@@ -100,15 +100,15 @@ public final class Captures {
 		Plan p = PLANS.get(plan);
 		cmd("tick rate 20", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "gamerule sendCommandFeedback false", "weather clear", "time set " + p.heure,
 			"kill @e[type=!player]", "fill -14 -60 -14 14 -50 14 air",
-			p.toit ? "fill -9 -54 -9 9 -54 9 minecraft:stone_bricks" : "fill 9 -60 6 9 -58 10 minecraft:stone_bricks",
+			p.toit ? "fill -9 -54 -9 9 -54 9 minecraft:stone_bricks" : p.vue == 3 ? "fill -14 -60 5 14 -60 12 minecraft:grass_block" : "fill 9 -60 6 9 -58 10 minecraft:stone_bricks",
 			"tp @a 0 -60 0 0 " + (p.vue == 1 ? "-14" : "0"), "item replace entity @a weapon.mainhand with airain:imperial_sword",
 			"summon husk 0 -60 4 {NoAI:1b,Tags:[\"cible\"],Rotation:[180f,0f],Health:20f}", "summon husk 4 -60 5.5 {NoAI:1b,Rotation:[140f,0f]}", "summon husk -3.5 -60 7 {NoAI:1b,Rotation:[200f,0f]}");
 		mc.options.hideGui = p.vue != 1;
 		if (p.vue == 1) mc.setCameraEntity(mc.player);
 		else {
-			ArmorStand a = new ArmorStand(mc.level, p.vue == 0 ? 17 : 8, Y + (p.vue == 0 ? 1.5 : 0), p.vue == 0 ? -3 : -1);
+			ArmorStand a = new ArmorStand(mc.level, p.vue == 0 ? 12 : 8, Y + (p.vue == 0 ? 1.5 : p.vue == 3 ? 3 : 0), p.vue == 0 ? -7 : -1);
 			double dx = -a.getX(), dz = 4 - a.getZ();
-			float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = p.vue == 0 ? -12 : -6;
+			float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = p.vue == 0 ? -13 : p.vue == 3 ? 14 : -6;
 			a.setYRot(yaw); a.yRotO = yaw; a.setYHeadRot(yaw); a.yHeadRotO = yaw; a.setYBodyRot(yaw); a.setXRot(pitch); a.xRotO = pitch;
 			a.setOldPosAndRot();
 			mc.setCameraEntity(a);

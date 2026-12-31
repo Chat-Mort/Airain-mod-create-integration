@@ -32,6 +32,7 @@ public final class SceneJugement {
 		public float[] grande, petite;                                   // engrenages : x y z, normale, u v
 		public Sol sol = (x, z) -> 0;                                    // hauteur du sol (NaN : pas de sol)
 		public boolean auSol = true;                                     // faux : cible trop haut, pas de décor au sol
+		public float face;                                               // angle qui tourne le plat de l'épée vers celui qui regarde
 		public float jour = .82f;                                        // lumière du monde sur les débris (0 à 1)
 		public float[][] bloc = {{0, 0, 1, 1}, {0, 0, 1, 1}};            // texture du bloc arraché : côté, dessus
 		public float[] herbe = {1, 1, 1};                                // teinte du dessus
@@ -228,7 +229,7 @@ public final class SceneJugement {
 		if (I > 0 && ft > .01f) {
 			tapis(e, w, M.FISSURES_NOIRES, 6.5f, 0, .022f, (r, a) -> .95f * ft * S(fr, fr - .12f, r), 0);
 			float or = ft * (.82f + .18f * sin(t * 7) + ec * 1.2f);
-			tapis(e, w, M.FISSURES_OR, 6.5f, 0, .026f, (r, a) -> or * S(fr, fr - .12f, r) * L(.55f, 1, S(.04f, .26f, r)), S(2.3f, 3.6f, t));
+			tapis(e, w, M.FISSURES_OR, 6.5f, 0, .026f, (r, a) -> or * S(fr, fr - .12f, r) * L(.3f, 1, S(.04f, .3f, r)), S(2.3f, 3.6f, t));
 		}
 		float lu = I > 0 ? (.26f + .05f * sin(t * 7) + ec * .7f) * ft : .16f * S(.3f, .9f, t);
 		if (lu > .01f) tapis(e, w, M.HALO, 8, 0, .04f, (r, a) -> lu, 0);
@@ -242,7 +243,7 @@ public final class SceneJugement {
 		float q = I / .62f;
 		if (q > 0 && q < 1) { float r = out(q) * 9, h = 2.3f * (1 - q) + .05f, a = .85f * (1 - q);
 			for (int i = 0; i < 64; i++) { float a0 = i / 64f * PI2, a1 = (i + 1) / 64f * PI2, x0 = cos(a0) * r, z0 = sin(a0) * r, x1 = cos(a1) * r, z1 = sin(a1) * r, y0 = e.sol.y(x0, z0), y1 = e.sol.y(x1, z1);
-				if (Float.isNaN(y0) || Float.isNaN(y1)) continue;
+				if (Float.isNaN(y0) || Float.isNaN(y1) || Math.abs(y0 - y1) > 1.05f) continue;                    // s'arrête aux murs
 				w.s(M.COLONNE, x0, y0, z0, i / 16f, 1, 1, 1, 1, a); w.s(M.COLONNE, x1, y1, z1, (i + 1) / 16f, 1, 1, 1, 1, a);
 				w.s(M.COLONNE, x1, y1 + h, z1, (i + 1) / 16f, 0, 1, 1, 1, a); w.s(M.COLONNE, x0, y0 + h, z0, i / 16f, 0, 1, 1, 1, a); } }
 	}
@@ -281,7 +282,7 @@ public final class SceneJugement {
 
 	private static void couronne(Etat e, Toile w, M m, float a0, float a1, float r, float q0, float q1, float dy, float al) {
 		float[] y = new float[4];
-		for (int k = 0; k < 4; k++) { float a = k == 1 || k == 2 ? a1 : a0, q = k > 1 ? q1 : q0; y[k] = e.sol.y(cos(a) * q * r, sin(a) * q * r); if (Float.isNaN(y[k])) return; }
+		for (int k = 0; k < 4; k++) { float a = k == 1 || k == 2 ? a1 : a0, q = k > 1 ? q1 : q0; y[k] = e.sol.y(cos(a) * q * r, sin(a) * q * r); if (Float.isNaN(y[k]) || Math.abs(y[k] - y[0]) > 1.05f) return; }
 		for (int k = 0; k < 4; k++) { float a = k == 1 || k == 2 ? a1 : a0, q = k > 1 ? q1 : q0;
 			w.s(m, cos(a) * q * r, y[k] + dy, sin(a) * q * r, .5f + cos(a) * q * .5f, .5f + sin(a) * q * .5f, 1, 1, 1, al); }
 	}
@@ -294,9 +295,9 @@ public final class SceneJugement {
 			float tr = I > 0 ? sin(I * 48) * .05f * exp(-I * 6) : 0;
 			Float plafond = t < IMPACT || k > 0 ? hc + .2f : null;
 			float m = exp(-Math.abs(I) * 7) * .5f + k * .5f;
-			epee(w, e.epee, tr, y, 0, px, -.3f, k, hc, plafond, 0, .05f + m, .035f + m * .62f, .01f + m * .2f, 1);
+			epee(w, e.epee, tr, y, 0, px, e.face - .3f, k, hc, plafond, 0, .05f + m, .035f + m * .62f, .01f + m * .2f, 1);
 			float a = .4f + .5f * exp(-Math.abs(I) * 5) + (I > 0 ? .1f * sin(t * 9) : 0) + (t < IMPACT ? .18f * S(.6f, 1, t) : 0) + k * .4f;
-			epee(w, e.epee, tr, y, 0, px, -.3f, k, hc, plafond, 1, 0, 0, 0, cl(a));
+			epee(w, e.epee, tr, y, 0, px, e.face - .3f, k, hc, plafond, 1, 0, 0, 0, cl(a));
 		}
 		// traînée de la chute
 		if (t > TOMBE && I < .22f) {
@@ -318,7 +319,7 @@ public final class SceneJugement {
 	/** Une épée de cubes, pointe en bas en (x, y, z). k = part défaite (0 à 1) ; mode 0 : pleine, 1 : contour lumineux, 2 : spectre. */
 	private static void epee(Toile w, Voxels o, float x, float y, float z, float px, float rot, float k, float hc, Float plafond, int mode, float er, float eg, float eb, float al) {
 		px *= o.px;
-		float c = cos(rot), s = sin(rot), gros = mode == 1 ? 1.9f : mode == 2 ? 1.05f : 1, ep = mode == 2 ? 1.3f : 2;
+		float c = cos(rot), s = sin(rot), gros = mode == 1 ? 1.9f : 1, ep = mode == 2 ? 1.3f : 2;
 		Matrix4f m = new Matrix4f(); Quaternionf q = new Quaternionf(), q1 = new Quaternionf();
 		for (int i = 0; i < o.n; i++) {
 			float X = o.v[i] * px, Y = (o.uMax - o.u[i]) * px, Z = 0, e = 1, tour = 0, d = cl(k * 1.55f - (1 - o.haut[i]) * .45f - o.r[i] * .1f);
@@ -331,7 +332,7 @@ public final class SceneJugement {
 			m.translationRotateScale(x + X * c - Z * s, y + Y, z + X * s + Z * c, q.x, q.y, q.z, q.w, px * gros * e, px * gros * e, pr);
 			final int v = i;
 			if (mode == 0) w.cube(M.VOXEL, m, false, null, (f, n, r) -> { r[0] = Math.min(1, o.cr[v] * lumiere(n, 0) + er); r[1] = Math.min(1, o.cv[v] * lumiere(n, 1) + eg); r[2] = Math.min(1, o.cb[v] * lumiere(n, 2) + eb); r[3] = 1; });
-			else w.cube(M.LUM, m, mode == 1, null, (f, n, r) -> { r[0] = 1; r[1] = .776f; r[2] = .353f; r[3] = al; });
+			else w.cube(M.LUM, m, mode == 1, null, (f, n, r) -> { r[0] = 1; r[1] = .776f; r[2] = .353f; r[3] = mode == 2 && f < 4 ? 0 : al; });   // spectre : faces avant seules, sans quadrillage
 		}
 	}
 
@@ -405,7 +406,7 @@ public final class SceneJugement {
 			if (a > -.2f && a < .4f) eclair(w, garde, but.set(z.x, z.y + L(4.6f, 1.2f, S(0, .09f, a)), z.z), t, i * 50, S(-.2f, -.08f, a) * (1 - S(.15f, .4f, a)));
 			if (a > -.2f && a < 1.3f && e.epee != null) {
 				float f = cl(a / .09f), y = ha < 0 ? L(5, -.35f, f * f) : -.35f;
-				epee(w, e.epee, z.x, z.y + y, z.z, .095f, .8f + i, 0, 0, null, 2, 0, 0, 0, S(-.2f, -.02f, a) * (1 - S(.7f, 1.3f, a)) * .6f);
+				epee(w, e.epee, z.x, z.y + y, z.z, .095f, e.face + .4f - i * .8f, 0, 0, null, 2, 0, 0, 0, S(-.2f, -.02f, a) * (1 - S(.7f, 1.3f, a)) * .6f);
 			}
 			if (ha > 0 && ha < .6f) w.halo(z.x, z.y + 1, z.z, 3 + out(ha * 3) * 4, exp(-ha * 8));
 		}

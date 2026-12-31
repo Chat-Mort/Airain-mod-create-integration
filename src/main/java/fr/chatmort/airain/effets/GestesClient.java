@@ -317,6 +317,9 @@ public final class GestesClient {
 			if (bras != p.getMainArm() || pile != p.getMainHandItem()) return false;
 			float[] v = pose(p, pt);
 			if (v == null) return false;
+			// Jugement : à la 1re personne la lame reste visible, dressée à droite, pendant que l'épée descend du ciel
+			float j = local(Geste.JUGEMENT, pt);
+			if (j >= 0 && j < 1.16f) { float h = ease(IO, Mth.clamp(j / .4f, 0, 1)) * (1 - ease(IO, Mth.clamp((j - .98f) / .18f, 0, 1))); v[RP] = Mth.lerp(h, v[RP], 50); v[IT] = Mth.lerp(h, v[IT], 14); }
 			int i = bras == HumanoidArm.RIGHT ? 1 : -1;
 			if (i < 0) miroir(v);                                         // gaucher : on relit la pose côté droit, « i » la retourne à l'écran
 			float w = ease(IO, Mth.clamp(v[W], 0, 1));
