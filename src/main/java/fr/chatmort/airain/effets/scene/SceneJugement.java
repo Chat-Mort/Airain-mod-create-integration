@@ -36,12 +36,25 @@ public final class SceneJugement {
 		public float jour = .82f;                                        // lumière du monde sur les débris (0 à 1)
 		public float[][] bloc = {{0, 0, 1, 1}, {0, 0, 1, 1}};            // texture du bloc arraché : côté, dessus
 		public float[] herbe = {1, 1, 1};                                // teinte du dessus
+		// 2.0 : ce dont les cinq autres pouvoirs ont besoin
+		public float decalX = .5f, decalZ = .5f;                         // centre du bloc le plus proche de l'origine
+		public float force = 1;                                          // taille ou portée, selon le palier (1 = arme impériale)
+		public float pente;                                              // l'onde monte ou descend vers sa cible
+		public boolean echo;                                             // couleurs de l'Écho
+		public Matrix4f arme;                                            // l'arme tenue : poignée à l'origine, lame vers +y (null : pas vue)
+		public Matrix4f vue;                                             // à la 1re personne : le repère de la caméra
+		public float[] tailles = {};                                     // hauteur des ennemis touchés
+		public Matiere matiere;                                          // la texture du bloc de chaque colonne du sol
+		boolean touche() { return voisins.length > 0; }
 	}
 	public interface Sol { float y(float x, float z); }
+	/** Texture (côté, dessus) et teinte du bloc qui se trouve au sol en (x, z). */
+	public record Terre(float[][] bloc, float[] herbe) {}
+	public interface Matiere { Terre en(float x, float z); }
 
 	/** Les pixels opaques d'une texture d'épée tenue en diagonale, pointe en haut à droite. */
 	public static final class Voxels {
-		final int n; final float[] u, v, r, haut, cr, cv, cb; final float uMax; final float px;
+		final int n; final float[] u, v, r, haut, cr, cv, cb; final float uMax, lg; final float px;
 		/** argb : couleur du pixel (x, y), lignes du haut vers le bas. */
 		public Voxels(int cote, int[] argb) {
 			int k = 0;
@@ -57,13 +70,13 @@ public final class SceneJugement {
 				cr[k] = (c >> 16 & 255) / 255f; cv[k] = (c >> 8 & 255) / 255f; cb[k] = (c & 255) / 255f;
 				min = Math.min(min, u[k]); max = Math.max(max, u[k]); k++;
 			}
-			uMax = max;
+			uMax = max; lg = max - min;
 			for (int i = 0; i < n; i++) haut[i] = (u[i] - min) / Math.max(1, max - min);
 		}
 	}
 
 	// ------------------------------------------------------------ petits outils
-	private static final float PI2 = 6.2832f;
+	static final float PI2 = 6.2832f;
 	static float cl(float x, float a, float b) { return Math.min(b, Math.max(a, x)); }
 	static float cl(float x) { return cl(x, 0, 1); }
 	/** Passage doux de 0 à 1 entre a et b. */
@@ -77,7 +90,7 @@ public final class SceneJugement {
 	static float hs(float n) { double x = Math.sin(n * 127.1) * 43758.5453; return (float) (x - Math.floor(x)); }
 
 	/** Lumière de la scène sur une face : ciel, sol et une lueur de côté, pour que l'épée se lise de jour comme de nuit. */
-	private static float lumiere(Vector3f n, int canal) {
+	static float lumiere(Vector3f n, int canal) {
 		float h = .5f * n.y + .5f, dir = Math.max(0, (-6 * n.x + 12 * n.y + 8 * n.z) / 15.62f) * .55f;
 		return (L(SOL[canal], AIR[canal], h) * .85f + LUNE[canal] * dir);
 	}
@@ -174,7 +187,7 @@ public final class SceneJugement {
 	}
 
 	/** Un engrenage : la forme de l'aperçu, éclairée face par face. */
-	private static void roue(Toile w, float[] g, float x, float y, float z, float ech, float rot) {
+	static void roue(Toile w, float[] g, float x, float y, float z, float ech, float rot) {
 		if (g == null) return;
 		float c = cos(rot), s = sin(rot);
 		Vector3f n = new Vector3f();
@@ -313,8 +326,8 @@ public final class SceneJugement {
 		return L(hc + .3f, susp, out((t - SORT) / (PEND - SORT))) + sin(t * 70) * .035f * S(.75f, .95f, t) + .45f * S(PEND - .08f, TOMBE, t);
 	}
 
-	private static final Quaternionf Q0 = new Quaternionf().rotationZ((float) Math.PI / 4);
-	private static final Vector3f AX = new Vector3f(.5f, .7f, .3f).normalize();
+	static final Quaternionf Q0 = new Quaternionf().rotationZ((float) Math.PI / 4);
+	static final Vector3f AX = new Vector3f(.5f, .7f, .3f).normalize();
 
 	/** Une épée de cubes, pointe en bas en (x, y, z). k = part défaite (0 à 1) ; mode 0 : pleine, 1 : contour lumineux, 2 : spectre. */
 	private static void epee(Toile w, Voxels o, float x, float y, float z, float px, float rot, float k, float hc, Float plafond, int mode, float er, float eg, float eb, float al) {
@@ -371,7 +384,7 @@ public final class SceneJugement {
 	}
 
 	/** Un morceau du vrai bloc du sol, puis la chaleur de l'or par-dessus. */
-	private static void bloc(Etat e, Toile w, Matrix4f m, boolean dessus, float r, float g, float b) {
+	static void bloc(Etat e, Toile w, Matrix4f m, boolean dessus, float r, float g, float b) {
 		w.cube(M.BLOC, m, false, dessus ? e.bloc : new float[][] {e.bloc[0], e.bloc[0]}, (f, n, k) -> { for (int i = 0; i < 3; i++) k[i] = Math.min(1, lumiere(n, i) * e.jour / .82f * (dessus && f == 2 ? e.herbe[i] : 1)); k[3] = 1; });
 		w.cube(M.LUM, m, false, null, (f, n, k) -> { k[0] = r; k[1] = g; k[2] = b; k[3] = 1; });
 	}

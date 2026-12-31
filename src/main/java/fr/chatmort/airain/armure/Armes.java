@@ -10,8 +10,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import fr.chatmort.airain.effets.Geste;
+import fr.chatmort.airain.effets.Spectacle;
+import fr.chatmort.airain.effets.scene.Scene;
+import fr.chatmort.airain.effets.scene.ScenePaquet;
+import fr.chatmort.airain.effets.scene.SceneTourbillon;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Effets des armes sacrées et impériales, et Filon de la pioche. */
@@ -62,31 +66,46 @@ public final class Armes {
 		d.putLong("airain_onde_t", t);
 		if (n < (palier == 2 ? 4 : 5)) { d.putInt("airain_onde", n); return; }
 		d.putInt("airain_onde", 0);
-		fr.chatmort.airain.effets.Geste.ONDE.envoyer(p);                       // 2.0 : la lame se tend devant
+		Geste.ONDE.envoyer(p);                                                 // 2.0 : la lame se tend, l'œil d'Écho s'ouvre au bout
+		int id = scene(sl, Scene.ONDE, p, cible.getId(), palier == 2 ? 1 : .5f);
 		Vec3 visee = centre(cible).subtract(p.getEyePosition()).normalize();
-		fr.chatmort.airain.effets.Spectacle.plusTard(sl, 5, () -> ondeFrappe(sl, p, cible, palier, visee));   // l'onde part au bout de la poussée
+		son(sl, p, 2, SoundEvents.SCULK_CLICKING, 1f, 0.6f);
+		son(sl, p, 6, SoundEvents.WARDEN_SONIC_CHARGE, 0.9f, 1.6f);
+		son(sl, p, 10, SoundEvents.SCULK_CLICKING, 0.8f, 0.9f);
+		son(sl, p, 13, SoundEvents.SCULK_CLICKING, 0.8f, 1.1f);
+		Spectacle.plusTard(sl, 20, () -> ondeFrappe(sl, p, cible, palier, visee, id));   // l'œil hurle à 1 s
+		son(sl, p, 49, SoundEvents.SCULK_CLICKING, 0.7f, 0.5f);
+		son(sl, p, 69, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, 1f, 0.7f);
 	}
 
-	private static void ondeFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier, Vec3 visee) {
+	private static void ondeFrappe(ServerLevel sl, ServerPlayer p, LivingEntity cible, int palier, Vec3 visee, int id) {
 		if (!p.isAlive() || p.level() != sl) return;
-		Vec3 de = p.getEyePosition(), dir = cible.isAlive() ? centre(cible).subtract(de).normalize() : visee;
+		Vec3 de = p.getEyePosition(), dir = cible.isAlive() && cible.level() == sl ? centre(cible).subtract(de).normalize() : visee;
 		double portee = palier == 2 ? 12 : 6;
-		for (int i = 1; i <= (int) portee; i++) {
-			Vec3 q = de.add(dir.scale(i));
-			sl.sendParticles(ParticleTypes.SONIC_BOOM, q.x, q.y, q.z, 1, 0, 0, 0, 0);
-		}
-		fr.chatmort.airain.effets.Spectacle.onde(sl, de, dir, portee);
 		// l'onde traverse : tout ce qui est sur la ligne est touché, armure ignorée
 		var boite = new net.minecraft.world.phys.AABB(de, de.add(dir.scale(portee))).inflate(1);
-		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, boite, e -> ennemi(p, e) || e == cible)) {
-			Vec3 v = centre(e).subtract(de);
-			if (v.cross(dir).length() > 1.2) continue;
-			e.invulnerableTime = 0;
-			e.hurt(sl.damageSources().sonicBoom(p), palier == 2 ? 10f : 6f);
-			e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0));   // 2.0 : la cible traversée s'illumine d'un contour
-		}
-		sl.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.8f, 1.3f);
+		List<LivingEntity> touches = sl.getEntitiesOfClass(LivingEntity.class, boite, e -> (ennemi(p, e) || e == cible) && centre(e).subtract(de).cross(dir).length() <= 1.2);
+		touches.sort(java.util.Comparator.comparingDouble(p::distanceToSqr));
+		float cap = (float) (Mth.atan2(-dir.x, dir.z) * Mth.RAD_TO_DEG), pente = (float) Mth.clamp(dir.y / Math.max(.2, dir.horizontalDistance()), -1, 1);
+		ScenePaquet.envoyer(sl, Scene.ONDE, id, true, p.getId(), -1, 0, p.position(), cap, palier == 2 ? 1 : .5f, pente, ids(touches));
+		for (LivingEntity e : touches)
+			Spectacle.plusTard(sl, 1 + (int) (Math.max(0, e.distanceTo(p) - 2.6) / 1.7), () -> {      // l'onde met un instant à les atteindre, puis les souffle
+				if (!e.isAlive() || e.level() != sl || !p.isAlive()) return;
+				e.invulnerableTime = 0;
+				e.hurt(sl.damageSources().sonicBoom(p), palier == 2 ? 10f : 6f);
+				e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0));   // 2.0 : la cible traversée s'illumine d'un contour
+				e.knockback(1.1, -dir.x, -dir.z);
+			});
+		sl.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1f, 1.1f);
 	}
+
+	/** Annonce la scène d'un pouvoir à tous les joueurs proches et rend son numéro. */
+	private static int scene(ServerLevel sl, int genre, ServerPlayer p, int cible, float force) {
+		int id = ScenePaquet.nouveau();
+		ScenePaquet.envoyer(sl, genre, id, false, p.getId(), cible, net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(p.getMainHandItem().getItem()), p.position(), p.getYRot(), force, 0);
+		return id;
+	}
+	private static int[] ids(List<LivingEntity> l) { return l.stream().limit(ScenePaquet.MAX).mapToInt(LivingEntity::getId).toArray(); }
 
 	// ------------------------------------------------------------ pioche de l'Écho : Écholocation
 	private record Reperes(ServerLevel sl, String tag, long fin) {}
@@ -210,77 +229,114 @@ public final class Armes {
 	static void tourbillon(ServerPlayer p, ArmeItem arme) {
 		if (p.getCooldowns().isOnCooldown(arme)) return;
 		ServerLevel sl = p.serverLevel();
-		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(3.5, 1, 3.5), e -> ennemi(p, e))) {
-			e.invulnerableTime = 0;
-			e.hurt(sl.damageSources().playerAttack(p), degats(p) * 0.8f);
-			e.knockback(0.5, p.getX() - e.getX(), p.getZ() - e.getZ());
-			sl.sendParticles(arme.echo() ? ParticleTypes.SCULK_CHARGE_POP : ParticleTypes.CRIT, e.getX(), e.getY() + e.getBbHeight() * .6, e.getZ(), 10, .3, .3, .3, .2);
-		}
-		TOURBILLONS.add(new Tourbillon(sl, p.getUUID(), sl.getGameTime(), arme.echo()));
-		fr.chatmort.airain.effets.Geste.TOURBILLON.envoyer(p);                 // 2.0 : la lame tournoie au-dessus de la tête (le joueur ne tourne plus)
-		if (arme.echo()) sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.5f);
-		for (int k = 0; k < 12; k++) {
-			double a = k * Math.PI / 6;
-			sl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX() + Math.cos(a) * 2.2, p.getY() + 1, p.getZ() + Math.sin(a) * 2.2, 1, 0, 0, 0, 0);
-		}
-		sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 0.7f);
-		sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.2f);
 		p.getCooldowns().addCooldown(arme, 80);
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		Geste.TOURBILLON.envoyer(p);                                           // 2.0 : la lame tournoie au-dessus de la tête (le joueur ne tourne plus)
+		int id = scene(sl, Scene.TOURBILLON, p, -1, 1);
+		for (int k = 0; k < 7; k++) son(sl, p, new int[] {0, 6, 11, 16, 20, 24, 28}[k], SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.6f + k * 0.13f);
+		son(sl, p, 22, SoundEvents.CHAIN_PLACE, 1f, 0.6f);
+		son(sl, p, 25, SoundEvents.ANVIL_PLACE, 0.5f, 0.8f);
+		Spectacle.plusTard(sl, 17, () -> {                                      // les rubans dessinent la roue : les ennemis proches sont entaillés
+			if (!p.isAlive() || p.level() != sl) return;
+			List<LivingEntity> l = sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(5, 1.5, 5), e -> ennemi(p, e) && e.distanceTo(p) <= 5);
+			for (LivingEntity e : l) { e.invulnerableTime = 0; e.hurt(sl.damageSources().playerAttack(p), degats(p) * 0.4f); }
+			if (!l.isEmpty()) ScenePaquet.envoyer(sl, Scene.TOURBILLON, id, true, p.getId(), 0, 0, p.position(), 0, 1, 0, ids(l));
+		});
+		Spectacle.plusTard(sl, 32, () -> roue(sl, p, arme, id));
+	}
+
+	/** La roue se détache et s'élargit : elle fauche chaque ennemi au moment où elle passe sur lui. */
+	private static void roue(ServerLevel sl, ServerPlayer p, ArmeItem arme, int id) {
+		if (!p.isAlive() || p.level() != sl) return;
+		Vec3 c = p.position();
+		ScenePaquet.envoyer(sl, Scene.TOURBILLON, id, true, p.getId(), -1, 0, c, 0, 1, 0);
+		sl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2f, 0.5f);
+		sl.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.PLAYERS, 0.8f, 0.8f);
+		if (arme.echo()) sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.5f);
+		Set<Integer> deja = new HashSet<>();
+		for (int k = 0; k <= 14; k++) {
+			double r = SceneTourbillon.rayon((k + 1) / 20f) + .5;
+			Spectacle.plusTard(sl, k, () -> {
+				if (!p.isAlive() || p.level() != sl) return;
+				for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(r, 0, r).expandTowards(0, 2.2, 0).expandTowards(0, -.5, 0),
+						e -> !deja.contains(e.getId()) && ennemi(p, e) && e.position().subtract(c).horizontalDistance() <= r && e.hasLineOfSight(p))) {
+					deja.add(e.getId());
+					e.invulnerableTime = 0;
+					e.hurt(sl.damageSources().playerAttack(p), degats(p) * 0.4f);
+					e.knockback(0.9, c.x - e.getX(), c.z - e.getZ());
+				}
+			});
+		}
+		son(sl, p, 14, SoundEvents.ANVIL_BREAK, 0.4f, 1.4f);
+		son(sl, p, 18, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.8f, 0.8f);
 	}
 
 	// ------------------------------------------------------------ katana : Iai (ruée) et Second souffle
-	private static final Map<UUID, Long> RUEE = new HashMap<>();          // fin de la ruée
-	private static final Map<UUID, Set<Integer>> TOUCHES = new HashMap<>();
 	private static final Map<UUID, Long> CRITIQUE = new HashMap<>();      // coup critique garanti jusqu'à
-	private static final Map<UUID, Vec3> DEPART = new HashMap<>();        // 2.0 : d'où part la ruée (trait de lumière)
 
 	static void iai(ServerPlayer p, ArmeItem arme, int palier) {
 		if (p.getCooldowns().isOnCooldown(arme)) return;
-		Vec3 v = p.getLookAngle().multiply(1, 0, 1);
-		if (v.lengthSqr() < 1e-4) return;
-		v = v.normalize().scale(palier == 2 ? 1.9 : 1.3);
-		p.setDeltaMovement(v.x, 0.12, v.z);
-		p.hurtMarked = true;
-		long t = p.serverLevel().getGameTime();
-		RUEE.put(p.getUUID(), t + 8);
-		TOUCHES.put(p.getUUID(), new HashSet<>());
-		DEPART.put(p.getUUID(), p.position().add(0, p.getBbHeight() * 0.6, 0));
-		fr.chatmort.airain.effets.Geste.IAI.envoyer(p);                        // 2.0 : coupe à deux mains, de bas à droite vers haut à gauche
-		CRITIQUE.put(p.getUUID(), t + 8 + 60);
+		ServerLevel sl = p.serverLevel();
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 60 : 100);
-		p.serverLevel().playSound(null, p.blockPosition(), fr.chatmort.airain.effets.Sons.AUBE.get(), SoundSource.PLAYERS, 1f, 1f);
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		Geste.IAI.envoyer(p);                                                  // 2.0 : la garde, la ruée, puis on rengaine
+		int id = scene(sl, Scene.IAI, p, -1, palier == 2 ? 12 : 8);
+		son(sl, p, 0, SoundEvents.BEACON_AMBIENT, 1f, 0.7f);
+		son(sl, p, 4, SoundEvents.BELL_RESONATE, 0.8f, 1.2f);
+		Spectacle.plusTard(sl, 19, () -> ruee(sl, p, arme, palier, id));        // 0,95 s
 	}
 
-	/** Pendant la ruée : tranche tout ce que le joueur traverse. */
-	public static void joueur(PlayerTickEvent.Post e) {
-		if (!(e.getEntity() instanceof ServerPlayer p)) return;
-		Long fin = RUEE.get(p.getUUID());
-		if (fin == null) return;
-		ServerLevel sl = p.serverLevel();
-		if (sl.getGameTime() > fin) {
-			// 2.0 : fin de la ruée, le trait de lumière relie le départ à l'arrivée, les cibles éclatent un instant après
-			Vec3 de = DEPART.remove(p.getUUID());
-			Set<Integer> ids = TOUCHES.get(p.getUUID());
-			if (de != null && p.getMainHandItem().getItem() instanceof ArmeItem a && !a.echo()) {
-				List<Vec3> cibles = new ArrayList<>();
-				if (ids != null) for (int id : ids) { var en = sl.getEntity(id); if (en instanceof LivingEntity le) cibles.add(centre(le)); }
-				fr.chatmort.airain.effets.Spectacle.tranche(sl, de, p.position().add(0, p.getBbHeight() * 0.6, 0), cibles);
-			}
-			RUEE.remove(p.getUUID()); TOUCHES.remove(p.getUUID()); return;
+	/** La ruée : on traverse tout ce qui est devant, d'un seul trait. Rien ne se passe encore : la coupe s'ouvrira en rengainant. */
+	private static void ruee(ServerLevel sl, ServerPlayer p, ArmeItem arme, int palier, int id) {
+		if (!p.isAlive() || p.level() != sl || p.getMainHandItem().getItem() != arme || p.isPassenger() || p.isSleeping()) return;
+		Vec3 de = p.position(), dir = Vec3.directionFromRotation(0, p.getYRot()), a = arrivee(sl, p, dir, palier == 2 ? 12 : 8);
+		double loin = a.subtract(de).horizontalDistance();
+		List<LivingEntity> touches = sl.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(de, a).inflate(2.2, 1.5, 2.2), e -> {
+			if (!ennemi(p, e)) return false;
+			Vec3 v = e.position().subtract(de);
+			double k = v.x * dir.x + v.z * dir.z;
+			return k > -.8 && k < loin + 1 && Math.abs(v.x * dir.z - v.z * dir.x) < 1.6 + e.getBbWidth() / 2;
+		});
+		touches.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(de)));
+		ScenePaquet.envoyer(sl, Scene.IAI, id, true, p.getId(), -1, 0, de, p.getYRot(), (float) loin, (float) (a.y - de.y), ids(touches));
+		p.connection.teleport(a.x, a.y, a.z, p.getYRot(), p.getXRot(), java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.Y_ROT, net.minecraft.world.entity.RelativeMovement.X_ROT));
+		p.fallDistance = 0;
+		for (LivingEntity e : touches) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 24, 6, false, false));   // le temps retient son souffle
+		CRITIQUE.put(p.getUUID(), sl.getGameTime() + 22 + 60);
+		sl.playSound(null, a.x, a.y, a.z, fr.chatmort.airain.effets.Sons.AUBE.get(), SoundSource.PLAYERS, 1f, 1f);
+		sl.playSound(null, a.x, a.y, a.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.6f);
+		son(sl, p, 21, SoundEvents.FLINTANDSTEEL_USE, 0.9f, 0.6f);             // la garde touche le fourreau
+		Spectacle.plusTard(sl, 22, () -> coupe(sl, p, arme, touches, de.lerp(a, .5)));
+	}
+
+	/** Jusqu'où va la ruée : on monte une marche, on suit la pente, on s'arrête au mur, et jamais au-dessus du vide ou de la lave. */
+	private static Vec3 arrivee(ServerLevel sl, ServerPlayer p, Vec3 dir, double loin) {
+		Vec3 o = p.position(), q = o, sur = o;
+		var boite = p.getBoundingBox().deflate(.05, 0, .05).move(0, .01, 0);
+		for (double k = .25; k <= loin; k += .25) {
+			Vec3 n = new Vec3(o.x + dir.x * k, q.y, o.z + dir.z * k);
+			double haut = 0;
+			while (haut <= 1.01 && !sl.noCollision(p, boite.move(n.subtract(o).add(0, haut, 0)))) haut += .25;
+			if (haut > 1.01 || !sl.getWorldBorder().isWithinBounds(n.x, n.z)) break;
+			n = n.add(0, haut, 0);
+			double bas = 0;
+			while (bas < 1.25 && sl.noCollision(p, boite.move(n.subtract(o).add(0, -bas - .0625, 0)))) bas += .0625;
+			boolean sol = bas < 1.25;
+			q = sol ? n.add(0, -bas, 0) : n;
+			BlockPos b = BlockPos.containing(q);
+			if (sol && !sl.getFluidState(b).is(net.minecraft.tags.FluidTags.LAVA) && !sl.getFluidState(b.below()).is(net.minecraft.tags.FluidTags.LAVA)) sur = q;
 		}
-		ItemStack s = p.getMainHandItem();
-		if (!(s.getItem() instanceof ArmeItem arme) || arme.type != ArmeItem.Type.KATANA) { RUEE.remove(p.getUUID()); DEPART.remove(p.getUUID()); return; }
-		sl.sendParticles(ParticleTypes.SWEEP_ATTACK, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
-		if (arme.echo()) sl.sendParticles(fr.chatmort.airain.effets.Effets.FUMEE_ECHO.get(), p.getX(), p.getY() + 1, p.getZ(), 6, 0.2, 0.5, 0.2, 0.01);
-		else fr.chatmort.airain.effets.Spectacle.ruee(sl, p.position(), p.getBbHeight());   // 2.0 : images rémanentes
-		Set<Integer> deja = TOUCHES.get(p.getUUID());
-		for (LivingEntity c : sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.2), c -> ennemi(p, c) && !deja.contains(c.getId()))) {
-			deja.add(c.getId());
+		return sur;
+	}
+
+	/** Le déclic : tout ce qui a été traversé est tranché d'un coup. */
+	private static void coupe(ServerLevel sl, ServerPlayer p, ArmeItem arme, List<LivingEntity> touches, Vec3 milieu) {
+		sl.playSound(null, milieu.x, milieu.y, milieu.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.2f, 0.7f);
+		sl.playSound(null, milieu.x, milieu.y, milieu.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.4f, 1.6f);
+		sl.playSound(null, milieu.x, milieu.y, milieu.z, SoundEvents.CHERRY_LEAVES_BREAK, SoundSource.PLAYERS, 1.2f, 0.8f);
+		if (!p.isAlive() || p.level() != sl) return;
+		for (LivingEntity c : touches) {
+			if (!c.isAlive() || c.level() != sl) continue;
 			c.invulnerableTime = 0;
 			c.hurt(sl.damageSources().playerAttack(p), degats(p));
-			sl.sendParticles(ParticleTypes.CRIT, c.getX(), c.getY() + c.getBbHeight() * .6, c.getZ(), 8, .3, .3, .3, .2);
 			if (!c.isAlive() && arme.palier == 2 && !arme.echo()) p.getCooldowns().removeCooldown(arme);    // achevé : on peut enchaîner
 			if (arme.echo() && c.isAlive())                                                  // écho de lame : la ruée refrappe
 				COUPS.add(new Coup(p.getUUID(), c, degats(p) * (arme.palier == 2 ? 0.8f : 0.5f), sl.getGameTime() + 20));
@@ -302,41 +358,90 @@ public final class Armes {
 	static void fracas(ServerPlayer p, ArmeItem arme, int palier) {
 		if (p.getCooldowns().isOnCooldown(arme)) return;
 		p.getCooldowns().addCooldown(arme, palier == 2 ? 100 : 140);
-		fr.chatmort.airain.effets.Geste.FRACAS.envoyer(p);                     // 2.0 : bond et abattage ; l'impact tombe avec la lame
-		fr.chatmort.airain.effets.Spectacle.plusTard(p.serverLevel(), 5, () -> fracasFrappe(p, arme, palier));
+		Geste.FRACAS.envoyer(p);                                               // 2.0 : les plaques se verrouillent, puis tout le corps abat le marteau
+		ServerLevel sl = p.serverLevel();
+		float q = palier == 2 ? 1 : 2 / 3f;
+		int id = scene(sl, arme.echo() ? Scene.GLAS : Scene.FRACAS, p, -1, q);
+		if (arme.echo()) {
+			son(sl, p, 0, SoundEvents.SOUL_ESCAPE.value(), 1.5f, 0.7f);
+			son(sl, p, 7, SoundEvents.CHAIN_PLACE, 1f, 0.5f);
+			son(sl, p, 11, SoundEvents.CHAIN_FALL, 1f, 0.5f);
+			Spectacle.plusTard(sl, 22, () -> glas(sl, p, arme, palier, id, q));    // la cloche sonne à 1,1 s, 1,95 s et 2,8 s
+			return;
+		}
+		for (int k = 0; k < 6; k++) son(sl, p, 6 + k * 2, SoundEvents.ANVIL_PLACE, 0.35f, 1.1f + k * 0.1f);
+		son(sl, p, 15, SoundEvents.FIRECHARGE_USE, 0.6f, 0.5f);
+		Spectacle.plusTard(sl, 23, () -> fracasFrappe(sl, p, arme, palier, id, q));  // 1,14 s
 	}
 
-	private static void fracasFrappe(ServerPlayer p, ArmeItem arme, int palier) {
-		ServerLevel sl = p.serverLevel();
-		if (!p.isAlive()) return;
+	/** Le centre du coup : devant celui qui frappe, ou contre le mur s'il y en a un. */
+	private static Vec3 devant(ServerLevel sl, ServerPlayer p, int genre, float q) {
+		return p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(ScenePaquet.devant(sl, p.position(), p.getYRot(), genre == Scene.FRACAS ? 2.7 * q : 6 * q - .4)));
+	}
+	private static List<LivingEntity> autour(ServerLevel sl, ServerPlayer p, Vec3 c, double r) {
+		return sl.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(r, 2.5, r), e -> ennemi(p, e) && e.position().subtract(c).horizontalDistance() <= r);
+	}
+	private static void use(ServerPlayer p, ArmeItem arme) { if (p.getMainHandItem().getItem() == arme) p.getMainHandItem().hurtAndBreak(2, p, EquipmentSlot.MAINHAND); }
+
+	private static void fracasFrappe(ServerLevel sl, ServerPlayer p, ArmeItem arme, int palier, int id, float q) {
+		if (!p.isAlive() || p.level() != sl) return;
+		double r = palier == 2 ? 6 : 4;
+		Vec3 c = devant(sl, p, Scene.FRACAS, q);
+		List<LivingEntity> touches = autour(sl, p, c, r);
+		ScenePaquet.envoyer(sl, Scene.FRACAS, id, true, p.getId(), -1, 0, p.position(), p.getYRot(), q, 0, ids(touches));
+		for (LivingEntity e : touches) {
+			e.invulnerableTime = 0;
+			e.hurt(sl.damageSources().playerAttack(p), palier == 2 ? 10f : 6f);
+			e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+			// le piston le plus proche le projette en l'air
+			Vec3 v = e.position().subtract(c);
+			int i = Math.floorMod(Math.round((float) ((Math.atan2(v.z, v.x) + Math.PI / 2) / (Math.PI * 2) * 10)), 10);
+			Spectacle.plusTard(sl, 6 + (int) (i * 3 % 10 * 1.1), () -> {
+				if (!e.isAlive() || e.level() != sl) return;
+				double tient = 1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+				if (tient <= 0) return;
+				Vec3 d = v.multiply(1, 0, 1).normalize().scale(.18 * tient);
+				e.setDeltaMovement(d.x, .78 * tient, d.z);
+				e.hasImpulse = true; e.hurtMarked = true;
+			});
+		}
+		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 0.6f);
+		sl.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1f, 0.5f);
+		for (int k = 0; k < 10; k++) son(sl, p, 6 + (int) (k * 1.1), SoundEvents.PISTON_EXTEND, 0.8f, 0.6f + k * 0.04f);
+		son(sl, p, 29, SoundEvents.PISTON_CONTRACT, 1f, 0.6f);
+		son(sl, p, 30, SoundEvents.FIRE_EXTINGUISH, 0.8f, 0.6f);
+		use(p, arme);
+	}
+
+	/** Glas : trois coups de cloche. Le total des dégâts ne change pas, il se répartit ; chaque coup ralentit un peu plus. */
+	private static void glas(ServerLevel sl, ServerPlayer p, ArmeItem arme, int palier, int id, float q) {
+		if (!p.isAlive() || p.level() != sl) return;
 		double r = palier == 2 ? 6 : 4;
 		float force = palier == 2 ? 10f : 6f;
-		for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 1.5, r), e -> ennemi(p, e) && e.distanceTo(p) <= r)) {
-			e.invulnerableTime = 0;
-			e.hurt(sl.damageSources().playerAttack(p), force);
-			e.knockback(1.2, p.getX() - e.getX(), p.getZ() - e.getZ());
-			e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+		Vec3 c = devant(sl, p, Scene.GLAS, q);
+		ScenePaquet.envoyer(sl, Scene.GLAS, id, true, p.getId(), -1, 0, p.position(), p.getYRot(), q, 0, ids(autour(sl, p, c, r)));
+		sl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.7f, 0.6f);
+		for (int k = 0; k < 3; k++) {
+			final int n = k;
+			Spectacle.plusTard(sl, k * 17, () -> {
+				sl.playSound(null, c.x, c.y + 6, c.z, fr.chatmort.airain.effets.Sons.GLAS.get(), SoundSource.PLAYERS, 1.4f, n == 2 ? 0.8f : 1f);
+				sl.playSound(null, c.x, c.y + 6, c.z, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.6f, n == 2 ? 0.45f : 0.55f);
+				if (n == 2) sl.playSound(null, c.x, c.y, c.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 2f, 0.6f);
+				if (!p.isAlive() || p.level() != sl) return;
+				for (LivingEntity e : autour(sl, p, c, r)) {
+					e.invulnerableTime = 0;
+					e.hurt(sl.damageSources().playerAttack(p), force * (n == 2 ? .4f : .3f));
+					e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2 + n));
+				}
+			});
 		}
-		BlockState sol = sl.getBlockState(p.blockPosition().below());
-		if (!sol.isAir())
-			for (int k = 0; k < 40; k++) {
-				double a = k * Math.PI * 2 / 40, d = r * (0.4 + sl.random.nextDouble() * 0.6);
-				sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sol), p.getX() + Math.cos(a) * d, p.getY() + 0.1, p.getZ() + Math.sin(a) * d, 4, 0.1, 0.3, 0.1, 0.2);
-			}
-		sl.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 1, 0, 0, 0, 0);
-		fr.chatmort.airain.effets.Spectacle.fracas(sl, p.position(), r, arme.echo());   // 2.0 : sol fendu, onde de choc
-		sl.playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
-		sl.playSound(null, p.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 0.5f);
-		if (arme.echo())                                                        // résonance : une zone qui ralentit (les ennemis seulement)
-			ZONES.add(new Zone(sl, p.getUUID(), p.position(), r - 1, sl.getGameTime() + (palier == 2 ? 120 : 80), palier));
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-		if (p.getMainHandItem().getItem() == arme) p.getMainHandItem().hurtAndBreak(2, p, EquipmentSlot.MAINHAND);
+		// résonance : une zone qui ralentit (les ennemis seulement)
+		ZONES.add(new Zone(sl, p.getUUID(), c, r - 1, sl.getGameTime() + 85, sl.getGameTime() + (palier == 2 ? 120 : 80), palier));
+		use(p, arme);
 	}
 
-	private record Zone(ServerLevel sl, UUID joueur, Vec3 c, double r, long fin, int palier) {}
+	private record Zone(ServerLevel sl, UUID joueur, Vec3 c, double r, long calme, long fin, int palier) {}   // calme : tant que la grande cloche est là, elle suffit
 	private static final List<Zone> ZONES = new ArrayList<>();
-	private record Tourbillon(ServerLevel sl, UUID joueur, long debut, boolean echo) {}
-	private static final List<Tourbillon> TOURBILLONS = new ArrayList<>();
 
 	private static void zones() {
 		Iterator<Zone> iz = ZONES.iterator();
@@ -349,33 +454,13 @@ public final class Armes {
 					double a = z.sl().random.nextDouble() * Math.PI * 2, d = Math.sqrt(z.sl().random.nextDouble()) * z.r();
 					z.sl().sendParticles(ParticleTypes.SCULK_SOUL, z.c().x + Math.cos(a) * d, z.c().y + 0.2, z.c().z + Math.sin(a) * d, 1, 0, 0.05, 0, 0.01);
 				}
-			if (t % 20 == 0) fr.chatmort.airain.effets.Spectacle.glas(z.sl(), z.c(), z.r());   // 2.0 : la cloche résonne
+			if (t % 20 == 0 && t > z.calme()) fr.chatmort.airain.effets.Spectacle.glas(z.sl(), z.c(), z.r());   // 2.0 : la cloche résonne
 			if (t % 10 != 0) continue;
 			Player p = z.sl().getPlayerByUUID(z.joueur());
 			for (LivingEntity e : z.sl().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(z.c(), z.c()).inflate(z.r(), 2, z.r()),
 					e -> (p != null ? ennemi(p, e) : e instanceof net.minecraft.world.entity.monster.Enemy) && e.position().distanceTo(z.c()) <= z.r())) {
 				e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, z.palier() == 2 ? 2 : 1));
 				if (z.palier() == 2) e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
-			}
-		}
-	}
-
-	/** Les lames du tourbillon tournent autour du joueur pendant une demi-seconde. */
-	private static void tourbillons() {
-		Iterator<Tourbillon> it = TOURBILLONS.iterator();
-		while (it.hasNext()) {
-			Tourbillon w = it.next();
-			long t = w.sl().getGameTime() - w.debut();
-			Player p = w.sl().getPlayerByUUID(w.joueur());
-			if (t > 10 || p == null) { it.remove(); continue; }
-			fr.chatmort.airain.effets.Spectacle.tourbillon(w.sl(), p.position(), t, w.echo());   // 2.0 : traînées et couronne d'engrenage
-			for (int lame = 0; lame < 2; lame++) {
-				double a = t * 0.75 + lame * Math.PI;
-				for (double r : new double[] {1.4, 2.4}) {
-					double x = p.getX() + Math.cos(a) * r, z = p.getZ() + Math.sin(a) * r;
-					w.sl().sendParticles(ParticleTypes.SWEEP_ATTACK, x, p.getY() + 0.9, z, 1, 0, 0, 0, 0);
-					w.sl().sendParticles(w.echo() ? ParticleTypes.SCULK_SOUL : ParticleTypes.ENCHANTED_HIT, x, p.getY() + 0.9, z, 2, 0.1, 0.1, 0.1, 0.02);
-				}
 			}
 		}
 	}
@@ -389,13 +474,12 @@ public final class Armes {
 
 	// À l'arrêt du serveur : les coups, zones, tourbillons et repères en attente sont oubliés (ils visaient l'ancien monde)
 	public static void arret(net.neoforged.neoforge.event.server.ServerStoppedEvent e) {
-		COUPS.clear(); ZONES.clear(); TOURBILLONS.clear(); REPERES.clear(); RUEE.clear(); TOUCHES.clear(); CRITIQUE.clear(); DEPART.clear();
+		COUPS.clear(); ZONES.clear(); REPERES.clear(); CRITIQUE.clear();
 	}
 
 	// ------------------------------------------------------------ tick serveur : seconds coups de la twinblade
 	public static void tick(ServerTickEvent.Post e) {
 		if (!ZONES.isEmpty()) zones();
-		if (!TOURBILLONS.isEmpty()) tourbillons();
 		if (!REPERES.isEmpty()) {
 			Iterator<Reperes> ir = REPERES.iterator();
 			while (ir.hasNext()) {

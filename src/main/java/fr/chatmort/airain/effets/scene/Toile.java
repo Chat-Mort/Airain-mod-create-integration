@@ -11,9 +11,13 @@ import org.joml.Vector3f;
 public final class Toile {
 	/** Matières, dans l'ordre où on les dessine : les solides, les tracés au sol, puis les lumières. */
 	public enum M {
-		VOXEL, AIRAIN, BLOC,                                                        // solides
+		VOXEL, AIRAIN, METAL_ECHO, BLOC,                                                        // solides
+		RAYONS, LUEUR, SOLEIL, LUNE,                                                // derrière tout le reste : le soleil de l'Iai
 		FISSURES_NOIRES, FISSURES_OR, CADRAN_SOL, CADRAN_CIEL, ANNEAU,              // tracés qui couvrent un peu le décor
-		CADRAN_ECLAT, HALO, COLONNE, LUM                                            // lumières qui s'ajoutent
+		GLAS_SOL, OMBRE, CLOCHE, FUMEE,
+		CADRAN_ECLAT, HALO, COLONNE,                                                // lumières qui s'ajoutent
+		CLOCHE_ECLAT, DOME, NAPPE, ANNEAU_B, MUR_B, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		FOND, IRIS, PUPILLE                                                         // l'œil de l'Onde, devant ses propres lumières
 	}
 
 	public final float[][] d = new float[M.values().length][];
@@ -23,13 +27,25 @@ public final class Toile {
 
 	public Toile() { for (int i = 0; i < d.length; i++) d[i] = new float[9 * 256]; }
 	public void vider() { java.util.Arrays.fill(n, 0); }
+	/** Vrai : les lumières dorées virent au bleu de l'Écho (mêmes scènes pour les armes des deux lignées). */
+	public boolean echo;
 
 	public void s(M m, float x, float y, float z, float u, float v, float r, float g, float b, float a) {
 		int i = m.ordinal(), o = n[i];
 		if (o + 9 > d[i].length) d[i] = java.util.Arrays.copyOf(d[i], d[i].length * 2);
 		float[] t = d[i];
+		if (echo && m.ordinal() > M.BLOC.ordinal()) { float r1 = r, b1 = b; r = .2f * r1 + .57f * b1; g = Math.min(1, .5f * g + .47f * r1); b = Math.max(r1, b1); }
 		t[o] = x; t[o + 1] = y; t[o + 2] = z; t[o + 3] = u; t[o + 4] = v; t[o + 5] = r; t[o + 6] = g; t[o + 7] = b; t[o + 8] = a;
 		n[i] = o + 9;
+	}
+
+	/** Image ronde tournée vers l'œil, de la couleur voulue. */
+	public void image(M m, float x, float y, float z, float lx, float ly, float r, float g, float b, float a) {
+		if (a <= .004f || lx <= 0) return;
+		for (int i = 0; i < 4; i++) {
+			float p = (i == 0 || i == 3 ? -.5f : .5f) * lx, q = (i < 2 ? -.5f : .5f) * ly;
+			s(m, x + droite.x * p + haut.x * q, y + droite.y * p + haut.y * q, z + droite.z * p + haut.z * q, p > 0 ? 1 : 0, q > 0 ? 0 : 1, r, g, b, Math.min(1, a));
+		}
 	}
 
 	/** Halo rond, toujours tourné vers l'œil. */

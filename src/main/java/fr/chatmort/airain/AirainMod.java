@@ -668,7 +668,6 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::nage);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armures::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armures::cible);
-		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::joueur);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::critique);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::tick);
 		// revue 1.68.20 : repères d'écholocation orphelins écartés au chargement ; listes en attente vidées à l'arrêt du serveur

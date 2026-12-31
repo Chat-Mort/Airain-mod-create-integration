@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.platform.NativeImage;
@@ -36,18 +37,22 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class SceneClient {
 	private SceneClient() {}
 
-	private static final int R = 14, COTE = 2 * R + 1;
+	private static final int R = 21, COTE = 2 * R + 1;
 	private static final float RIEN = Float.NaN, INCONNU = -999;
 
 	private static final class EnCours {
-		final int id, lanceur, cible, debut;
+		final int genre, id, lanceur, cible, debut;
+		final Scene scene;
 		final SceneJugement.Etat e = new SceneJugement.Etat();
-		double x, y, z;                                                    // l'origine : au sol, sous la cible
+		double x, y, z;                                                    // l'origine de la scène, au sol
+		float tour;                                                        // rotation de la scène autour de la verticale (radians)
+		boolean pose;                                                      // la place définitive est arrivée du serveur
 		int[] voisins = {};
 		Vec3[] lieux = {};
 		BlockPos base = null;
 		final float[] sol = new float[COTE * COTE];
-		EnCours(ScenePaquet m) { id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = horloge; x = m.x(); y = m.y(); z = m.z(); }
+		final SceneJugement.Terre[] terres = new SceneJugement.Terre[COTE * COTE];
+		EnCours(ScenePaquet m) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = horloge; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
 		float t(float pt) { return (horloge - debut + pt) / 20f; }
 	}
 	private static final List<EnCours> SCENES = new ArrayList<>();
@@ -58,28 +63,59 @@ public final class SceneClient {
 	public static void recevoir(ScenePaquet m) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null) return;
+		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
 		if (m.suite()) {
 			for (EnCours s : SCENES) if (s.id == m.id()) {
-				s.voisins = m.voisins(); s.lieux = new Vec3[s.voisins.length];
-				for (int i = 0; i < s.voisins.length; i++) { Entity n = mc.level.getEntity(s.voisins[i]); s.lieux[i] = n == null ? null : n.position(); }
+				if (m.voisins().length > 0) {
+					s.voisins = m.voisins(); s.lieux = new Vec3[s.voisins.length]; s.e.tailles = new float[s.voisins.length];
+					for (int i = 0; i < s.voisins.length; i++) { Entity n = mc.level.getEntity(s.voisins[i]); s.lieux[i] = n == null ? null : n.position(); s.e.tailles[i] = n == null ? 1.95f : Mth.clamp(n.getBbHeight(), .6f, 4); }
+				}
+				if (m.genre() != Scene.JUGEMENT && m.cible() < 0) {            // la place exacte du coup, la même pour tous
+					s.pose = true; s.e.force = m.force(); s.e.pente = m.pente(); poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
+				}
 			}
 			return;
 		}
 		if (SCENES.size() >= 8) SCENES.remove(0);
 		EnCours s = new EnCours(m);
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
-		s.e.k = plafond(mc.level, BlockPos.containing(m.x(), m.y() + .2, m.z()));
+		s.e.echo = m.genre() != Scene.JUGEMENT && BuiltInRegistries.ITEM.byId(m.arme()) instanceof fr.chatmort.airain.armure.ArmeItem a && a.lignee == fr.chatmort.airain.armure.Lignee.ECHO;
+		if (m.genre() != Scene.JUGEMENT) poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
+		s.e.k = plafond(mc.level, BlockPos.containing(s.x, s.y + .2, s.z));
 		Vec3 v = mc.gameRenderer.getMainCamera().getPosition();                // chacun voit l'épée de face, jamais par la tranche
 		s.e.face = (float) Math.atan2(-(v.x - s.x), v.z - s.z);
 		SCENES.add(s);
 	}
 
+	/** Place une scène à partir des pieds et de la direction de celui qui frappe. */
+	private static void poser(EnCours s, ClientLevel l, Vec3 pied, float cap) {
+		boolean suivie = s.genre == Scene.ONDE || s.genre == Scene.IAI;
+		double av = s.genre == Scene.TOURBILLON ? 0 : suivie ? 4.6 : ScenePaquet.devant(l, pied, cap, avance(s.genre, s.e.force));
+		Vec3 o = pied.add(Vec3.directionFromRotation(0, cap).scale(av));
+		s.x = o.x; s.z = o.z;
+		s.tour = suivie || s.genre == Scene.GLAS ? (float) Math.PI - cap * Mth.DEG_TO_RAD : 0;     // le terrain soulevé du Fracas reste aligné sur les blocs
+		Vec3 p = suivie ? pied : o;
+		double g = dessus(l, Mth.floor(p.x), Mth.floor(pied.y + (suivie ? .3 : 1.3)), Mth.floor(p.z), Mth.floor(pied.y) - 6);
+		s.e.auSol = !Double.isNaN(g); s.y = s.e.auSol ? g : pied.y;
+		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		s.e.decalX = (float) (Mth.floor(s.x) + .5 - s.x); s.e.decalZ = (float) (Mth.floor(s.z) + .5 - s.z);
+	}
+	/** Distance entre celui qui frappe et le centre du coup. */
+	public static double avance(int genre, float force) { return genre == Scene.FRACAS ? 2.7 * force : 6 * force - .4; }
+
+	private static void sol(EnCours s, ClientLevel l, BlockPos b) {
+		if (b.equals(s.base)) return;
+		s.base = b;
+		Arrays.fill(s.sol, INCONNU); Arrays.fill(s.terres, null);
+		matiere(s, l, b);
+	}
+
 	public static void tick(ClientTickEvent.Post ev) {
 		var mc = Minecraft.getInstance();
-		if (mc.level != monde) { SCENES.clear(); POINTES.clear(); monde = mc.level; }
+		if (mc.level != monde) { SCENES.clear(); POINTES.clear(); TENUES.clear(); monde = mc.level; }
 		if (!mc.isPaused()) horloge++;
-		SCENES.removeIf(s -> s.t(0) > SceneJugement.DUREE);
-		if (SCENES.isEmpty()) POINTES.clear();
+		SCENES.removeIf(s -> s.t(0) > s.scene.duree());
+		if (SCENES.isEmpty()) POINTES.clear(); TENUES.clear();
 	}
 
 	// ------------------------------------------------------------ lecture du monde
@@ -109,7 +145,16 @@ public final class SceneClient {
 
 	private static void placer(EnCours s, ClientLevel l, float t, float pt) {
 		// la marque suit la cible jusqu'à la chute, puis tout se fige là où l'épée tombe
-		if (s.base != null && t >= SceneJugement.TOMBE) return;
+		if (s.base != null && (s.pose || t >= s.scene.fige())) return;
+		if (s.genre != Scene.JUGEMENT) {
+			Entity p = l.getEntity(s.lanceur);
+			if (p == null) return;
+			Vec3 pied = p.getPosition(pt); float cap = p.getViewYRot(pt);
+			Entity but = s.genre == Scene.ONDE ? l.getEntity(s.cible) : null;
+			if (but != null && but.isAlive()) { Vec3 d = but.getPosition(pt).subtract(pied); if (d.horizontalDistanceSqr() > .3) cap = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG); }
+			poser(s, l, pied, cap);
+			return;
+		}
 		Entity c = l.getEntity(s.cible);
 		double ty = s.y;
 		if (c != null) { Vec3 p = c.getPosition(pt); s.x = p.x; s.z = p.z; ty = p.y; }
@@ -117,15 +162,12 @@ public final class SceneClient {
 		double g = dessus(l, bx, by, bz, by - 8);
 		s.e.auSol = !Double.isNaN(g);
 		s.y = s.e.auSol ? g : ty;
-		BlockPos b = new BlockPos(bx, Mth.floor(s.y - .05), bz);
-		if (b.equals(s.base)) return;
-		s.base = b;
-		Arrays.fill(s.sol, INCONNU);
-		matiere(s, l, b);
+		sol(s, l, new BlockPos(bx, Mth.floor(s.y - .05), bz));
 	}
 
 	private static float hauteur(EnCours s, ClientLevel l, float x, float z) {
-		int bx = Mth.floor(s.x + x), bz = Mth.floor(s.z + z), i = bx - s.base.getX() + R, j = bz - s.base.getZ() + R;
+		float c = Mth.cos(s.tour), n = Mth.sin(s.tour);
+		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = bx - s.base.getX() + R, j = bz - s.base.getZ() + R;
 		if (i < 0 || j < 0 || i >= COTE || j >= COTE) return RIEN;
 		float v = s.sol[i * COTE + j];
 		if (v == INCONNU) {
@@ -135,20 +177,31 @@ public final class SceneClient {
 		return (float) (v + s.base.getY() - s.y);
 	}
 
+	/** Le bloc de chaque colonne : le terrain qui se soulève garde son herbe, sa pierre ou son plancher. */
+	private static SceneJugement.Terre terre(EnCours s, ClientLevel l, float x, float z) {
+		float h = hauteur(s, l, x, z), c = Mth.cos(s.tour), n = Mth.sin(s.tour);
+		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = (bx - s.base.getX() + R) * COTE + bz - s.base.getZ() + R;
+		if (Float.isNaN(h) || i < 0 || i >= s.terres.length) return new SceneJugement.Terre(s.e.bloc, s.e.herbe);
+		if (s.terres[i] == null) s.terres[i] = lire(l, new BlockPos(bx, Mth.floor(s.y + h - .05), bz));
+		return s.terres[i];
+	}
+
 	/** Les débris et les dalles prennent la texture du bloc frappé, sa teinte (herbe) et la lumière du lieu. */
-	private static void matiere(EnCours s, ClientLevel l, BlockPos b) {
+	private static void matiere(EnCours s, ClientLevel l, BlockPos b) { var m = lire(l, b); s.e.bloc = m.bloc(); s.e.herbe = m.herbe(); }
+
+	private static SceneJugement.Terre lire(ClientLevel l, BlockPos b) {
 		var mc = Minecraft.getInstance();
 		BlockState e = l.getBlockState(b);
 		var modele = mc.getBlockRenderer().getBlockModel(e);
 		var cote = modele.getParticleIcon(ModelData.EMPTY);
 		var haut = cote;
-		s.e.herbe = new float[] {1, 1, 1};
+		float[] herbe = {1, 1, 1};
 		var faces = modele.getQuads(e, Direction.UP, RandomSource.create(), ModelData.EMPTY, null);
 		if (!faces.isEmpty()) {
 			haut = faces.get(0).getSprite();
-			if (faces.get(0).isTinted()) { int c = mc.getBlockColors().getColor(e, l, b, faces.get(0).getTintIndex()); s.e.herbe = new float[] {(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }
+			if (faces.get(0).isTinted()) { int c = mc.getBlockColors().getColor(e, l, b, faces.get(0).getTintIndex()); herbe = new float[] {(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }
 		}
-		s.e.bloc = new float[][] {{cote.getU0(), cote.getV0(), cote.getU1(), cote.getV1()}, {haut.getU0(), haut.getV0(), haut.getU1(), haut.getV1()}};
+		return new SceneJugement.Terre(new float[][] {{cote.getU0(), cote.getV0(), cote.getU1(), cote.getV1()}, {haut.getU0(), haut.getV0(), haut.getU1(), haut.getV1()}}, herbe);
 	}
 
 	private static final Map<Integer, SceneJugement.Voxels> EPEES = new HashMap<>();
@@ -177,14 +230,18 @@ public final class SceneClient {
 
 	// ------------------------------------------------------------ la lame tenue (3e personne)
 	private static final Map<Integer, Vec3[]> POINTES = new HashMap<>();
+	/** La même arme avec son orientation, dans le repère du monde moins « camera ». */
+	private record Tenue(Matrix4f m, Vec3 camera) {}
+	private static final Map<Integer, Tenue> TENUES = new HashMap<>();
 	/** Appelé pendant le rendu de l'arme en main : retient où sont la garde et la pointe. */
 	public static void lame(Entity p, PoseStack ps) {
 		if (SCENES.isEmpty()) return;
 		var mc = Minecraft.getInstance();
 		for (EnCours s : SCENES) if (s.lanceur == p.getId()) {
 			Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
-			Vector3f a = ps.last().pose().transformPosition(-.06f, .625f, -.25f, new Vector3f()), b = ps.last().pose().transformPosition(-.06f, .625f, -1.05f, new Vector3f());
+			Vector3f a = ps.last().pose().transformPosition(-.06f, .625f, -.25f, new Vector3f()), b = ps.last().pose().transformPosition(-.06f, .625f, s.genre == Scene.FRACAS || s.genre == Scene.GLAS ? -1.75f : -1.05f, new Vector3f());
 			POINTES.put(p.getId(), new Vec3[] {cam.add(a.x, a.y, a.z), cam.add(b.x, b.y, b.z)});
+			TENUES.put(p.getId(), new Tenue(new Matrix4f(ps.last().pose()).translate(-.06f, .625f, 0).rotateX(-(float) Math.PI / 2), cam));
 			return;
 		}
 	}
@@ -198,34 +255,39 @@ public final class SceneClient {
 		var camera = ev.getCamera();
 		Vec3 cam = camera.getPosition();
 		var buf = mc.renderBuffers().bufferSource();
+		voile(ev, camera, buf, pt);
 		for (EnCours s : SCENES) {
 			float t = s.t(pt);
-			if (t > SceneJugement.DUREE) continue;
+			if (t > s.scene.duree()) continue;
 			placer(s, mc.level, t, pt);
 			SceneJugement.Etat e = s.e;
 			e.t = t;
 			Entity l = mc.level.getEntity(s.lanceur);
-			if (l != null) { Vec3 p = l.getPosition(pt); e.lanceur.set((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)); }
+			if (l != null) e.lanceur.set(local(s, l.getPosition(pt)));
 			e.moi = l != null && l == mc.getCameraEntity() && !camera.isDetached();
 			Vec3[] lame = e.moi ? null : POINTES.get(s.lanceur);
 			e.garde = lame == null ? null : local(s, lame[0]); e.pointe = lame == null ? null : local(s, lame[1]);
 			e.sol = (x, z) -> hauteur(s, mc.level, x, z);
+			e.matiere = (x, z) -> terre(s, mc.level, x, z);
 			BlockPos p = BlockPos.containing(s.x, s.y + 1, s.z);
 			e.jour = .3f + .7f * Math.max(mc.level.getBrightness(LightLayer.BLOCK, p) / 15f, mc.level.getBrightness(LightLayer.SKY, p) / 15f * mc.level.getSkyDarken(pt));
 			List<Vector3f> v = new ArrayList<>();
 			for (int i = 0; i < s.voisins.length; i++) {
 				Entity n = mc.level.getEntity(s.voisins[i]);
-				if (n != null && t < (i == 0 ? SceneJugement.V1 : SceneJugement.V2) + .09f) s.lieux[i] = n.getPosition(pt);
+				if (n != null && t < (s.genre == Scene.JUGEMENT && i == 0 ? SceneJugement.V1 + .09f : s.scene.suit()) && (s.genre == Scene.JUGEMENT || n.isAlive())) s.lieux[i] = n.getPosition(pt);
 				if (s.lieux[i] != null) v.add(local(s, s.lieux[i]));
 			}
 			e.voisins = v.toArray(new Vector3f[0]);
 			TOILE.vider();
-			TOILE.oeil.set((float) (cam.x - s.x), (float) (cam.y - s.y), (float) (cam.z - s.z));
-			camera.getLeftVector().negate(TOILE.droite); TOILE.haut.set(camera.getUpVector());
-			SceneJugement.dessiner(e, TOILE);
+			TOILE.echo = e.echo && s.genre != Scene.GLAS && s.genre != Scene.ONDE;   // ces deux-là sont déjà aux couleurs de l'Écho
+			TOILE.oeil.set(local(s, cam));
+			camera.getLeftVector().negate(TOILE.droite).rotateY(-s.tour); TOILE.haut.set(camera.getUpVector()).rotateY(-s.tour);
+			e.arme = arme(s, e, t, camera);
+			s.scene.dessiner(e, TOILE);
 			PoseStack ps = ev.getPoseStack();
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
+			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));
 			for (M m : M.values()) {
 				int n = TOILE.n[m.ordinal()];
 				if (n == 0) continue;
@@ -247,7 +309,54 @@ public final class SceneClient {
 		}
 	}
 
-	private static Vector3f local(EnCours s, Vec3 p) { return new Vector3f((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)); }
+	private static Vector3f local(EnCours s, Vec3 p) { return new Vector3f((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)).rotateY(-s.tour); }
+
+	/** Le monde s'assombrit derrière les grandes lumières, moins fort pour ceux qui regardent de loin. */
+	private static void voile(RenderLevelStageEvent ev, net.minecraft.client.Camera c, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, float pt) {
+		float a = 0; Vec3 cam = c.getPosition();
+		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.t(pt)) * Mth.clamp(1.5f - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)) / 40, 0, 1));
+		if (a < .004f) return;
+		VertexConsumer v = buf.getBuffer(Lumieres.VOILE);
+		Vector3f d = c.getLookVector(), g = c.getLeftVector(), h = c.getUpVector();
+		for (int i = 0; i < 4; i++) { float x = i == 0 || i == 3 ? -4 : 4, y = i < 2 ? -4 : 4; v.addVertex(ev.getPoseStack().last(), d.x + g.x * x + h.x * y, d.y + g.y * x + h.y * y, d.z + g.z * x + h.z * y).setColor(.02f, .016f, .05f, a); }
+		buf.endBatch(Lumieres.VOILE);
+	}
+
+	/** L'arme tenue, dans le repère de la scène : lue sur le corps du joueur, ou placée devant les yeux à la 1re personne. */
+	private static Matrix4f arme(EnCours s, SceneJugement.Etat e, float t, net.minecraft.client.Camera c) {
+		if (e.moi) {
+			if (!cache(s.genre, t)) return null;
+			Vector3f d = TOILE.droite, h = TOILE.haut, a = d.cross(h, new Vector3f());
+			Matrix4f m = new Matrix4f(d.x, d.y, d.z, 0, h.x, h.y, h.z, 0, a.x, a.y, a.z, 0, TOILE.oeil.x, TOILE.oeil.y, TOILE.oeil.z, 1);
+			float im = s.genre == Scene.FRACAS ? SceneFracas.IM : SceneGlas.CO[0], l = SceneJugement.S(0, .15f, t), b = Pinceau.vite(Mth.clamp((t - im + .19f) / .19f, 0, 1)) * (1 - SceneJugement.S(2.5f, 3.05f, t));
+			if (s.genre == Scene.FRACAS) return m.translate(.1f, Mth.lerp(b, .15f, -.75f), -1.25f).rotateX(Mth.lerp(b, -.05f, -1.72f)).rotateZ(.03f);
+			return m.translate(.34f, Mth.lerp(b, -.35f, -.1f), -1.1f).rotateX(Mth.lerp(b, -.1f, -2.5f)).rotateZ(.05f * l);
+		}
+		Tenue h = TENUES.get(s.lanceur);
+		if (h == null) return null;
+		return new Matrix4f().rotateY(-s.tour).translate((float) (h.camera.x - s.x), (float) (h.camera.y - s.y), (float) (h.camera.z - s.z)).mul(h.m);
+	}
+	/** À la 1re personne, pendant ces moments, l'arme est dessinée par la scène et non par le jeu. */
+	private static boolean cache(int genre, float t) { return genre == Scene.FRACAS || genre == Scene.GLAS ? t < 3.05f : genre == Scene.TOURBILLON && t > .1f && t < SceneTourbillon.DP; }
+
+	public static void main(net.neoforged.neoforge.client.event.RenderHandEvent ev) {
+		if (SCENES.isEmpty() || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+		var p = Minecraft.getInstance().player;
+		for (EnCours s : SCENES) if (p != null && s.lanceur == p.getId() && cache(s.genre, s.t(ev.getPartialTick()))) { ev.setCanceled(true); return; }
+	}
+
+	/** Iai : après la ruée, la vue du joueur se retourne vers ceux qu'il vient de traverser (sauf si les effets de distorsion sont à zéro). */
+	private static int tourne = -1; private static float fait;
+	private static void retourner(float pt, float k) {
+		var p = Minecraft.getInstance().player;
+		if (p == null || k <= 0) return;
+		for (EnCours s : SCENES) if (s.genre == Scene.IAI && s.lanceur == p.getId() && s.pose) {
+			float v = SceneJugement.S(SceneIai.D + .35f, 1.6f, s.t(pt));
+			if (tourne != s.id) { if (v >= 1) continue; tourne = s.id; fait = 0; }
+			float d = (v - fait) * 155; fait = v;
+			if (d > 0) { p.setYRot(p.getYRot() + d); p.yRotO += d; }
+		}
+	}
 
 	// ------------------------------------------------------------ ce que ressentent les joueurs et la cible
 	/** La terre tremble pour tous ceux qui sont autour, plus fort tout près. */
@@ -255,8 +364,9 @@ public final class SceneClient {
 		if (SCENES.isEmpty()) return;
 		var mc = Minecraft.getInstance();
 		float pt = (float) ev.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue(), f = 0;
+		retourner(pt, k);
 		Vec3 cam = ev.getCamera().getPosition();
-		for (EnCours s : SCENES) { float d = (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)); f = Math.max(f, SceneJugement.secousse(s.t(pt)) * Mth.clamp(1.25f - d / 28f, 0, 1)); }
+		for (EnCours s : SCENES) { float d = (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z)); f = Math.max(f, s.scene.secousse(s.t(pt)) * Mth.clamp(1.25f - d / 28f, 0, 1)); }
 		if (f * k < .01f) return;
 		float b = (horloge % 72000 + pt) / 20f;
 		ev.setPitch(ev.getPitch() + (Mth.sin(b * 61) + Mth.sin(b * 97 + 2)) * .9f * f * k);
@@ -267,7 +377,7 @@ public final class SceneClient {
 	/** Sous l'épée, la cible se tasse puis se redresse (le jeu remet la pose à zéro juste après). */
 	public static void ecraser(RenderLivingEvent.Pre<?, ?> ev) {
 		if (SCENES.isEmpty()) return;
-		for (EnCours s : SCENES) if (s.cible == ev.getEntity().getId()) {
+		for (EnCours s : SCENES) if (s.genre == Scene.JUGEMENT && s.cible == ev.getEntity().getId()) {
 			float a = s.t(ev.getPartialTick()) - SceneJugement.IMPACT;
 			if (a < 0 || a > .7f) continue;
 			float h = Math.max(.3f, SceneJugement.ecrase(a)), l = 1 + (1 - h) * .45f;

@@ -65,22 +65,22 @@ public final class GestesClient {
 		SUITES[Geste.JUGEMENT.ordinal()] = new Suite(R1).k(.12f, IO, RP, 120, IT, 20, LEAN, -2, HX, -6)
 			.k(.42f, BACK, RP, 172, RY, 0, IT, -90, LEAN, -8, HX, -34, LP, 28, LR, 42, Y, 1).k(.55f, IO, Y, 0).k(.98f, IO, LEAN, -11, RP, 178)
 			.k(1.16f, IN, RP, 42, IT, -80, LEAN, 20, HX, 7, LP, -38, LR, 16, GR, 24, GL, -26, Y, -2).k(1.7f, IO).vers(2.3f, IO, R1);
-		// Onde : le bras recule, puis la poussée (l'onde part à 0,25 s)
-		SUITES[Geste.ONDE.ordinal()] = new Suite(R1).k(.09f, IO, RP, 55, IT, 0, LEAN, -5, TW, -12)
-			.k(.24f, BACK, RP, 90, IT, -90, LEAN, 14, TW, 0, GR, 22, GL, -16).k(1.6f, IO).vers(2.2f, IO, R1);
-		// Iai : la coupe à deux mains, qui dépasse un peu en haut à gauche, puis retour en garde
-		SUITES[Geste.IAI.ordinal()] = new Suite(RK).k(.05f, IO, Y, -2, LEAN, 14).vers(.18f, BACK, COUPE, GR, -30, GL, 30).k(.75f, IO)
-			.k(1.25f, IO, RP, 110, RY, 24, LP, 104, LY, 34, IT, -50, TW, 10, LEAN, 2, GR, 0, GL, 0).vers(1.85f, IO, RK);
-		// Tourbillon : on se ramasse, la lame monte et tournoie, elle ralentit en redescendant
-		SUITES[Geste.TOURBILLON.ordinal()] = new Suite(R1).k(.06f, IO, Y, -2, LEAN, 8, RP, 40)
-			.k(.18f, BACK, RP, 176, RR, 6, IT, 0, IR, 120, LP, 30, LR, 42, GR, 14, GL, -14, Y, -1, LEAN, 0, HX, -10)
-			.k(.65f, LIN, IR, 1080).vers(1.1f, IO, R1, IR, 1440);
+		// Onde : la lame se tend, l'œil s'ouvre au bout ; à 1 s il hurle et tout le corps pousse
+		SUITES[Geste.ONDE.ordinal()] = new Suite(R1).k(.35f, IO, RP, 98, IT, -90, LEAN, 5, LP, -20, LR, 20, GR, 20, GL, -23, Y, -1)
+			.k(.95f, IO, RP, 84, LEAN, -3, LP, -28, LR, 23, GR, 14, GL, -26, Y, -1.6f).k(1.06f, BACK, RP, 112, LEAN, 17, LP, -50, LR, 28, GR, 44, GL, -38, Y, -3).k(2.4f, IO).vers(3.1f, IO, R1);
+		// Iai : on se ramasse, une main sur la poignée ; à 0,95 s la ruée et la coupe ; puis on rengaine lentement
+		SUITES[Geste.IAI.ordinal()] = new Suite(RK).k(.4f, IO, RP, 44, RY, 50, LP, 36, LY, 22, IT, -160, LEAN, 20, HX, 0, GR, 35, GL, -35, Y, -3.8f)
+			.k(.92f, IO, RP, 48, RY, 54, LEAN, 24, HX, -4, GR, 41, GL, -40, Y, -4.8f).vers(1.02f, BACK, COUPE, LEAN, 17, GR, 48, GL, -40, Y, -4.8f).k(1.35f, IO, LEAN, 13, GR, 44, GL, -34, Y, -4)
+			.vers(2f, IO, RK, LEAN, 7, HX, 16, GR, 11, GL, -11, Y, -1).k(2.9f, IO, LEAN, 1, HX, 6, Y, 0, GR, 0, GL, 0).vers(3.8f, IO, RK);
+		// Tourbillon : la double lame tournoie au-dessus de la main levée, puis le bras l'arrête net et la roue part
+		SUITES[Geste.TOURBILLON.ordinal()] = new Suite(R1).k(.25f, BACK, RP, 172, RR, 6, IT, 0, LP, 34, LR, 34, LEAN, 3, GR, 17, GL, -17, Y, -1, HX, -6)
+			.k(1.48f, IO, LEAN, 6, LP, 40, LR, 43, GR, 24, GL, -24, Y, -2).k(1.6f, SNAP, RP, 100, RY, 34, IT, -40, LP, -34, LR, 28, LEAN, 16, GR, 40, GL, -34, Y, -3, HX, 0).k(2.5f, IO, LEAN, 12).vers(3.3f, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
-		// Fracas : bond, abattage (l'impact tombe à 0,25 s), on reste plié un instant
-		SUITES[Geste.FRACAS.ordinal()] = new Suite(LEVE).k(0, IO, Y, -4, LEAN, -16).k(.12f, IO, Y, 8, LEAN, -4, GR, 22, GL, 16, RP, 188, LP, 188)
-			.k(.25f, IN, Y, -3, RP, 58, LP, 58, IT, -100, LEAN, 36, GR, 30, GL, -22, HX, 10).k(.33f, IO, Y, -2, LEAN, 32).k(.9f, IO).vers(1.5f, IO, R1);
+		// Fracas : les plaques se verrouillent autour de la lame levée, puis tout le corps abat le marteau (impact à 1,14 s)
+		SUITES[Geste.FRACAS.ordinal()] = new Suite(LEVE).k(.4f, IO, LEAN, -9, HX, -17, GR, -14, GL, 11).k(.95f, IO, LEAN, -17, HX, -20, RP, 180, LP, 176, GR, -19, GL, 15)
+			.k(1.14f, IN, RP, 72, LP, 72, IT, -96, LEAN, 32, HX, 4, GR, 48, GL, -34, Y, -3).k(2.5f, IO, LEAN, 28).vers(3.2f, IO, R1);
 		// Rappel : élan vers le bas puis le sceptre jaillit vers le ciel
 		SUITES[Geste.RAPPEL.ordinal()] = new Suite(R1).k(.08f, IO, RP, 5, Y, -1).k(.3f, BACK, RP, 180, IT, -90, LP, 22, LR, 40, HX, -25, LEAN, -7, Y, 0)
 			.k(1.4f, IO).vers(1.8f, IO, R1);
@@ -138,7 +138,7 @@ public final class GestesClient {
 	/** Le geste s'efface en 3 ticks quand le joueur change d'objet ou enchaîne un coup. */
 	private static final float RELACHE = 3f;
 	/** Moment (s) où le geste a porté : après, un nouveau coup reprend la main. */
-	private static float porte(Geste g) { return g == Geste.TOURBILLON ? .65f : g == Geste.JUGEMENT ? 1.16f : .25f; }
+	private static float porte(Geste g) { return switch (g) { case TOURBILLON -> 1.6f; case JUGEMENT -> 1.16f; case FRACAS -> 1.14f; case IAI -> 2.05f; case ONDE -> 1.06f; default -> .25f; }; }
 	private static final Map<Integer, EnCours> EN_COURS = new HashMap<>();
 
 	public static void demarrer(Geste.Paquet m) {
@@ -246,7 +246,23 @@ public final class GestesClient {
 		if (v[IR] != 0) ps.mulPose(Axis.YP.rotationDegrees(v[IR] * w));
 		if (v[IT] != 40) ps.mulPose(Axis.XP.rotationDegrees((40 - v[IT]) * w));
 		ps.translate(0, -0.625f, 0);
+		float tb = temps(p, Geste.TOURBILLON);
+		if (tb > .1f && tb < fr.chatmort.airain.effets.scene.SceneTourbillon.DP) tournoyer(ps, tb);
 		fr.chatmort.airain.effets.scene.SceneClient.lame(p, ps);       // le Jugement illumine la lame
+	}
+
+	/** Temps écoulé (s) du geste d'un joueur, ou -1. */
+	private static float temps(Player p, Geste g) {
+		EnCours e = EN_COURS.get(p.getId());
+		return e == null || e.g != g || e.lache >= 0 ? -1 : (p.tickCount - e.debut + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)) / 20f;
+	}
+	/** Tourbillon : la double lame tourne à plat au-dessus de la main, exactement avec les rubans de lumière de la scène. */
+	private static void tournoyer(PoseStack ps, float t) {
+		var m = ps.last().pose(); var main = m.transformPosition(0, .625f, 0, new org.joml.Vector3f()); float ech = m.getScale(new org.joml.Vector3f()).x;
+		float a = fr.chatmort.airain.effets.scene.SceneTourbillon.angle(t);
+		var q = new org.joml.Quaternionf().rotationY(-a - Mth.HALF_PI).rotateX(0);
+		m.translationRotateScale(main.x, main.y + .15f, main.z, q.x, q.y, q.z, q.w, ech, ech, ech).translate(0, -.625f, 0);
+		ps.last().normal().set(q);
 	}
 
 	// corps baissé ou soulevé, tremblement
@@ -284,10 +300,7 @@ public final class GestesClient {
 		if (k <= 0) return;
 		float pitch = 0, yaw = 0, roll = 0, t;
 		float bruit = (mc.player.tickCount + pt) * 2.7f;
-		if ((t = local(Geste.FRACAS, pt)) >= 0) { float f = impulsion(t, .25f, .45f); f *= f; pitch += Mth.sin(bruit * 3.1f) * 2.2f * f + 1.5f * f; yaw += Mth.cos(bruit * 2.3f) * 1.6f * f; }
-		if ((t = local(Geste.IAI, pt)) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
-		if ((t = local(Geste.TOURBILLON, pt)) >= 0 && t < .8f) roll += Mth.sin(t * 25) * 2.5f * (1 - t / .8f);
-		if ((t = local(Geste.ONDE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .24f, .25f);
+		if ((t = local(Geste.IAI, pt) - .95f) >= 0) roll -= 7 * (t < .15f ? ease(SNAP, t / .15f) : Math.max(0, 1 - (t - .15f) / .5f));
 		if ((t = local(Geste.ONDE_SCEPTRE, pt)) >= 0) pitch -= 1.6f * impulsion(t, .25f, .25f);
 		if ((t = local(Geste.DOUBLE, pt)) >= 0) yaw += 1.2f * impulsion(t, .22f, .2f);
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) { float f = impulsion(t, 0, .3f); pitch += (Mth.sin(bruit * 3.3f) * .9f + .8f) * f * f; }
@@ -301,10 +314,11 @@ public final class GestesClient {
 		if (mc.player == null || !e.usedConfiguredFov()) return;
 		float pt = (float) e.getPartialTick(), k = mc.options.fovEffectScale().get().floatValue();
 		float m = 0, t;
-		if ((t = local(Geste.IAI, pt)) >= 0) m += .12f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
-		if ((t = local(Geste.FRACAS, pt)) >= 0) m -= .06f * impulsion(t, .25f, .35f);                              // l'impact la resserre
+		if ((t = local(Geste.IAI, pt) - .85f) >= 0) m += .22f * (t < .1f ? t / .1f : Math.max(0, 1 - (t - .1f) / .5f));   // la ruée étire la vue
+		if ((t = local(Geste.FRACAS, pt)) >= 0) m += .09f * impulsion(t, 1.14f, .4f);                              // l'impact la resserre
 		if ((t = local(Geste.JUGEMENT, pt)) >= 0) m += .08f * impulsion(t, 1.16f, .5f);                             // la chute de l'épée ouvre la vue
-		if ((t = local(Geste.ONDE, pt)) >= 0) m += .04f * impulsion(t, .24f, .3f);
+		if ((t = local(Geste.ONDE, pt)) >= 0) m += t < 1 ? -.05f * Mth.clamp((t - .6f) / .4f, 0, 1) : .11f * impulsion(t, 1, .6f);
+		if ((t = local(Geste.TOURBILLON, pt)) >= 0) m += .1f * impulsion(t, 1.6f, .5f);                             // la roue part
 		if ((t = local(Geste.ECHO, pt)) >= 0) m += .05f * Mth.sin(Mth.clamp(t / .6f, 0, 1) * Mth.PI);      // l'onde d'Écho fait respirer la vue
 		if ((t = local(Geste.MARTEAU_LOURD, pt)) >= 0) m -= .03f * impulsion(t, 0, .25f);
 		if (m != 0) e.setFOV(e.getFOV() * (1 + m * k));

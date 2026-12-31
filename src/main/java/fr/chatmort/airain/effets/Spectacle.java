@@ -36,7 +36,6 @@ public final class Spectacle {
 	public static void arret(net.neoforged.neoforge.event.server.ServerStoppedEvent e) { FILE.clear(); }
 
 	static final DustParticleOptions OR = new DustParticleOptions(new Vector3f(1f, 0.8f, 0.3f), 1.4f);
-	static final DustParticleOptions ROSE = new DustParticleOptions(new Vector3f(1f, 0.6f, 0.68f), 1.6f);
 	static final DustParticleOptions CYAN = new DustParticleOptions(new Vector3f(0.22f, 0.88f, 0.91f), 1.3f);
 
 	private static void un(ServerLevel sl, ParticleOptions o, double x, double y, double z) { sl.sendParticles(o, x, y, z, 1, 0, 0, 0, 0); }
@@ -74,80 +73,12 @@ public final class Spectacle {
 		}
 	}
 
-	// ------------------------------------------------------------ Aube : Iai
-	/** À chaque tick de la ruée : une silhouette de lumière d'aube reste là où était le joueur. */
-	public static void ruee(ServerLevel sl, Vec3 pied, double haut) {
-		for (double y = 0.1; y < haut; y += 0.22) sl.sendParticles(Effets.AUBE.get(), pied.x, pied.y + y, pied.z, 1, 0.12, 0.02, 0.12, 0.0);
-		sl.sendParticles(ROSE, pied.x, pied.y + haut * 0.6, pied.z, 2, 0.15, 0.3, 0.15, 0);
-	}
-	/** Fin de la ruée : un trait de lumière d'aube relie le départ à l'arrivée ; les cibles éclatent un instant après. */
-	public static void tranche(ServerLevel sl, Vec3 de, Vec3 a, List<Vec3> cibles) {
-		int n = Math.max(6, (int) (de.distanceTo(a) * 6));
-		for (int i = 0; i <= n; i++) {
-			Vec3 q = de.lerp(a, i / (double) n);
-			un(sl, ParticleTypes.END_ROD, q.x, q.y, q.z);
-			sl.sendParticles(ROSE, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
-		}
-		plusTard(sl, 6, () -> { for (Vec3 c : cibles) sl.sendParticles(Effets.AUBE.get(), c.x, c.y, c.z, 24, 0.3, 0.4, 0.3, 0.18); });
-	}
-
-	// ------------------------------------------------------------ Rempart / Glas : Fracas
-	public static void fracas(ServerLevel sl, Vec3 c, double r, boolean echo) {
-		ParticleOptions braise = echo ? Effets.FUMEE_ECHO.get() : Effets.ETINCELLE.get();
-		for (int i = 0; i < 10; i++) {                                  // fissures incandescentes en étoile
-			double a = i * Math.PI * 2 / 10 + sl.random.nextDouble() * 0.3;
-			for (double d = 0.4; d < r; d += 0.35) {
-				double x = c.x + Math.cos(a) * d + (sl.random.nextDouble() - .5) * .15, z = c.z + Math.sin(a) * d + (sl.random.nextDouble() - .5) * .15;
-				un(sl, echo ? ParticleTypes.GLOW : ParticleTypes.SMALL_FLAME, x, c.y + 0.05, z);
-				if (sl.random.nextInt(3) == 0) sl.sendParticles(braise, x, c.y + 0.1, z, 1, 0, 0.05, 0, 0.05);
-			}
-		}
-		anneau(sl, c, 36, r * 0.16, echo ? Effets.FUMEE_ECHO.get() : Effets.VAPEUR.get());
-		plusTard(sl, 4, () -> anneau(sl, c, 28, r * 0.11, echo ? Effets.FUMEE_ECHO.get() : Effets.VAPEUR.get()));
-	}
+	// ------------------------------------------------------------ Glas : la zone qui reste après la cloche
 	/** Glas : la cloche résonne tant que la zone dure (appelé toutes les 20 ticks). */
 	public static void glas(ServerLevel sl, Vec3 c, double r) {
 		anneau(sl, c, 32, r * 0.12, ParticleTypes.GLOW);
 		cercle(sl, c, r, 40, CYAN);
 		sl.playSound(null, BlockPos.containing(c), Sons.GLAS.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1f);
-	}
-
-	// ------------------------------------------------------------ Jumelles : Tourbillon
-	public static void tourbillon(ServerLevel sl, Vec3 c, long t, boolean echo) {
-		ParticleOptions trace = echo ? Effets.FUMEE_ECHO.get() : Effets.ETINCELLE.get();
-		for (int lame = 0; lame < 2; lame++) {
-			double a = t * 0.75 + lame * Math.PI;
-			for (double d = -0.5; d <= 0; d += 0.125) {                    // traînée derrière chaque lame
-				double b = a + d;
-				un(sl, echo ? CYAN : OR, c.x + Math.cos(b) * 2.0, c.y + 0.9, c.z + Math.sin(b) * 2.0);
-			}
-			sl.sendParticles(trace, c.x + Math.cos(a) * 2.0, c.y + 0.9, c.z + Math.sin(a) * 2.0, 2, 0.05, 0.05, 0.05, 0.05);
-		}
-		if (t == 0)                                                          // couronne de dents d'engrenage
-			for (int i = 0; i < 16; i++) {
-				double a = i * Math.PI / 8;
-				vers(sl, trace, c.add(Math.cos(a) * 2.6, 0.9, Math.sin(a) * 2.6), new Vec3(Math.cos(a) * 0.25, 0.05, Math.sin(a) * 0.25));
-			}
-	}
-
-	// ------------------------------------------------------------ Lame de la Prêtresse : Onde
-	/** Des anneaux cyan avancent sur la ligne et grandissent ; un par bloc, un tick d'écart. */
-	public static void onde(ServerLevel sl, Vec3 de, Vec3 dir, double portee) {
-		Vec3 h = Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize();
-		Vec3 v = h.cross(dir).normalize();
-		for (int i = 1; i <= (int) portee; i++) {
-			final int k = i;
-			plusTard(sl, i / 2, () -> {
-				Vec3 c = de.add(dir.scale(k));
-				double r = 0.35 + k * 0.09;
-				for (int j = 0; j < 16; j++) {
-					double a = j * Math.PI / 8;
-					Vec3 q = c.add(h.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r));
-					un(sl, ParticleTypes.GLOW, q.x, q.y, q.z);
-				}
-				un(sl, ParticleTypes.END_ROD, c.x, c.y, c.z);
-			});
-		}
 	}
 
 	// ------------------------------------------------------------ Cordeau de maçon
