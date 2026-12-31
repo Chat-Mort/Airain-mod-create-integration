@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      captures:
+        description: "Lancer le jeu et photographier les scènes"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +49,17 @@ jobs:
             javap -c -p com/simibubi/create/content/kinetics/$c.class | grep -E '^  [a-z].*\(|rollResults|FanProcessingType.process|applyProcessing' >> $GITHUB_WORKSPACE/mixins.txt || true
           done
 
+      # À la demande : le vrai jeu tourne sur un écran virtuel, un monde s'ouvre, les scènes sont jouées et photographiées
+      - name: Captures en jeu
+        if: ${{ inputs.captures && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
+          python3 outils/captures/mods.py create ars-nouveau 2>&1 | tee captures.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -Pcaptures runCaptures >> captures.log 2>&1 || true
+          pip install -q pillow
+          python3 -c "import glob,os;from PIL import Image;os.makedirs('/tmp/vues',exist_ok=True);[Image.open(f).convert('RGB').save('/tmp/vues/'+os.path.basename(f)[:-4]+'.jpg',quality=90) for f in glob.glob('run/captures/*.png')]"
+
       # Le résultat (jar ou journal d'erreurs) est publié sur la branche « build »,
       # pour qu'on puisse le récupérer sans compte.
       - name: Publier le résultat sur la branche build
@@ -52,6 +68,9 @@ jobs:
           mkdir -p /tmp/sortie && cd /tmp/sortie
           cp $GITHUB_WORKSPACE/build.log . || true
           cp $GITHUB_WORKSPACE/mixins.txt . 2>/dev/null || true
+          cp $GITHUB_WORKSPACE/captures.log . 2>/dev/null || true
+          cp -r /tmp/vues . 2>/dev/null || true
+          cp $GITHUB_WORKSPACE/run/crash-reports/*.txt . 2>/dev/null || true
           cp $GITHUB_WORKSPACE/build/libs/*.jar . 2>/dev/null || true
           echo "${{ github.sha }} ${{ steps.build.outcome }}" > ETAT.txt
           git init -q -b build

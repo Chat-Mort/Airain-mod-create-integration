@@ -58,3 +58,23 @@ tasks.named('processResources', ProcessResources) {
     inputs.properties(v)
     filesMatching('META-INF/neoforge.mods.toml') { expand(v) }
 }
+
+// Vérification en jeu (CI seulement, avec -Pcaptures) : ces classes ne sont jamais dans le jar livré
+if (project.hasProperty('captures')) {
+    sourceSets {
+        captures {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        }
+    }
+    neoForge {
+        addModdingDependenciesTo(sourceSets.captures)
+        mods { "${mod_id}" { sourceSet(sourceSets.captures) } }
+        runs {
+            captures {
+                client()
+                gameDirectory = file('run')
+                programArguments.addAll('--width', '1280', '--height', '720')
+            }
+        }
+    }
+}
