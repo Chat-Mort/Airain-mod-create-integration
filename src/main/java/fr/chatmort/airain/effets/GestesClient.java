@@ -45,6 +45,10 @@ public final class GestesClient {
 		float[] cur;
 		Suite(float[] depart) { cur = depart.clone(); cles.add(new Cle(0, cur.clone(), IO)); }
 		Suite k(float t, int e, float... iv) { cur = cur.clone(); for (int i = 0; i < iv.length; i += 2) cur[(int) iv[i]] = iv[i + 1]; cles.add(new Cle(t, cur, e)); return this; }
+		/** Une clé écrite comme dans l'aperçu, en radians : bras droit et gauche (avant, côté), buste, tête, jambes. */
+		Suite r(double t, int e, double dx, double dz, double gx, double gz, double c, double h, double jd, double jg) { float g = Mth.RAD_TO_DEG; return k((float) t, e, RP, (float) -dx * g, RY, 0, RR, (float) dz * g, LP, (float) -gx * g, LY, 0, LR, (float) -gz * g, LEAN, (float) c * g, HX, (float) h * g, GR, (float) -jd * g, GL, (float) -jg * g); }
+		/** La hauteur du corps à la dernière clé, en pixels. */
+		Suite y(float h) { cur[Y] = h; return this; }
 		Suite vers(float t, int e, float[] base, float... iv) { cur = base.clone(); return k(t, e, iv); }
 		float duree() { return cles.get(cles.size() - 1).t(); }
 	}
@@ -100,6 +104,17 @@ public final class GestesClient {
 		SUITES[Geste.BALISE.ordinal()] = new Suite(R1).k(.05f, IO, RP, 63, LEAN, 3).k(.22f, IN, RP, 97, LEAN, 7).k(.45f, IO, RP, 83, LEAN, 3).k(1.1f, SNAP, RP, 11, RR, 11, LP, 6, LR, 11, LEAN, -3, HX, -20).k(1.9f, IO, RP, 6, RR, 0, LR, 0, LEAN, 0).vers(2.6f, IO, R1);
 		SUITES[Geste.VICTOIRE.ordinal()] = new Suite(R1).k(1.9f, IO, RP, 6, RR, 9, LP, 6, LR, 9, HX, -14).k(2.85f, IO, HX, -20).k(3.02f, SNAP, RP, 69, RR, 17, LP, 97, LR, 17, LEAN, -11, HX, -6, GR, -20, GL, 14).k(4.4f, IO, RP, 11, RR, 11, LP, 11, LR, 11, LEAN, 0, HX, -22, GR, 0, GL, 0)
 			.k(5.4f, SNAP, RP, 172, RR, 9, LP, 6, LEAN, -6).k(7.3f, IO, RP, 175).k(8, IO, RP, 11, LP, 77, LR, 0, LEAN, 0, HX, 0).k(9.2f, IO, LP, 77, HX, 14).vers(10.2f, IO, R1);
+		// Les décrets : le poing se lève, puis s'abat en même temps que le sceau ; ensuite chaque décret a son geste (aperçu du trône)
+		SUITES[Geste.DECRET_GUERRE.ordinal()] = new Suite(R1).r(.5, IO, -.9, .1, -.5, 0, 0, -.05, 0, 0).r(1.1, IO, -2.6, .15, -.5, 0, 0, -.3, 0, 0).r(2.35, IO, -2.9, .15, -.5, 0, 0, -.35, 0, 0).r(2.7, IN, -1.1, 0, -.5, 0, .08, .12, 0, 0).r(3.6, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(5.5, IO, -.55, 0, -.5, 0, 0, -.1, 0, 0).r(5.9, BACK, -2.55, .1, -.5, 0, 0, -.3, 0, 0).r(8, IO, -2.55, .1, -.5, 0, 0, -.3, 0, 0).r(8.8, IO, -.55, 0, -.5, 0, 0, 0, 0, 0).vers(9.6f, IO, R1);
+		SUITES[Geste.DECRET_FORGE.ordinal()] = new Suite(R1).r(.5, IO, -.9, .1, -.5, 0, 0, -.05, 0, 0).r(1.1, IO, -2.6, .15, -.5, 0, 0, -.3, 0, 0).r(2.35, IO, -2.9, .15, -.5, 0, 0, -.35, 0, 0).r(2.7, IN, -1.1, 0, -.5, 0, .08, .12, 0, 0).r(3.6, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(3.98, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(4.28, IO, -2.2, 0, -.5, 0, 0, -.12, 0, 0).r(4.40, IN, -.6, 0, -.5, 0, .05, 0, 0, 0).r(4.75, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(5.03, IO, -2.2, 0, -.5, 0, 0, -.12, 0, 0).r(5.15, IN, -.6, 0, -.5, 0, .05, 0, 0, 0).r(5.40, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(5.68, IO, -2.2, 0, -.5, 0, 0, -.12, 0, 0).r(5.80, IN, -.6, 0, -.5, 0, .05, 0, 0, 0).r(6.20, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(6.48, IO, -2.2, 0, -.5, 0, 0, -.12, 0, 0).r(6.60, IN, -.6, 0, -.5, 0, .05, 0, 0, 0).r(7, IO, -.6, 0, -.5, 0, 0, -.12, 0, 0).r(9.6, IO, -.6, 0, -.5, 0, 0, -.12, 0, 0).vers(10.4f, IO, R1);
+		SUITES[Geste.DECRET_PROSPERITE.ordinal()] = new Suite(R1).r(.5, IO, -.9, .1, -.5, 0, 0, -.05, 0, 0).r(1.1, IO, -2.6, .15, -.5, 0, 0, -.3, 0, 0).r(2.35, IO, -2.9, .15, -.5, 0, 0, -.35, 0, 0).r(2.7, IN, -1.1, 0, -.5, 0, .08, .12, 0, 0).r(3.6, IO, -.6, 0, -.5, 0, 0, -.1, 0, 0).r(7.4, IO, -.6, 0, -.6, 0, 0, -.1, 0, 0).r(7.9, BACK, -1.8, .6, -1.8, -.6, 0, -.1, 0, 0).r(9, IO, -1.8, .6, -1.8, -.6, 0, -.1, 0, 0).r(9.8, IO, -.6, 0, -.6, 0, 0, -.1, 0, 0).vers(10.4f, IO, R1);
+		// Le chant : les bras s'ouvrent avec ceux de la Prêtresse
+		SUITES[Geste.CHANT.ordinal()] = new Suite(R1).r(.8, IO, -.8, .3, -.8, -.3, 0, -.15, 0, 0).r(1.7, IO, -1.1, .9, -1.1, -.9, 0, -.35, 0, 0).r(2.8, IO, -1.5, 1.25, -1.5, -1.25, -.06, -.55, 0, 0).r(4, IO, -1.2, .9, -1.2, -.9, 0, -.4, 0, 0).r(8, IO, -.7, .3, -.7, -.3, 0, -.15, 0, 0).r(9.5, IO, -.5, 0, -.5, 0, 0, 0, 0, 0).vers(10.4f, IO, R1);
+		// Le rappel : le coup renverse le corps, le temps le suspend, les chaînes écartent les bras puis l'arrachent vers le haut
+		SUITES[Geste.MORT_TRONE.ordinal()] = new Suite(R1).r(.2, SNAP, .5, .5, .6, -.5, -.25, -.35, -.5, .3).r(1.55, IO, .5, .55, .6, -.55, -.28, -.4, -.5, .3).r(2.2, IO, -.2, 1.35, -.2, -1.35, 0, -.6, .1, -.1).r(2.9, BACK, -2.9, .2, -2.9, -.2, 0, -.6, .15, -.05).k(4.2f, IO);
+		// La retombée au trône : un genou à terre, il se relève, et lève le poing avec ses gardiens
+		SUITES[Geste.RETOUR_TRONE.ordinal()] = new Suite(R1).r(.02, IO, -2.6, .3, -2.6, -.3, 0, 0, 0, 0).r(.75, IO, -2.4, .4, -2.4, -.4, 0, .2, -.2, .2).r(.85, SNAP, .35, 0, -.9, 0, .5, .45, -1.2, .75).y(-4.5f).r(1.6, IO, .3, 0, -.8, 0, .45, .4, -1.15, .7).r(2.4, IO, 0, 0, 0, 0, 0, -.12, 0, 0).y(0)
+			.r(3, BACK, -2.7, .15, 0, 0, 0, -.25, 0, 0).r(4.1, IO, -2.7, .15, 0, 0, 0, -.25, 0, 0).vers(4.9f, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
@@ -189,7 +204,8 @@ public final class GestesClient {
 			var tenu = p.getMainHandItem().getItem();
 			Suite s = e.g == Geste.FRACAS && tenu instanceof ArmeItem f && f.lignee != fr.chatmort.airain.armure.Lignee.ECHO ? MARTEAU : SUITES[e.g.ordinal()];
 			if (e.objet == null) e.objet = tenu;
-			if (e.g == Geste.RALLUMER || e.g == Geste.LIBERER || e.g == Geste.BALISE || e.g == Geste.VICTOIRE) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
+			if (e.g == Geste.MORT_TRONE || e.g == Geste.RETOUR_TRONE && t < 2.4f) { /* il ne s'appartient plus */ }
+			else if (e.g.ordinal() >= Geste.DECRET_GUERRE.ordinal() || e.g == Geste.RALLUMER || e.g == Geste.LIBERER || e.g == Geste.BALISE || e.g == Geste.VICTOIRE) {                            // une longue scène : le corps se libère dès que le joueur marche ou frappe
 				if (e.lache < 0 && t > (e.g.ordinal() >= Geste.BALISE.ordinal() ? .5f : 1.3f) && (Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > .06 || p.swinging)) e.lache = maintenant;
 			} else if (e.lache < 0 && (tenu != e.objet || t > porte(e.g) + .2f && p.swinging && p.swingTime <= 1)) e.lache = maintenant;
 			if (e.lache >= 0) { relache = (maintenant - e.lache) / RELACHE; if (relache >= 1) t = Float.MAX_VALUE; }

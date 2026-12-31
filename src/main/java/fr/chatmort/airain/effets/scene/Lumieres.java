@@ -126,6 +126,7 @@ public abstract class Lumieres extends RenderType {
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
 			case AIRAIN, AIRAIN_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
 			case ETOFFE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/etoffe.png"), false, false);
+			case PARCHEMIN, MONNAIE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case PLASMA -> new TextureStateShard(texture("scene/plasma", true, false), true, true);
 			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
 			case FISSURES_OR -> new TextureStateShard(texture("fissures_or", false, false), true, true);
@@ -146,6 +147,7 @@ public abstract class Lumieres extends RenderType {
 			case CADRAN8 -> new TextureStateShard(texture("scene/cadran_huit", false, true), true, true);
 			case CADRAN5 -> new TextureStateShard(texture("scene/cadran_cinq", false, true), true, true);
 			case CHIFFRES -> new TextureStateShard(texture("scene/chiffres", false, true), true, true);
+			case ENCRE -> new TextureStateShard(texture("scene/encre", false, true), true, true);
 			case MUR_B -> new TextureStateShard(texture("scene/mur", true, true), true, true);
 		};
 		boolean nu = nu(m);

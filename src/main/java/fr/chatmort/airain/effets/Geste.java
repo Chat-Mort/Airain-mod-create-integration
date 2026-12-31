@@ -21,7 +21,9 @@ public enum Geste {
 	/** Le choix final : loger l'étoile et accueillir la couronne ; frapper le résonateur et accueillir le diadème. */
 	RALLUMER, LIBERER,
 	/** L'assaut : actionner la balise ; le poing levé à la victoire. */
-	BALISE, VICTOIRE;
+	BALISE, VICTOIRE,
+	/** Le trône et le solium : les trois décrets, le chant, le rappel (le coup de trop, puis la retombée au trône). */
+	DECRET_GUERRE, DECRET_FORGE, DECRET_PROSPERITE, CHANT, MORT_TRONE, RETOUR_TRONE;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

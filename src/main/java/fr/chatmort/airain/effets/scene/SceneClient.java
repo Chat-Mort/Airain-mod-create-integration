@@ -46,6 +46,7 @@ public final class SceneClient {
 		final SceneJugement.Etat e = new SceneJugement.Etat();
 		double x, y, z;                                                    // l'origine de la scène, au sol
 		float tour;                                                        // rotation de la scène autour de la verticale (radians)
+		float ech = 1, cap, devX, devY; boolean mene;                      // trône et solium : taille de la scène ; vers où elle ramène la vue
 		float vueY, vueX;                                                  // ce dont la vue du joueur a déjà tourné
 		boolean vide;                                                      // choix final : le décor disparaît autour du joueur
 		int vuLe, finLe, bordLe; float angle, angleAvant;                  // assaut : la balise en alerte, et l'angle de son phare
@@ -68,6 +69,7 @@ public final class SceneClient {
 	public static void recevoir(ScenePaquet m) {
 		var mc = Minecraft.getInstance();
 		if (mc.level == null) return;
+		if (mc.level != monde) oublier(mc.level);                              // on vient de changer de monde (rappel au trône) : la scène qui arrive est pour le nouveau
 		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
 		if (m.suite()) {
 			for (EnCours s : SCENES) if (s.id == m.id()) {
@@ -83,8 +85,9 @@ public final class SceneClient {
 			return;
 		}
 		if (SCENES.size() >= 16) { EnCours v = null; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) { v = q; break; } SCENES.remove(v == null ? SCENES.get(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0) : v); }
-		EnCours s = new EnCours(m);
+		EnCours s = m.genre() == Scene.RETOUR ? new EnCours(m, horloge - Math.round(SceneTrone.TC * 20)) : new EnCours(m);
 		if (gardien(m.genre())) { veiller(s, mc.level, m.cap(), m.voisins()); return; }
+		if (trone(m.genre())) { introniser(s, mc.level, m); return; }
 		if (siege(m.genre())) { assieger(s, mc.level, m.voisins()); return; }
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
@@ -118,6 +121,7 @@ public final class SceneClient {
 		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (!gardien(s.genre) || s.cible != g.getId() || s.finLe > 0) continue; float t = s.t(pt), k = SceneGardien.tourne(s.genre, t, s.scene.duree()); if (t > s.scene.duree()) continue;
 			return new SceneGardien.Jeu(s.genre, t, 0, (float) Math.toDegrees((s.genre == Scene.CANON ? Math.PI : 0) - s.tour), k, SceneGardien.pose(s.genre, t, s.e), s.e); }
 		for (EnCours s : SCENES) if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneSacre.voisin(s.genre, t, i), s.e); }
+		for (EnCours s : SCENES) if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); if (t < s.scene.duree()) return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneTrone.voisin(s.genre, t, i), s.e); }
 		return null;
 	}
 	/** Où est le gardien et où il regarde, dans le repère de la scène. */
@@ -132,6 +136,34 @@ public final class SceneClient {
 		if (e.caps.length != s.voisins.length) e.caps = new float[s.voisins.length];
 		if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity v) e.caps[i] = -Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot) * Mth.DEG_TO_RAD - s.tour;
 		int n = 0; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) n++; e.sobre = n > 4 || TOILE.oeil.lengthSquared() > 48 * 48;
+	}
+
+	// ------------------------------------------------------------ le trône et le solium
+	private static boolean trone(int genre) { return genre >= Scene.GUERRE && genre <= Scene.RESONANCE; }
+	private static float distance(ClientLevel l, double x, double y, double z, Vec3 d, float max) { float a = .75f; for (; a < max; a += .25f) { var q = BlockPos.containing(x + d.x * a, y + d.y * a, z + d.z * a); if (!l.getBlockState(q).getCollisionShape(l, q).isEmpty()) break; } return a; }
+	/** Pose la scène au pied du siège (ou là où l'on meurt). pente : sa taille, ou au retour la place libre au-dessus ; voisins : les gardiens autour. */
+	private static void introniser(EnCours s, ClientLevel l, ScenePaquet m) {
+		s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.ech = s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR ? 1 : Mth.clamp(m.pente(), .3f, 1); s.e.place = s.ech; s.e.pente = 0;
+		s.voisins = m.voisins(); s.lieux = new Vec3[s.voisins.length]; for (int i = 0; i < s.voisins.length; i++) { Entity n = l.getEntity(s.voisins[i]); s.lieux[i] = n == null ? null : n.position(); }
+		if (s.genre == Scene.RAPPEL) { double g = dessus(l, Mth.floor(s.x), Mth.floor(s.y + .3), Mth.floor(s.z), Mth.floor(s.y) - 3); if (!Double.isNaN(g)) s.y = g; }
+		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		Vec3 av = Vec3.directionFromRotation(0, m.cap()); double y = s.y + 1.45;
+		s.e.arriere = distance(l, s.x, y, s.z, av.reverse(), 8) / s.ech; s.e.devant = distance(l, s.x, y, s.z, av, 9);
+		s.e.libre = s.genre == Scene.RETOUR ? m.pente() : s.genre == Scene.RAPPEL ? distance(l, s.x, y, s.z, new Vec3(0, 1, 0), 30) - .45f : 16;
+		if (s.genre != Scene.RAPPEL && s.genre != Scene.RETOUR) SCENES.removeIf(q -> trone(q.genre) && q.meme(s));
+		SCENES.add(s);
+	}
+	/** Le joueur rappelé, tant que la scène le tient : là où il est mort jusqu'au départ, puis au trône jusqu'à ce qu'il soit debout. */
+	private static boolean tient(EnCours s, Entity p, float t) {
+		if (s.lanceur != p.getId()) return false;
+		return s.genre == Scene.RAPPEL ? t < SceneTrone.TC + .9f && Math.hypot(p.getX() - s.x, p.getZ() - s.z) < 2.5 && Math.abs(p.getY() - s.y) < 6 : s.genre == Scene.RETOUR && t < SceneTrone.DEBOUT;
+	}
+	private static boolean emmene() { var p = Minecraft.getInstance().player; if (p != null) for (EnCours s : SCENES) if (tient(s, p, s.t(0))) return true; return false; }
+	/** Le temps arrêté : les créatures et les projectiles se figent autour de celui qu'on rappelle, sans trembler. */
+	public static void figer(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre ev) {
+		Entity n = ev.getEntity(); if (!n.level().isClientSide || SCENES.isEmpty() || !fr.chatmort.airain.pouvoir.SiegeScenes.figeable(n)) return;
+		for (EnCours s : SCENES) if (s.genre == Scene.RAPPEL) { float t = s.t(0); double r = fr.chatmort.airain.pouvoir.SiegeScenes.ARRET; if (t < SceneTrone.TS || t >= SceneTrone.TA || n.distanceToSqr(s.x, s.y, s.z) > r * r) continue;
+			ev.setCanceled(true); n.tickCount--; if (n instanceof net.minecraft.world.entity.LivingEntity v) { v.yBodyRotO = v.yBodyRot; v.yHeadRotO = v.yHeadRot; v.oAttackAnim = v.attackAnim; v.walkAnimation.setSpeed(0); v.walkAnimation.update(0, 1); } return; }
 	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
@@ -303,9 +335,10 @@ public final class SceneClient {
 		matiere(s, l, b);
 	}
 
+	private static void oublier(ClientLevel l) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); monde = l; }
 	public static void tick(ClientTickEvent.Post ev) {
 		var mc = Minecraft.getInstance();
-		if (mc.level != monde) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); monde = mc.level; }
+		if (mc.level != monde) oublier(mc.level);
 		if (!mc.isPaused()) horloge++;
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
 		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
@@ -313,6 +346,7 @@ public final class SceneClient {
 			if (horloge - s.bordLe > 100) border(s, monde);
 		}
 		if (SCENES.isEmpty()) { POINTES.clear(); TENUES.clear(); }
+		else if (mc.player != null && emmene()) mc.player.setDeltaMovement(Vec3.ZERO);   // il ne tombe pas, il ne coule pas : le temps est arrêté pour lui aussi
 	}
 
 	// ------------------------------------------------------------ lecture du monde
@@ -369,6 +403,7 @@ public final class SceneClient {
 		if (i < 0 || j < 0 || i >= COTE || j >= COTE) return RIEN;
 		float v = s.sol[i * COTE + j];
 		if (v == INCONNU) {
+			if (!l.hasChunk(bx >> 4, bz >> 4)) return RIEN;                       // pas encore arrivé du serveur : on relira
 			double h = dessus(l, bx, s.base.getY() + 3, bz, s.base.getY() - 3);
 			v = s.sol[i * COTE + j] = Double.isNaN(h) ? RIEN : (float) (h - s.base.getY());
 		}
@@ -479,8 +514,9 @@ public final class SceneClient {
 			e.moi = l != null && l == mc.getCameraEntity() && !camera.isDetached();
 			Vec3[] lame = e.moi ? null : POINTES.get(s.lanceur);
 			e.garde = lame == null ? null : local(s, lame[0]); e.pointe = lame == null ? null : local(s, lame[1]);
-			e.sol = (x, z) -> hauteur(s, mc.level, x, z);
-			e.matiere = (x, z) -> terre(s, mc.level, x, z);
+			float ec = s.ech; boolean siege = trone(s.genre) && s.genre != Scene.RAPPEL;       // sous le siège lui-même, le sol est celui d'à côté
+			e.sol = (x, z) -> siege && Math.abs(x) * ec < .5f && Math.abs(z) * ec < .5f ? 0 : hauteur(s, mc.level, x * ec, z * ec) / ec;
+			e.matiere = (x, z) -> terre(s, mc.level, x * ec, z * ec);
 			BlockPos p = BlockPos.containing(s.x, s.y + 1, s.z);
 			e.jour = .3f + .7f * Math.max(mc.level.getBrightness(LightLayer.BLOCK, p) / 15f, mc.level.getBrightness(LightLayer.SKY, p) / 15f * mc.level.getSkyDarken(pt));
 			List<Vector3f> v = new ArrayList<>();
@@ -496,12 +532,14 @@ public final class SceneClient {
 			e.arme = arme(s, e, t, camera);
 			if (siege(s.genre)) accorder(s, pt);
 			if (gardien(s.genre)) suivre(s, t, pt);
+			if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) { List<Float> c = new ArrayList<>(); for (int i = 0; i < s.voisins.length; i++) if (s.lieux[i] != null) c.add(monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity q ? -Mth.rotLerp(pt, q.yBodyRotO, q.yBodyRot) * Mth.DEG_TO_RAD - s.tour : 0); e.caps = new float[c.size()]; for (int i = 0; i < e.caps.length; i++) e.caps[i] = c.get(i); }
 			if (s.finLe > 0 && gardien(s.genre)) continue;
 			// une scène qui échoue s'arrête, elle ne ferme jamais le jeu
 			try { s.scene.dessiner(e, TOILE); } catch (RuntimeException ex) { com.mojang.logging.LogUtils.getLogger().error("[scène] {} arrêtée à {} s", s.genre, t, ex); TOILE.vider(); s.finLe = Math.max(1, horloge - 100); }
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
 			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));
+			if (s.ech != 1) ps.scale(s.ech, s.ech, s.ech);
 			// le brouillard du jeu ne ternit pas les scènes au loin (nuages de l'assaut, tracés au sol)
 			float brouillard = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(); com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(1e6f);
 			for (M m : M.values()) {
@@ -526,13 +564,13 @@ public final class SceneClient {
 		}
 	}
 
-	private static Vector3f local(EnCours s, Vec3 p) { return new Vector3f((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)).rotateY(-s.tour); }
+	private static Vector3f local(EnCours s, Vec3 p) { return new Vector3f((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z)).rotateY(-s.tour).div(s.ech); }
 
 	// ------------------------------------------------------------ choix final : le vide
 	/** De 0 (le vrai décor) à 1 (plus rien autour) : le décor se dissout au début et revient quand tout est fini. */
 	private static float vide(EnCours s, float t) { return s.vide ? SceneJugement.S(.05f, .9f, t) * (1 - SceneJugement.S(s.scene.duree() - 1.5f, s.scene.duree() - .1f, t)) : 0; }
 	/** Vrai tant que le joueur est dans le vide : il regarde où il veut, mais ne marche pas et ne casse rien à l'aveugle. */
-	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f) return true; return false; }
+	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f) return true; return emmene(); }
 
 	/** Recouvre le monde d'un ciel et d'un sol nus, puis oublie sa profondeur : plus aucun mur ne cache la scène. */
 	private static void vider(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
@@ -608,6 +646,7 @@ public final class SceneClient {
 	// ------------------------------------------------------------ l'Écho : le corps qui se brise, le corps qui flotte
 	/** Iai de l'Écho : le joueur a volé en éclats, on ne voit plus que ses reflets. */
 	public static boolean brise(Entity p, float pt) {
+		for (EnCours s : SCENES) if (s.genre == Scene.RAPPEL && s.t(pt) > SceneTrone.TA + .5f && tient(s, p, s.t(pt)) || s.genre == Scene.RETOUR && s.lanceur == p.getId() && s.t(pt) < SceneTrone.TC + .15f) return true;
 		for (EnCours s : SCENES) if (s.genre == Scene.IAI_ECHO && s.pose && s.lanceur == p.getId()) { float t = s.t(pt); if (t > SceneIaiEcho.D && t < SceneIaiEcho.REVIENT) return true; }
 		return false;
 	}
@@ -616,9 +655,10 @@ public final class SceneClient {
 		float h = 0;
 		for (EnCours s : SCENES) if (s.genre == Scene.TOURBILLON_ECHO && s.lanceur == p.getId()) { Vec3 v = p.getPosition(pt);
 			h = Math.max(h, SceneTourbillonEcho.vol(s.t(pt)) * (1 - SceneJugement.S(.8f, 2.5f, (float) Math.hypot(v.x - s.x, v.z - s.z)))); }
+		for (EnCours s : SCENES) if ((s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR) && tient(s, p, s.t(pt))) h = Math.max(h, SceneTrone.vol(s.genre, s.t(pt)));
 		if (h < .005f) return 0;
 		var b = p.getBoundingBox().deflate(.05, 0, .05); float libre = 0;
-		while (libre < h && p.level().noCollision(p, b.move(0, libre + .13, 0))) libre += .125f;
+		while (libre < h && p.level().noCollision(p, b.move(0, libre + (libre < 10 ? .13 : .5), 0))) libre += libre < 10 ? .125f : .5f;
 		return Math.min(h, libre);
 	}
 
@@ -626,11 +666,13 @@ public final class SceneClient {
 	private static void retourner(float pt, float k) {
 		var p = Minecraft.getInstance().player;
 		if (p == null || k <= 0) return;
-		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO)) {
+		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO || trone(s.genre))) {
+			if ((s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR) && !tient(s, p, s.t(pt)) || trone(s.genre) && s.genre != Scene.RAPPEL && s.genre != Scene.RETOUR && p.getVehicle() == null) continue;
 			float t = s.t(pt), y = 0, x = 0; boolean echo = s.genre == Scene.IAI_ECHO;
 			if (iai(s.genre) && s.pose) y = echo ? 169 * SceneJugement.S(SceneIaiEcho.D + .05f, 1.4f, t) : 155 * SceneJugement.S(SceneIai.D + .35f, 1.6f, t);
 			if (echo) x = -24 * SceneJugement.S(.15f, .6f, t) * (1 - SceneJugement.S(.8f, .94f, t)) - (s.pose ? 20 * SceneJugement.S(1.15f, 1.5f, t) * (1 - SceneJugement.S(2.5f, 2.95f, t)) : 0);
 			else if (s.genre == Scene.TOURBILLON_ECHO) x = -22 * SceneJugement.S(.1f, .4f, t) * (1 - SceneJugement.S(.8f, 1.2f, t)) + 18 * SceneJugement.S(1.2f, 1.65f, t) * (1 - SceneJugement.S(3.2f, 4, t));
+			if (trone(s.genre)) { if (!s.mene) { s.mene = true; s.devY = Mth.wrapDegrees(s.cap - p.getYRot()); s.devX = -p.getXRot(); } float[] v = SceneTrone.vue(s.genre, t); y = v[0] + s.devY * v[2]; x = v[1] + s.devX * v[2]; }
 			float dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x;
 			if (dy != 0) { p.setYRot(p.getYRot() + dy); p.yRotO += dy; }
 			if (dx != 0) { p.setXRot(p.getXRot() + dx); p.xRotO += dx; }

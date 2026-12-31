@@ -29,7 +29,9 @@ public interface Scene {
 	/** voile : opacité du ciel repeint ; haut, bas : ses couleurs ; etoiles, aurore : leur éclat ; nuit : assombrit le jour ; lueur : lumière ajoutée au décor. */
 	record Ciel(float voile, float[] haut, float[] bas, float etoiles, float aurore, float nuit, float[] lueur) {}
 
-	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9, SIEGE = 10, COMPTE = 11, FOREUSES = 12, VICTOIRE = 13, REVEIL = 14, CANON = 15, TESLA = 16, CAPITAINE = 17, ECHO = 18;
+	int JUGEMENT = 0, FRACAS = 1, GLAS = 2, TOURBILLON = 3, ONDE = 4, IAI = 5, IAI_ECHO = 6, TOURBILLON_ECHO = 7, RALLUMER = 8, LIBERER = 9, SIEGE = 10, COMPTE = 11, FOREUSES = 12, VICTOIRE = 13, REVEIL = 14, CANON = 15, TESLA = 16, CAPITAINE = 17, ECHO = 18,
+		/** Les décrets du trône, le rappel (là où l'on meurt, puis au trône) et les chants du solium. */
+		GUERRE = 19, RAPPEL = 20, RETOUR = 21, FORGE = 22, PROSPERITE = 23, AMES = 24, CROISSANCE = 25, RESONANCE = 26;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -38,5 +40,6 @@ public interface Scene {
 		@Override public void dessiner(Etat e, Toile w) { SceneJugement.dessiner(e, w); }
 	}, new SceneFracas(), new SceneGlas(), new SceneTourbillon(), new SceneOnde(), new SceneIai(), new SceneIaiEcho(), new SceneTourbillonEcho(), new SceneRallumer(), new SceneLiberer(),
 		new SceneSiege.Mur(), new SceneSiege.Compte(), new SceneSiege.Foreuses(), new SceneSiege.Victoire(),
-		new SceneGardien.Reveil(), new SceneGardien.Canon(), new SceneGardien.Tesla(), new SceneSacre.Capitaine(), new SceneSacre.Echo()};
+		new SceneGardien.Reveil(), new SceneGardien.Canon(), new SceneGardien.Tesla(), new SceneSacre.Capitaine(), new SceneSacre.Echo(),
+		new SceneTrone.Guerre(), new SceneTrone.Rappel(), new SceneTrone.Retour(), new SceneTrone.Forge(), new SceneTrone.Prosperite(), new SceneChant.Ames(), new SceneChant.Croissance(), new SceneChant.Resonance()};
 }

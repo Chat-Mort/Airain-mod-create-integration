@@ -18,8 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -95,11 +93,12 @@ public final class Siege {
 		}
 		pv.choisir(s, e);
 		ServerLevel l = (ServerLevel) p.level();
-		l.playSound(null, pv.pos, pv.trone ? SoundEvents.RAID_HORN.value() : SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, pv.trone ? 0.6f : 2f, pv.trone ? 1.2f : 0.5f);
-		fr.chatmort.airain.effets.Spectacle.siege(l, net.minecraft.world.phys.Vec3.atBottomCenterOf(pv.pos), pv.trone);
+		BlockState sg = l.getBlockState(pv.pos);
+		// 2.0 : la grande scène, chez tous les joueurs proches ; l'annonce tombe avec le sceau (ou la note)
+		int scelle = SiegeScenes.promulguer(p, l, pv.pos, sg.getBlock() instanceof SiegeBlock ? sg.getValue(SiegeBlock.FACING) : net.minecraft.core.Direction.SOUTH, e);
 		Component annonce = Component.translatable(pv.trone ? "airain.siege.promulgue" : "airain.siege.entonne", p.getDisplayName(),
 			Component.translatable("airain.pouvoir." + e)).withStyle(pv.trone ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE);
-		for (ServerPlayer o : s.getPlayerList().getPlayers()) o.sendSystemMessage(annonce);
+		fr.chatmort.airain.effets.Spectacle.plusTard(l, scelle, () -> { for (ServerPlayer o : s.getPlayerList().getPlayers()) o.sendSystemMessage(annonce); });
 		return true;
 	}
 
@@ -143,13 +142,7 @@ public final class Siege {
 		p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 		for (MobEffectInstance m : p.getActiveEffects().stream().filter(m -> m.getEffect().value().getCategory() == MobEffectCategory.HARMFUL).toList())
 			p.removeEffect(m.getEffect());
-		BlockState st = l.getBlockState(pv.pos);
-		BlockPos devant = st.getBlock() instanceof SiegeBlock ? pv.pos.relative(st.getValue(SiegeBlock.FACING)) : pv.pos.above();
-		p.teleportTo(l, devant.getX() + 0.5, devant.getY(), devant.getZ() + 0.5, p.getYRot(), p.getXRot());
-		p.invulnerableTime = 60;
-		l.playSound(null, devant, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
-		fr.chatmort.airain.effets.Spectacle.relevailles(l, net.minecraft.world.phys.Vec3.atBottomCenterOf(devant));
-		p.sendSystemMessage(Component.translatable("airain.siege.sauve").withStyle(ChatFormatting.GOLD));
+		SiegeScenes.rappeler(p, e.getSource());                              // le temps s'arrête, les chaînes l'arrachent, il retombe devant le trône
 	}
 
 	/** Décret de guerre : tous les gardiens frappent plus fort et encaissent mieux. */

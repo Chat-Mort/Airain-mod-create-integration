@@ -52,6 +52,7 @@ public class AirainClient {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::camera);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::brume);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::champ);
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::figer);   // le temps arrêté du rappel au trône
 		// choix final, dans le vide : on regarde librement, mais on ne marche ni ne casse à l'aveugle
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) -> {
 			if (!fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) return;

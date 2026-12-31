@@ -61,6 +61,7 @@ public final class SceneJugement {
 		// 2.0 : ce dont les scènes des gardiens ont besoin
 		public final Vector3f gardien = new Vector3f();                  // ses pieds
 		public float gCap, echelle = 1;                                  // où il regarde (0 = vers +z), sa taille
+		public float devant = 9;                                         // rappel au trône : place devant ses yeux, en blocs
 		public float libre = 16, arriere = 4;                            // place au-dessus de lui et dans son dos, en blocs
 		public float[] caps = {};                                        // où regardent les gardiens voisins
 		public boolean court, sobre;                                     // tir abrégé ; vu de loin ou au milieu de beaucoup d'autres : moins de débris

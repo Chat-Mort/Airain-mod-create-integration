@@ -638,6 +638,10 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.Siege::commandes);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.Siege::mort);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.Siege::croissance);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.SiegeScenes::connexion);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.SiegeScenes::degats);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.SiegeScenes::temps);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.pouvoir.SiegeScenes::oublier);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Fin::cible);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Fin::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.gardien.Fin::experience);
