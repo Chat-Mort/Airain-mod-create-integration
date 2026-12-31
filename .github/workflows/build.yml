@@ -55,8 +55,8 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
-          python3 outils/captures/mods.py create ars-nouveau 2>&1 | tee captures.log
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -Pcaptures runCaptures >> captures.log 2>&1 || true
+          python3 outils/captures/mods.py create ars-nouveau curios geckolib 2>&1 | tee captures.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -Pcaptures runCaptures >> captures.log 2>&1 || true
           pip install -q pillow
           python3 -c "import glob,os;from PIL import Image;os.makedirs('/tmp/vues',exist_ok=True);[Image.open(f).convert('RGB').save('/tmp/vues/'+os.path.basename(f)[:-4]+'.jpg',quality=90) for f in glob.glob('run/captures/*.png')]"
 
