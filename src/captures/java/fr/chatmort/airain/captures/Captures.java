@@ -121,6 +121,9 @@ public final class Captures {
 		float cap = 40 * s(5.2f, 6.6f, t); j.setYRot(cap); j.setXRot(p.vue == 1 ? t < 9 ? 2 : 25 : 0);
 		if (fonce && j.tickCount % 10 == 0) System.out.printf("[captures] vol %.2f : %.2f blocs par seconde, hauteur %.1f, réglage %.3f%n", t, Math.hypot(j.getX() - j.xo, j.getZ() - j.zo) * 20, j.getY() - Y, j.getAbilities().getFlyingSpeed());
 		if (t > 9 && j.onGround() && !auSol) { auSol = true; System.out.printf("[captures] posé à %.2f, vole encore %s%n", t, j.getAbilities().flying); }
+		if (p.vue == 0) {                                        // vu d'ailleurs, le jeu ignore les touches : on pousse le joueur à la même allure
+			var d = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap).scale(fonce ? Math.min(2.1, .5 + (t - 4.3) * 2.2) : t > 3 && t < 4.3 ? .45 : t >= 7.5 && t < 8.2 ? Math.max(0, 2.1 - (t - 7.5) * 4.5) : 0);
+			j.setDeltaMovement(d.x, t < 1.3f ? .375 : t > 9 && !j.onGround() ? -.375 : 0, d.z); j.setSprinting(fonce); mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot(j.getX(), j.getY(), j.getZ(), j.getYRot(), j.getXRot(), j.onGround())); }
 		if (p.vue == 1 || !(mc.getCameraEntity() instanceof ArmorStand a)) return;
 		int i = 0; while (i < SUIT.length - 1 && t >= SUIT[i + 1][0]) i++; float[] b = SUIT[i], c = SUIT[Math.min(i + 1, SUIT.length - 1)]; float k = b == c ? 0 : s(b[0], c[0], t); double g = Mth.lerp(k, b[1], c[1]), h = Mth.lerp(k, b[2], c[2]), v = Mth.lerp(k, b[3], c[3]);
 		var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap); var ga = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap - 90); double x = j.getX() + av.x * v + ga.x * g, y = Math.max(Y + .5, j.getY() + h), z = j.getZ() + av.z * v + ga.z * g, dx = j.getX() - x, dy = j.getY() + 1.3 - y, dz = j.getZ() - z;

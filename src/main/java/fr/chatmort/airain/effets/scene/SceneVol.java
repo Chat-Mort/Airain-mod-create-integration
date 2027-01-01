@@ -85,7 +85,7 @@ public final class SceneVol implements Scene {
 		float f0 = ex(ts, TO, 2.6f) * (g ? 1 : .3f), fb = v.tb < 0 ? 0 : ex(v.tb, 0, 2.2f) * (v.grandElan ? 1 : .35f), pr = g ? S(2.3f, 2.9f, ts) * (1 - S(TO, TO + .5f, ts)) : 0, phase = (ts - TO) / Vol.PER_E;
 		float vs = S(TO + .35f, TO + 1, ts) * (1 - b) * (1 - v.repos) * (pose ? 0 : 1), bt = bat(phase, .34f), arm = g ? S(2.45f, 2.85f, ts) * (1 - S(TO, TO + .13f, ts)) : 0, cp = ts < TO + 1.2f ? ex(ts, TO + .04f, 2.4f) : 0, po = pose && v.grandePose ? S(0, .1f, v.tl) * (1 - S(.8f, 1.3f, v.tl)) : 0;
 		float rz = .5f * arm - .75f * cp + vs * (.12f + .5f * bt) - .1f * b + .35f * po + .3f * v.freine, ry = .25f * arm + .55f * cp + vs * .32f * sin(phase * TAU + .9f) + .55f * v.freine + .25f * po + .5f * v.repos, cou = vs * -.24f * cos(phase * TAU) + .25f * arm - .35f * cp + .03f * b * sin(t * 60);
-		float ch = Math.max(Math.max(.5f * pr, .5f * f0), .35f * fb); Matrix4f c = new Matrix4f(v.corps), m = new Matrix4f(); if (moi) { c.translate(0, -.15f * b, .8f * b); ry -= .75f * vs; }
+		float ch = Math.max(Math.max(.5f * pr, .5f * f0), .35f * fb); Matrix4f c = new Matrix4f(v.corps), m = new Matrix4f(); if (moi) { c.translate(0, -.15f * b, 1.1f * b - .12f * (1 - b)); ry -= .62f * vs; }
 		boolean loin = w.oeil.lengthSquared() > 34 * 34; Vector3f[][] bouts = new Vector3f[2][3];
 		for (int s = 0; s < 2; s++) aile(w, v, c, s == 0 ? 1 : -1, dep * (1 - .72f * v.repos), b, ry, rz, t * .6f + 2.2f * rz + dep * 6, cou, ch, loin, bouts[s]);
 		// la chaudière et ses deux tuyères

@@ -42,7 +42,8 @@ public final class VolClient {
 		if (VOLS.isEmpty() || l == null) { rendre(); return; }
 		if (!arrete) for (var i = VOLS.entrySet().iterator(); i.hasNext(); ) { var n = i.next(); Vol v = n.getValue();
 			if (v.fini() || !(l.getEntity(n.getKey()) instanceof Player p) || !p.isAlive() || p.isSpectator()) { i.remove(); continue; }
-			v.tic(p.getX(), p.getY(), p.getZ(), p.yBodyRot, p.isSprinting()); if (v.elanVu) ELANCES.add(p.getUUID());
+			v.moi = p == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();       // par ses propres yeux, les ailes suivent le regard
+			v.tic(p.getX(), p.getY(), p.getZ(), v.moi ? p.getYRot() : p.yBodyRot, p.isSprinting()); if (v.elanVu) ELANCES.add(p.getUUID());
 			bruits(l, p, v); SceneClient.ailes(p, v); }
 		// la pleine vitesse : le joueur va deux fois plus vite en courant dans les airs (réglage airainVolVitesse)
 		LocalPlayer moi = Minecraft.getInstance().player; Vol v = moi == null ? null : VOLS.get(moi.getId());

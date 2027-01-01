@@ -124,7 +124,7 @@ public final class Vol {
 		if (echo) { nuee = tb >= 0 ? Math.max(niveau, S(.02f, .24f, tb)) : niveau * (1 - S(grandElan ? .4f : .15f, grandElan ? .75f : .4f, tf)); if (tl > .1f) nuee = 0; }
 		float droit = tl < 0 ? 1 : 1 - S(0, .15f, tl), leve = S(to(), to() + .6f, ts);
 		tangage = echo ? (.1f * leve + .22f * allure * (1 - pleine) + .6f * pleine) * droit : (.32f * allure * leve * (1 - pleine) + (1.42f + cl(pente, -1.3f, 1.3f)) * pleine - .45f * freine) * droit;
-		float tonneau = !echo && grandElan && tb > 1.5f && tb < 2.25f ? TAU * S(0, 1, (tb - 1.5f) / .75f) : 0;
+		float tonneau = !echo && !moi && grandElan && tb > 1.5f && tb < 2.25f ? TAU * S(0, 1, (tb - 1.5f) / .75f) : 0;
 		roulis = (r * (.3f + .7f * pleine) * droit) + tonneau; baisse = !grandePose || echo || tl < 0 ? 0 : -.5f * S(0, .06f, tl) * (1 - S(1, 1.6f, tl)) * (1 - S(.1f, .6f, allure));
 		corps.translation(0, 1 + baisse, 0).rotateY(lacet).rotateX(tangage).rotateZ(roulis).translate(0, -1, 0);
 	}

@@ -117,8 +117,8 @@ public final class SceneClient {
 		SCENES.removeIf(q -> q.genre >= Scene.ENVOL && q.lanceur == m.lanceur() && (q.e.force < .9f || q.genre == m.genre()));
 		EnCours s = new EnCours(m); s.pose = true; planter(s, l, new Vec3(m.x(), m.y(), m.z()), m.cap()); SCENES.add(s);
 	}
-	/** La scène des ailes de ce joueur existe tant qu'il vole. */
 	static void surLeMonde(ClientLevel l) { if (l != monde) oublier(l); }
+	/** La scène des ailes de ce joueur existe tant qu'il vole. */
 	static void ailes(Entity p, Vol v) {
 		int g = v.echo ? Scene.VOL_ECHO : Scene.VOL; for (EnCours s : SCENES) if (s.genre == g && s.lanceur == p.getId()) { s.e.vol = v; return; }
 		EnCours s = new EnCours(new ScenePaquet(g, 0, false, p.getId(), -1, 0, p.getX(), p.getY(), p.getZ(), 0, 1, 0, new int[0])); s.base = BlockPos.ZERO; s.pose = true; s.e.vol = v; SCENES.add(s);
