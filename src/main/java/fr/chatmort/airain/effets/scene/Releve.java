@@ -14,6 +14,12 @@ final class Releve implements MultiBufferSource, VertexConsumer {
 	private boolean note;
 	private RenderType corps;
 
+	/** Les ailes et les franges sont des plaques sans épaisseur, découpées par leur texture : on ne garde que le corps plein. */
+	void epurer() {
+		var vus = new java.util.HashMap<Long, Integer>(); int F = SceneChoeur.FACE; long[] cle = new long[n / F];
+		for (int i = 0; i < n; i += F) { long h = 0; for (int a = 0; a < 3; a++) h = h << 20 | (long) Math.floor((q[i + a] + q[i + 3 + a] + q[i + 6 + a] + q[i + 9 + a]) * 12 + .5f) & 0xFFFFF; cle[i / F] = h; vus.merge(h, 1, Integer::sum); }
+		int m = 0; for (int i = 0; i < n; i += F) if (vus.get(cle[i / F]) == 1) { if (m != i) System.arraycopy(q, i, q, m, F); m += F; } n = m;
+	}
 	void vider() { n = 0; k = 0; corps = null; note = false; }
 	/** Seulement la première couche du corps : ni le nom au-dessus de la tête, ni les lueurs posées par-dessus. */
 	@Override public VertexConsumer getBuffer(RenderType t) { note = t.toString().startsWith("RenderType[entity") && (corps == null || corps == t); if (note) corps = t; k = 0; return this; }

@@ -279,10 +279,10 @@ public final class SceneClient {
 		if (joue(s.genre)) { v.deathTime = 0; v.hurtTime = 0; }
 		if (tient) { v.yBodyRot = v.yBodyRotO = v.yHeadRot = v.yHeadRotO = v.yRotO = lacet; v.setYRot(lacet); }
 		try {
-			if (tient) { PoseStack ps = new PoseStack(); ps.translate(ici.x - cam.x, ici.y - cam.y, ici.z - cam.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); disp.render(v, 0, 0, 0, lacet, pt, ps, buf, s.vide ? net.minecraft.client.renderer.LightTexture.pack(9, 15) : s.genre == Scene.FAUSSE_NOTE ? net.minecraft.client.renderer.LightTexture.pack(10, 15) : disp.getPackedLightCoords(v, pt)); buf.endBatch(); }
-			RELEVE.vider(); PoseStack ps = new PoseStack(); ps.mulPose(com.mojang.math.Axis.YP.rotation(-s.tour)); ps.translate(ici.x - s.x, ici.y - s.y, ici.z - s.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); disp.render(v, 0, 0, 0, lacet, pt, ps, RELEVE, 15728880); e.peau = RELEVE.q; e.nPeau = RELEVE.n;
+			if (tient) { PoseStack ps = new PoseStack(); ps.translate(ici.x - cam.x, ici.y - cam.y, ici.z - cam.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); Teinture.blanc = SceneChoeur.blanc(s.genre, t); disp.render(v, 0, 0, 0, lacet, pt, ps, buf, s.vide ? net.minecraft.client.renderer.LightTexture.pack(9, 15) : s.genre == Scene.FAUSSE_NOTE ? net.minecraft.client.renderer.LightTexture.pack(10, 15) : disp.getPackedLightCoords(v, pt)); buf.endBatch(); Teinture.blanc = 0; }
+			RELEVE.vider(); PoseStack ps = new PoseStack(); ps.mulPose(com.mojang.math.Axis.YP.rotation(-s.tour)); ps.translate(ici.x - s.x, ici.y - s.y, ici.z - s.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); disp.render(v, 0, 0, 0, lacet, pt, ps, RELEVE, 15728880); RELEVE.epurer(); e.peau = RELEVE.q; e.nPeau = RELEVE.n;
 		} catch (RuntimeException ex) { if (s.finLe == 0) com.mojang.logging.LogUtils.getLogger().error("[scène] la bête du Chœur ne se dessine pas", ex); e.nPeau = 0; s.finLe = tient ? 0 : Math.max(1, horloge - 100); }
-		disp.setRenderShadow(mc.options.entityShadows().get());
+		Teinture.blanc = 0; disp.setRenderShadow(mc.options.entityShadows().get());
 		if (tient) { v.deathTime = mort; v.hurtTime = mal; v.yBodyRot = a; v.yBodyRotO = b; v.yHeadRot = c; v.yHeadRotO = d; v.setYRot(h); v.yRotO = g; }
 	}
 	/** Sa taille, et son corps qui se cabre en gardant les pattes arrière au sol. */
