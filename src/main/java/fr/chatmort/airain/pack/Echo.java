@@ -5,7 +5,6 @@ import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -15,10 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +45,7 @@ public final class Echo {
 		"minecraft:skeleton", "minecraft:stray", "minecraft:wither_skeleton", "minecraft:creeper", "minecraft:spider", "minecraft:cave_spider");
 
 	public static void charger() {
+		Choeur.charger();
 		NeoForge.EVENT_BUS.addListener(Echo::diapason);
 		NeoForge.EVENT_BUS.addListener(Echo::mort);
 		NeoForge.EVENT_BUS.addListener(Echo::degats);
@@ -86,25 +83,11 @@ public final class Echo {
 		if (!l.getEntities((Entity) null, new AABB(c, c).inflate(3), x -> x.getTags().contains("airain_coeur_pose")).isEmpty()) return;
 		e.setCanceled(true);
 		// un seul Chœur à la fois autour du résonateur
-		if (!l.getEntities((Entity) null, new AABB(c, c).inflate(96), x -> x.getTags().contains("airain_choeur") && x.isAlive()).isEmpty()) {
+		if (Choeur.naissant(l, c) || !l.getEntities((Entity) null, new AABB(c, c).inflate(96), x -> x.getTags().contains("airain_choeur") && x.isAlive()).isEmpty()) {
 			p.displayClientMessage(Component.translatable("airain.boss.deja").withStyle(ChatFormatting.LIGHT_PURPLE), true); return;
 		}
-		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("ars_nouveau:wilden_boss"));
-		Entity b = type.create(l);
-		if (!(b instanceof Mob m)) return;
-		if (!p.isCreative()) p.getMainHandItem().shrink(1);
-		m.moveTo(c.x, c.y, c.z, l.random.nextFloat() * 360f, 0f);
-		m.addTag("airain_choeur");
-		m.setPersistenceRequired();
-		m.setCustomName(Component.translatable("airain.boss.choeur").withStyle(ChatFormatting.LIGHT_PURPLE));
-		var vie = m.getAttribute(Attributes.MAX_HEALTH);
-		if (vie != null) vie.setBaseValue(VIE_CHOEUR);
-		m.setHealth(VIE_CHOEUR);
-		l.addFreshEntity(m);
-		l.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 4f, 0.5f);
-		l.sendParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 300, 4, 3, 4, 0.02);
-		for (ServerPlayer q : proches(l, c, 64))
-			q.sendSystemMessage(Component.translatable("airain.boss.reveil").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+		// 2.0 : la bête n'arrive qu'à la fin de la scène de l'éveil (Choeur, SceneChoeur)
+		if (p instanceof ServerPlayer q && BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse("ars_nouveau:wilden_boss"))) Choeur.eveiller(l, pos, q);
 	}
 
 	// ---------- morts : Chœur, Wither, gardien du Vide ----------
@@ -113,12 +96,7 @@ public final class Echo {
 		if (!(x.level() instanceof ServerLevel l)) return;
 		Vec3 c = x.position();
 		if (x.getTags().contains("airain_choeur")) {
-			for (ServerPlayer q : proches(l, c, 64)) {
-				donner(q, pile("kubejs:echo_primordial", ECHO_PAR_JOUEUR));
-				q.sendSystemMessage(Component.translatable("airain.boss.libere").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
-			}
-			l.sendParticles(ParticleTypes.SOUL, c.x, c.y + 1, c.z, 500, 5, 4, 5, 0.05);
-			l.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 4f, 0.6f);
+			Choeur.liberer(l, x);                                                  // les échos arrivent un par un pendant la scène
 			return;
 		}
 		String t = BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).toString();

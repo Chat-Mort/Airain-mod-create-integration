@@ -852,6 +852,8 @@
  "airain.gardien.promu_capitaine": "Le gardien devient Capitaine impérial : deux modules par emplacement, il galvanise les gardiens proches.",
  "gamerule.airainRappelDelai": "Sceptre impérial : délai du rappel",
  "gamerule.airainRappelDelai.description": "Ticks entre l'appel et l'arrivée du premier gardien.",
+ "gamerule.airainFausseNotePousse": "Chœur des Égarés : la fausse note repousse",
+ "gamerule.airainFausseNotePousse.description": "À la moitié de sa vie, les cercles brisés du Chœur repoussent les joueurs proches. Sinon, ils sont seulement beaux à voir.",
  "gamerule.airainRuee": "Sceptre impérial : ruée des gardiens",
  "gamerule.airainRuee.description": "À l'ordre de charge, les gardiens foncent sur les ennemis. Sinon, ils reçoivent seulement Force II et Vitesse II.",
  "gamerule.airainOndeDelai": "Sceptre arcanique : délai de l'onde",

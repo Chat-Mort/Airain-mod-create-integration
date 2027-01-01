@@ -852,6 +852,8 @@
  "airain.gardien.promu_capitaine": "The guardian becomes an Imperial Captain: two modules per slot, it rallies nearby guardians.",
  "gamerule.airainRappelDelai": "Imperial sceptre: recall delay",
  "gamerule.airainRappelDelai.description": "Ticks between the call and the first guardian's arrival.",
+ "gamerule.airainFausseNotePousse": "Choir of the Lost: the false note pushes",
+ "gamerule.airainFausseNotePousse.description": "At half health, the Choir's broken circles push nearby players back. Otherwise they are only for show.",
  "gamerule.airainRuee": "Imperial sceptre: guardian rush",
  "gamerule.airainRuee.description": "On a charge order, guardians ram the enemies. Otherwise they only get Strength II and Speed II.",
  "gamerule.airainOndeDelai": "Arcane sceptre: wave delay",

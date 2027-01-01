@@ -34,6 +34,7 @@
   "GesteModeleMixin",
   "GesteObjetMixin",
   "CameraVolMixin",
-  "LumiereSceneMixin"
+  "LumiereSceneMixin",
+  "CorpsSceneMixin"
  ]
 }

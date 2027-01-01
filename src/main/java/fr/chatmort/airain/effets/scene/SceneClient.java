@@ -61,6 +61,7 @@ public final class SceneClient {
 		EnCours(ScenePaquet m, int depuis) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = depuis; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
 		float rythme = 1;                                                  // sceptres : délai choisi par le serveur (1 = comme l'aperçu)
 		Vec3[] de = {}, vers = {}; float[] corps = {};                     // sceptres : départ et arrivée des gardiens, et où regarde leur corps
+		int idBete; Entity bete; BlockPos reso;                             // Chœur des Égarés : la vraie bête (gardée même après sa mort), et le résonateur
 		float t(float pt) { return scene.temps((horloge - debut + pt) / 20f, rythme); }
 	}
 	private static final List<EnCours> SCENES = new ArrayList<>();
@@ -74,6 +75,7 @@ public final class SceneClient {
 		if (mc.level != monde) oublier(mc.level);                              // on vient de changer de monde (rappel au trône) : la scène qui arrive est pour le nouveau
 		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
 		if (sceptre(m.genre())) { sceptre(mc.level, m); return; }
+		if (m.suite() && choeur(m.genre())) { for (EnCours s : SCENES) if (s.id == m.id()) s.idBete = m.cible(); return; }   // la bête vient de naître
 		if (m.suite()) {
 			for (EnCours s : SCENES) if (s.id == m.id()) {
 				if (m.voisins().length > 0) {
@@ -93,6 +95,7 @@ public final class SceneClient {
 		if (trone(m.genre())) { introniser(s, mc.level, m); return; }
 		if (siege(m.genre())) { assieger(s, mc.level, m.voisins()); return; }
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
+		if (choeur(m.genre())) { chanter(s, mc.level, m); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
 		s.e.echo = m.genre() != Scene.JUGEMENT && BuiltInRegistries.ITEM.byId(m.arme()) instanceof fr.chatmort.airain.armure.ArmeItem a && a.lignee == fr.chatmort.airain.armure.Lignee.ECHO;
 		if (m.genre() != Scene.JUGEMENT) poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
@@ -231,6 +234,54 @@ public final class SceneClient {
 			if (tient && s == null) { s = new EnCours(new ScenePaquet(Scene.ECOUTE, 0, false, p.getId(), -1, 0, p.getX(), p.getY(), p.getZ(), 0, 1, 0, new int[0])); s.base = BlockPos.ZERO; s.pose = true; SCENES.add(s); } else if (!tient && s != null) s.finLe = horloge; }
 		SCENES.removeIf(s -> s.genre == Scene.ECOUTE && monde.getEntity(s.lanceur) == null);
 	}
+
+	// ------------------------------------------------------------ le Chœur des Égarés
+	private static boolean choeur(int genre) { return genre >= Scene.EVEIL && genre <= Scene.HANTE; }
+	/** La scène tient la bête : c'est elle qui la dessine, et le jeu ne la montre pas. */
+	private static boolean joue(int genre) { return genre == Scene.EVEIL || genre == Scene.LIBERATION; }
+	private static final Releve RELEVE = new Releve();
+	private static void chanter(EnCours s, ClientLevel l, ScenePaquet m) {
+		s.pose = true; s.cap = m.cap(); s.tour = joue(s.genre) ? -m.cap() * Mth.DEG_TO_RAD : 0; s.idBete = m.cible(); s.bete = l.getEntity(m.cible()); s.e.objet = SceneClient::objet;
+		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		if (s.genre == Scene.LIBERATION) SCENES.removeIf(q -> choeur(q.genre) && q.idBete == s.idBete);
+		if (joue(s.genre)) { var moi = Minecraft.getInstance().player; s.vide = moi != null && ScenePaquet.emporte(new Vec3(s.x, s.y, s.z), moi.position()); }
+		if (m.voisins().length == 3) { int[] v = m.voisins(); s.reso = BlockPos.containing(s.x, s.y + .1, s.z).offset(v[0], v[1], v[2]); s.e.reso.set(local(s, Vec3.atCenterOf(s.reso))); }
+		s.voisins = new int[0]; SCENES.add(s);
+	}
+	/** Le Chœur se reconnaît à son nom : tant qu'il est là, des visages passent sous sa peau. */
+	private static void hanter() {
+		if (monde == null || horloge % 10 != 0) return;
+		for (Entity n : monde.entitiesForRendering()) { if (!(n instanceof net.minecraft.world.entity.LivingEntity v) || !v.isAlive() || v.getCustomName() == null || !(v.getCustomName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents c) || !c.getKey().equals("airain.boss.choeur")) continue;
+			EnCours s = null; for (EnCours q : SCENES) if (q.genre == Scene.HANTE && q.idBete == n.getId()) s = q;
+			if (s == null) { s = new EnCours(new ScenePaquet(Scene.HANTE, 0, false, -1, n.getId(), 0, n.getX(), n.getY(), n.getZ(), 0, 0, 0, new int[0])); s.pose = true; s.idBete = n.getId(); s.bete = n; SCENES.add(s); }
+			if (v.getHealth() <= v.getMaxHealth() / 2) s.e.force = 1; }
+		SCENES.removeIf(s -> s.genre == Scene.HANTE && (monde.getEntity(s.idBete) == null || !s.bete.isAlive()));
+	}
+	/** Appelé avant que le jeu dessine une créature. */
+	public static boolean cachee(Entity n) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (joue(s.genre) && s.idBete == n.getId() && s.finLe == 0) return true; return false; }
+	/** Une autre scène du Chœur joue déjà avec cette bête : celle qui la hante attend. */
+	private static boolean prise(EnCours h, float pt) { for (EnCours s : SCENES) if (s != h && choeur(s.genre) && s.idBete == h.idBete && s.t(pt) < s.scene.duree() && s.finLe == 0) return true; return false; }
+	/** Place la bête, la dessine si la scène la tient, et relève ses facettes dans le repère de la scène. */
+	private static void incarner(EnCours s, float t, float pt, Vec3 cam, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf) {
+		var mc = Minecraft.getInstance(); var e = s.e; e.nPeau = 0; var oeil = mc.getCameraEntity(); e.moi = oeil instanceof net.minecraft.world.entity.player.Player && !mc.gameRenderer.getMainCamera().isDetached();
+		if (s.genre == Scene.LIBERATION) { var l = new ArrayList<Vector3f>(); Vec3 o = new Vec3(s.x, s.y, s.z); e.jMoi = -1; for (var p : monde.players()) if (!p.isSpectator() && ScenePaquet.emporte(o, p.position()) && l.size() < 16) { if (p == oeil && e.moi) e.jMoi = l.size(); Vector3f v = local(s, p.getPosition(pt)); if (s.vide) v.y = p.onGround() ? 0 : Math.max(0, v.y); l.add(v); } e.joueurs = l.toArray(new Vector3f[0]); }
+		Entity n = monde.getEntity(s.idBete); if (n != null) s.bete = n; else n = s.bete;
+		float[] q = SceneChoeur.bete(s.genre, t); boolean tient = joue(s.genre); if (!(n instanceof net.minecraft.world.entity.LivingEntity v) || q[3] <= 0) return;
+		Vec3 vrai = v.getPosition(pt), ici = tient ? monde(s, new Vector3f(q[0], q[1], q[2])).lerp(s.vide && Math.abs(vrai.y - s.y) < 1.2 ? new Vec3(vrai.x, s.y, vrai.z) : vrai, q[5]) : vrai;
+		float lacet = tient ? Mth.rotLerp(q[5], (float) -Math.toDegrees(Math.PI + s.tour), Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot)) : Mth.rotLerp(pt, v.yBodyRotO, v.yBodyRot);
+		e.bete.set(local(s, ici)); e.beteCap = -lacet * Mth.DEG_TO_RAD - s.tour; e.beteH = v.getBbHeight() * q[3]; e.beteL = Math.max(1.6f, v.getBbWidth()) * q[3];
+		if (ici.distanceToSqr(cam) > 96 * 96) return;
+		int mort = v.deathTime, mal = v.hurtTime; float a = v.yBodyRot, b = v.yBodyRotO, c = v.yHeadRot, d = v.yHeadRotO, h = v.getYRot(), g = v.yRotO; var nom = v.getCustomName(); var disp = mc.getEntityRenderDispatcher();
+		if (tient) { v.deathTime = 0; v.hurtTime = 0; v.yBodyRot = v.yBodyRotO = v.yHeadRot = v.yHeadRotO = v.yRotO = lacet; v.setYRot(lacet); }
+		try {
+			if (tient) { PoseStack ps = new PoseStack(); ps.translate(ici.x - cam.x, ici.y - cam.y, ici.z - cam.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); disp.render(v, 0, 0, 0, lacet, pt, ps, buf, s.vide ? net.minecraft.client.renderer.LightTexture.pack(9, 15) : disp.getPackedLightCoords(v, pt)); buf.endBatch(); }
+			RELEVE.vider(); PoseStack ps = new PoseStack(); ps.mulPose(com.mojang.math.Axis.YP.rotation(-s.tour)); ps.translate(ici.x - s.x, ici.y - s.y, ici.z - s.z); cabrer(ps, lacet, q); disp.setRenderShadow(false); disp.render(v, 0, 0, 0, lacet, pt, ps, RELEVE, 15728880); e.peau = RELEVE.q; e.nPeau = RELEVE.n;
+		} catch (RuntimeException ex) { if (s.finLe == 0) com.mojang.logging.LogUtils.getLogger().error("[scène] la bête du Chœur ne se dessine pas", ex); e.nPeau = 0; s.finLe = tient ? 0 : Math.max(1, horloge - 100); }
+		disp.setRenderShadow(mc.options.entityShadows().get());
+		if (tient) { v.deathTime = mort; v.hurtTime = mal; v.yBodyRot = a; v.yBodyRotO = b; v.yHeadRot = c; v.yHeadRotO = d; v.setYRot(h); v.yRotO = g; }
+	}
+	/** Sa taille, et son corps qui se cabre en gardant les pattes arrière au sol. */
+	private static void cabrer(PoseStack ps, float lacet, float[] q) { ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-lacet)); ps.mulPose(com.mojang.math.Axis.XP.rotation(-q[4])); ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(lacet)); ps.scale(q[3], q[3], q[3]); }
 
 	// ------------------------------------------------------------ les deux scènes du choix final
 	// ------------------------------------------------------------ l'assaut de la balise
@@ -406,7 +457,7 @@ public final class SceneClient {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) oublier(mc.level);
 		if (!mc.isPaused()) horloge++;
-		ecouter();
+		ecouter(); hanter();
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
 		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
 			if (horloge - s.vuLe > 2 && s.finLe == 0) s.finLe = horloge;               // l'assaut s'arrête sans victoire : la muraille s'éteint
@@ -444,6 +495,7 @@ public final class SceneClient {
 	private static void placer(EnCours s, ClientLevel l, float t, float pt) {
 		// la marque suit la cible jusqu'à la chute, puis tout se fige là où l'épée tombe
 		if (s.genre == Scene.ECOUTE) { Entity p = l.getEntity(s.lanceur); if (p != null) { Vec3 v = p.getPosition(pt); s.x = v.x; s.y = v.y; s.z = v.z; s.tour = 0; } s.e.sortie = s.finLe == 0 ? 0 : Mth.clamp((horloge - s.finLe + pt) / 8f, 0, 1); s.e.sobre = TOILE.oeil.lengthSquared() > 16 * 16; return; }
+		if (s.genre == Scene.HANTE || s.genre == Scene.FAUSSE_NOTE && t < s.scene.fige()) { if (s.bete != null) { Vec3 v = s.bete.getPosition(pt); s.x = v.x; s.z = v.z; double g = dessus(l, Mth.floor(v.x), Mth.floor(v.y + .3), Mth.floor(v.z), Mth.floor(v.y) - 8); s.y = Double.isNaN(g) ? v.y : g; sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); } return; }
 		if (s.base != null && (s.pose || t >= s.scene.fige())) return;
 		if (s.genre == Scene.ONDE_SCEPTRE) { Entity p = l.getEntity(s.lanceur); if (p != null) { s.e.pente = -p.getViewXRot(pt) * Mth.DEG_TO_RAD; planter(s, l, p.getPosition(pt), p.getViewYRot(pt)); if (!p.onGround()) s.y = Math.max(s.y, p.getPosition(pt).y - .5); } return; }
 		if (s.genre != Scene.JUGEMENT) {
@@ -574,6 +626,7 @@ public final class SceneClient {
 		for (EnCours s : SCENES) {
 			float t = s.t(pt);
 			if (t > s.scene.duree()) continue;
+			if (s.genre == Scene.HANTE && (prise(s, pt) || s.bete == null || s.bete.position().distanceToSqr(cam) > 48 * 48)) continue;
 			placer(s, mc.level, t, pt);
 			SceneJugement.Etat e = s.e;
 			e.t = t;
@@ -601,11 +654,12 @@ public final class SceneClient {
 			e.arme = arme(s, e, t, camera);
 			if (troupe(s.genre)) placerTroupe(s, t, pt);
 			if (siege(s.genre)) accorder(s, pt);
+			if (choeur(s.genre)) incarner(s, t, pt, cam, buf);
 			if (gardien(s.genre)) suivre(s, t, pt);
 			if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) { List<Float> c = new ArrayList<>(); for (int i = 0; i < s.voisins.length; i++) if (s.lieux[i] != null) c.add(monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity q ? -Mth.rotLerp(pt, q.yBodyRotO, q.yBodyRot) * Mth.DEG_TO_RAD - s.tour : 0f); e.caps = new float[c.size()]; for (int i = 0; i < e.caps.length; i++) e.caps[i] = c.get(i); }
 			if (s.finLe > 0 && gardien(s.genre)) continue;
 			// une scène qui échoue s'arrête, elle ne ferme jamais le jeu
-			try { s.scene.dessiner(e, TOILE); } catch (RuntimeException ex) { com.mojang.logging.LogUtils.getLogger().error("[scène] {} arrêtée à {} s", s.genre, t, ex); TOILE.vider(); s.finLe = Math.max(1, horloge - 100); }
+			try { s.scene.dessiner(e, TOILE); if (s.genre == Scene.EVEIL) { float b = SceneChoeur.blanc(s.genre, t); SceneChoeur.peau(e, TOILE, b, b * .88f, b * .96f); } } catch (RuntimeException ex) { com.mojang.logging.LogUtils.getLogger().error("[scène] {} arrêtée à {} s", s.genre, t, ex); TOILE.vider(); s.finLe = Math.max(1, horloge - 100); }
 			ps.pushPose();
 			ps.translate(s.x - cam.x, s.y - cam.y, s.z - cam.z);
 			if (s.tour != 0) ps.mulPose(com.mojang.math.Axis.YP.rotation(s.tour));
@@ -667,9 +721,11 @@ public final class SceneClient {
 		var mc = Minecraft.getInstance(); if (vide(s, s.t(pt)) < .004f) return;
 		int lumiere = net.minecraft.client.renderer.LightTexture.pack(8, 15); BlockPos b = BlockPos.containing(s.x, s.y + .1, s.z);
 		com.mojang.blaze3d.platform.Lighting.setupLevel();
-		for (int i = 0; i < 2; i++) { BlockPos p = b.above(i); BlockState e = mc.level.getBlockState(p);
+		// Chœur : le résonateur s'enfonce dans l'eau noire une fois sa note partie, et remonte à la fin
+		float fond = 0; if (choeur(s.genre)) { float t = s.t(pt); b = s.reso == null ? null : s.reso.below(); fond = -2.4f * SceneJugement.S(2.4f, 3.1f, t) * (1 - SceneJugement.S(12.05f, 12.6f, t)); }
+		if (b != null) for (int i = 0; i < 2; i++) { BlockPos p = b.above(i); BlockState e = mc.level.getBlockState(p);
 			if (!(e.getBlock() instanceof fr.chatmort.airain.choix.MachineEmpereurBlock) && !e.is(net.minecraft.world.level.block.Blocks.LODESTONE) && !e.is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE)) continue;
-			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() - cam.y, p.getZ() - cam.z);
+			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() + fond - cam.y, p.getZ() - cam.z);
 			mc.getBlockRenderer().renderSingleBlock(e, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null); ps.popPose(); }
 		var d = mc.getEntityRenderDispatcher(); d.setRenderShadow(false);
 		boolean detachee = mc.gameRenderer.getMainCamera().isDetached(); Vec3 o = new Vec3(s.x, s.y, s.z);
@@ -736,6 +792,9 @@ public final class SceneClient {
 	private static void retourner(float pt, float k) {
 		var p = Minecraft.getInstance().player;
 		if (p == null || k <= 0) return;
+		// Chœur : tous ceux qui sont dans le vide se tournent doucement vers la portée, puis regardent où ils veulent
+		for (EnCours s : SCENES) if (s.vide && joue(s.genre)) { float t = s.t(pt); if (t > s.scene.duree()) continue; if (!s.mene) { s.mene = true; Vec3 c = monde(s, new Vector3f(0, 0, SceneChoeur.CZ)).subtract(p.position()); s.devY = Mth.wrapDegrees((float) (Mth.atan2(-c.x, c.z) * Mth.RAD_TO_DEG) - p.getYRot()); s.devX = -p.getXRot(); }
+			float[] v = SceneChoeur.vue(s.genre, t); float y = s.devY * v[0], x = s.devX * v[0] - v[1], dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x; p.setYRot(p.getYRot() + dy); p.yRotO += dy; p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
 		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO || trone(s.genre))) {
 			if ((s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR) && !tient(s, p, s.t(pt)) || trone(s.genre) && s.genre != Scene.RAPPEL && s.genre != Scene.RETOUR && p.getVehicle() == null) continue;
 			float t = s.t(pt), y = 0, x = 0; boolean echo = s.genre == Scene.IAI_ECHO;

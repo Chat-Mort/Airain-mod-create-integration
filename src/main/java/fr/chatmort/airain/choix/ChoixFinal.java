@@ -190,7 +190,7 @@ public final class ChoixFinal {
 
 	// ---------------------------------------------------------------- dans le vide, rien ne peut blesser les joueurs
 	private static final java.util.Map<java.util.UUID, Long> ABRITES = new java.util.HashMap<>();
-	private static void abriter(ServerLevel sl, Vec3 o, int genre) {
+	public static void abriter(ServerLevel sl, Vec3 o, int genre) {
 		long fin = sl.getServer().getTickCount() + Math.round(Scene.TOUTES[genre].duree() * 20) + 20;
 		ABRITES.values().removeIf(q -> q < sl.getServer().getTickCount());
 		for (ServerPlayer q : sl.players()) if (ScenePaquet.emporte(o, q.position())) { ABRITES.put(q.getUUID(), fin); q.clearFire(); }
