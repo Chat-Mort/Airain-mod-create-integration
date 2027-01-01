@@ -75,6 +75,8 @@ public final class SceneCapitaleEcho implements Scene {
 	private static void cite(Toile w, float t, Matrix4f page, Jour j, float fe, float fk) {
 		float vis = S(2, 3.3f, t) * (1 - S(14, 14.8f, t)); if (vis < .01f) return; Eau eau = new Eau(t, .9f * S(TR0, 7.3f, t) * (1 - S(TE, TE + .6f, t)) + .15f);
 		lot(w, t, page, j, fe, fk, vis, Math.max(.16f, S(TR0 - .1f, TR0 + .7f, t)), eau);
+		// la page vient de se poser, encore couverte d'eau : elle brille en bleu puis sèche
+		float mo = t < TE - .06f ? 0 : (.9f * (1 - S(TE, TE + .6f, t)) + .15f) * .7f * vis; if (mo > .01f) for (int i = 0; i < 48; i++) for (int q = 0; q < 4; q++) { float an = (i + (q == 1 || q == 2 ? 1 : 0)) / 48f * TAU, ra = q < 2 ? 0 : 31.4f; w.s(M.LUM, sin(an) * ra, .14f, CC + cos(an) * ra, 0, 0, .45f * mo, .75f * mo, mo, 1); }
 		float re = S(TE - .25f, TE + .35f, t) * vis * .85f; if (re > .01f && w.oeil.y > 0) lot(w, t, new Matrix4f().scale(1, -1, 1), j, fe, fk, re, 1, eau);
 	}
 	private static void lot(Toile w, float t, Matrix4f m, Jour j, float fe, float fk, float op, float disque, Eau eau) {
