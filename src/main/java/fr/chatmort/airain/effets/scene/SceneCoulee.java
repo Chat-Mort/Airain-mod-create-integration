@@ -71,6 +71,7 @@ public final class SceneCoulee implements Scene {
 		// le moule de sable, sa rigole, le sceau autour
 		SceneTrone.sceauEn(e, w, 0, ZM, 2.9f, mk, .3f + t * .2f, .9f * Math.min(1, mk), -.12f + .22f * cou + .3f * ex(t, TQ, 3));
 		if (mk > .01f) { b.translation(0, sg + bas, ZM); tourner(w, M.VOXEL, m.set(b).rotateX(-PI / 2), 40, SABLE, c(.05f, .03f, .02f), 2.35f, 0, 2.25f, .16f, 0, .16f); tourner(w, M.AIRAIN, m.set(b).rotateX(-PI / 2), 40, LAITON, EA, 2.39f, .07f, 2.39f, .25f, 2.21f, .25f, 2.21f, .07f); for (int s = -1; s < 2; s += 2) bloc(w, M.VOXEL, b, .1f, .16f, 1.25f, s * .24f, .1f, 2.65f, FER, c(.03f, .02f, .02f)); }
+		if (mk > .5f) for (int i = -14; i < 14; i++) for (int j = -14; j < 14; j++) { float x = (i + .5f) * .16f, z = (j + .5f) * .16f; if (x * x + z * z > 4.7f) continue; float g = .68f + .5f * hs(i * 3.7f + j * 11.3f); for (int k = 0; k < 4; k++) w.s(M.VOXEL, x + (k == 1 || k == 2 ? .08f : -.08f), sg + bas + .178f, ZM + z + (k > 1 ? .08f : -.08f), 0, 0, (.1f + .32f * e.jour) * g, (.07f + .24f * e.jour) * g, (.05f + .18f * e.jour) * g, 1); }   // le grain du sable
 		perceuse(e, w, t, y0);
 		jet(e, w, t, cou, fb, S(TB, TB + .16f, t), 2.1f);
 		float rk = S(TB + .1f, TB + .4f, t); if (rk > .01f && t < TQ + 1) { float q = 1 - S(TE, TQ + .8f, t); lueur(w, M.VOXEL, m.translation(0, sg + .13f, -.05f - .7f * rk).scale(.36f, .05f, 1.4f * rk), false, .25f + .75f * q, .13f + .55f * q, .05f + .15f * q, 1); }
@@ -102,10 +103,22 @@ public final class SceneCoulee implements Scene {
 		Matrix4f r = new Matrix4f(); for (int i = 0; i < 4; i++) rouage(w, r.set(d).translate(i % 2 == 1 ? .42f : -.5f, -.42f, i < 2 ? -.15f : -.85f).rotateY(PI / 2).rotateZ(-z * 5), 10, .022f, .08f, .1f, 0, .1f, 1);
 		for (int s = -1; s < 2; s += 2) bloc(w, M.VOXEL, r.translation(s * .36f, haut(e, 0, -2.5f) + .22f - .3f * (1 - em), -2.5f), .08f, .07f, 4.2f, 0, 0, 0, ACIER, c(.1f, .1f, .12f));
 	}
+	private static final float RE = 1.52f;
+	/** Le corps de l'engrenage coulé, percé des six mêmes trous ronds que le moule. */
+	private static void voile(Toile w, Matrix4f m, float ep, float k) {
+		float rb = N * MO - MO * 1.1f, rt = (RI + rb) / 2, qt = Math.min((rb - RI) * .3f, rt * 2.2f / 6), da = (float) Math.asin(qt / rt), r = .26f + .62f * k, g = .13f + .29f * k, b = .03f + .06f * k; Vector3f[] p = {V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)}; float[] a = new float[17], h0 = new float[17], h1 = new float[17];
+		for (int q = 0; q < 6; q++) { float c = (q + .5f) / 6 * TAU;
+			for (int i = 0; i < 17; i++) { float d = i < 2 ? L(-PI / 6, -da, i / 2f) : i > 14 ? L(da, PI / 6, (i - 14) / 2f) : -da * cos((i - 2) / 12f * PI), x = qt * qt - rt * rt * sin(d) * sin(d), y = x > 0 ? (float) Math.sqrt(x) : 0; a[i] = c + d; h0[i] = rt * cos(d) - y; h1[i] = rt * cos(d) + y; }
+			for (int i = 0; i < 16; i++) { for (int f = 0; f < 2; f++) { pan(w, m, p, a[i], a[i + 1], RI, RI, h0[i + 1], h0[i], f == 0 ? ep : 0, f, r, g, b); pan(w, m, p, a[i], a[i + 1], h1[i], h1[i + 1], RE + .01f, RE + .01f, f == 0 ? ep : 0, f, r, g, b); }
+				flanc(w, m, p, a[i], RI, a[i + 1], RI, ep, true, false, r, g, b); if (i > 1 && i < 14) { flanc(w, m, p, a[i], h1[i], a[i + 1], h1[i + 1], ep, true, false, r, g, b); flanc(w, m, p, a[i], h0[i], a[i + 1], h0[i + 1], ep, false, false, r, g, b); } } }
+	}
+	private static void pan(Toile w, Matrix4f m, Vector3f[] p, float a0, float a1, float r0, float r1, float r2, float r3, float z, int f, float r, float g, float b) {
+		float[] x = {cos(a0) * r0, sin(a0) * r0, cos(a1) * r1, sin(a1) * r1, cos(a1) * r2, sin(a1) * r2, cos(a0) * r3, sin(a0) * r3}; for (int i = 0; i < 4; i++) m.transformPosition(x[i * 2], x[i * 2 + 1], z, p[i]); face(w, m, p, 0, 0, f == 0 ? 1 : -1, false, r, g, b, x, 1);
+	}
 	/** L'engrenage se lève, tourne avec deux pignons, puis roule vers le trou et fond. */
 	private static void engrenage(Etat e, Toile w, float t, float y0, float sg) {
 		if (t <= TL) return; float le = S(TL, TL + .7f, t), v = S(TV, TK, t), y = sg + L(.2f, 2.35f, back(le) * .96f + .04f * le), ro = (float) Math.pow(t - TL, 1.5) * 1.25f, yy = L(y, y0, v * v), zz = L(ZM, -.1f, v * v); Matrix4f m = new Matrix4f();
-		if (t < TK) { rouage(w, m.translation(0, yy, zz).rotateX(L(-PI / 2, 0, le)).rotateZ(ro).scale(Math.max(.01f, 1 - .93f * (float) Math.pow(v, 1.6))), N, MO, RI, .3f, 6, 1.3f * ex(t, TL, .5f) + 1.3f * S(.15f, .8f, v), 1); halo(w, 0, yy, zz, 5.4f * (1 - v), 1, .6f, .22f, .35f * ex(t, TL, .35f)); }
+		if (t < TK) { rouage(w, m.translation(0, yy, zz).rotateX(L(-PI / 2, 0, le)).rotateZ(ro).scale(Math.max(.01f, 1 - .93f * (float) Math.pow(v, 1.6))), N, MO, RE, .3f, 0, 1.3f * ex(t, TL, .5f) + 1.3f * S(.15f, .8f, v), 1); voile(w, m, .3f, 1.3f * ex(t, TL, .5f) + 1.3f * S(.15f, .8f, v)); halo(w, 0, yy, zz, 5.4f * (1 - v), 1, .6f, .22f, .35f * ex(t, TL, .35f)); }
 		for (int s = -1; s < 2; s += 2) { float a = (t > 7 + .12f * (s + 1) ? back((t - 7 - .12f * (s + 1)) / .35f) : 0) * (1 - S(TV - .15f, TV + .15f, t)), d = (N + 9) * MO; if (a > .01f) rouage(w, m.translation(s * d * cos(.32f), sg + 2.35f + d * sin(.32f), ZM + .02f).rotateZ(-2 * ro + (s > 0 ? PI / 18 + .96f : PI / 18 - .96f)).scale(a), 9, MO, .28f, .22f, 0, .2f, 1); }
 		if (v > .5f && t < TK + .2f) halo(w, 0, yy, zz - .1f, 1.6f * S(.5f, 1, v), 1, .85f, .56f, 1);
 	}

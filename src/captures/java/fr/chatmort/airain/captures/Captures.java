@@ -109,7 +109,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {65, 66, 67, 68, 69, 70, 71, 72, 73, 74};
+	private static final int[] CHOISIS = {65, 68, 67, 70, 69, 66, 71, 73};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
@@ -227,9 +227,10 @@ public final class Captures {
 	/** Le vrai compte à rebours de l'archive, la vraie écoute accroupie, le vrai écran de la table qu'on referme, la vraie fin de fusion. */
 	private static void jouerPetit(Plan p, ServerPlayer sp, ServerLevel sl) throws Exception {
 		if (p.pouvoir == 47) { var be = (fr.chatmort.airain.borne.BorneBlockEntity) sl.getBlockEntity(new net.minecraft.core.BlockPos(0, Y, 6)); be.lancer(List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3))); Field f = be.getClass().getDeclaredField("restant"); f.setAccessible(true); f.setInt(be, 104); }
+		if (p.pouvoir == 48) { Field f = fr.chatmort.airain.gardien.Fin.class.getDeclaredField("RECHARGE"); f.setAccessible(true); ((java.util.Map<?, ?>) f.get(null)).clear(); }
 		if (p.pouvoir == 48) Minecraft.getInstance().execute(() -> { var i = new net.minecraft.client.player.Input(); i.shiftKeyDown = true; Minecraft.getInstance().player.input = i; });
 		if (p.pouvoir == 49) { var m = new fr.chatmort.airain.enchant.TableEmpireMenu(99, sp.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(sl, new net.minecraft.core.BlockPos(0, Y, 3))); m.table.setItem(0, sp.getMainHandItem().copy()); sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); m.broadcastChanges();
-			System.out.println("[captures] répertoire " + m.lignes(sl).size() + ", enchanté " + m.clickMenuButton(sp, 1)); if (!p.nom.contains("court")) { Field f = m.getClass().getDeclaredField("hors"); f.setAccessible(true); f.setBoolean(m, true); } m.removed(sp); System.out.println("[captures] en main " + sp.getMainHandItem() + " " + sp.getMainHandItem().getEnchantments()); }
+			System.out.println("[captures] répertoire " + m.lignes(sl).size() + ", enchanté " + m.clickMenuButton(sp, 1) + " " + m.clickMenuButton(sp, 17) + " " + m.lignes(sl) + " " + m.table.getItem(0).getEnchantments()); if (m.table.getItem(0).getEnchantments().isEmpty()) { m.table.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD)); System.out.println("[captures] épée : " + m.clickMenuButton(sp, 1) + " " + m.clickMenuButton(sp, 17)); } if (!p.nom.contains("court")) { Field f = m.getClass().getDeclaredField("hors"); f.setAccessible(true); f.setBoolean(m, true); } m.removed(sp); System.out.println("[captures] en main " + sp.getMainHandItem() + " " + sp.getMainHandItem().getEnchantments()); }
 		if (p.pouvoir == 50) { var be = sl.getBlockEntity(new net.minecraft.core.BlockPos(0, Y, 4)); if (p.nom.contains("court")) { Field f = be.getClass().getDeclaredField("coulee"); f.setAccessible(true); f.setLong(be, sl.getGameTime() - 100); } Field a = be.getClass().getDeclaredField("ALLIAGE"); a.setAccessible(true); Method m = be.getClass().getDeclaredMethod("produire", a.getType()); m.setAccessible(true); m.invoke(be, a.get(null)); }
 	}
 	private static void viserChoeur(Plan p, float t) {

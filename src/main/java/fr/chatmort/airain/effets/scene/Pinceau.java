@@ -59,11 +59,11 @@ final class Pinceau {
 	static void tapis(Etat e, Toile w, M m, int petit, float cx, float cz, float demi, float rot, float dy, float r, float g, float b, Voile voile) {
 		float ku = petit < 0 ? .5f : .25f, u0 = petit < 0 ? .5f : .25f + (petit & 1) * .5f, v0 = petit < 0 ? .5f : .25f + (petit >> 1 & 1) * .5f;
 		float c = cos(rot), s = sin(rot), pas = demi > 7 ? .5f : 1 / 3f;
-		int n = (int) Math.ceil(demi * 1.02f / pas);
+		int n = (int) Math.ceil(demi * 1.02f / pas); float bord = demi * 1.02f + pas * .71f;   // jusqu'aux cases que le bord effleure : un anneau tout au bord n'est plus entaillé
 		float[] al = new float[4], us = new float[4], vs = new float[4];
 		for (int i = -n; i < n; i++) for (int j = -n; j < n; j++) {
 			float mx = (i + .5f) * pas, mz = (j + .5f) * pas;
-			if (mx * mx + mz * mz > demi * demi * 1.08f) continue;
+			if (mx * mx + mz * mz > bord * bord) continue;
 			float y = e.sol.y(cx + mx, cz + mz), max = 0;
 			if (Float.isNaN(y)) continue;
 			for (int k = 0; k < 4; k++) { float x = (i + (k == 1 || k == 2 ? 1 : 0)) * pas, z = (j + (k > 1 ? 1 : 0)) * pas; us[k] = (x * c - z * s) / demi; vs[k] = (x * s + z * c) / demi;
@@ -138,13 +138,13 @@ final class Pinceau {
 		for (int k = 0; k < 4; k++) m.transformPosition(q[k * 2], q[k * 2 + 1], z, p[k]);
 		face(w, m, p, 0, 0, f == 0 ? 1 : -1, seul, r, g, b, q, 1);
 	}
-	private static void flanc(Toile w, Matrix4f m, Vector3f[] p, float a0, float r0, float a1, float r1, float ep, boolean dedans, boolean seul, float r, float g, float b) {
+	static void flanc(Toile w, Matrix4f m, Vector3f[] p, float a0, float r0, float a1, float r1, float ep, boolean dedans, boolean seul, float r, float g, float b) {
 		float x0 = cos(a0) * r0, y0 = sin(a0) * r0, x1 = cos(a1) * r1, y1 = sin(a1) * r1, s = dedans ? -1 : 1;
 		m.transformPosition(x0, y0, 0, p[0]); m.transformPosition(x1, y1, 0, p[1]); m.transformPosition(x1, y1, ep, p[2]); m.transformPosition(x0, y0, ep, p[3]);
 		float l = (float) Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)); if (l < 1e-4f) return;
 		face(w, m, p, (y1 - y0) / l * s, -(x1 - x0) / l * s, 0, seul, r, g, b, new float[] {0, 0, l, 0, l, ep, 0, ep}, .48f);
 	}
-	private static void face(Toile w, Matrix4f m, Vector3f[] p, float nx, float ny, float nz, boolean seul, float r, float g, float b, float[] uv, float ton) {
+	static void face(Toile w, Matrix4f m, Vector3f[] p, float nx, float ny, float nz, boolean seul, float r, float g, float b, float[] uv, float ton) {
 		if (!visible(w, m, p[0], nx, ny, nz)) return;
 		float cr = seul ? r * ton : Math.min(1, lumiere(NOR, 0) * (ton < 1 ? .6f : 1) + r * ton), cg = seul ? g * ton : Math.min(1, lumiere(NOR, 1) * (ton < 1 ? .6f : 1) + g * ton), cb = seul ? b * ton : Math.min(1, lumiere(NOR, 2) * (ton < 1 ? .6f : 1) + b * ton);
 		for (int k = 0; k < 4; k++) w.s(M.AIRAIN, p[k].x, p[k].y, p[k].z, uv[k * 2], uv[k * 2 + 1], Math.min(1, cr), Math.min(1, cg), Math.min(1, cb), 1);

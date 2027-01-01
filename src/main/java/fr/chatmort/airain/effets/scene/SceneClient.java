@@ -132,7 +132,7 @@ public final class SceneClient {
 		EnCours s = new EnCours(m); s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.objet = SceneClient::objet;
 		if (s.genre == Scene.SONAR) { s.e.limite = m.pente(); s.e.pente = 0; planter(s, l, new Vec3(s.x, s.y, s.z), 0); s.e.decalX = (float) (Mth.floor(s.x) + .5 - s.x); s.e.decalZ = (float) (Mth.floor(s.z) + .5 - s.z); s.e.loin = paysage(s, l); }
 		else sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
-		if (s.genre == Scene.LIVRAISON) { s.e.libre = distance(l, s.x, s.y + .1, s.z, new Vec3(0, 1, 0), 8); s.e.morceaux = morceler(l, fr.chatmort.airain.AirainMod.CAISSE_ARCANIQUE.get().defaultBlockState(), s.tour); }
+		if (s.genre == Scene.LIVRAISON) { s.e.libre = distance(l, s.x, s.y + .2, s.z, new Vec3(0, 1, 0), 8); s.e.morceaux = morceler(l, fr.chatmort.airain.AirainMod.CAISSE_ARCANIQUE.get().defaultBlockState(), s.tour); }
 		if (s.genre == Scene.COULEE) { if (m.force() > .1f) s.ech = s.e.place = m.force(); else s.e.place = 1; }
 		if (s.genre == Scene.PRESSE) {
 			s.reso = BlockPos.containing(s.x, s.y + .1, s.z); s.arme = m.arme(); s.e.epee = voxels(m.arme()); s.e.de = new Vector3f[m.voisins().length];
@@ -173,12 +173,12 @@ public final class SceneClient {
 			for (int i = 0; i < 4; i++) { p.set(Float.intBitsToFloat(v[i * n]) - .5f, Float.intBitsToFloat(v[i * n + 1]), Float.intBitsToFloat(v[i * n + 2]) - .5f).rotateY(-tour); f[i * 5] = p.x; f[i * 5 + 1] = p.y; f[i * 5 + 2] = p.z; f[i * 5 + 3] = Float.intBitsToFloat(v[i * n + 4]); f[i * 5 + 4] = Float.intBitsToFloat(v[i * n + 5]); for (int a = 0; a < 3; a++) { mi[a] = Math.min(mi[a], f[i * 5 + a]); ma[a] = Math.max(ma[a], f[i * 5 + a]); } }
 			p.set(q.getDirection().getStepX(), q.getDirection().getStepY(), q.getDirection().getStepZ()).rotateY(-tour); f[20] = p.x; f[21] = p.y; f[22] = p.z; faces.add(f); }
 		if (faces.isEmpty()) return new SceneLivraison.Morceau[0];
-		var grain = modele.getParticleIcon(ModelData.EMPTY); List<SceneLivraison.Morceau> r = new ArrayList<>();
+		List<SceneLivraison.Morceau> r = new ArrayList<>();
 		for (int k = 0; k < 64; k++) { int[] o = {k & 3, k >> 2 & 3, k >> 4}; float[] bas = new float[3], haut = new float[3], c = new float[3], b = new float[3];
 			for (int a = 0; a < 3; a++) { float pas = (ma[a] - mi[a]) / 4; bas[a] = mi[a] + o[a] * pas; haut[a] = bas[a] + pas; c[a] = (bas[a] + haut[a]) / 2; b[a] = pas / 2; }
-			List<float[]> mo = new ArrayList<>(); for (float[] f : faces) tailler(f, bas, haut, mi, ma, c, mo);
+			List<float[]> mo = new ArrayList<>(); for (float[] f : faces) tailler(f, bas, haut, mi, ma, c, mo); float[] peau = mo.isEmpty() ? faces.get(k % faces.size()) : mo.get(0);
 			// le cœur du morceau : du même bois, un peu en retrait, pour qu'il ait l'air plein
-			for (int a = 0; a < 3; a++) for (int g = -1; g < 2; g += 2) { float[] f = new float[23]; int a1 = (a + 1) % 3, a2 = (a + 2) % 3; f[20 + a] = g; for (int i = 0; i < 4; i++) { int x = i == 1 || i == 2 ? 1 : -1, y = i > 1 ? 1 : -1; f[i * 5 + a] = g * (b[a] - .006f); f[i * 5 + a1] = x * (b[a1] - .006f); f[i * 5 + a2] = y * (b[a2] - .006f); f[i * 5 + 3] = grain.getU(.4f + .12f * x); f[i * 5 + 4] = grain.getV(.4f + .12f * y); } mo.add(f); }
+			for (int a = 0; a < 3; a++) for (int g = -1; g < 2; g += 2) { float[] f = new float[23]; int a1 = (a + 1) % 3, a2 = (a + 2) % 3; f[20 + a] = g; for (int i = 0; i < 4; i++) { int x = i == 1 || i == 2 ? 1 : -1, y = i > 1 ? 1 : -1; f[i * 5 + a] = g * (b[a] - .006f); f[i * 5 + a1] = x * (b[a1] - .006f); f[i * 5 + a2] = y * (b[a2] - .006f); f[i * 5 + 3] = peau[i * 5 + 3]; f[i * 5 + 4] = peau[i * 5 + 4]; } mo.add(f); }
 			float[] q = new float[mo.size() * 23]; for (int i = 0; i < mo.size(); i++) System.arraycopy(mo.get(i), 0, q, i * 23, 23); r.add(new SceneLivraison.Morceau(c, q, b)); }
 		return r.toArray(new SceneLivraison.Morceau[0]);
 	}
@@ -664,8 +664,8 @@ public final class SceneClient {
 		sol(s, l, new BlockPos(bx, Mth.floor(s.y - .05), bz));
 	}
 
-	/** Autour de la table, les étagères ne portent pas le sceau : il passe dessous. */
-	private static float autour(EnCours s, float h) { return s.genre == Scene.PRESSE && h > .4f ? 0 : h; }
+	/** Autour de la table, les étagères ne portent pas le sceau : il passe dessous. Pareil pour les cristaux de l'archive. */
+	private static float autour(EnCours s, float h) { return s.genre == Scene.LIVRAISON && h > .5f ? -.125f : s.genre == Scene.PRESSE && h > .4f ? 0 : h; }
 	private static float hauteur(EnCours s, ClientLevel l, float x, float z) {
 		if (s.vide) return 0;
 		float c = Mth.cos(s.tour), n = Mth.sin(s.tour);
