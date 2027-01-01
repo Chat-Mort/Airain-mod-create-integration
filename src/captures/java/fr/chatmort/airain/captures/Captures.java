@@ -114,7 +114,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 12, TOUS.size()).toArray();
+	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 4, TOUS.size()).toArray();
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};

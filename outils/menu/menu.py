@@ -2,17 +2,20 @@
 Usage : menu.py <dossier fancymenu> [variante]. Sans variante : celle du pack."""
 import re, sys, os
 ici = os.path.dirname(os.path.abspath(__file__))
-def source():
+def source(v=0):
     s = open(ici + '/menu.glsl', encoding='utf-8').read()
-    return re.sub(r'\s*\n\s*', ' ', s).strip() + ' //fin'
+    if v == 1: return 'void mainImage(out vec4 fragColor, in vec2 fragCoord){fragColor=vec4(1.,0.,0.,.5);}'
+    if v == 2: return '%n%'.join(x.strip() for x in s.strip().split('\n'))
+    if v == 3: return '\\n'.join(x.strip() for x in s.strip().split('\n'))
+    return re.sub(r'\s*\n\s*', ' ', s).strip()
 def poser(d, v=0):
     p = d + '/customization/title_screen_layout.txt'; s = open(p, encoding='utf-8').read()
     i = s.index('background_type = glsl'); a = s.rindex('menu_background {', 0, i); b = s.index('\n}', i) + 2; g = s[a:b]
     def met(k, x):
         nonlocal g
         g, n = re.subn(r'(?m)^  ' + k + r' = .*$', lambda m: '  ' + k + ' = ' + x, g); assert n == 1, k
-    met('show_background', 'true'); met('inline_shader_source', source()); met('show_compile_errors', 'true' if v else 'false')
-    met('enable_blending', 'true'); met('force_shadertoy_compatibility', 'false' if v in (1, 3) else 'true')
+    met('show_background', 'true'); met('inline_shader_source', source(v)); met('show_compile_errors', 'true')
+    met('enable_blending', 'true'); met('force_shadertoy_compatibility', 'true')
     s = s[:a] + g + s[b:]
     open(p, 'w', encoding='utf-8').write(s)
 if __name__ == '__main__': poser(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 0)
