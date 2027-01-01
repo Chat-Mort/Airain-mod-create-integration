@@ -114,7 +114,8 @@ public class AirainClient {
 			  for (int i = 0; i < 3; i++) { final int k = i; e.registerLayerDefinition(fr.chatmort.airain.armure.CoiffesModele.COUCHES[k], () -> fr.chatmort.airain.armure.CoiffesModele.creer(k)); }
 			  e.registerLayerDefinition(fr.chatmort.airain.armure.CoiffesModele.HALO, fr.chatmort.airain.armure.CoiffesModele::creerHalo);
 			  for (int i = 0; i < 4; i++) { final int k = i; e.registerLayerDefinition(fr.chatmort.airain.armure.ArcaniqueModele.COUCHES[k], () -> fr.chatmort.airain.armure.ArcaniqueModele.creer(k)); }
-			  for (int i = 0; i < 4; i++) { final int k = i; e.registerLayerDefinition(fr.chatmort.airain.armure.ImperialeModele.COUCHES[k], () -> fr.chatmort.airain.armure.ImperialeModele.creer(k)); } });
+			  for (int i = 0; i < 4; i++) { final int k = i; e.registerLayerDefinition(fr.chatmort.airain.armure.ImperialeModele.COUCHES[k], () -> fr.chatmort.airain.armure.ImperialeModele.creer(k)); }
+			  for (int i = 0; i < 6; i++) { final int k = i; e.registerLayerDefinition(fr.chatmort.airain.armure.ReliefModele.COUCHES[k], () -> fr.chatmort.airain.armure.ReliefModele.creer(k)); } });
 		bus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) ->
 			{ e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {   // l'Écho liquide : source d'Ars teintée
 				  final net.minecraft.resources.ResourceLocation t = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ars_nouveau", "block/source_still");
@@ -145,7 +146,13 @@ public class AirainClient {
 			  e.registerItem(fr.chatmort.airain.armure.ArcaniqueModele.extension(3), AirainMod.BOTTES_ARCANIQUES.get());
 			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(1), AirainMod.PLASTRON_IMPERIAL.get());
 			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(2), AirainMod.JAMBIERES_IMPERIALES.get());
-			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(3), AirainMod.BOTTES_IMPERIALES.get()); });
+			  e.registerItem(fr.chatmort.airain.armure.ImperialeModele.extension(3), AirainMod.BOTTES_IMPERIALES.get()); 
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(0), AirainMod.PLASTRON_SACRE.get());
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(1), AirainMod.JAMBIERES_SACREES.get());
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(2), AirainMod.BOTTES_SACREES.get());
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(3), AirainMod.PLASTRON_RUNIQUE.get());
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(4), AirainMod.JAMBIERES_RUNIQUES.get());
+			  e.registerItem(fr.chatmort.airain.armure.ReliefModele.extension(5), AirainMod.BOTTES_RUNIQUES.get()); });
 		bus.addListener((EntityRenderersEvent.AddLayers e) -> {
 			for (var m : e.getSkins())
 				if (e.getSkin(m) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)

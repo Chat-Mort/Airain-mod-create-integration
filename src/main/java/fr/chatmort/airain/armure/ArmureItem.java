@@ -46,7 +46,7 @@ public class ArmureItem extends ArmorItem {
 	@Override
 	public ResourceLocation getArmorTexture(ItemStack s, Entity e, EquipmentSlot slot, ArmorMaterial.Layer couche, boolean interieur) {
 		if (lignee == Lignee.ECHO && getType() == Type.HELMET) return ResourceLocation.fromNamespaceAndPath("airain", "textures/models/armor/echo_headpieces.png");   // tiare et nimbe
-		if (palier < 2) return null;
+		if (palier < 2) return ResourceLocation.fromNamespaceAndPath("airain", "textures/models/armor/" + (lignee == Lignee.EMPIRE ? "sacred" : "runic") + "_relief.png");   // armures en relief
 		return ResourceLocation.fromNamespaceAndPath("airain", "textures/models/armor/" + (lignee == Lignee.EMPIRE ? "imperial" : "arcane") + ".png");
 	}
 

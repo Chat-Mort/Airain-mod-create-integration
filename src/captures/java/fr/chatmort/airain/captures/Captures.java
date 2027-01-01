@@ -91,7 +91,7 @@ public final class Captures {
 		new Plan("livraison_toi", 6000, 1, 47, ""), new Plan("sonar_toi", 6000, 1, 48, ""), new Plan("table_toi", 18000, 1, 49, "imperial_katana"), new Plan("coulee_toi", 6000, 1, 50, ""),
 		new Plan("table_court_ami", 18000, 0, 49, "imperial_katana"), new Plan("coulee_court_ami", 6000, 0, 50, ""),
 		new Plan("film_balise", 18000, 2, 51, ""), new Plan("film_verins", 18000, 2, 52, ""), new Plan("film_coeur", 18000, 2, 53, ""), new Plan("film_regulateur", 18000, 2, 54, ""), new Plan("film_enclume", 18000, 2, 55, ""),
-		new Plan("film_fleur", 18000, 2, 56, ""), new Plan("film_meduse", 18000, 2, 57, ""), new Plan("film_mains", 18000, 2, 58, ""), new Plan("film_aiguille", 18000, 2, 59, ""), new Plan("ciel_empire", 18000, 0, 60, ""), new Plan("ciel_echo", 18000, 0, 60, ""));
+		new Plan("film_fleur", 18000, 2, 56, ""), new Plan("film_meduse", 18000, 2, 57, ""), new Plan("film_mains", 18000, 2, 58, ""), new Plan("film_aiguille", 18000, 2, 59, ""), new Plan("ciel_empire", 18000, 0, 60, ""), new Plan("ciel_echo", 18000, 0, 60, ""), new Plan("vitrine", 6000, 0, 60, ""));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
@@ -114,7 +114,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 11, TOUS.size()).toArray();
+	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 12, TOUS.size()).toArray();
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
@@ -222,6 +222,19 @@ public final class Captures {
 		{{0f,5.4f,2.6f,-7.5f,0f,1.5f,-0.5f,58f},{0.7f,3.9f,1.3f,-4.1f,0f,0.8f,-1.1f,58f},{2f,3f,1f,-2.9f,0f,0.7f,-0.6f,54f},{2.25f,5f,1.8f,-6.5f,0f,1.3f,-1.1f,64f},{3.2f,4.4f,4.6f,-7.1f,0f,0.9f,-1.7f,62f},{4.8f,2.4f,5f,-6.9f,0f,0.3f,-2.8f,56f},{6f,3.6f,1.9f,-7.5f,0f,0.9f,-2.9f,56f},{7.4f,4f,1.7f,-7.7f,0f,2f,-2.5f,60f},{8.4f,4.4f,1.7f,-6.1f,0f,1.6f,-1.7f,56f},{9.2f,3.2f,1.5f,-4.1f,0f,0.8f,-0.5f,52f},{10.6f,5f,2.4f,-6.5f,0f,1.5f,-0.5f,56f}}};
 	private static final double[][] ICI = {{.5, 4.5, .5, .3, 0, 7}, {.5, .5, .5, .5, 0, 20}, {.5, 3.5, .5, .9, 0, 6}, {.5, 4, -2.8, -1, -51.8, 8}};
 	private static boolean petit(Plan p) { return p.pouvoir >= 47 && p.pouvoir < 51; }
+	/** La vitrine des blocs et des armures : œil (x, hauteur, z) puis point visé, une vue toutes les 2,5 secondes. */
+	private static final double[][] VITRINE = {{21.2, 1.8, 1, 21.2, 1, 5}, {23.5, 1.9, 2.4, 21, 1, 5}, {31.2, 1.8, 1, 31.2, 1, 5}, {33.5, 1.9, 2.4, 31, 1, 5}, {42.5, 2.4, .2, 42.5, .9, 5}, {51, 2.4, 1.4, 51, .8, 5}, {59, 3, -1, 59, 1, 5}, {65.5, 3, 0, 65.5, 1, 5}, {79.5, 3, -3.5, 79.5, 2, 6}, {88.5, 3, -3.5, 88.5, 2, 6}, {100, 1.5, 2, 100, 1.5, 6}};
+	private static final float[] VITRINE_T = new float[VITRINE.length];
+	static { for (int i = 0; i < VITRINE_T.length; i++) VITRINE_T[i] = 2 + 2.5f * i; }
+	private static void batirVitrine() {
+		cmd("gamemode creative @a", "clear @a", "weather clear", "tp @a 60 -60 -12 0 0", "fill 15 -60 -5 110 -52 9 air");
+		for (int i = 0; i < 2; i++) { String n = i == 0 ? "sacred" : "runic"; for (int j = 0; j < 2; j++) cmd("summon armor_stand %s -60 5.5 {NoGravity:1b,ShowArms:1b,NoBasePlate:1b,Rotation:[%sf,0f],ArmorItems:[{id:\"airain:%s_boots\",count:1},{id:\"airain:%s_leggings\",count:1},{id:\"airain:%s_chestplate\",count:1},{id:\"airain:%s\",count:1}]}".formatted(20 + i * 10 + j * 2.4, j == 0 ? 180 : 20, n, n, n, i == 0 ? "sacred_crown" : "runic_helmet")); }
+		cmd("setblock 41 -60 5 airain:imperial_throne[facing=north]", "setblock 44 -60 5 airain:solium[facing=north]", "setblock 50 -60 5 airain:imperial_delivery_crate", "setblock 52 -60 5 airain:arcane_delivery_crate",
+			"setblock 57 -60 5 airain:emperor_machine[facing=north,etat=1]", "setblock 61 -60 5 airain:emperor_machine[facing=north,etat=0]", "setblock 65 -60 5 airain:difference_engine[facing=north]", "setblock 68 -60 5 airain:resonant_archive[facing=north]");
+		for (int c = 0; c < 2; c++) { String m = c == 0 ? "white_marble" : "black_marble", o = c == 0 ? "75" : "84"; int x = Integer.parseInt(o); String[] b = {m, m + "_bricks", "polished_" + m, "chiseled_" + m}; for (int i = 0; i < 4; i++) cmd("fill %d -60 6 %d -57 6 airain:%s".formatted(x + i * 2, x + i * 2 + 1, b[i])); cmd("fill %d -60 6 %d -57 6 airain:%s_pillar".formatted(x + 8, x + 8, m)); }
+		cmd("fill 95 -60 7 105 -57 7 minecraft:spruce_planks"); String[] n = {"imperial_plan_washery", "imperial_plan_casting_hall", "imperial_plan_mint", "imperial_plan_refinery", "imperial_plan_marshalling_yard", "expansion_plans", "garrison_forge_plans", "infirmary_plans", "weather_station_plans"};
+		for (int i = 0; i < 9; i++) cmd("summon item_frame %d -59 6 {Facing:2b,Invisible:1b,Item:{id:\"airain:%s\",count:1}}".formatted(96 + i, n[i]));
+	}
 	private static void batirPetit(Plan p) {
 		lieu = null; var q = ICI[p.pouvoir - 47]; cmd("gamemode creative @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir < 49 ? "echo" : "empire"), "fill 11 -60 8 12 -58 12 air", "fill -30 -61 -30 30 -61 30 minecraft:grass_block", "setblock 0 -60 4 air", "tp @a %s -60 %s %s %s".formatted(q[2], q[3], q[4], q[5]));
 		if (p.pouvoir == 48) { cmd("fill 4 -60 8 9 -57 8 minecraft:stone_bricks", "fill -9 -60 5 -7 -58 5 minecraft:oak_planks"); double[] z = {3, 6, -5, 8, 6, 11, -3, -7, 10, 2, -8, 7}; for (int i = 0; i < z.length; i += 2) cmd("summon husk %s -60 %s {NoAI:1b,Silent:1b,Rotation:[160f,0f]}".formatted(z[i] + .5, z[i + 1] + .5)); cmd("summon cow -3 -60 5 {NoAI:1b,Silent:1b,Rotation:[70f,0f]}", "summon sheep 3 -60 -5 {NoAI:1b,Silent:1b}", "summon villager -9 -60 -2 {NoAI:1b,Silent:1b}"); }
@@ -245,6 +258,7 @@ public final class Captures {
 	}
 	private static void viserChoeur(Plan p, float t) {
 		var mc = Minecraft.getInstance(); if (p.vue == 1) { mc.options.fov().set(70); return; } var e = mc.getCameraEntity(); if (!(e instanceof ArmorStand)) return;
+		if (p.nom.equals("vitrine")) { double[] o = VITRINE[Math.min(VITRINE.length - 1, (int) (t / 2.5f))]; double X = o[3] - o[0], Yy = o[4] - o[1], Z = o[5] - o[2]; float q = (float) (Mth.atan2(Z, X) * Mth.RAD_TO_DEG) - 90, h = (float) -(Mth.atan2(Yy, Math.sqrt(X * X + Z * Z)) * Mth.RAD_TO_DEG); mc.options.fov().set(50); e.setPos(o[0], Y + o[1] - e.getEyeHeight(), o[2]); e.setYRot(q); e.yRotO = q; e.setXRot(h); e.xRotO = h; e.setYHeadRot(q); ((LivingEntity) e).yHeadRotO = q; e.setOldPosAndRot(); return; }
 		if (p.pouvoir >= 51) { e.setPos(-8.5, Y + 1, -7); double X = .5 + 8.5, Z = 4.5 + 7; float q = (float) (Mth.atan2(Z, X) * Mth.RAD_TO_DEG) - 90; e.setYRot(q); e.yRotO = q; e.setXRot(-18); e.xRotO = -18; e.setYHeadRot(q); ((LivingEntity) e).yHeadRotO = q; e.setOldPosAndRot(); return; }
 		float[][] f = petit(p) ? PETITS[p.pouvoir - 47] : CHOEUR[p.pouvoir - 32]; int i = 0; while (i < f.length - 1 && t >= f[i + 1][0]) i++; float[] a = f[i], b = f[Math.min(i + 1, f.length - 1)]; float k = a == b ? 0 : s(a[0], b[0], t); double[] v = new double[8]; for (int j = 1; j < 8; j++) v[j] = Mth.lerp(k, a[j], b[j]);
 		double dx = v[4] - v[1], dy = v[5] - v[2], dz = v[6] - v[3]; float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG); mc.options.fov().set((int) v[7]);
@@ -260,6 +274,7 @@ public final class Captures {
 	}
 	/** Le vrai clic du diapason ; puis de vrais coups sur la vraie bête. */
 	private static void jouerChoeur(Plan p, ServerPlayer sp, ServerLevel sl) {
+		if (p.nom.equals("vitrine")) return;
 		if (p.pouvoir >= 51) { var ou = new net.minecraft.core.BlockPos(0, Y, p.pouvoir == 51 ? 5 : 4); boolean echo = p.pouvoir > 55 && p.pouvoir < 60 || p.nom.contains("echo"); var k = sp.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
 			if (p.pouvoir != 51) ((fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou)).sacrer(echo); if (p.pouvoir != 51) ((fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou)).couleurs();
 			if (p.pouvoir == 60) { fr.chatmort.airain.fondation.Ameliorations.meteo(sl, ou, (fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou), sp); return; }
@@ -389,6 +404,7 @@ public final class Captures {
 	}
 
 	private static float instant() {
+		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).nom.equals("vitrine")) return attente > 0 ? -1 : (System.nanoTime() - debut) / 1e9f;
 		try {
 			if (plan >= 0 && plan < PLANS.size() && vole(PLANS.get(plan))) { var j = Minecraft.getInstance().player; return volDe < 0 ? -1 : (j.tickCount - volDe + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20f; }
 			Field f = SceneClient.class.getDeclaredField("SCENES"); f.setAccessible(true);
@@ -421,7 +437,7 @@ public final class Captures {
 			if (plan >= 0) {
 				Plan p = PLANS.get(plan);
 				var srv = mc.getSingleplayerServer();
-				cmd("tick rate " + (FILM ? 2 : p.pouvoir > 10 ? 6 : p.pouvoir > 7 ? 7 : 4)); T = petit(p) && p.nom.contains("court") ? COURT : INSTANTS[p.pouvoir];
+				cmd("tick rate " + (FILM ? 2 : p.pouvoir > 10 ? 6 : p.pouvoir > 7 ? 7 : 4)); T = petit(p) && p.nom.contains("court") ? COURT : p.nom.equals("vitrine") ? VITRINE_T : INSTANTS[p.pouvoir];
 				if (FILM) { T = new float[110]; for (int i = 0; i < T.length; i++) T[i] = i / 24f + .02f; }
 				srv.execute(() -> {
 					try {
@@ -482,6 +498,7 @@ public final class Captures {
 		if (vole(p)) { lieu = null; if (p.vue == 1) mc.options.fov().set(70); cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir == 41 ? "empire" : "echo"), "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "tp @a 0.5 -60 0.5 0 0");
 			String q = p.pouvoir == 41 ? "imperial" : "arcane"; for (String[] z : new String[][] {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}}) cmd("item replace entity @a armor.%s with airain:%s_%s".formatted(z[0], q, z[1])); }
 		else if (petit(p)) batirPetit(p);
+		else if (p.nom.equals("vitrine")) { lieu = null; batirVitrine(); }
 		else if (p.pouvoir >= 51) { lieu = null; String q = p.pouvoir == 59 ? "runic" : "sacred"; boolean forge = p.pouvoir == 55 || p.pouvoir == 59;
 			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin " + (p.pouvoir == 55 ? "empire" : p.pouvoir == 59 ? "echo" : "aucun"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock -2 -60 6 air", "setblock -2 -61 6 minecraft:grass_block", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "fill -30 -61 -30 30 -61 30 minecraft:grass_block", "tp @a 0.5 -60 0.5 0 0", "gamemode creative @a");
 			if (p.pouvoir == 51) cmd("setblock 0 -60 5 airain:defense_beacon", "item replace entity @a weapon.mainhand with airain:sacred_netherite_plate"); else cmd("setblock 0 -60 4 airain:foundation_stone[half=lower,facing=north]", "setblock 0 -59 4 airain:foundation_stone[half=upper,facing=north]");
