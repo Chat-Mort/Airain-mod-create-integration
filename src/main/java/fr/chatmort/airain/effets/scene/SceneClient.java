@@ -93,7 +93,7 @@ public final class SceneClient {
 			}
 			return;
 		}
-		if (m.genre() >= Scene.ENVOL) { partir(mc.level, m); return; }
+		if (m.genre() >= Scene.ENVOL && m.genre() <= Scene.ATTERRISSAGE_ECHO) { partir(mc.level, m); return; }
 		if (SCENES.size() >= 16) { EnCours v = null; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) { v = q; break; } SCENES.remove(v == null ? SCENES.get(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0) : v); }
 		EnCours s = m.genre() == Scene.RETOUR ? new EnCours(m, horloge - Math.round(SceneTrone.TC * 20)) : new EnCours(m);
 		if (gardien(m.genre())) { veiller(s, mc.level, m.cap(), m.voisins()); return; }
