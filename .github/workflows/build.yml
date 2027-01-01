@@ -84,7 +84,7 @@ jobs:
           chmod +x gradlew; mkdir -p /tmp/sortie/vues; L=/tmp/sortie/captures_$LOT.log
           sudo apt-get update -q >/dev/null; sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
           python3 outils/captures/mods.py create ars-nouveau curios@9.5. geckolib fancymenu 2>&1 | tee $L
-          mkdir -p run/config; cp -r outils/menu/fancymenu run/config/; python3 outils/menu/menu.py run/config/fancymenu $LOT
+          mkdir -p run/config; cp -r outils/menu/fancymenu run/config/; python3 outils/menu/menu.py run/config/fancymenu
           (while sleep 5; do if ls run/crash-reports/*.txt >/dev/null 2>&1; then sleep 3; pkill -f forgeclientdev; fi; done) &
           LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -Pcaptures runCaptures >> $L 2>&1 || true
           pip install -q pillow

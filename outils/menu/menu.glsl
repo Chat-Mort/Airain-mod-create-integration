@@ -6,7 +6,7 @@ float lu(vec2 p,vec2 c,float r){return max(0.,1.-length(p-c)/r);}
 float el(vec2 p,vec2 c,vec2 r){return step(length((p-c)/r),1.);}
 float bo(vec2 p,vec2 a,vec2 t){return step(a.x,p.x)*step(p.x,a.x+t.x)*step(a.y,p.y)*step(p.y,a.y+t.y);}
 void dirigeable(vec2 P,float t){
- float u=fract(t/46.+.3);vec2 o=vec2(340.+u*760.,252.+sin(t*.5)*4.-u*16.);float s=.62+.14*u;vec2 p=(P-o)/s;
+ float u=fract(t/46.+.3);vec2 o=vec2(340.+u*760.,196.+sin(t*.5)*4.-u*16.);float s=.62+.14*u;vec2 p=(P-o)/s;
  if(abs(p.x)>80.||abs(p.y)>62.)return;
  float a=-sin(t*.4)*.015;p=vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a));
  pose(vec3(.294,.173,.2),el(p,vec2(0.),vec2(62.,17.)));pose(vec3(.549,.298,.22),el(p,vec2(2.,-4.),vec2(57.,11.)));pose(vec3(.851,.541,.306),el(p,vec2(10.,-7.),vec2(42.,5.)));
