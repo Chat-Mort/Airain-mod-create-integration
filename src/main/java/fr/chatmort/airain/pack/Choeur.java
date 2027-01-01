@@ -39,7 +39,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 2.0 : le déroulé du combat du Chœur des Égarés côté serveur : l'éveil, la fausse note à mi-vie, la libération et ses huit échos. Les images sont dans SceneChoeur. */
 public final class Choeur {
@@ -68,7 +67,7 @@ public final class Choeur {
 	static boolean naissant(ServerLevel l, Vec3 c) { for (Naissance n : EN_COURS) if (n.sl == l && n.centre.distanceToSqr(c) < 96 * 96) return true; return false; }
 
 	private static void son(ServerLevel sl, Vec3 p, float t, SoundEvent s, float volume, float ton) { Spectacle.plusTard(sl, Math.round(t * 20), () -> sl.playSound(null, p.x, p.y, p.z, s, SoundSource.HOSTILE, volume, ton)); }
-	private static void envoyer(ServerLevel sl, int genre, int id, boolean suite, int lanceur, int bete, Vec3 p, float cap, int... v) { PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, id, suite, lanceur, bete, 0, p.x, p.y, p.z, cap, 1, 0, v)); }
+	private static void envoyer(ServerLevel sl, int genre, int id, boolean suite, int lanceur, int bete, Vec3 p, float cap, int... v) { fr.chatmort.airain.effets.scene.Cinema.diffuser(sl, 384, new ScenePaquet(genre, id, suite, lanceur, bete, 0, p.x, p.y, p.z, cap, 1, 0, v)); }
 	private static void dire(ServerLevel sl, Vec3 c, String cle) { for (ServerPlayer q : Echo.proches(sl, c, 64)) q.sendSystemMessage(Component.translatable(cle).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC)); }
 	/** Le sol sous un point, ou sa propre hauteur s'il n'y en a pas. */
 	private static double sol(ServerLevel sl, Vec3 p, int bas) {

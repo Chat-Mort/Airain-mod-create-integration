@@ -6,7 +6,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 2.0 : annonce une grande scène à tous les joueurs proches ; chacun la dessine chez lui avec les mêmes calculs, donc tous voient
@@ -33,28 +32,28 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 	}
 	public static void envoyer(ServerLevel sl, int genre, int id, boolean suite, int lanceur, int cible, int arme, Vec3 p, float cap, float force, float pente, int... voisins) {
 		if (voisins.length > MAX) voisins = java.util.Arrays.copyOf(voisins, MAX);
-		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, cible, arme, p.x, p.y, p.z, cap, force, pente, voisins));
+		Cinema.diffuser(sl, PORTEE, new ScenePaquet(genre, id, suite, lanceur, cible, arme, p.x, p.y, p.z, cap, force, pente, voisins));
 	}
 
 	/** Les deux fins se voient de très loin : la tour monte à cinquante blocs, l'onde traverse le paysage. */
 	public static void fin(ServerLevel sl, int genre, int lanceur, Vec3 p, float cap, float coeur) {
-		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, cap, 1, coeur, new int[0]));
+		Cinema.diffuser(sl, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, cap, 1, coeur, new int[0]));
 	}
 
 	/** 2.0 : l'assaut de la balise. rayon : celui du cercle d'arrivée ; suite : 1 si le compte à rebours reprend entre deux vagues ; donnees : foreuses ou noyaux (SceneSiege.coder). */
 	public static void siege(ServerLevel sl, int genre, int lanceur, Vec3 p, int rayon, float suite, int... donnees) {
 		if (donnees.length > 48) donnees = java.util.Arrays.copyOf(donnees, 48);
-		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, 180, rayon, suite, donnees));
+		Cinema.diffuser(sl, 384, new ScenePaquet(genre, nouveau(), false, lanceur, -1, 0, p.x, p.y, p.z, 180, rayon, suite, donnees));
 	}
 
 	/** 2.0 : les scènes des sceptres. force : délai choisi (1 = comme l'aperçu) ou distance du sort ; pente : visée, en radians vers le haut ; donnees : quatre nombres par gardien {lui, arrivée, hauteur, départ ou cible}, ou les ennemis touchés. */
 	public static void sceptre(ServerLevel sl, int genre, int id, boolean suite, int lanceur, Vec3 p, float cap, float force, float pente, int... donnees) {
 		if (donnees.length > 48) donnees = java.util.Arrays.copyOf(donnees, 48);
-		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, 0, p.x, p.y, p.z, cap, force, pente, donnees));
+		Cinema.diffuser(sl, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, 0, p.x, p.y, p.z, cap, force, pente, donnees));
 	}
 	/** 2.0 : les petites retouches (livraison, sonar, table, coulée). force : la grande version (1) ou la courte ; pente : portée du sonar, ou inclinaison de l'objet ; donnees : étagères ou créatures. */
 	public static void retouche(ServerLevel sl, int genre, int id, boolean suite, int lanceur, int arme, Vec3 p, float cap, float force, float pente, int... donnees) {
-		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, arme, p.x, p.y, p.z, cap, force, pente, donnees));
+		Cinema.diffuser(sl, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, arme, p.x, p.y, p.z, cap, force, pente, donnees));
 	}
 	/** Un écart horizontal dans un seul nombre, au trente-deuxième de bloc. */
 	public static int plier(double dx, double dz) { return (int) Math.round(net.minecraft.util.Mth.clamp(dx, -1000, 1000) * 32) << 16 | (int) Math.round(net.minecraft.util.Mth.clamp(dz, -1000, 1000) * 32) & 0xFFFF; }

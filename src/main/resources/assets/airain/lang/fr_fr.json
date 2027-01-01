@@ -2809,5 +2809,6 @@
  "subtitles.airain.weapon.judgement": "Jugement : l'épée du ciel tombe",
  "subtitles.airain.weapon.dawn": "Ruée de l'Aube",
  "subtitles.airain.weapon.toll": "Le Glas résonne",
- "subtitles.airain.chalk_line.snap": "Le cordeau claque"
+ "subtitles.airain.chalk_line.snap": "Le cordeau claque",
+  "airain.film.passer": "Maintiens %s pour passer la scène"
 }

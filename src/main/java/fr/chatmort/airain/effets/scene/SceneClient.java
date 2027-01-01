@@ -524,10 +524,12 @@ public final class SceneClient {
 	}
 	public static void champ(ViewportEvent.ComputeFov ev) {
 		if (SCENES.isEmpty() || !ev.usedConfiguredFov()) return;
+		Plan f = plan((float) ev.getPartialTick()); float vf = f == null ? 0 : f.k;
 		float k = Minecraft.getInstance().options.fovEffectScale().get().floatValue(), m = 0; Vec3 cam = ev.getCamera().getPosition();
 		for (EnCours s : SCENES) m += s.scene.champ(s.t((float) ev.getPartialTick())) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1);
 		m += VolClient.champ((float) ev.getPartialTick());
-		if (m != 0) ev.setFOV(ev.getFOV() * (1 + m * k));
+		if (m != 0) ev.setFOV(ev.getFOV() * (1 + m * k * (1 - vf)));
+		if (vf > 0) ev.setFOV(Mth.lerp(vf, ev.getFOV(), f.champ));
 	}
 
 	private static float[] etoiles;
@@ -578,7 +580,7 @@ public final class SceneClient {
 		boolean suivie = s.genre == Scene.ONDE || iai(s.genre);
 		double av = s.genre == Scene.TOURBILLON || s.genre == Scene.TOURBILLON_ECHO ? 0 : suivie ? 4.6 : ScenePaquet.devant(l, pied, cap, avance(s.genre, s.e.force));
 		Vec3 o = pied.add(Vec3.directionFromRotation(0, cap).scale(av));
-		s.x = o.x; s.z = o.z;
+		s.x = o.x; s.z = o.z; s.cap = cap;
 		s.tour = suivie || s.genre == Scene.GLAS ? (float) Math.PI - cap * Mth.DEG_TO_RAD : 0;     // le terrain soulevé du Fracas reste aligné sur les blocs
 		Vec3 p = suivie ? pied : o;
 		double g = dessus(l, Mth.floor(p.x), Mth.floor(pied.y + (suivie ? .3 : 1.3)), Mth.floor(p.z), Mth.floor(pied.y) - 6);
@@ -597,7 +599,7 @@ public final class SceneClient {
 		matiere(s, l, b);
 	}
 
-	private static void oublier(ClientLevel l) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); VolClient.oublier(); monde = l; }
+	private static void oublier(ClientLevel l) { film = null; SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); VolClient.oublier(); monde = l; }
 	public static void tick(ClientTickEvent.Post ev) {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) oublier(mc.level);
@@ -609,6 +611,7 @@ public final class SceneClient {
 			if (horloge - s.vuLe > 2 && s.finLe == 0) s.finLe = horloge;               // l'assaut s'arrête sans victoire : la muraille s'éteint
 			if (horloge - s.bordLe > 100) border(s, monde);
 		}
+		passer(mc);
 		if (SCENES.isEmpty()) { POINTES.clear(); TENUES.clear(); }
 		else if (mc.player != null && emmene()) mc.player.setDeltaMovement(Vec3.ZERO);   // il ne tombe pas, il ne coule pas : le temps est arrêté pour lui aussi
 	}
@@ -845,7 +848,7 @@ public final class SceneClient {
 	/** De 0 (le vrai décor) à 1 (plus rien autour) : le décor se dissout au début et revient quand tout est fini. */
 	private static float vide(EnCours s, float t) { return s.vide && capitale(s.genre) ? SceneCapitale.vide(s.genre, t) : s.vide ? SceneJugement.S(.05f, .9f, t) * (1 - SceneJugement.S(s.scene.duree() - 1.5f, s.scene.duree() - .1f, t)) : 0; }
 	/** Vrai tant que le joueur est dans le vide : il regarde où il veut, mais ne marche pas et ne casse rien à l'aveugle. */
-	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f || s.vide && capitale(s.genre) && s.t(0) < SceneCapitale.FIN) return true; return emmene(); }
+	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f || s.vide && capitale(s.genre) && s.t(0) < SceneCapitale.FIN) return true; return emmene() || enFilm(); }
 
 	/** Recouvre le monde d'un ciel et d'un sol nus, puis oublie sa profondeur : plus aucun mur ne cache la scène. */
 	private static void vider(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
@@ -917,6 +920,7 @@ public final class SceneClient {
 	private static boolean cache(int genre, float t) { return genre == Scene.FRACAS || genre == Scene.GLAS ? t < 3.05f : genre == Scene.TOURBILLON && t > .1f && t < SceneTourbillon.DP || genre == Scene.TOURBILLON_ECHO && t > .2f && t < SceneTourbillonEcho.RATTRAPE; }
 
 	public static void main(net.neoforged.neoforge.client.event.RenderHandEvent ev) {
+		if (enFilm()) { ev.setCanceled(true); return; }
 		if (!SCENES.isEmpty() && VolClient.sansMains(ev.getPartialTick())) { ev.setCanceled(true); return; }
 		if (SCENES.isEmpty() || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
 		var p = Minecraft.getInstance().player;
@@ -964,6 +968,56 @@ public final class SceneClient {
 		}
 	}
 
+	// ------------------------------------------------------------ la caméra de cinéma
+	/** L'image à prendre : place, direction, champ ; k : 0 = les yeux du joueur, 1 = le film ; loin : on voit le joueur. */
+	public record Plan(double x, double y, double z, float lacet, float tangage, float champ, float k, boolean loin) {}
+	private static final class Tournage { int id; float de, a, angle = Float.NaN, libre = 1; double x, y, z; long vu; int tient; boolean relache, annonce; int faitLe = -1; float faitPt; Plan plan; }
+	private static Tournage film; private static boolean lache;
+	/** Le serveur a choisi ce joueur pour vivre la scène en film. */
+	public static void filmer(Cinema.Paquet m) { for (EnCours s : SCENES) if (s.id == m.scene()) { Tournage f = new Tournage(); f.id = m.scene(); f.de = m.de(); f.a = m.a(); film = f; return; } }
+	private static EnCours tournee() { if (film != null) for (EnCours s : SCENES) if (s.id == film.id && s.finLe == 0) return s; return null; }
+	/** Vrai tant que la caméra n'est pas dans les yeux du joueur. */
+	public static boolean enFilm() { EnCours s = tournee(); if (s == null) return false; float t = s.t(0); return t > film.de && t < film.a; }
+	/** L'écoute du sonar s'arrête si le joueur se relève : pendant son film, il reste accroupi. */
+	public static boolean accroupi() { EnCours s = tournee(); return s != null && s.genre == Scene.SONAR; }
+	public static boolean lache() { return lache; }
+	/** S'accroupir une demi-seconde passe le film : on revient à sa vue, et au vrai décor. */
+	private static void passer(Minecraft mc) {
+		boolean bas = mc.options.keyShift.isDown(); if (!bas) lache = false; EnCours s = tournee(); if (film == null) return;
+		if (s == null || mc.player == null || s.t(0) > film.a) { film = null; return; }
+		if (!enFilm()) return;
+		if (!film.annonce) { film.annonce = true; if (film.a - film.de > 4) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.translatable("airain.film.passer", mc.options.keyShift.getTranslatedKeyMessage()), false); }
+		if (!bas) { film.relache = true; film.tient = 0; } else if (film.relache && ++film.tient > 9) {
+			net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Cinema.Passe(film.id)); film = null; lache = true; if (s.vide) SCENES.remove(s); }
+	}
+	/** Le point (x, y, z) du film, dans le monde. */
+	private static Vec3 cadre(EnCours s, Tournage f, float x, float y, float z) { float g = s.ech, c = Mth.cos(f.angle), n = Mth.sin(f.angle); return new Vec3(f.x + (x * c + z * n) * g, f.y + y * g, f.z + (z * c - x * n) * g); }
+	public static Plan plan(float pt) {
+		EnCours s = tournee(); var mc = Minecraft.getInstance(); var p = mc.player; if (s == null || p == null || mc.getCameraEntity() != p) return null; Tournage f = film;
+		if (f.faitLe == horloge && f.faitPt == pt) return f.plan; f.faitLe = horloge; f.faitPt = pt; f.plan = null;
+		float t = s.t(pt), k = Film.poids(f.de, f.a, t); float[] v = Film.en(s.genre, t); if (k <= 0 || v == null) return null;
+		if (Float.isNaN(f.angle)) { double dx = p.getX() - s.x, dz = p.getZ() - s.z; f.x = s.x; f.y = s.y; f.z = s.z;
+			f.angle = switch (s.genre) { case Scene.JUGEMENT -> (float) Math.PI - p.getYRot() * Mth.DEG_TO_RAD; case Scene.FRACAS, Scene.TOURBILLON, Scene.TOURBILLON_ECHO -> (float) Math.PI - s.cap * Mth.DEG_TO_RAD; case Scene.SONAR -> -p.getYRot() * Mth.DEG_TO_RAD;
+				case Scene.COMPTE, Scene.VICTOIRE -> (float) Mth.atan2(dx, dz); case Scene.FAUSSE_NOTE -> (float) Mth.atan2(-dx, -dz); default -> s.tour; }; f.vu = System.nanoTime(); }
+		// la scène glisse vers sa place définitive quand le coup porte : la caméra la suit sans à-coup
+		long ici = System.nanoTime(); float dt = Math.min(.1f, (ici - f.vu) / 1e9f); f.vu = ici; double g = Math.min(1, dt * 9); f.x += (s.x - f.x) * g; f.y += (s.y - f.y) * g; f.z += (s.z - f.z) * g;
+		if (s.genre == Scene.FOREUSES) { int[] d = s.e.donnees; if (d.length == 0) return null; float[] q = null; double mi = 1e9; for (int n : d) { float[] r = SceneSiege.lire(n); double e = Math.hypot(s.x + r[0] - p.getX(), s.z + r[2] - p.getZ()) + r[4] * 1000; if (e < mi) { mi = e; q = r; } }
+			float l = Math.max(1, (float) Math.hypot(q[0], q[2])), ux = q[0] / l, uz = q[2] / l, e = Math.min(1, l / 42); for (int i = 0; i < 6; i += 3) { float a = v[i] + 5.6f, b = v[i + 2] + 42; b = -(b < 12 ? b : 12 + (b - 12) * e); v[i] = q[0] + ux * b - uz * a; v[i + 1] += q[1]; v[i + 2] = q[2] + uz * b + ux * a; } }
+		if (s.genre == Scene.COMPTE || s.genre == Scene.VICTOIRE) { float e = Mth.clamp(s.e.force / 48, .5f, 1.4f); v[0] *= e; v[2] *= e; v[3] *= e; v[5] *= e; }
+		if (balisage(s.genre)) { float r = s.genre == Scene.POSTE ? 24 : 20, e = (s.e.force - r) * Mth.clamp(v[5] / r, 0, 1); v[2] += e; v[5] += e; }
+		Vec3 oeil = p.getEyePosition(pt).add(0, vol(p, pt), 0), place = cadre(s, f, v[0], v[1], v[2]), vise = cadre(s, f, v[3], v[4], v[5]);
+		if (!s.vide) place = degager(p, f, oeil, place, dt);
+		Vec3 ou = oeil.lerp(place, k), regard = Vec3.directionFromRotation(p.getViewXRot(pt), p.getViewYRot(pt)), vers = vise.subtract(ou).normalize(), d = regard.lerp(vers, SceneJugement.S(0, .8f, k));
+		if (d.lengthSqr() < 1e-4) d = vers; double h = Math.sqrt(d.x * d.x + d.z * d.z);
+		return f.plan = new Plan(ou.x, ou.y, ou.z, (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90, (float) -(Mth.atan2(d.y, h) * Mth.RAD_TO_DEG), v[6], k, ou.distanceToSqr(oeil) > .8 * .8);
+	}
+	/** Dans le vrai décor, la caméra ne passe pas derrière un mur : à ciel ouvert elle va où elle veut, sinon elle se rapproche du joueur. */
+	private static Vec3 degager(net.minecraft.client.player.LocalPlayer p, Tournage f, Vec3 oeil, Vec3 place, float dt) {
+		BlockPos b = BlockPos.containing(place); boolean plein = false; for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(place.add(-.3, -.3, -.3)), BlockPos.containing(place.add(.3, .3, .3)))) plein |= !monde.getBlockState(q).getVisualShape(monde, q, net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty();
+		float l = 1; if (plein || !monde.canSeeSky(b)) { var r = monde.clip(new net.minecraft.world.level.ClipContext(oeil, place, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, p)); double d = oeil.distanceTo(place); if (r.getType() != net.minecraft.world.phys.HitResult.Type.MISS) l = (float) Math.max(0, (r.getLocation().distanceTo(oeil) - .35) / d); }
+		f.libre = l < f.libre ? l : f.libre + (l - f.libre) * Math.min(1, dt * 4); return oeil.lerp(place, f.libre);
+	}
+
 	// ------------------------------------------------------------ ce que ressentent les joueurs et la cible
 	/** La terre tremble pour tous ceux qui sont autour, plus fort tout près. */
 	public static void camera(ViewportEvent.ComputeCameraAngles ev) {
@@ -976,8 +1030,9 @@ public final class SceneClient {
 			if (s.genre == Scene.SORT) loin = Mth.clamp(1.25f - Math.max(0, local(s, cam).distance(0, (float) Math.sin(s.e.pente) * s.e.force, (float) Math.cos(s.e.pente) * s.e.force)) / 28f, 0, 1);
 			if (s.genre == Scene.CANON && s.e.voisins.length > 0) loin = Mth.clamp(1.25f - local(s, cam).distance(s.e.voisins[0]) / 28f, 0, 1);
 			f = Math.max(f, s.scene.secousse(s.e, s.t(pt), pres, loin)); }
+		Plan vue = plan(pt); if (vue != null) { ev.setYaw(vue.lacet); ev.setPitch(vue.tangage); ev.setRoll(ev.getRoll() * (1 - vue.k)); }
 		if (f * k < .01f) return;
-		float b = (horloge % 72000 + pt) / 20f;
+		float b = (horloge % 72000 + pt) / 20f; if (vue != null) k *= .75f;
 		ev.setPitch(ev.getPitch() + (Mth.sin(b * 61) + Mth.sin(b * 97 + 2)) * .9f * f * k);
 		ev.setYaw(ev.getYaw() + (Mth.sin(b * 67 + 1) + Mth.sin(b * 89 + 4)) * .8f * f * k);
 		ev.setRoll(ev.getRoll() + (Mth.sin(b * 53 + 3) + Mth.sin(b * 83)) * .7f * f * k);

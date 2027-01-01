@@ -701,6 +701,8 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fonderie.Relais::arret);   // 1.69.3 : canaux du relais cinétique vidés à l'arrêt
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::filon);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fondation.Fondations::tick);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.Cinema::parti);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.Cinema::oublier);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.codex.Codex::mort);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.banc.Affutage::vitesse);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.banc.Affutage::degats);
@@ -732,6 +734,9 @@ public class AirainMod {
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.geste(m)))
 			.playToClient(fr.chatmort.airain.effets.scene.ScenePaquet.TYPE, fr.chatmort.airain.effets.scene.ScenePaquet.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.scene(m)))
+			.playToClient(fr.chatmort.airain.effets.scene.Cinema.Paquet.TYPE, fr.chatmort.airain.effets.scene.Cinema.Paquet.CODEC,
+				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.film(m)))
+			.playToServer(fr.chatmort.airain.effets.scene.Cinema.Passe.TYPE, fr.chatmort.airain.effets.scene.Cinema.Passe.CODEC, fr.chatmort.airain.effets.scene.Cinema.Passe::traiter)
 			.playToClient(fr.chatmort.airain.effets.scene.VolPaquet.TYPE, fr.chatmort.airain.effets.scene.VolPaquet.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.vol(m)))
 			.playToClient(fr.chatmort.airain.codex.OuvrirCodex.TYPE, fr.chatmort.airain.codex.OuvrirCodex.CODEC,

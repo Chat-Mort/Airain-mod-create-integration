@@ -37,7 +37,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 2.0 : le déroulé de l'avant-poste rallumé et du relais apaisé côté serveur. La zone, la remise et le gardien sont acquis dès le clic ;
@@ -85,7 +84,7 @@ public final class SuiteScenes {
 		FondationRegistre.Fondation base = null; for (FondationRegistre.Fondation f : FondationRegistre.de(sl.getServer()).toutes()) if (!f.decorative() && (base == null || f.distance(p.getX(), p.getZ()) < base.distance(p.getX(), p.getZ()))) base = f;
 		int[] v = base == null ? null : Apparence.unpack(base.apparence(), base.ext()).valeurs(); int fond = v == null ? 0x1F6A78 : Apparence.FONDS[v[1]], orn = v == null ? 0xF0C04A : Apparence.ORNEMENTS[v[2]], sombre = (fond >> 16 & 255) * 3 / 5 << 16 | (fond >> 8 & 255) * 3 / 5 << 8 | (fond & 255) * 3 / 5;
 		int limite = Mth.clamp(Math.max(bb.getXSpan(), bb.getZSpan()) / 2, 30, 64), bannieres = 0;
-		PacketDistributor.sendToPlayersNear(sl, null, o.x, o.y, o.z, 384, new ScenePaquet(Scene.POSTE, ScenePaquet.nouveau(), false, p.getId(), id, 0, o.x, o.y, o.z, cap, d, zg, new int[] {fond, sombre, orn, limite})); Geste.POSTE.envoyer(p);
+		fr.chatmort.airain.effets.scene.Cinema.diffuser(sl, 384, new ScenePaquet(Scene.POSTE, ScenePaquet.nouveau(), false, p.getId(), id, 0, o.x, o.y, o.z, cap, d, zg, new int[] {fond, sombre, orn, limite})); Geste.POSTE.envoyer(p);
 		// bannières, lampes éteintes et monstres : chacun à l'instant où la lumière passe sur lui
 		for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++) for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) { if (!sl.hasChunk(cx, cz)) continue;
 			if (v != null) for (var be : List.copyOf(sl.getChunk(cx, cz).getBlockEntities().values())) if (be instanceof FondationBlockEntity f) { bannieres++; promis(sl, quand(dist, o, av, g, Vec3.atCenterOf(f.getBlockPos())) + .05f, () -> { if (!f.isRemoved()) peindre(f, v); }); } }
@@ -117,7 +116,7 @@ public final class SuiteScenes {
 
 	static void relais(ServerPlayer p, ServerLevel sl, BlockPos centre, int nombre) {
 		Vec3 o = p.position(), c = centre.getCenter(); float cap = cap(p, c), d = (float) Math.hypot(c.x - o.x, c.z - o.z); if (d < 14 || d > 30) d = 20; Vec3 av = Vec3.directionFromRotation(0, cap), r = o.add(av.scale(d)), h = o.add(av.scale(d - 9.5)).add(0, 4, 0), s = o.add(0, 1, 0);
-		PacketDistributor.sendToPlayersNear(sl, null, o.x, o.y, o.z, 384, new ScenePaquet(Scene.RELAIS, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, d, 0, new int[] {0, 0, 0, Suites.RAYON_RELAIS})); Geste.RELAIS.envoyer(p); ACCORDENT.put(p.getUUID(), sl.getGameTime() + Math.round(SceneRelais.D * 20));
+		fr.chatmort.airain.effets.scene.Cinema.diffuser(sl, 384, new ScenePaquet(Scene.RELAIS, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, d, 0, new int[] {0, 0, 0, Suites.RAYON_RELAIS})); Geste.RELAIS.envoyer(p); ACCORDENT.put(p.getUUID(), sl.getGameTime() + Math.round(SceneRelais.D * 20));
 		Spectacle.plusTard(sl, Math.round(SceneRelais.TE * 20), () -> p.displayClientMessage(Component.translatable("airain.suite.relais_ok", nombre).withStyle(ChatFormatting.DARK_AQUA), false));
 		son(sl, s, SceneRelais.TN0, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.4f, .5f); son(sl, s, SceneRelais.TN0, SoundEvents.BELL_RESONATE, 2, 1.4f); for (int i = 0; i < 8; i++) { son(sl, s, SceneRelais.TN0 + .1f + i * .1f, SoundEvents.NOTE_BLOCK_CHIME.value(), 1, note(i * 5 % 12 - 6) * 1.03f); son(sl, r, SceneRelais.TP + i * .03f, SoundEvents.AMETHYST_CLUSTER_PLACE, 3, .5f + i * .05f); } son(sl, s, SceneRelais.TV, SoundEvents.TRIDENT_RIPTIDE_2.value(), 1.4f, 1.2f);
 		// la tempête hurle, faux

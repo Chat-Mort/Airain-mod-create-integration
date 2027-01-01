@@ -57,8 +57,15 @@ public class AirainClient {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::figer);   // le temps arrêté du rappel au trône
 		// choix final, dans le vide : on regarde librement, mais on ne marche ni ne casse à l'aveugle
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) -> {
+			if (fr.chatmort.airain.effets.scene.SceneClient.lache()) e.getInput().shiftKeyDown = false;   // la touche qui vient de passer un film ne fait rien d'autre
 			if (!fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) return;
-			var i = e.getInput(); i.leftImpulse = 0; i.forwardImpulse = 0; i.up = i.down = i.left = i.right = false; i.jumping = false; i.shiftKeyDown = false;
+			var i = e.getInput(); i.leftImpulse = 0; i.forwardImpulse = 0; i.up = i.down = i.left = i.right = false; i.jumping = false; if (!fr.chatmort.airain.effets.scene.SceneClient.accroupi()) i.shiftKeyDown = false;
+		});
+		// la caméra de cinéma : la souris ne tourne plus la tête, l'interface s'efface (sauf la discussion et les messages)
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent e) -> { if (fr.chatmort.airain.effets.scene.SceneClient.enFilm()) e.setMouseSensitivity(-1 / 3.0); });
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) -> {
+			if (!fr.chatmort.airain.effets.scene.SceneClient.enFilm()) return; var n = e.getName();
+			if (!n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT) && !n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.OVERLAY_MESSAGE) && !n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TITLE) && !n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TAB_LIST)) e.setCanceled(true);
 		});
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) -> {
 			if (fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) { e.setSwingHand(false); e.setCanceled(true); }

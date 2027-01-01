@@ -381,7 +381,7 @@ public final class GestesClient {
 
 	public static void camera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
 		var mc = Minecraft.getInstance();
-		if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) return;
+		if (mc.player == null || !mc.options.getCameraType().isFirstPerson() || fr.chatmort.airain.effets.scene.SceneClient.enFilm()) return;
 		float pt = (float) e.getPartialTick(), k = mc.options.screenEffectScale().get().floatValue();
 		if (k <= 0) return;
 		float pitch = 0, yaw = 0, roll = 0, t;

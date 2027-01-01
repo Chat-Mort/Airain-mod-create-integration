@@ -20,7 +20,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 2.0 : le déroulé des trois scènes du sacre côté serveur : capitale impériale, capitale arcanique, consécration d'un piédestal.
@@ -31,7 +30,7 @@ public final class SacreScenes {
 
 	private static void son(ServerLevel sl, Vec3 p, float t, SoundEvent s, float volume, float ton) { Spectacle.plusTard(sl, Math.round(t * 20), () -> sl.playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volume, ton)); }
 	private static void envoyer(ServerLevel sl, int genre, Player p, Vec3 o, double portee, float cap, float force, float pente) {
-		PacketDistributor.sendToPlayersNear(sl, null, o.x, o.y, o.z, portee, new ScenePaquet(genre, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, force, pente, new int[0]));
+		fr.chatmort.airain.effets.scene.Cinema.diffuser(sl, portee, new ScenePaquet(genre, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, force, pente, new int[0]));
 	}
 	private static float cap(Player p, Vec3 c) { double x = c.x - p.getX(), z = c.z - p.getZ(); return x * x + z * z < .04 ? p.getYRot() : (float) (Mth.atan2(-x, z) * Mth.RAD_TO_DEG); }
 

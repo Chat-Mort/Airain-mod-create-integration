@@ -37,7 +37,10 @@ public final class Captures {
 	private record Plan(String nom, int heure, int vue, int pouvoir, String arme) {}
 	/** Mode film (FILM=true) : l'Iai de l'Empire et celui de l'Écho, image par image, pour un montage côte à côte. */
 	private static final boolean FILM = "true".equals(System.getenv("FILM"));
-	private static final List<Plan> TOUS = List.of(new Plan("reveil_ami", 18000, 0, 14, "imperial_katana"),
+	/** vue 2 : la caméra de cinéma du jeu, telle que la voit celui qui déclenche la scène. */
+	private static final List<Plan> TOUS = List.of(new Plan("film_fin", 18000, 2, 8, ""), new Plan("film_capitale", 18000, 2, 36, ""), new Plan("film_iai", 18000, 2, 5, "imperial_katana"), new Plan("film_poste", 18000, 2, 39, ""),
+		new Plan("film_compte", 18000, 2, 11, "imperial_katana"), new Plan("film_guerre", 18000, 2, 19, "imperial_katana"), new Plan("film_reveil", 6000, 2, 14, "imperial_katana"), new Plan("film_fracas", 6000, 2, 1, "imperial_greatsword"),
+		new Plan("reveil_ami", 18000, 0, 14, "imperial_katana"),
 		new Plan("canon_ami", 18000, 0, 15, "imperial_katana"),
 		new Plan("tesla_ami", 18000, 0, 16, "imperial_katana"),
 		new Plan("capitaine_ami", 18000, 0, 17, "imperial_katana"),
@@ -109,7 +112,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {65, 68, 67, 70, 69, 66, 71, 73};
+	private static final int[] CHOISIS = {0, 1, 2, 3, 4, 5, 6, 7};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
@@ -398,7 +401,7 @@ public final class Captures {
 		if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
 		if (mc.screen != null) mc.setScreen(null);
 		mc.getToasts().clear(); mc.gui.getChat().clearMessages(false);
-		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7) { if (vole(PLANS.get(plan))) piloter(PLANS.get(plan)); else if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
+		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7 && PLANS.get(plan).vue != 2) { if (vole(PLANS.get(plan))) piloter(PLANS.get(plan)); else if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
 		if (attente == 25 && lieu != null && plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir >= 39) cmd("tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu));   // tout est chargé : on le remet bien à sa place
 		if (--attente > 0) return;
 		if (attente == 0) {
@@ -506,8 +509,8 @@ public final class Captures {
 		double[][] ou = {{}, {0, 4, 2.6, 5, -3, 2.5, -1, 7}, {0, 5.6, 3, 7.5, -3.5, 5, 1, 9.5}, {2.5, 2.5, -3, 1, -1, -3.4, 5, 5}, {0, 4.6, .6, 7, -.4, 9.5, 4, 6}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}, {.4, 3.6, -.5, 6, .3, 8.6, 5, 8}, {0, 5.8, -5.4, 3, 5.8, 1.4, 2, -4}, {}, {}, {}, {}, {}, {}};
 		double[] o = p.pouvoir >= 14 ? new double[0] : ou[p.pouvoir];
 		for (int i = 0; i < o.length; i += 2) cmd("summon husk %s -60 %s {%sTags:[\"%s\"],Rotation:[180f,0f]}".formatted(o[i], o[i + 1], p.pouvoir == 1 ? "Silent:1b,attributes:[{id:\"minecraft:generic.movement_speed\",base:0}]," : "NoAI:1b,", i == 0 ? "cible" : "autre"));
-		mc.options.hideGui = p.vue != 1;
-		if (p.vue == 1) mc.setCameraEntity(mc.player);
+		mc.options.hideGui = p.vue == 0; if (p.vue == 2) mc.options.fov().set(70);
+		if (p.vue >= 1) mc.setCameraEntity(mc.player);
 		else {
 			double[][] oeil = {{}, {10, 1.5, -5, 3.2}, {13, 1.2, -5, 5}, {9, 2.5, -8, 0}, {10, 1.2, 1, 4.6}, {-14, 2.6, 5, 3}, {-18, 5, 8, 6}, {10, 7, -13, 0}, {0, 2, 0, 0}, {0, 2, 0, 0}, {0, 2, 0, 0}, {0, 2, 0, 0}, {0, 2, 0, 0}, {0, 2, 0, 0}};   // x, hauteur, z, puis le z visé
 			double[] c = p.pouvoir >= 14 ? new double[] {0, 2, 0, 0} : oeil[p.pouvoir];

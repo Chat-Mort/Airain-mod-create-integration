@@ -17,10 +17,15 @@ import net.minecraft.world.phys.Vec3;
 public abstract class CameraVolMixin {
 	@Shadow public abstract Vec3 getPosition();
 	@Shadow protected abstract void setPosition(double x, double y, double z);
+	@Shadow protected abstract void setRotation(float lacet, float tangage);
+	@Shadow private boolean detached;
 
 	@Inject(method = "setup", at = @At("TAIL"))
 	private void airain$vol(BlockGetter l, Entity e, boolean detachee, boolean miroir, float pt, CallbackInfo ci) {
 		float h = e == null ? 0 : SceneClient.vol(e, pt);
 		if (h > 0) { Vec3 p = getPosition(); setPosition(p.x, p.y + h, p.z); }
+		// la caméra de cinéma : elle quitte les yeux du joueur, et on le voit
+		SceneClient.Plan f = SceneClient.plan(pt);
+		if (f != null) { setPosition(f.x(), f.y(), f.z()); setRotation(f.lacet(), f.tangage()); detached = detached || f.loin(); }
 	}
 }

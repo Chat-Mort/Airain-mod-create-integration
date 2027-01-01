@@ -2809,5 +2809,6 @@
  "subtitles.airain.weapon.judgement": "Judgement strikes",
  "subtitles.airain.weapon.dawn": "Dawn dash",
  "subtitles.airain.weapon.toll": "The Knell tolls",
- "subtitles.airain.chalk_line.snap": "Chalk line snaps"
+ "subtitles.airain.chalk_line.snap": "Chalk line snaps",
+  "airain.film.passer": "Hold %s to skip the scene"
 }

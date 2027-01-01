@@ -12,6 +12,9 @@ public final class EcranClient {
 	/** Une grande scène d'arme (Jugement). */
 	public static void scene(fr.chatmort.airain.effets.scene.ScenePaquet m) { fr.chatmort.airain.effets.scene.SceneClient.recevoir(m); }
 
+	/** 2.0 : ce joueur vit la scène en film. */
+	public static void film(fr.chatmort.airain.effets.scene.Cinema.Paquet m) { fr.chatmort.airain.effets.scene.SceneClient.filmer(m); }
+
 	/** 2.0 : un joueur couronné décolle ou se pose. */
 	public static void vol(fr.chatmort.airain.effets.scene.VolPaquet m) { fr.chatmort.airain.effets.scene.VolClient.recevoir(m); }
 

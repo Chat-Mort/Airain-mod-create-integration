@@ -48,7 +48,9 @@ public interface Scene {
 		/** Le vol des deux couronnes : les ailes (tant que le joueur vole), puis ce qui reste au sol quand il part et quand il se pose. */
 		VOL = 41, VOL_ECHO = 42, ENVOL = 43, ATTERRISSAGE = 44, ENVOL_ECHO = 45, ATTERRISSAGE_ECHO = 46,
 		/** Les petites retouches : livraison de l'Écho, sonar, table d'enchantement, coulée du haut-fourneau. */
-		LIVRAISON = 47, SONAR = 48, PRESSE = 49, COULEE = 50;
+		LIVRAISON = 47, SONAR = 48, PRESSE = 49, COULEE = 50,
+		/** La balise consacrée, puis les quatre améliorations de capitale : côté Empire, côté Écho. */
+		BALISE = 51, AGRANDIR = 52, INFIRMERIE = 53, METEO = 54, FORGE_GARNISON = 55, AGRANDIR_ECHO = 56, INFIRMERIE_ECHO = 57, METEO_ECHO = 58, FORGE_ECHO = 59, NOMBRE = 60;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }

@@ -195,6 +195,10 @@ public final class ChoixFinal {
 		ABRITES.values().removeIf(q -> q < sl.getServer().getTickCount());
 		for (ServerPlayer q : sl.players()) if (ScenePaquet.emporte(o, q.position())) { ABRITES.put(q.getUUID(), fin); q.clearFire(); }
 	}
+	/** Le temps d'un film (Cinema), ce joueur ne peut pas être blessé. */
+	public static void abriter(ServerPlayer p, int ticks) { ABRITES.merge(p.getUUID(), (long) p.server.getTickCount() + ticks, Math::max); p.clearFire(); }
+	/** Il a passé le film : il redevient vulnérable après une demi-seconde. */
+	public static void rendre(ServerPlayer p) { ABRITES.computeIfPresent(p.getUUID(), (u, q) -> Math.min(q, p.server.getTickCount() + 10)); }
 	public static void degats(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
 		if (ABRITES.isEmpty() || !(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
 		Long q = ABRITES.get(p.getUUID());
