@@ -76,7 +76,7 @@ public final class Film {
 			case Scene.COMPTE, Scene.FOREUSES, Scene.VICTOIRE -> Public.ARENE;
 			case Scene.REVEIL, Scene.CAPITAINE, Scene.ECHO, Scene.CONSECRATION, Scene.POSTE, Scene.RELAIS, Scene.FAUSSE_NOTE -> Public.PROCHES;
 			case Scene.LIVRAISON, Scene.COULEE -> Public.VOISINS;
-			case Scene.SIEGE, Scene.CANON, Scene.TESLA, Scene.HANTE, Scene.ECOUTE, Scene.VOL, Scene.VOL_ECHO, Scene.ENVOL, Scene.ATTERRISSAGE, Scene.ENVOL_ECHO, Scene.ATTERRISSAGE_ECHO -> Public.PERSONNE;
+			case Scene.CIEL, Scene.SIEGE, Scene.CANON, Scene.TESLA, Scene.HANTE, Scene.ECOUTE, Scene.VOL, Scene.VOL_ECHO, Scene.ENVOL, Scene.ATTERRISSAGE, Scene.ENVOL_ECHO, Scene.ATTERRISSAGE_ECHO -> Public.PERSONNE;
 			default -> g >= Scene.BALISE ? Public.TOUS : Public.LUI;
 		};
 	}

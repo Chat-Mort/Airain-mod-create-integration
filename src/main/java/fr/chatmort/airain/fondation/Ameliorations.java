@@ -5,12 +5,9 @@ import java.util.List;
 import fr.chatmort.airain.borne.Catalogue;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -66,9 +63,11 @@ public final class Ameliorations {
 		if (!joueur.getAbilities().instabuild) pile.shrink(1);
 		f.ameliorer(t);
 		boolean arcane = f.arcanique();
-		level.playSound(null, b, arcane ? SoundEvents.AMETHYST_BLOCK_RESONATE : SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1f, 0.8f);
-		level.playSound(null, b, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7f, 0.7f);
-		sl.sendParticles(arcane ? ParticleTypes.WITCH : ParticleTypes.WAX_OFF, b.getX() + 0.5, b.getY() + 1.5, b.getZ() + 0.5, 40, 0.5, 0.8, 0.5, 0.05);
+		// 2.0 : la grande scène, à chaque niveau ; l'amélioration est acquise tout de suite, son annonce vient à la fin
+		float fin = AmeliorationScenes.jouer(sl, b, f, joueur, t);
+		fr.chatmort.airain.effets.Spectacle.plusTard(sl, Math.round(fin * 20), () -> annoncer(f, joueur, t, arcane));
+	}
+	private static void annoncer(FondationBlockEntity f, Player joueur, Type t, boolean arcane) {
 		joueur.displayClientMessage(Component.translatable("airain.amelioration.installee", t.nom(), f.niveau(t)).withStyle(arcane ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD), false);
 		if (t == Type.AGRANDISSEMENT)
 			joueur.displayClientMessage(Component.translatable("airain.amelioration.agrandie", f.rayonMax(), 6 + f.niveau(t)).withStyle(ChatFormatting.GRAY), false);
@@ -95,8 +94,7 @@ public final class Ameliorations {
 			default -> sl.setWeatherParameters(0, 6000, true, true);
 		}
 		f.meteoPret(level.getGameTime() + (n >= 2 ? 6000 : 24000));
-		level.playSound(null, b, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, etat == 0 ? 1.4f : 0.7f);
-		sl.sendParticles(ParticleTypes.CLOUD, b.getX() + 0.5, b.getY() + 2.5, b.getZ() + 0.5, 30, 0.6, 0.6, 0.6, 0.02);
+		AmeliorationScenes.ciel(sl, b, joueur, f.arcanique(), etat);
 		for (ServerPlayer p : sl.players())
 			p.displayClientMessage(Component.translatable("airain.meteo." + etat), true);
 	}

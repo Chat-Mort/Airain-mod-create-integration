@@ -30,7 +30,7 @@ final class Cite {
 	/** Ce que fait une pièce à cet instant : o[0] = décalage en hauteur, o[1] = taille (0 = absente), o[2] et o[3] = décalage de côté. */
 	interface Bouge { void de(Piece p, float[] o); }
 	/** La lumière de la scène, ajoutée à celle du soir : une lueur d'ambiance (am) et une lampe (k) placée en (0, y, z). */
-	static final class Jour {
+	static class Jour {
 		final float[] c; final float k, am; final Vector3f l;
 		Jour(float[] c, float k, float am, float y, float z) { this.c = c; this.k = k; this.am = am; l = new Vector3f(0, y, z).normalize(); }
 		float de(Vector3f n, int i) { return lumiere(n, i) + plus(n, i); }

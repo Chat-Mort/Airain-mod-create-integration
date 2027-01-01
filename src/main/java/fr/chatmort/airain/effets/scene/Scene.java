@@ -50,7 +50,7 @@ public interface Scene {
 		/** Les petites retouches : livraison de l'Écho, sonar, table d'enchantement, coulée du haut-fourneau. */
 		LIVRAISON = 47, SONAR = 48, PRESSE = 49, COULEE = 50,
 		/** La balise consacrée, puis les quatre améliorations de capitale : côté Empire, côté Écho. */
-		BALISE = 51, AGRANDIR = 52, INFIRMERIE = 53, METEO = 54, FORGE_GARNISON = 55, AGRANDIR_ECHO = 56, INFIRMERIE_ECHO = 57, METEO_ECHO = 58, FORGE_ECHO = 59, NOMBRE = 60;
+		BALISE = 51, AGRANDIR = 52, INFIRMERIE = 53, METEO = 54, FORGE_GARNISON = 55, AGRANDIR_ECHO = 56, INFIRMERIE_ECHO = 57, METEO_ECHO = 58, FORGE_ECHO = 59, CIEL = 60, NOMBRE = 61;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -66,5 +66,6 @@ public interface Scene {
 		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration(),
 		new SceneAvantPoste(), new SceneRelais(),
 		new SceneVol(), new SceneVolEcho(), new SceneEnvol(false, false), new SceneEnvol(false, true), new SceneEnvol(true, false), new SceneEnvol(true, true),
-		new SceneLivraison(), new SceneSonar(), new ScenePresse(), new SceneCoulee()};
+		new SceneLivraison(), new SceneSonar(), new ScenePresse(), new SceneCoulee(),
+		new SceneBalise(), new SceneChantiers.Agrandir(), new SceneChantiers.Infirmerie(), new SceneChantiers.Meteo(), new SceneChantiers.Forge(), new SceneReves.Agrandir(), new SceneReves.Infirmerie(), new SceneReves.Meteo(), new SceneReves.Forge(), new SceneCiel()};
 }

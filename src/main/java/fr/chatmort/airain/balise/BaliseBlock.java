@@ -82,7 +82,7 @@ public class BaliseBlock extends Block implements EntityBlock {
 			return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (level instanceof net.minecraft.server.level.ServerLevel sl) {
 			if (b.sacree()) fr.chatmort.airain.Sacre.deja(joueur);
-			else { b.sacrer(); fr.chatmort.airain.Sacre.consacrer(sl, coeur.above(5), joueur, pile, "airain.sacre.balise"); }
+			else { b.sacrer(); fr.chatmort.airain.fondation.AmeliorationScenes.balise(sl, coeur, joueur, pile); }
 		}
 		return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
 	}

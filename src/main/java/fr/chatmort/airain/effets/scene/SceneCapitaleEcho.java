@@ -91,7 +91,7 @@ public final class SceneCapitaleEcho implements Scene {
 		if (op < .01f) return; int N = 16; Vector3f p = new Vector3f(); float[] c = new float[3];
 		for (int a = 0; a < N; a++) for (int b = 0; b < N; b++) for (int i = 0; i < 4; i++) { float u = (a + (i == 1 || i == 2 ? 1 : 0)) / (float) N, v = (b + (i > 1 ? 1 : 0)) / (float) N; m.transformPosition((u - .5f) * 64, .12f, CC + (v - .5f) * 64, p); c[0] = c[1] = c[2] = 1; eau.teinte(p.y, c); eau.place(p); w.s(M.SOCLE_ARCANE, p.x, p.y, p.z, u, v, Math.min(1, c[0]), Math.min(1, c[1]), Math.min(1, c[2]), op); }
 	}
-	private static final Eau SEC = new Eau(0, 0);
+	static final Eau SEC = new Eau(0, 0);
 	/** Un croissant de lune, cornes vers le haut, dans le plan x, y de « m ». */
 	static void croissant(Toile w, Matrix4f m, Jour j, float[] em, float op, Eau eau) {
 		if (op < .01f) return; int N = 26; M mat = op > .99f ? M.VOXEL : M.VOXEL_T; Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; Vector3f n = new Vector3f(), d = new Vector3f(); float[] k = new float[3]; float e = .06f;
@@ -108,7 +108,7 @@ public final class SceneCapitaleEcho implements Scene {
 		float k = out((t - TL) / 2.2f); for (int i = 0; i < 46; i++) { float z = 34 + i * 2.7f, l = (1.5f + i * .24f) * (.5f + hs(i * 3 + (float) Math.floor(t * 7 + hs(i) * 9))), x = (hs(i * 5 + (float) Math.floor(t * 5 + hs(i * 2) * 7)) - .5f) * l * .9f, a = .34f * o * k, h = .14f + .012f * i; trait(w, V(x - l, .08f, z), V(x + l, .08f, z), h, h, .7f, .68f, 1, 0, .75f, .75f, 1, a); }
 	}
 	/** La lune en relief ; sens : 1 au-dessus de l'eau, -1 dans l'eau. L'horizon la coupe. */
-	private static void boule(Toile w, float x, float y, float z, float r, float tour, int sens, float op) {
+	static void boule(Toile w, float x, float y, float z, float r, float tour, int sens, float op) {
 		int N = 32, K = 20; for (int i = 0; i < N; i++) for (int k = 0; k < K; k++) { float am = (i + .5f) / N * TAU, bm = ((k + .5f) / K - .5f) * PI, nx = sin(am) * cos(bm), ny = sin(bm), nz = cos(am) * cos(bm); if ((w.oeil.x - x) * nx + (w.oeil.y - y) * ny + (w.oeil.z - z) * nz <= 0) continue;
 			for (int c = 0; c < 4; c++) { float u = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) N, v = (k + (c > 1 ? 1 : 0)) / (float) K, a = u * TAU, b = (v - .5f) * PI, Y = y + sin(b) * r; w.s(M.LUNE_ARCANE, x + sin(a) * cos(b) * r, sens > 0 ? Math.max(0, Y) : Math.min(0, Y), z + cos(a) * cos(b) * r, u + tour / TAU, sens > 0 ? 1 - v : v, 1, 1, 1, op); } }
 	}

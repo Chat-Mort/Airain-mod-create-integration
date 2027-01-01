@@ -27,6 +27,9 @@ public class BaliseBlockEntity extends BlockEntity {
 		if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
 	}
 
+	/** /gamerule airainBaliseFoudre false : la balise consacrée garde ses ailes mais ne foudroie plus. */
+	public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> FOUDRE = net.minecraft.world.level.GameRules.register("airainBaliseFoudre", net.minecraft.world.level.GameRules.Category.MOBS, net.minecraft.world.level.GameRules.BooleanValue.create(true));
+	public static void regles() {}
 	/** Toutes les 5 s d'alerte : un arc depuis le phare frappe jusqu'à 4 assaillants à 32 blocs. */
 	private void foudroyer(net.minecraft.server.level.ServerLevel sl) {
 		net.minecraft.world.phys.Vec3 de = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition.above(5));
@@ -64,7 +67,7 @@ public class BaliseBlockEntity extends BlockEntity {
 	}
 
 	public void tickServeur() {
-		if (sacree && alerte && level instanceof net.minecraft.server.level.ServerLevel sl && level.getGameTime() % 100 == 0) foudroyer(sl);
+		if (sacree && alerte && level instanceof net.minecraft.server.level.ServerLevel sl && level.getGameTime() % 100 == 0 && sl.getGameRules().getBoolean(FOUDRE)) foudroyer(sl);
 		if (level == null || lumierePosee == alerte && level.getGameTime() % 40 != 0) return;
 		BlockPos lampe = worldPosition.above(5);
 		BlockState s = level.getBlockState(lampe);

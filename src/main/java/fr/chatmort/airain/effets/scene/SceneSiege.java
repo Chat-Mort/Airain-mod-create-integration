@@ -97,7 +97,7 @@ public final class SceneSiege {
 		w.image(M.HALO_B, 0, PH, 0, .1f + 3.4f * k + 4 * fl, .1f + 3.4f * k + 4 * fl, c[0], c[1], c[2], .9f * k); w.image(M.HALO_B, 0, PH, 0, .1f + 8 * k + 16 * fl, .1f + 8 * k + 16 * fl, c2[0], c2[1], c2[2], .4f * k + .3f * fl);
 	}
 	/** Le plafond d'orage au-dessus de l'arène ; trou : rayon de la déchirure (0 à 1). */
-	private static void nuages(Etat e, Toile w, float t, float op, float trou, float r, float g, float b) {
+	static void nuages(Etat e, Toile w, float t, float op, float trou, float r, float g, float b) {
 		if (op <= .01f) return;
 		int A = 48, B = 14; float R = Math.max(210, rayon(e) * 2.4f), y = 74; float[] d = new float[3];
 		for (int j = 0; j < B; j++) { float q0 = trou > 0 ? L(Math.max(0, trou - .06f), 1, j / (float) B) : j / (float) B, q1 = trou > 0 ? L(Math.max(0, trou - .06f), 1, (j + 1) / (float) B) : (j + 1) / (float) B;

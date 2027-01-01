@@ -81,6 +81,7 @@ public final class SceneJugement {
 		public float[][] lampes = {};                                    // {x, y, z, sorte} : 0 vitre, 1 lampe, 2 cristal
 		public float[][] bannieres = {}, comptoirs = {};                 // vraies bannières et vrais comptoirs de la zone
 		public float tour, limite = 46;                                  // rotation de la scène ; jusqu'où va la zone protégée
+		public String[] tenue = {};                                      // forges de garnison : l'équipement du joueur (bottes, jambières, plastron, casque, arme)
 		// 2.0 : ce dont les petites retouches ont besoin
 		public SceneLivraison.Morceau[] morceaux = {};                   // la caisse de l'Écho, coupée en soixante-quatre
 		public float[][] formes = {};                                    // sonar : les facettes de chaque créature, dans le repère de la scène (null : pas vue)
