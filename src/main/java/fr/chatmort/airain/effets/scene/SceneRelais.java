@@ -51,7 +51,7 @@ public final class SceneRelais implements Scene {
 	}
 
 	// ------------------------------------------------------------ la route de la baleine : au-dessus du relais, puis de ta tête, puis vers le large
-	private static final float[][] ROUTE = {{0, 16, 20}, {3.5f, 18, 26}, {1, 21, 33}, {-9, 22.5f, 32}, {-17, 21, 22}, {-15, 16.5f, 9}, {-7, 10.5f, 1.5f}, {1, 7.6f, -.6f}, {10, 8.5f, 1}, {20, 12, 8}, {27, 17, 20}, {22, 24, 34}, {8, 31, 40}, {-10, 29, 40}, {-25, 18, 38}, {-36, 3, 33}, {-42, -22, 29}};
+	private static final float[][] ROUTE = {{0, 16, 14}, {6.5f, 18, 20}, {4, 21, 32}, {-9, 22.5f, 32}, {-17, 21, 22}, {-15, 16.5f, 9}, {-7, 10.5f, 1.5f}, {1, 7.6f, -.6f}, {10, 8.5f, 1}, {20, 12, 8}, {27, 17, 20}, {22, 24, 34}, {8, 31, 40}, {-10, 29, 40}, {-25, 18, 38}, {-36, 3, 33}, {-42, -22, 29}};
 	private static final int NR = 480; private static final float[][] PTS = new float[NR + 1][]; private static final float LG;
 	static {
 		// courbe de Catmull-Rom centripète, puis des points à pas régulier
@@ -66,7 +66,7 @@ public final class SceneRelais implements Scene {
 	private static float pas(float[] a, float[] b) { return (float) Math.sqrt(ecart(a, b)); }
 	/** La baleine à x blocs du départ ; la route s'étire avec la distance d du relais. */
 	private static Vector3f route(float x, float d) {
-		if (x < 0) return V(0, 16 + x * .08f, d + x * .02f); float f = cl(x / LG) * NR; int i = Math.min(NR - 1, (int) f); float[] a = PTS[i], b = PTS[i + 1]; float u = f - i, z = L(a[2], b[2], u); return V(L(a[0], b[0], u), L(a[1], b[1], u), z > 0 ? z * d / 20 : z);
+		if (x < 0) return V(x * .01f, 16 + x * .08f, d * .7f); float f = cl(x / LG) * NR; int i = Math.min(NR - 1, (int) f); float[] a = PTS[i], b = PTS[i + 1]; float u = f - i, z = L(a[2], b[2], u); return V(L(a[0], b[0], u), L(a[1], b[1], u), z > 0 ? z * d / 20 : z);
 	}
 	private static float nez(float t) { float k = cl((t - TW) / (TE + .9f - TW)); return LG * (k * .82f + .18f * k * k); }
 
@@ -92,7 +92,7 @@ public final class SceneRelais implements Scene {
 	private static final Eclat[] ETI, LOIN; private static final float[][] NEIGE = new float[520][], POINTS = new float[20 * 14][];
 	static {
 		List<Eclat[]> l = new ArrayList<>(); l.add(gerbe(40, TN0, 0, 1.2f, .7f, 2, 3, .03f, .6f)); ETI = joindre(l); l.clear();
-		for (int i = 0; i < 8; i++) { l.add(gerbe(22, TP, fx(i), .2f, fz(i), 4, 5, .05f, .7f)); l.add(gerbe(22, note(i), fx(i), 3, fz(i), 3.5f, 5, .05f, .9f)); } l.add(gerbe(220, TW, 0, 16, 0, 16, 9, .09f, 1.4f)); l.add(gerbe(150, TE, -38, .5f, 14, 9, 16, .12f, 1.4f)); LOIN = joindre(l);
+		for (int i = 0; i < 8; i++) { l.add(gerbe(22, TP, fx(i), .2f, fz(i), 4, 5, .05f, .7f)); l.add(gerbe(22, note(i), fx(i), 3, fz(i), 3.5f, 5, .05f, .9f)); } l.add(gerbe(220, TW, 0, 16, -6, 16, 9, .09f, 1.4f)); l.add(gerbe(150, TE, -38, .5f, 14, 9, 16, .12f, 1.4f)); LOIN = joindre(l);
 		Random R = new Random(41); for (int i = 0; i < NEIGE.length; i++) NEIGE[i] = new float[] {(R.nextFloat() - .5f) * 52, R.nextFloat() * 46 - 9, R.nextFloat(), .35f + R.nextFloat() * .5f, R.nextFloat() * 6, R.nextFloat()};
 		for (int i = 0; i < POINTS.length; i++) POINTS[i] = new float[] {R.nextInt(3), R.nextFloat() - .5f, R.nextFloat() - .5f, .07f + .1f * R.nextFloat(), R.nextInt(3)};
 	}
@@ -102,7 +102,7 @@ public final class SceneRelais implements Scene {
 		if (fn > .02f) { Vector3f p = V(-.35f, 1.35f, .65f).add(e.lanceur); halo(w, p.x, p.y, p.z, 2.2f * fn, .7f, .75f, 1, fn * pres(e, w, p)); }
 		cristaux(e, w, t, cal, tem, f, fin); fragments(e, w, t, tem); tempete(e, w, t, cal, tem, im, im3); harpe(e, w, t, tem, nu, f); ada(e, w, t, cz - 9.5f);
 		// la goutte
-		float fw = ex(t, TW, 2), gk = S(TA + .3f, TG, t) * (1 - S(TW, TW + .5f, t)); if (gk > .01f || fw > .02f) { halo(w, 0, 15.5f, cz, 11 * gk + 55 * fw, .42f, .55f, 1, .7f * Math.min(1, gk + fw)); halo(w, 0, 15.5f, cz, 3.5f * gk * (1 + .12f * sin(t * 40)) + 26 * fw, .81f, .9f, 1, Math.min(1, gk + fw)); }
+		float fw = ex(t, TW, 2), gk = S(TA + .3f, TG, t) * (1 - S(TW, TW + .5f, t)); if (gk > .01f || fw > .02f) { halo(w, 0, 15.5f, cz * .7f, 11 * gk + 55 * fw, .42f, .55f, 1, .7f * Math.min(1, gk + fw)); halo(w, 0, 15.5f, cz * .7f, 3.5f * gk * (1 + .12f * sin(t * 40)) + 26 * fw, .81f, .9f, 1, Math.min(1, gk + fw)); }
 		if (t > TW && t < TE + 1.6f) baleine(e, w, t);
 		// le silence : la limite de la zone apaisée, puis la neige de lumière
 		float q = (t - TE - .1f) / 1.3f; if (q > 0 && q < 1) { float r = L(6, e.limite, out(q)); tube(w, new Matrix4f().translate(0, 0, cz), r, r, 4 + 3 * (1 - q), 70, .5f, .61f, 1, .8f * (1 - q * q)); }
@@ -136,7 +136,7 @@ public final class SceneRelais implements Scene {
 	}
 	/** La tempête : huit anneaux déchirés et huit voix perdues ; chaque note en fait un cercle de magie, puis tout tombe dans une goutte. */
 	private static void tempete(Etat e, Toile w, float t, float cal, float tem, float im, float im3) {
-		if (t < 2.7f || t > TG + .1f) return; float cz = e.force, gr = (float) Math.floor(t * 18);
+		if (t < 2.7f || t > TG + .1f) return; float cz = L(e.force, e.force * .7f, im3), gr = (float) Math.floor(t * 18);
 		for (int i = 0; i < 8; i++) { float n = juste(i, t), d = 1 - n, ap = S(2.9f + i * .17f, 3.6f + i * .17f, t) * (1 - S(TG - .1f, TG + .05f, t)), no = ex(t, note(i), 3.2f), y = L(ay(i), 15, im3), r = Math.max(.05f, L(ar(i) * (1 + .25f * no), .3f, im3)) * (.3f + .7f * ap), al = ap * (.75f + .5f * no); if (ap < .01f) continue; float[] c = mel(FAUX, CH[i % 5], n);
 			Vector3f p = tordu(i, 0, t, d, r, y, cz, gr, 0); for (int j = 1; j <= 56; j++) { Vector3f s = tordu(i, j / 56f * TAU, t, d, r, y, cz, gr, j); if (!(d > .25f && hs(j * 5.3f + gr + i * 17) > .86f)) { seg(w, p, s, .42f, .42f, c[0], c[1], c[2], al * .14f, al * .14f); seg(w, p, s, .12f, .12f, c[0], c[1], c[2], al * .7f, al * .7f); seg(w, p, s, .04f, .04f, 1, 1, 1, al * .7f, al * .7f); } p = s; }
 			if (n > .01f) cercle(w, DESSIN[i], aPlat(0, y, cz, t * (i % 2 == 1 ? -.35f : .35f) * (1 + 6 * im)), r * 1.01f * back(n), 1, .62f * n * ap + .7f * no * n); }

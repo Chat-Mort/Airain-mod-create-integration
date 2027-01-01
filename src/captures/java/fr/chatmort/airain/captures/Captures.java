@@ -104,7 +104,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {53, 54, 55, 56};
+	private static final int[] CHOISIS = {53, 54, 55};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[][] INSTANTS = {{},
@@ -160,10 +160,10 @@ public final class Captures {
 			net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(bb.minX() >> 4, bb.minZ() >> 4), new net.minecraft.world.level.ChunkPos(bb.maxX() >> 4, bb.maxZ() >> 4)).forEach(c -> { var ch = sl.getChunk(c.x, c.z); d.placeInChunk(sl, sl.structureManager(), gen, sl.getRandom(), new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), sl.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), sl.getMaxBuildHeight(), c.getMaxBlockZ()), c); ch.addReferenceForStructure(st, ou.toLong()); });
 			sl.getChunk(ou.x, ou.z).setStartForStructure(st, d);
 			// des quatre côtés, le plus dégagé
-			var c = bb.getCenter(); double best = -1; for (int q = 0; q < 4; q++) { var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, q * 90); var o = new net.minecraft.world.phys.Vec3(c.getX() + .5, Y, c.getZ() + .5).subtract(av.scale(poste ? 24 : 20)); double n = 0; for (double z = -6; z < 14; z += .5) for (int y = 0; y < 4; y++) for (int x = -2; x < 3; x++) { var b = net.minecraft.core.BlockPos.containing(o.x + av.x * z + av.z * x, Y + y, o.z + av.z * z - av.x * x); if (sl.getBlockState(b).getCollisionShape(sl, b).isEmpty()) n += x == 0 ? 3 : 1; }
+			var c = d.getPieces().get(0).getBoundingBox().getCenter(); double best = -1; for (int q = 0; q < 4; q++) { var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, q * 90); var o = new net.minecraft.world.phys.Vec3(c.getX() + .5, Y, c.getZ() + .5).subtract(av.scale(poste ? 24 : 20)); double n = 0; for (double z = -6; z < 14; z += .5) for (int y = 0; y < 4; y++) for (int x = -2; x < 3; x++) { var b = net.minecraft.core.BlockPos.containing(o.x + av.x * z + av.z * x, Y + y, o.z + av.z * z - av.x * x); if (sl.getBlockState(b).getCollisionShape(sl, b).isEmpty()) n += x == 0 ? 3 : 1; }
 				if (n > best) { best = n; double y = Y - 2; while (y < Y + 6 && !(sl.getBlockState(net.minecraft.core.BlockPos.containing(o.x, y, o.z)).getCollisionShape(sl, net.minecraft.core.BlockPos.containing(o.x, y, o.z)).isEmpty() && sl.getBlockState(net.minecraft.core.BlockPos.containing(o.x, y + 1, o.z)).getCollisionShape(sl, net.minecraft.core.BlockPos.containing(o.x, y + 1, o.z)).isEmpty())) y++; lieu = new net.minecraft.world.phys.Vec3(o.x, y, o.z); versOu = q * 90; } }
 			System.out.println("[captures] joueur en " + lieu + ", vers " + versOu + ", dégagé " + best);
-			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "gamerule airainPhareBrule " + (p.vue == 1), "airain fin aucun", "airain fin " + (poste ? "empire" : "echo"), "tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu), poste ? "item replace entity @a weapon.mainhand with airain:imperial_charter" : "item replace entity @a weapon.mainhand with kubejs:diapason_echo", poste ? "item replace entity @a armor.head with airain:imperial_crown" : "give @a kubejs:fragment_resonance 8");
+			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "gamerule airainPhareBrule " + (p.vue == 1), "airain fin aucun", "airain fin " + (poste ? "empire" : "echo"), "tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu), poste ? "item replace entity @a weapon.mainhand with airain:imperial_charter" : "item replace entity @a weapon.mainhand with kubejs:diapason_echo", poste ? "item replace entity @a armor.head with airain:airain_crown" : "give @a kubejs:fragment_resonance 8");
 			if (poste) for (int i = -1; i < 2; i += 2) { var q = placer(i * 6, 12); cmd("summon zombie %s %s %s {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cible\"]}".formatted(q.x, q.y + 1, q.z)); }
 		} catch (Exception e) { e.printStackTrace(); } });
 	}

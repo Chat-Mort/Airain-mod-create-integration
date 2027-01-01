@@ -53,13 +53,17 @@ public final class SuiteScenes {
 	/** Les changements promis, faits à leur heure ou avant l'arrêt du serveur. */
 	private static final List<Runnable> PROMIS = new ArrayList<>();
 	private static void promis(ServerLevel sl, float t, Runnable r) { PROMIS.add(r); Spectacle.plusTard(sl, Math.round(t * 20), () -> { if (PROMIS.remove(r)) r.run(); }); }
-	public static void arret(ServerStoppingEvent e) { for (Runnable r : List.copyOf(PROMIS)) r.run(); PROMIS.clear(); ABRITES.clear(); }
+	public static void arret(ServerStoppingEvent e) { for (Runnable r : List.copyOf(PROMIS)) r.run(); PROMIS.clear(); ABRITES.clear(); ACCORDENT.clear(); }
 
 	/** Les gardiens qui sortent de terre : immobiles et intouchables jusqu'à la fin de leur salut. */
 	private static final Map<UUID, Long> ABRITES = new HashMap<>();
 	private static boolean abrite(net.minecraft.world.entity.Entity g) { if (ABRITES.isEmpty() || g.level().isClientSide) return false; Long t = ABRITES.get(g.getUUID()); if (t == null) return false; if (g.level().getGameTime() < t) return true; ABRITES.remove(g.getUUID()); return false; }
 	public static void temps(EntityTickEvent.Pre e) { if (e.getEntity() instanceof GardienEntity g && abrite(g)) e.setCanceled(true); }
 	public static void degats(LivingIncomingDamageEvent e) { if (e.getEntity() instanceof GardienEntity g && abrite(g)) e.setCanceled(true); }
+
+	/** Ceux qui viennent d'accorder un relais : ils sont accroupis, mais ce n'est pas pour écouter ; leur sonar se tait pendant la scène. */
+	private static final Map<UUID, Long> ACCORDENT = new HashMap<>();
+	public static boolean joue(ServerPlayer p) { Long t = ACCORDENT.get(p.getUUID()); if (t == null) return false; if (p.level().getGameTime() < t) return true; ACCORDENT.remove(p.getUUID()); return false; }
 
 	private static void son(ServerLevel sl, Vec3 p, float t, SoundEvent s, float volume, float ton) { Spectacle.plusTard(sl, Math.round(t * 20), () -> sl.playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volume, ton)); }
 	private static float note(int n) { return (float) Math.pow(2, n / 12f); }
@@ -70,8 +74,8 @@ public final class SuiteScenes {
 	}
 	private static float cap(ServerPlayer p, Vec3 c) { double x = c.x - p.getX(), z = c.z - p.getZ(); return x * x + z * z < 4 ? p.getYRot() : (float) (Mth.atan2(-x, z) * Mth.RAD_TO_DEG); }
 
-	static void poste(ServerPlayer p, ServerLevel sl, BoundingBox bb, int nombre, int comptoirs) {
-		Vec3 o = p.position(), c = bb.getCenter().getCenter(); float cap = cap(p, c), d = (float) Math.hypot(c.x - o.x, c.z - o.z); if (d < 18 || d > 34) d = 24;
+	static void poste(ServerPlayer p, ServerLevel sl, BoundingBox bb, BlockPos centre, int nombre, int comptoirs) {
+		Vec3 o = p.position(), c = centre.getCenter(); float cap = cap(p, c), d = (float) Math.hypot(c.x - o.x, c.z - o.z); if (d < 18 || d > 34) d = 24;
 		Vec3 av = Vec3.directionFromRotation(0, cap), g = Vec3.directionFromRotation(0, cap - 90), phare = o.add(av.scale(d)); final float dist = d;
 		// le gardien attend sous sa trappe, sur un vrai sol, entre le joueur et le phare
 		float zg = 0; double yg = o.y; for (float z : new float[] {8.2f, 7.2f, 9.2f, 6.2f, 10.2f, 5.2f, 11.2f, 4.2f, 12.2f, 3.2f}) { Vec3 q = o.add(av.scale(z)); double y = sol(sl, q.x, o.y, q.z); if (!Double.isNaN(y)) { zg = z; yg = y; break; } }
@@ -113,7 +117,7 @@ public final class SuiteScenes {
 
 	static void relais(ServerPlayer p, ServerLevel sl, BlockPos centre, int nombre) {
 		Vec3 o = p.position(), c = centre.getCenter(); float cap = cap(p, c), d = (float) Math.hypot(c.x - o.x, c.z - o.z); if (d < 14 || d > 30) d = 20; Vec3 av = Vec3.directionFromRotation(0, cap), r = o.add(av.scale(d)), h = o.add(av.scale(d - 9.5)).add(0, 4, 0), s = o.add(0, 1, 0);
-		PacketDistributor.sendToPlayersNear(sl, null, o.x, o.y, o.z, 384, new ScenePaquet(Scene.RELAIS, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, d, 0, new int[] {0, 0, 0, Suites.RAYON_RELAIS})); Geste.RELAIS.envoyer(p);
+		PacketDistributor.sendToPlayersNear(sl, null, o.x, o.y, o.z, 384, new ScenePaquet(Scene.RELAIS, ScenePaquet.nouveau(), false, p.getId(), -1, 0, o.x, o.y, o.z, cap, d, 0, new int[] {0, 0, 0, Suites.RAYON_RELAIS})); Geste.RELAIS.envoyer(p); ACCORDENT.put(p.getUUID(), sl.getGameTime() + Math.round(SceneRelais.D * 20));
 		Spectacle.plusTard(sl, Math.round(SceneRelais.TE * 20), () -> p.displayClientMessage(Component.translatable("airain.suite.relais_ok", nombre).withStyle(ChatFormatting.DARK_AQUA), false));
 		son(sl, s, SceneRelais.TN0, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.4f, .5f); son(sl, s, SceneRelais.TN0, SoundEvents.BELL_RESONATE, 2, 1.4f); for (int i = 0; i < 8; i++) { son(sl, s, SceneRelais.TN0 + .1f + i * .1f, SoundEvents.NOTE_BLOCK_CHIME.value(), 1, note(i * 5 % 12 - 6) * 1.03f); son(sl, r, SceneRelais.TP + i * .03f, SoundEvents.AMETHYST_CLUSTER_PLACE, 3, .5f + i * .05f); } son(sl, s, SceneRelais.TV, SoundEvents.TRIDENT_RIPTIDE_2.value(), 1.4f, 1.2f);
 		// la tempête hurle, faux

@@ -92,7 +92,7 @@ public class Suites extends SavedData {
 		if (!p.getAbilities().instabuild) pile.shrink(1);
 		ServerLevel sl = p.serverLevel();
 		// tout est acquis dès maintenant ; la cérémonie fait le reste (SuiteScenes)
-		SuiteScenes.poste(p, sl, bb, s.nombre("poste"), remise(sl, bb));
+		SuiteScenes.poste(p, sl, bb, st.getPieces().get(0).getBoundingBox().getCenter(), s.nombre("poste"), remise(sl, bb));
 		fr.chatmort.airain.chronique.Chronique.noter(p.server, "airain.chronique.j.rallume", p.getGameProfile().getName(), String.valueOf(s.nombre("poste")));
 		paliers(p.server);
 		return InteractionResult.CONSUME;
@@ -151,7 +151,7 @@ public class Suites extends SavedData {
 		s.zones.add(new Zone(dim, c.getX() - RAYON_RELAIS, c.getZ() - RAYON_RELAIS, c.getX() + RAYON_RELAIS, c.getZ() + RAYON_RELAIS, "relais", jour(p.server)));
 		s.setDirty();
 		ServerLevel sl = p.serverLevel();
-		SuiteScenes.relais(p, sl, c, s.nombre("relais"));
+		SuiteScenes.relais(p, sl, st.getPieces().get(0).getBoundingBox().getCenter(), s.nombre("relais"));
 		fr.chatmort.airain.chronique.Chronique.noter(p.server, "airain.chronique.j.apaise", p.getGameProfile().getName(), String.valueOf(s.nombre("relais")));
 		paliers(p.server);
 	}
