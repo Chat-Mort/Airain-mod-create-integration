@@ -854,6 +854,8 @@
  "gamerule.airainRappelDelai.description": "Ticks between the call and the first guardian's arrival.",
  "gamerule.airainFausseNotePousse": "Choir of the Lost: the false note pushes",
  "gamerule.airainFausseNotePousse.description": "At half health, the Choir's broken circles push nearby players back. Otherwise they are only for show.",
+ "gamerule.airainPhareBrule": "Relit outpost: the lighthouse burns monsters",
+ "gamerule.airainPhareBrule.description": "When an outpost is relit, the lighthouse beam really destroys the monsters in its zone. Otherwise it is only for show.",
  "gamerule.airainRuee": "Imperial sceptre: guardian rush",
  "gamerule.airainRuee.description": "On a charge order, guardians ram the enemies. Otherwise they only get Strength II and Speed II.",
  "gamerule.airainOndeDelai": "Arcane sceptre: wave delay",

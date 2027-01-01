@@ -91,45 +91,11 @@ public class Suites extends SavedData {
 		s.setDirty();
 		if (!p.getAbilities().instabuild) pile.shrink(1);
 		ServerLevel sl = p.serverLevel();
-		int bannieres = recolorer(sl, bb, p), comptoirs = remise(sl, bb);
-		// un gardien réparé monte la garde au centre
-		BlockPos c = sl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bb.getCenter());
-		GardienEntity g = AirainMod.GARDIEN.get().create(sl);
-		if (g != null) {
-			g.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
-			g.setPlayerCreated(true);
-			g.setPersistenceRequired();
-			sl.addFreshEntity(g);
-		}
-		sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 0.8f);
-		sl.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.PLAYERS, 1.5f, 1.2f);
-		sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 40, 3, 2, 3, 0.2);
-		p.displayClientMessage(Component.translatable("airain.suite.poste_ok", s.nombre("poste"), bannieres, comptoirs).withStyle(net.minecraft.ChatFormatting.GOLD), false);
+		// tout est acquis dès maintenant ; la cérémonie fait le reste (SuiteScenes)
+		SuiteScenes.poste(p, sl, bb, s.nombre("poste"), remise(sl, bb));
 		fr.chatmort.airain.chronique.Chronique.noter(p.server, "airain.chronique.j.rallume", p.getGameProfile().getName(), String.valueOf(s.nombre("poste")));
 		paliers(p.server);
 		return InteractionResult.CONSUME;
-	}
-
-	/** Les bannières de l'avant-poste prennent les couleurs de la base la plus proche (taille, forme et usure gardées). */
-	static int recolorer(ServerLevel sl, BoundingBox bb, ServerPlayer p) {
-		FondationRegistre.Fondation base = null;
-		for (FondationRegistre.Fondation f : FondationRegistre.de(sl.getServer()).toutes())
-			if (!f.decorative() && (base == null || f.distance(p.getX(), p.getZ()) < base.distance(p.getX(), p.getZ()))) base = f;
-		if (base == null) return 0;
-		int[] couleurs = Apparence.unpack(base.apparence(), base.ext()).valeurs();
-		int n = 0;
-		for (int cx = bb.minX() >> 4; cx <= bb.maxX() >> 4; cx++)
-			for (int cz = bb.minZ() >> 4; cz <= bb.maxZ() >> 4; cz++) {
-				if (!sl.hasChunk(cx, cz)) continue;
-				for (var be : sl.getChunk(cx, cz).getBlockEntities().values())
-					if (be instanceof FondationBlockEntity f) {
-						int[] v = f.apparence().valeurs();
-						for (int k : new int[] {1, 2, 3, 13, 14, 15}) v[k] = couleurs[k];
-						f.configurer(f.nom(), f.devise(), Apparence.depuis(v));
-						n++;
-					}
-			}
-		return n;
 	}
 
 	/** Les distributeurs de l'avant-poste baissent leurs prix d'un quart. */
@@ -185,10 +151,7 @@ public class Suites extends SavedData {
 		s.zones.add(new Zone(dim, c.getX() - RAYON_RELAIS, c.getZ() - RAYON_RELAIS, c.getX() + RAYON_RELAIS, c.getZ() + RAYON_RELAIS, "relais", jour(p.server)));
 		s.setDirty();
 		ServerLevel sl = p.serverLevel();
-		sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f, 0.5f);
-		sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.6f);
-		sl.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 60, 4, 3, 4, 0.05);
-		p.displayClientMessage(Component.translatable("airain.suite.relais_ok", s.nombre("relais")).withStyle(net.minecraft.ChatFormatting.DARK_AQUA), false);
+		SuiteScenes.relais(p, sl, c, s.nombre("relais"));
 		fr.chatmort.airain.chronique.Chronique.noter(p.server, "airain.chronique.j.apaise", p.getGameProfile().getName(), String.valueOf(s.nombre("relais")));
 		paliers(p.server);
 	}

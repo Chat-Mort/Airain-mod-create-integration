@@ -76,6 +76,10 @@ public final class SceneJugement {
 		public float[] peau = {}; public int nPeau;                      // ses facettes, relevées sur son vrai modèle (SceneChoeur.FACE nombres chacune)
 		public boolean eau;                                              // dans le vide, le sol noir est un miroir
 		public int jMoi = -1;                                            // lequel des joueurs regarde par ses propres yeux
+		// 2.0 : ce dont l'avant-poste rallumé et le relais apaisé ont besoin : les vrais blocs autour, dans le repère de la scène
+		public float[][] lampes = {};                                    // {x, y, z, sorte} : 0 vitre, 1 lampe, 2 cristal
+		public float[][] bannieres = {}, comptoirs = {};                 // vraies bannières et vrais comptoirs de la zone
+		public float tour, limite = 46;                                  // rotation de la scène ; jusqu'où va la zone protégée
 		private Vector3f depart;
 		/** Le point de départ de l'obus, calculé une seule fois. */
 		Vector3f depart(java.util.function.Supplier<Vector3f> f) { return depart == null ? depart = f.get() : depart; }

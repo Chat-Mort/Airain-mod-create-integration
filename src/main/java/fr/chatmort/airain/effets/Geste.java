@@ -29,7 +29,9 @@ public enum Geste {
 	/** Le Chœur des Égarés : frapper le résonateur puis reculer sous le cri ; le voir naître ; recevoir les huit échos. */
 	CHOEUR_EVEIL, CHOEUR_VOIR, CHOEUR_LIBERE,
 	/** Le sacre : poser la plaque et saluer sa ville ; offrir le bloc d'écho et ouvrir les bras ; lancer la plaque sacrée. */
-	SACRER, SACRER_ECHO, CONSACRER;
+	SACRER, SACRER_ECHO, CONSACRER,
+	/** La suite : tendre la charte à la poste puis saluer le gardien ; frapper le diapason puis dire au revoir à la baleine. */
+	POSTE, RELAIS;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

@@ -854,6 +854,8 @@
  "gamerule.airainRappelDelai.description": "Ticks entre l'appel et l'arrivée du premier gardien.",
  "gamerule.airainFausseNotePousse": "Chœur des Égarés : la fausse note repousse",
  "gamerule.airainFausseNotePousse.description": "À la moitié de sa vie, les cercles brisés du Chœur repoussent les joueurs proches. Sinon, ils sont seulement beaux à voir.",
+ "gamerule.airainPhareBrule": "Avant-poste rallumé : le phare brûle les monstres",
+ "gamerule.airainPhareBrule.description": "Quand un avant-poste se rallume, la lumière du phare détruit vraiment les monstres présents dans sa zone. Sinon, elle est seulement belle à voir.",
  "gamerule.airainRuee": "Sceptre impérial : ruée des gardiens",
  "gamerule.airainRuee.description": "À l'ordre de charge, les gardiens foncent sur les ennemis. Sinon, ils reçoivent seulement Force II et Vitesse II.",
  "gamerule.airainOndeDelai": "Sceptre arcanique : délai de l'onde",

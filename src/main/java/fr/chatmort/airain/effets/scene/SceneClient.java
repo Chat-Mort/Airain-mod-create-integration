@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class SceneClient {
 	private SceneClient() {}
 
-	private static final int R = 21, COTE = 2 * R + 1;
+	private static final int R = 21;                                          // demi-largeur du sol lu autour de la scène
 	private static final float RIEN = Float.NaN, INCONNU = -999;
 
 	private static final class EnCours {
@@ -54,11 +54,12 @@ public final class SceneClient {
 		int[] voisins = {};
 		Vec3[] lieux = {};
 		BlockPos base = null;
-		final float[] sol = new float[COTE * COTE];
-		final SceneJugement.Terre[] terres = new SceneJugement.Terre[COTE * COTE];
+		final int large, cote;                                             // avant-poste et relais : la scène couvre toute la zone
+		final float[] sol;
+		final SceneJugement.Terre[] terres;
 		EnCours(ScenePaquet m) { this(m, horloge); }
 		boolean meme(EnCours q) { return x == q.x && z == q.z && Math.abs(y - q.y) < .1; }
-		EnCours(ScenePaquet m, int depuis) { genre = m.genre(); scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = depuis; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
+		EnCours(ScenePaquet m, int depuis) { genre = m.genre(); large = balisage(genre) ? 46 : R; cote = 2 * large + 1; sol = new float[cote * cote]; terres = new SceneJugement.Terre[cote * cote]; scene = Scene.TOUTES[genre]; id = m.id(); lanceur = m.lanceur(); cible = m.cible(); debut = depuis; x = m.x(); y = m.y(); z = m.z(); e.force = m.force(); e.pente = m.pente(); }
 		float rythme = 1;                                                  // sceptres : délai choisi par le serveur (1 = comme l'aperçu)
 		Vec3[] de = {}, vers = {}; float[] corps = {};                     // sceptres : départ et arrivée des gardiens, et où regarde leur corps
 		int idBete; Entity bete; BlockPos reso;                             // Chœur des Égarés : la vraie bête (gardée même après sa mort), et le résonateur
@@ -97,6 +98,7 @@ public final class SceneClient {
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
 		if (choeur(m.genre())) { chanter(s, mc.level, m); return; }
 		if (sacre(m.genre())) { sacrer(s, mc.level, m); return; }
+		if (balisage(m.genre())) { baliser(s, mc.level, m); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
 		s.e.echo = m.genre() != Scene.JUGEMENT && BuiltInRegistries.ITEM.byId(m.arme()) instanceof fr.chatmort.airain.armure.ArmeItem a && a.lignee == fr.chatmort.airain.armure.Lignee.ECHO;
 		if (m.genre() != Scene.JUGEMENT) poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
@@ -129,6 +131,7 @@ public final class SceneClient {
 			return new SceneGardien.Jeu(s.genre, t, 0, (float) Math.toDegrees((s.genre == Scene.CANON ? Math.PI : 0) - s.tour), k, SceneGardien.pose(s.genre, t, s.e), s.e); }
 		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (troupe(s.genre) && g instanceof net.minecraft.world.entity.LivingEntity v) for (int i = 0; i < s.vers.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt), k = laisse(s, i, t, v.getPosition(pt)); var p = SceneSceptre.pose(s.genre, s.e, i, t); p.tient *= k; p.rx *= p.tient; p.y *= p.tient;
 			return new SceneGardien.Jeu(s.genre, t, SceneSceptre.absent(s.genre, i, t) ? -1 : 0, cible(s, i, v, t), SceneSceptre.tourne(s.genre, i, t) * k, p, s.e); } }
+		for (EnCours s : SCENES) if (s.genre == Scene.POSTE && s.cible == g.getId()) { float t = s.t(pt); if (t < s.scene.duree()) return new SceneGardien.Jeu(s.genre, t, SceneAvantPoste.gardien(t)[1] > 0 ? 0 : -1, s.cap + 180, 1 - SceneJugement.S(14.4f, 15.4f, t), SceneAvantPoste.pose(t), s.e); }
 		for (EnCours s : SCENES) if (s.genre == Scene.CAPITAINE || s.genre == Scene.ECHO) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneSacre.voisin(s.genre, t, i), s.e); }
 		for (EnCours s : SCENES) if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) for (int i = 0; i < s.voisins.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt); if (t < s.scene.duree()) return new SceneGardien.Jeu(s.genre, t, i + 1, 0, 0, SceneTrone.voisin(s.genre, t, i), s.e); }
 		return null;
@@ -213,6 +216,7 @@ public final class SceneClient {
 	private static final Vector3f TENU = new Vector3f();
 	/** L'écart entre la vraie place du gardien et celle que la scène lui donne : il monte sur son piston, il court sur ses rails sans à-coups. */
 	public static Vec3 decale(Entity g, float pt) {
+		for (EnCours s : SCENES) if (s.genre == Scene.POSTE && s.cible == g.getId() && s.t(pt) < s.scene.duree()) return new Vec3(0, SceneAvantPoste.gardien(s.t(pt))[0], 0);
 		for (int n = SCENES.size() - 1; n >= 0; n--) { EnCours s = SCENES.get(n); if (troupe(s.genre)) for (int i = 0; i < s.vers.length; i++) if (s.voisins[i] == g.getId()) { float t = s.t(pt), k = SceneSceptre.tenu(s.genre, s.e, i, t, TENU); Vec3 p = g.getPosition(pt); k *= laisse(s, i, t, p); if (k < .001f) return Vec3.ZERO; return monde(s, TENU).subtract(p).scale(k); } }
 		return Vec3.ZERO;
 	}
@@ -314,6 +318,30 @@ public final class SceneClient {
 		for (int i = 0; i < 24; i++) { BlockPos p = s.reso.above(i); BlockState e = mc.level.getBlockState(p); if (!(e.getBlock() instanceof fr.chatmort.airain.fondation.FondationBlock) && !(e.getBlock() instanceof fr.chatmort.airain.fondation.GrandEtendardBlock)) break;
 			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() + dy - cam.y, p.getZ() - cam.z); mc.getBlockRenderer().renderSingleBlock(e, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
 			var be = mc.level.getBlockEntity(p); var r = be == null ? null : mc.getBlockEntityRenderDispatcher().getRenderer(be); if (r != null) r.render(be, pt, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); ps.popPose(); }
+	}
+
+	// ------------------------------------------------------------ l'avant-poste rallumé, le relais apaisé
+	private static boolean balisage(int genre) { return genre == Scene.POSTE || genre == Scene.RELAIS; }
+	/** Le joueur est à l'origine, le centre de la structure à e.force blocs devant lui. voisins : {couleurs de la base : fond, second fond, ornement ; limite de la zone}. */
+	private static void baliser(EnCours s, ClientLevel l, ScenePaquet m) {
+		s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.tour = s.tour; s.e.objet = SceneClient::objet; s.e.donnees = new int[] {m.cible(), m.voisins()[0], m.voisins()[1], m.voisins()[2]}; s.e.limite = m.voisins()[3];
+		Vec3 c = monde(s, new Vector3f(0, 0, s.e.force)); BlockPos b = BlockPos.containing(c.x, s.y - .05, c.z); sol(s, l, b); relever(s, l, b); SCENES.removeIf(q -> q.genre == s.genre && q.lanceur == s.lanceur); SCENES.add(s);
+	}
+	/** Les vraies vitres, lampes, bannières, comptoirs et cristaux de la zone, que la scène fera briller. */
+	private static void relever(EnCours s, ClientLevel l, BlockPos b) {
+		boolean poste = s.genre == Scene.POSTE; int r = 48; List<float[]> v = new ArrayList<>(), ban = new ArrayList<>(), com = new ArrayList<>(); java.util.function.Predicate<BlockState> voulu = e -> sorte(e, poste) >= 0;
+		for (int cx = b.getX() - r >> 4; cx <= b.getX() + r >> 4; cx++) for (int cz = b.getZ() - r >> 4; cz <= b.getZ() + r >> 4; cz++) { if (!l.hasChunk(cx, cz)) continue; var ch = l.getChunk(cx, cz);
+			if (poste) for (var be : ch.getBlockEntities().values()) { BlockPos p = be.getBlockPos(); if (ban.size() < 24 && be instanceof fr.chatmort.airain.fondation.FondationBlockEntity) ban.add(point(s, p, 0)); else if (com.size() < 12 && BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getPath().contains("vendor")) com.add(point(s, p, 0)); }
+			for (int y = b.getY() - 16 >> 4; y <= b.getY() + 48 >> 4; y++) { int i = l.getSectionIndexFromSectionY(y); if (i < 0 || i >= ch.getSectionsCount()) continue; var sec = ch.getSection(i); if (sec.hasOnlyAir() || !sec.maybeHas(voulu)) continue;
+				for (int k = 0; k < 4096; k++) { int x = k & 15, z = k >> 4 & 15, h = k >> 8, q = sorte(sec.getBlockState(x, h, z), poste); if (q >= 0) v.add(point(s, new BlockPos((cx << 4) + x, (y << 4) + h, (cz << 4) + z), q)); } } }
+		if (v.size() > 600) { java.util.Collections.shuffle(v, new java.util.Random(5)); v.sort((p, q) -> Boolean.compare(q[3] == 1, p[3] == 1)); v = v.subList(0, 600); }
+		s.e.lampes = v.toArray(new float[0][]); s.e.bannieres = ban.toArray(new float[0][]); s.e.comptoirs = com.toArray(new float[0][]);
+	}
+	private static float[] point(EnCours s, BlockPos p, int sorte) { Vector3f v = local(s, Vec3.atCenterOf(p)); return new float[] {v.x, v.y, v.z, sorte}; }
+	private static int sorte(BlockState e, boolean poste) {
+		if (!poste) return e.is(net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK) ? 2 : e.getBlock() instanceof net.minecraft.world.level.block.AmethystClusterBlock ? 3 : -1;
+		if (e.isAir()) return -1; if (e.getBlock() instanceof net.minecraft.world.level.block.CopperBulbBlock) return 1; String n = BuiltInRegistries.BLOCK.getKey(e.getBlock()).getPath();
+		return n.contains("lamp") || n.contains("lantern") ? 1 : !n.endsWith("pane") && (n.contains("framed_glass") || n.endsWith("_window") || n.contains("airain_glass") || n.contains("leaded")) ? 0 : -1;
 	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
@@ -553,13 +581,13 @@ public final class SceneClient {
 	private static float hauteur(EnCours s, ClientLevel l, float x, float z) {
 		if (s.vide) return 0;
 		float c = Mth.cos(s.tour), n = Mth.sin(s.tour);
-		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = bx - s.base.getX() + R, j = bz - s.base.getZ() + R;
-		if (i < 0 || j < 0 || i >= COTE || j >= COTE) return RIEN;
-		float v = s.sol[i * COTE + j];
+		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = bx - s.base.getX() + s.large, j = bz - s.base.getZ() + s.large;
+		if (i < 0 || j < 0 || i >= s.cote || j >= s.cote) return RIEN;
+		float v = s.sol[i * s.cote + j];
 		if (v == INCONNU) {
 			if (!l.hasChunk(bx >> 4, bz >> 4)) return RIEN;                       // pas encore arrivé du serveur : on relira
 			double h = dessus(l, bx, s.base.getY() + 3, bz, s.base.getY() - 3);
-			v = s.sol[i * COTE + j] = Double.isNaN(h) ? RIEN : (float) (h - s.base.getY());
+			v = s.sol[i * s.cote + j] = Double.isNaN(h) ? RIEN : (float) (h - s.base.getY());
 		}
 		return (float) (v + s.base.getY() - s.y);
 	}
@@ -567,7 +595,7 @@ public final class SceneClient {
 	/** Le bloc de chaque colonne : le terrain qui se soulève garde son herbe, sa pierre ou son plancher. */
 	private static SceneJugement.Terre terre(EnCours s, ClientLevel l, float x, float z) {
 		float h = hauteur(s, l, x, z), c = Mth.cos(s.tour), n = Mth.sin(s.tour);
-		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = (bx - s.base.getX() + R) * COTE + bz - s.base.getZ() + R;
+		int bx = Mth.floor(s.x + x * c + z * n), bz = Mth.floor(s.z - x * n + z * c), i = (bx - s.base.getX() + s.large) * s.cote + bz - s.base.getZ() + s.large;
 		if (Float.isNaN(h) || i < 0 || i >= s.terres.length) return new SceneJugement.Terre(s.e.bloc, s.e.herbe);
 		if (s.terres[i] == null) s.terres[i] = lire(l, new BlockPos(bx, Mth.floor(s.y + h - .05), bz));
 		return s.terres[i];
@@ -828,8 +856,8 @@ public final class SceneClient {
 		var p = Minecraft.getInstance().player;
 		if (p == null || k <= 0) return;
 		// Chœur : tous ceux qui sont dans le vide se tournent doucement vers la portée, puis regardent où ils veulent
-		for (EnCours s : SCENES) if (s.vide && (joue(s.genre) || capitale(s.genre)) || s.genre == Scene.CONSECRATION && s.lanceur == p.getId()) { float t = s.t(pt); if (t > s.scene.duree()) continue; if (!s.mene) { s.mene = true; Vec3 c = monde(s, new Vector3f(0, 0, sacre(s.genre) ? 4 : SceneChoeur.CZ)).subtract(p.position()); s.devY = Mth.wrapDegrees((float) (Mth.atan2(-c.x, c.z) * Mth.RAD_TO_DEG) - p.getYRot()); s.devX = -p.getXRot(); }
-			float[] v = sacre(s.genre) ? SceneCapitale.vue(s.genre, t) : SceneChoeur.vue(s.genre, t); float y = s.devY * v[0] - (v.length > 2 ? v[2] : 0), x = s.devX * v[0] - v[1], dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x; p.setYRot(p.getYRot() + dy); p.yRotO += dy; p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
+		for (EnCours s : SCENES) if (s.vide && (joue(s.genre) || capitale(s.genre)) || (s.genre == Scene.CONSECRATION || balisage(s.genre)) && s.lanceur == p.getId()) { float t = s.t(pt); if (t > s.scene.duree()) continue; if (!s.mene) { s.mene = true; Vec3 c = monde(s, new Vector3f(0, 0, sacre(s.genre) ? 4 : SceneChoeur.CZ)).subtract(p.position()); s.devY = Mth.wrapDegrees((float) (Mth.atan2(-c.x, c.z) * Mth.RAD_TO_DEG) - p.getYRot()); s.devX = -p.getXRot(); }
+			float[] v = s.genre == Scene.POSTE ? SceneAvantPoste.vue(t) : s.genre == Scene.RELAIS ? SceneRelais.vue(t, s.e.force) : sacre(s.genre) ? SceneCapitale.vue(s.genre, t) : SceneChoeur.vue(s.genre, t); float y = s.devY * v[0] - (v.length > 2 ? v[2] : 0), x = s.devX * v[0] - v[1], dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x; p.setYRot(p.getYRot() + dy); p.yRotO += dy; p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
 		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO || trone(s.genre))) {
 			if ((s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR) && !tient(s, p, s.t(pt)) || trone(s.genre) && s.genre != Scene.RAPPEL && s.genre != Scene.RETOUR && p.getVehicle() == null) continue;
 			float t = s.t(pt), y = 0, x = 0; boolean echo = s.genre == Scene.IAI_ECHO;

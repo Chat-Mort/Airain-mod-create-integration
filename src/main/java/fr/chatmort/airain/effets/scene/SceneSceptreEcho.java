@@ -53,7 +53,7 @@ public final class SceneSceptreEcho {
 	}
 	private static float bord(float k, float ep) { return ep * (float) Math.pow(Math.max(0, cos(k * PI / 2)), .8) + .015f; }
 	/** Un cristal à huit faces. */
-	private static void octaedre(Toile w, Matrix4f t, float[] c, float[] em) {
+	static void octaedre(Toile w, Matrix4f t, float[] c, float[] em) {
 		Vector3f h = t.transformPosition(0, 1, 0, new Vector3f()), b = t.transformPosition(0, -1, 0, new Vector3f()), o = t.transformPosition(0, 0, 0, new Vector3f()), p = t.transformPosition(1, 0, 0, new Vector3f()), q = new Vector3f(), u = new Vector3f(), v = new Vector3f(), n = new Vector3f();
 		for (int i = 1; i < 5; i++) { t.transformPosition(cos(i * PI / 2), 0, sin(i * PI / 2), q);
 			for (int k = 0; k < 2; k++) { Vector3f s = k == 0 ? h : b; p.sub(s, u); q.sub(s, v); u.cross(v, n).normalize(); if (n.dot(s.sub(o, u)) < 0) n.negate(); if (w.oeil.sub(s, u).dot(n) <= 0) continue; float R = Math.min(1, c[0] * lumiere(n, 0) + em[0]), G = Math.min(1, c[1] * lumiere(n, 1) + em[1]), B = Math.min(1, c[2] * lumiere(n, 2) + em[2]);

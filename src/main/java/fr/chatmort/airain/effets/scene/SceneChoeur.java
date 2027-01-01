@@ -69,7 +69,7 @@ public final class SceneChoeur {
 			for (int z = 0; z <= 4; z++) { point(j, (i + z / 4f * .94f) / 14 * TAU, t, o, q); q.sub(m).rotateAxis(e[3] * a, AX.x, AX.y, AX.z).add(m); q.x += dx; q.y = Math.max(.1f, q.y + dy); q.z += dz; if (z > 0) trait(w, p, q, c[j], al, l); p.set(q); } }
 	}
 	/** Un cercle de magie teinté, dans le plan x, y de « m ». */
-	private static void cercleT(Toile w, int n, Matrix4f m, float r, float[] c, float op) {
+	static void cercleT(Toile w, int n, Matrix4f m, float r, float[] c, float op) {
 		if (op <= .004f || r < .02f) return; M t = n == 0 ? M.MAGIE_GRAND : n == 1 ? M.MAGIE_ETOILE : n == 2 ? M.MAGIE_COEUR : M.MAGIE_PETITS; int p = n - 3; float k = n < 3 ? .5f : .25f, u0 = n < 3 ? .5f : .25f + (p & 1) * .5f, v0 = n < 3 ? .5f : .25f + (p >> 1 & 1) * .5f; Vector3f q = new Vector3f(); op = Math.min(1, op);
 		for (int i = 0; i < 4; i++) { float x = i == 0 || i == 3 ? -1 : 1, y = i < 2 ? -1 : 1; m.transformPosition(x * r, y * r, 0, q); w.s(t, q.x, q.y, q.z, u0 + x * k, v0 - y * k, c[0], c[1], c[2], op); }
 	}
@@ -80,10 +80,10 @@ public final class SceneChoeur {
 	// ------------------------------------------------------------ les âmes
 	private static final float[][] CORPS = {{.42f, .42f, .42f, .55f, 0}, {.44f, .5f, .24f, .08f, 0}, {.36f, .3f, .2f, -.3f, -.06f}, {.24f, .28f, .16f, -.56f, -.17f}, {.12f, .24f, .1f, -.78f, -.31f}}, VISAGE = {{.1f, .12f, -.1f, .6f}, {.1f, .12f, .1f, .6f}, {.13f, .13f, 0, .43f}};
 	/** Un petit corps de lumière, tourné de « ry » (0 : vers +z), penché de « rx ». bras : 0 le long du corps, 1,5 tendus devant, 3 levés ; bo : bouche ouverte. */
-	private static void ame(Etat e, Toile w, float x, float y, float z, float ry, float rx, float t, float[] c, float al, float bras, float bo) {
+	static void ame(Etat e, Toile w, float x, float y, float z, float ry, float rx, float t, float[] c, float al, float bras, float bo) {
 		if (e.moi) al *= S(2, 5, w.oeil.distance(x, y, z)) * (1 - 0) ; ameProche(w, x, y, z, ry, rx, t, c, al, bras, bo);
 	}
-	private static void ameProche(Toile w, float x, float y, float z, float ry, float rx, float t, float[] c, float al, float bras, float bo) {
+	static void ameProche(Toile w, float x, float y, float z, float ry, float rx, float t, float[] c, float al, float bras, float bo) {
 		if (al < .01f || t < .01f) return; Matrix4f b = new Matrix4f().translate(x, y, z).rotateY(ry).rotateX(rx).scale(t), m = new Matrix4f(); float r = Math.min(1, c[0] * al), g = Math.min(1, c[1] * al), v = Math.min(1, c[2] * al), h = Math.min(1, al * 1.4f);
 		for (float[] q : CORPS) lueur(w, M.LUM, m.set(b).translate(0, q[3], q[4]).scale(q[0], q[1], q[2]), false, r, g, v, 1);
 		for (int i = -1; i < 2; i += 2) lueur(w, M.LUM, m.set(b).translate(i * .3f, .28f - .25f * cos(bras), .25f * sin(bras)).rotateX(-bras).scale(.13f, .52f, .13f), false, r, g, v, 1);

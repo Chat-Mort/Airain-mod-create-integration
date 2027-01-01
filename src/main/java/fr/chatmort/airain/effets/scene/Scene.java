@@ -39,7 +39,8 @@ public interface Scene {
 		/** Le Chœur des Égarés : l'éveil, la fausse note à mi-vie, la libération, et ce qui le hante tant qu'il est là. */
 		EVEIL = 32, FAUSSE_NOTE = 33, LIBERATION = 34, HANTE = 35,
 		/** Le sacre : la capitale impériale, la capitale arcanique, et la consécration d'un piédestal. */
-		CAPITALE = 36, CAPITALE_ECHO = 37, CONSECRATION = 38;
+		CAPITALE = 36, CAPITALE_ECHO = 37, CONSECRATION = 38,
+		POSTE = 39, RELAIS = 40;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -52,5 +53,6 @@ public interface Scene {
 		new SceneTrone.Guerre(), new SceneTrone.Rappel(), new SceneTrone.Retour(), new SceneTrone.Forge(), new SceneTrone.Prosperite(), new SceneChant.Ames(), new SceneChant.Croissance(), new SceneChant.Resonance(),
 		new SceneSceptre.Rappel(), new SceneSceptre.Charge(), new SceneSceptreEcho.Onde(), new SceneSceptreEcho.Sort(), new SceneSceptreEcho.Ecoute(),
 		new SceneChoeur.Eveil(), new SceneChoeur.Fausse(), new SceneChoeur.Libere(), new SceneChoeur.Hante(),
-		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration()};
+		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration(),
+		new SceneAvantPoste(), new SceneRelais()};
 }

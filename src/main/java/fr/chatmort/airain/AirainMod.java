@@ -660,6 +660,10 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.atlas.Atlas::mort);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::diapason);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.SuiteScenes::temps);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.SuiteScenes::degats);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.SuiteScenes::arret);
+		fr.chatmort.airain.suite.SuiteScenes.charger();
 		// 1.84 : cristaux d'Écho récoltables dans les relais brisés
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::cristal);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.suite.Suites::apparition);
