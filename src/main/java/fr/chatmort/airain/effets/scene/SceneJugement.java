@@ -74,6 +74,7 @@ public final class SceneJugement {
 		public final Vector3f reso = new Vector3f(0, 1.5f, 1.9f), bete = new Vector3f(0, 0, 10);   // le résonateur ; les pieds de la bête, là où on la dessine
 		public float beteCap = (float) Math.PI, beteH = 2.5f, beteL = 2.5f;   // où elle regarde (0 = vers +z), sa hauteur, sa largeur
 		public float[] peau = {}; public int nPeau;                      // ses facettes, relevées sur son vrai modèle (SceneChoeur.FACE nombres chacune)
+		public boolean eau;                                              // dans le vide, le sol noir est un miroir
 		public int jMoi = -1;                                            // lequel des joueurs regarde par ses propres yeux
 		private Vector3f depart;
 		/** Le point de départ de l'obus, calculé une seule fois. */

@@ -55,10 +55,12 @@ public final class SceneChoeur {
 	private static void trait(Toile w, Vector3f p, Vector3f q, float[] c, float al, float[][] l) {
 		for (float[] k : l) { float b = k[1] == 1 ? .7f : 0; seg(w, p, q, k[0], k[0], L(c[0], 1, b), L(c[1], 1, b), L(c[2], 1, b), al * k[1], al * k[1]); }
 	}
+	/** Là où l'œil voit le reflet de « p » sur l'eau noire ; renvoie sa taille apparente. */
+	private static float reflet(Toile w, Vector3f p, Vector3f o) { float k = w.oeil.y / (w.oeil.y + Math.max(0, p.y)); o.set(L(w.oeil.x, p.x, k), .04f, L(w.oeil.z, p.z, k)); return k; }
 	/** Une ligne de la portée, et son reflet dans l'eau noire. */
-	private static void ligne(Toile w, int j, float t, Portee o, float[] c, float al) {
+	private static void ligne(Toile w, int j, float t, Portee o, float[] c, float al, boolean eau) {
 		if (al < .01f) return; int n = 72; Vector3f p = new Vector3f(), q = new Vector3f(), u = new Vector3f(), v = new Vector3f(); point(j, 0, t, o, p);
-		for (int i = 1; i <= n * o.k; i++) { point(j, i / (float) n * TAU, t, o, q); trait(w, p, q, c, al, TRAITS); if (p.y > 0) { u.set(p.x, -p.y, p.z); v.set(q.x, -q.y, q.z); seg(w, u, v, .2f, .2f, c[0], c[1], c[2], al * .18f, al * .18f); } p.set(q); }
+		for (int i = 1; i <= n * o.k; i++) { point(j, i / (float) n * TAU, t, o, q); trait(w, p, q, c, al, TRAITS); if (eau && w.oeil.y > .2f) { float f = reflet(w, p, u), g = reflet(w, q, v); seg(w, u, v, .2f * f, .2f * g, c[0], c[1], c[2], al * .3f, al * .3f); } p.set(q); }
 	}
 	/** La portée brisée : quatorze éclats par ligne ; a : temps depuis la cassure (à rebours, elle se recolle). */
 	private static void eclatsPortee(Toile w, float a, float t, Portee o, float[][] c, float al) {
@@ -186,7 +188,7 @@ public final class SceneChoeur {
 			float fa = (t < TB ? 1 : 0) * (1 - si * .85f); float[][] co = new float[5][]; for (int j = 0; j < 5; j++) co[j] = mel(CH[j], FAUX, S(5.7f, 7.2f, t) * (.75f + .25f * sin(t * 11 + j * 2)));
 			for (int j = 0; j < 5; j++) { float n = 1.55f + j * .24f, k = t < n ? 0 : back((t - n) / .5f), al = k > 0 ? cl(k) * fa * (1 - S(6.9f, 7.6f, t)) : 0, pu = ex(t, n + .1f, 4);
 				if (al > .01f) for (int i = 0; i < 2; i++) cercleT(w, i == 1 ? 3 + j % 4 : j % 2 == 0 ? 0 : 1, m.translation(0, HP[j], CZ).rotateZ(o.d * .1f * sin(t * 2.3f + j)).rotateX(o.d * .16f * sin(t * 1.7f + j * 2.1f) - PI / 2).rotateZ(((i ^ j & 1) == 1 ? -1 : 1) * t * (.18f + .1f * j) * (1 + o.d)), k * (i == 1 ? 3.2f - .25f * j : RP * 2.04f) / 2, co[j], al * ((i == 1 ? .55f : DISQUES[j]) + .8f * pu));
-				o.k = cl((t - n) / .55f); if (o.k > 0 && fa > .01f) ligne(w, j, t, o, co[j], fa * (.95f + .9f * ex(t, n + .4f, 3))); }
+				o.k = cl((t - n) / .55f); if (o.k > 0 && fa > .01f) ligne(w, j, t, o, co[j], fa * (.95f + .9f * ex(t, n + .4f, 3)), e.eau); }
 			if (t >= TB && t < TB + 2.6f) { float[][] c = new float[5][]; for (int j = 0; j < 5; j++) c[j] = mel(CH[j], FAUX, .8f); eclatsPortee(w, t - TB, TB, etat(TB), c, 1 - S(1.2f, 2.6f, t - TB)); }
 			if (t < TB) voix(e, w, t, o, si);
 			// le cœur noir de la fusion
@@ -267,7 +269,7 @@ public final class SceneChoeur {
 			cubes(w, CE, t, -1.2f, teinte(0x4a3a66), new float[] {.14f, .1f, .23f});
 			// la portée se recolle, chante, puis monte
 			Portee o = new Portee(); o.p = (j, a) -> pouls(t, j, a); o.r = .12f * fu + .05f * lev; if (t > 3.5f && t < 5.52f) eclatsPortee(w, 2.4f * (float) Math.pow(1 - cl((t - 3.5f) / 2), 1.6), 3, new Portee(), CH, S(3.5f, 4, t));
-			for (int j = 0; j < 5; j++) { float pu = Math.max(ex(t, note(j), 2), fu), h = lev * (1 + .12f * j), s = S(5.4f + j * .12f, 6.1f + j * .12f, t) * fi; o.y = h; if (t > 5.48f) ligne(w, j, t, o, mel(CH[j], BL, .4f * pu), fi * (.9f + .7f * pu + ex(t, 5.5f, 3)));
+			for (int j = 0; j < 5; j++) { float pu = Math.max(ex(t, note(j), 2), fu), h = lev * (1 + .12f * j), s = S(5.4f + j * .12f, 6.1f + j * .12f, t) * fi; o.y = h; if (t > 5.48f) ligne(w, j, t, o, mel(CH[j], BL, .4f * pu), fi * (.9f + .7f * pu + ex(t, 5.5f, 3)), e.eau);
 				if (s > .01f) for (int i = 0; i < 2; i++) cercleT(w, i == 1 ? 3 + j % 4 : j % 2, m.translation(0, HP[j] + h, CZ).rotateX(-PI / 2).rotateZ(((i ^ j & 1) == 1 ? -1 : 1) * t * (.18f + .08f * j)), s * (i == 1 ? 3.3f - .25f * j : RP * 2.04f) * (1 + o.r + .1f * pu) / 2, CH[j], s * ((i == 1 ? .5f : DISQUES[j]) + .8f * pu));
 				float kc = ex(t, note(j), 1.7f); if (t > note(j) && Math.max(kc, fu) > .02f) tube(w, m.translation(0, HP[j] * .2f, CZ), RP * (1 - .12f * j), RP * (1 - .12f * j), 9 * (.15f + 1.5f * out((t - note(j)) / .7f) + 1.6f * fu), 10, CH[j][0], CH[j][1], CH[j][2], Math.max(.4f * kc, .2f * fu)); }
 			o.y = 0; if (t > TB) voix(e, w, t, o, fu, lev);

@@ -267,7 +267,7 @@ public final class SceneClient {
 	private static boolean prise(EnCours h, float pt) { for (EnCours s : SCENES) if (s != h && choeur(s.genre) && s.idBete == h.idBete && s.t(pt) < s.scene.duree() && s.finLe == 0) return true; return false; }
 	/** Place la bête, la dessine si la scène la tient, et relève ses facettes dans le repère de la scène. */
 	private static void incarner(EnCours s, float t, float pt, Vec3 cam, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf) {
-		var mc = Minecraft.getInstance(); var e = s.e; e.nPeau = 0; var oeil = mc.getCameraEntity(); e.moi = oeil instanceof net.minecraft.world.entity.player.Player && !mc.gameRenderer.getMainCamera().isDetached();
+		var mc = Minecraft.getInstance(); var e = s.e; e.nPeau = 0; e.eau = s.vide; var oeil = mc.getCameraEntity(); e.moi = oeil instanceof net.minecraft.world.entity.player.Player && !mc.gameRenderer.getMainCamera().isDetached();
 		if (s.genre == Scene.LIBERATION) { var l = new ArrayList<Vector3f>(); Vec3 o = new Vec3(s.x, s.y, s.z); e.jMoi = -1; for (var p : monde.players()) if (!p.isSpectator() && ScenePaquet.emporte(o, p.position()) && l.size() < 16) { if (p == oeil && e.moi) e.jMoi = l.size(); Vector3f v = local(s, p.getPosition(pt)); if (s.vide) v.y = p.onGround() ? 0 : Math.max(0, v.y); l.add(v); } e.joueurs = l.toArray(new Vector3f[0]); }
 		Entity n = monde.getEntity(s.idBete); if (n != null) s.bete = n; else n = s.bete;
 		float[] q = SceneChoeur.bete(s.genre, t); boolean tient = tient(s.genre); if (!(n instanceof net.minecraft.world.entity.LivingEntity v) || q[3] <= 0) return;
