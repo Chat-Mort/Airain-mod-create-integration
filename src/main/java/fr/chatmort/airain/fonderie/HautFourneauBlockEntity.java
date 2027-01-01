@@ -315,16 +315,15 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 		else prendre(HautFourneauBlockEntity::estRouage, 2);
 		cuve.fill(new FluidStack(MetalAirain.SOURCE.get(), r.mb), IFluidHandler.FluidAction.EXECUTE);
 		if (r.laitier && level.random.nextFloat() < 0.6f) laitier.insertItem(0, new ItemStack(MetalAirain.LAITIER.get()), false);
-		level.playSound(null, worldPosition, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1f, 0.8f);
-		// 2.0 : chaque coulée jaillit en gerbe d'étincelles devant le trou de coulée
+		// 2.0 : la première coulée depuis le chargement (ou après une minute d'arrêt) se fait en grand s'il y a la place ; les suivantes, d'un jet
 		if (level instanceof net.minecraft.server.level.ServerLevel sl) {
-			Direction a = avant();
-			double x = worldPosition.getX() + 0.5 + a.getStepX() * 0.7, z = worldPosition.getZ() + 0.5 + a.getStepZ() * 0.7;
-			sl.sendParticles(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), x, worldPosition.getY() + 0.5, z, 24, 0.2, 0.2, 0.2, 0.18);
-			sl.sendParticles(fr.chatmort.airain.effets.Effets.GOUTTE.get(), x, worldPosition.getY() + 0.4, z, 6, 0.15, 0.1, 0.15, 0.05);
-			level.playSound(null, worldPosition, fr.chatmort.airain.effets.Sons.COULEE.get(), SoundSource.BLOCKS, 1f, 1f);
+			long t = sl.getGameTime(); float taille = t - coulee > 1200 ? fr.chatmort.airain.effets.Retouches.place(sl, worldPosition, avant()) : 0;
+			if (t >= libre) { fr.chatmort.airain.effets.Retouches.coulee(sl, worldPosition, avant(), taille); libre = t + (taille > 0 ? fr.chatmort.airain.effets.Retouches.COULEE : 30); }
+			coulee = t;
 		}
 	}
+	/** La dernière coulée, et l'instant à partir duquel une nouvelle scène peut se jouer. */
+	private long coulee = -100000, libre;
 
 	// ------------------------------------------------------------------ interactions
 	/** Clic droit à main nue sur le trou de coulée : état du fourneau, ou hologramme des blocs manquants (allumé / éteint). */

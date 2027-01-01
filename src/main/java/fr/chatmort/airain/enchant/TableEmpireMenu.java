@@ -39,6 +39,8 @@ public class TableEmpireMenu extends AbstractContainerMenu {
 	private final DataSlot[] niveaux = new DataSlot[MAX];
 	private final Player joueur;
 	private int attente;
+	/** Ce qui a été enchanté depuis l'ouverture : la presse le joue quand on referme la table (un tome ou un niveau hors norme l'emporte). */
+	private net.minecraft.world.item.Item grave; private boolean hors;
 
 	public TableEmpireMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
 		this(id, inv, ContainerLevelAccess.NULL);
@@ -162,6 +164,9 @@ public class TableEmpireMenu extends AbstractContainerMenu {
 
 		access.execute((level, pos) -> {
 			EnchantmentHelper.updateEnchantments(objet, m -> m.set(h, niveau));
+			boolean grand = parTome || Bibliotheque.depasse(h, niveau);
+			if (grand || !hors) grave = objet.getItem();
+			hors |= grand;
 			if (!player.getAbilities().instabuild) {
 				player.giveExperienceLevels(-xp);
 				lapis.shrink(nl);
@@ -170,7 +175,7 @@ public class TableEmpireMenu extends AbstractContainerMenu {
 			}
 			table.setChanged();
 			level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1f, level.random.nextFloat() * 0.1f + 0.9f);
-			if (parTome || Bibliotheque.depasse(h, niveau)) {         // au-delà du savoir ordinaire : la table résonne
+			if (grand) {         // au-delà du savoir ordinaire : la table résonne
 				level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.9f, 1.3f);
 				level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 0.8f);
 				if (level instanceof net.minecraft.server.level.ServerLevel sl)
@@ -184,7 +189,13 @@ public class TableEmpireMenu extends AbstractContainerMenu {
 	@Override
 	public void removed(Player player) {
 		super.removed(player);
-		access.execute((level, pos) -> clearContainer(player, table));
+		access.execute((level, pos) -> {
+			clearContainer(player, table);
+			// 2.0 : l'objet est déjà rendu, la presse n'est qu'un spectacle
+			if (grave != null && level instanceof net.minecraft.server.level.ServerLevel sl && player instanceof net.minecraft.server.level.ServerPlayer p && p.isAlive() && !p.hasDisconnected())
+				fr.chatmort.airain.effets.Retouches.presse(sl, pos, p, grave, hors);
+			grave = null;
+		});
 	}
 
 	@Override

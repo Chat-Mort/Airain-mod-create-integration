@@ -7,7 +7,6 @@ import fr.chatmort.airain.AirainMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -76,20 +75,11 @@ public class BorneBlockEntity extends BlockEntity {
 				sl.playSound(null, z, SoundEvents.ELYTRA_FLYING, SoundSource.BLOCKS, 0.6f, 1.4f);
 			}
 		} else {
-			if (restant <= 80) {
-				double a = restant * 0.35, r = 1.4 * restant / 80.0 + 0.2;
-				for (int k = 0; k < 4; k++) {
-					double b = a + k * Math.PI / 2;
-					sl.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(b) * r, c.y + 0.2 + (80 - restant) * 0.012, c.z + Math.sin(b) * r, 1, 0, 0.05, 0, 0.01);
-				}
-				if (restant % 20 == 0) sl.playSound(null, z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 0.6f + (80 - restant) / 80f);
-			}
+			// 2.0 : l'explosion à l'envers remplit la fin du compte à rebours ; la vraie caisse arrive quand elle se pose
+			if (restant == fr.chatmort.airain.effets.Retouches.LIVRAISON) fr.chatmort.airain.effets.Retouches.livraison(sl, c, facing().getOpposite());
 			if (restant == 0) {
 				sl.addFreshEntity(CaisseEntity.creer(sl, c, c.y, false, new ArrayList<>(commande)));
 				commande.clear();
-				sl.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 0.5, c.z, 40, 0.4, 0.4, 0.4, 0.08);
-				sl.sendParticles(ParticleTypes.PORTAL, c.x, c.y + 0.5, c.z, 80, 0.5, 0.6, 0.5, 0.6);
-				sl.playSound(null, z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1f, 0.8f);
 			}
 		}
 		if (restant == 0) fermerBarre();
@@ -104,7 +94,7 @@ public class BorneBlockEntity extends BlockEntity {
 		int s = (restant + 19) / 20;
 		String temps = (s / 60) + ":" + String.format("%02d", s % 60);
 		String cle = emp ? (restant <= LARGAGE ? "airain.borne.barre_largage" : "airain.borne.barre_empire")
-			: (restant <= 80 ? "airain.borne.barre_passage" : "airain.borne.barre_echo");
+			: (restant <= fr.chatmort.airain.effets.Retouches.LIVRAISON ? "airain.borne.barre_passage" : "airain.borne.barre_echo");
 		barre.setName(Component.translatable(cle, temps));
 		barre.setProgress(Math.max(0f, Math.min(1f, restant / (float) DUREE)));
 		Vec3 o = Vec3.atCenterOf(worldPosition);

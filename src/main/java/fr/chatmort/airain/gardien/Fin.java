@@ -184,8 +184,11 @@ public class Fin extends SavedData {
 		boolean immobile = !pioche && !fr.chatmort.airain.suite.SuiteScenes.joue(p) && p.isShiftKeyDown() && p.onGround() && p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
 		int n = immobile ? ACCROUPI.getOrDefault(p.getUUID(), 0) + 1 : 0;
 		ACCROUPI.put(p.getUUID(), n);
-		if (n != SONAR_ATTENTE) return;
 		long maintenant = p.level().getGameTime();
+		// 2.0 : les gouttes et le cadran accompagnent l'écoute, avant que l'onde parte
+		if (n == SONAR_ATTENTE - fr.chatmort.airain.effets.Retouches.ECOUTE && maintenant + fr.chatmort.airain.effets.Retouches.ECOUTE >= RECHARGE.getOrDefault(p.getUUID(), 0L))
+			fr.chatmort.airain.effets.Retouches.ecoute(p, fr.chatmort.airain.armure.ArmureItem.diademe(p.getItemBySlot(EquipmentSlot.HEAD)) ? 40 : SONAR_RAYON);
+		if (n != SONAR_ATTENTE) return;
 		if (maintenant < RECHARGE.getOrDefault(p.getUUID(), 0L)) {
 			p.displayClientMessage(Component.translatable("airain.fin.sonar_recharge", (RECHARGE.get(p.getUUID()) - maintenant + 19) / 20), true);
 			return;
@@ -194,16 +197,10 @@ public class Fin extends SavedData {
 		int rayon = diademe ? 40 : SONAR_RAYON;
 		RECHARGE.put(p.getUUID(), maintenant + (diademe ? SONAR_RECHARGE / 2 : SONAR_RECHARGE));
 		ServerLevel sl = p.serverLevel();
-		int nb = 0;
-		for (LivingEntity c : sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(rayon),
-				c -> c != p && !(c instanceof net.minecraft.world.entity.decoration.ArmorStand) && c.distanceToSqr(p) <= rayon * rayon)) {
-			c.addEffect(new MobEffectInstance(MobEffects.GLOWING, SONAR_DUREE, 0, true, false));
-			nb++;
-		}
-		sl.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.SCULK_SHRIEKER_SHRIEK, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.6f);
-		sl.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
-		fr.chatmort.airain.effets.Spectacle.sonar(sl, p.position().add(0, 0.2, 0));   // 2.0 : trois ondes successives
-		p.displayClientMessage(Component.translatable("airain.fin.sonar", nb), true);
+		java.util.List<LivingEntity> touches = new java.util.ArrayList<>(sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.blockPosition()).inflate(rayon),
+				c -> c != p && !(c instanceof net.minecraft.world.entity.decoration.ArmorStand) && c.distanceToSqr(p) <= rayon * rayon));
+		fr.chatmort.airain.effets.Retouches.sonar(p, rayon, SONAR_DUREE, touches);
+		p.displayClientMessage(Component.translatable("airain.fin.sonar", touches.size()), true);
 	}
 
 	/** Moisson d'âmes : l'expérience, ce sont des éclats d'Écho ; après la libération, on en récolte moitié plus. */

@@ -81,6 +81,9 @@ public final class SceneJugement {
 		public float[][] lampes = {};                                    // {x, y, z, sorte} : 0 vitre, 1 lampe, 2 cristal
 		public float[][] bannieres = {}, comptoirs = {};                 // vraies bannières et vrais comptoirs de la zone
 		public float tour, limite = 46;                                  // rotation de la scène ; jusqu'où va la zone protégée
+		// 2.0 : ce dont les petites retouches ont besoin
+		public SceneLivraison.Morceau[] morceaux = {};                   // la caisse de l'Écho, coupée en soixante-quatre
+		public float[][] formes = {};                                    // sonar : les facettes de chaque créature, dans le repère de la scène (null : pas vue)
 		private Vector3f depart;
 		/** Le point de départ de l'obus, calculé une seule fois. */
 		Vector3f depart(java.util.function.Supplier<Vector3f> f) { return depart == null ? depart = f.get() : depart; }

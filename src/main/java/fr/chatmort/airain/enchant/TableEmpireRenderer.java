@@ -22,6 +22,7 @@ public class TableEmpireRenderer implements BlockEntityRenderer<TableEmpireBlock
 
 	@Override
 	public void render(TableEmpireBlockEntity be, float pt, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
+		if (fr.chatmort.airain.effets.scene.SceneClient.presse(be.getBlockPos(), pt)) return;   // la presse travaille : le livre s'efface
 		ms.pushPose();
 		ms.translate(0.5F, 0.75F, 0.5F);
 		float t = be.temps + pt;

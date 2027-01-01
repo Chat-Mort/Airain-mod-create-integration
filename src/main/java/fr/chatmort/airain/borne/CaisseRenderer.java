@@ -19,7 +19,7 @@ public class CaisseRenderer extends EntityRenderer<CaisseEntity> {
 	@Override
 	public void render(CaisseEntity e, float yaw, float pt, PoseStack pose, MultiBufferSource buf, int lumiere) {
 		var br = Minecraft.getInstance().getBlockRenderer();
-		float s = e.echelle(pt);
+		float s = !e.empire() && fr.chatmort.airain.effets.scene.SceneClient.livree(e) ? 1 : e.echelle(pt);   // la scène de livraison l'a déjà assemblée
 		float t = e.age + pt;
 		pose.pushPose();
 		if (!e.posee()) {

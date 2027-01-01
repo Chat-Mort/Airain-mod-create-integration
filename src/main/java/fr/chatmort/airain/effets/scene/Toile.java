@@ -19,7 +19,8 @@ public final class Toile {
 		MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS, LUNE,                 // les cercles de magie de l'Écho
 		OMBRE, CLOCHE, FUMEE,
 		CADRAN_ECLAT, PLAN_VILLE, ROSACE, HALO, COLONNE,                                                // lumières qui s'ajoutent
-		CLOCHE_ECLAT, AILE_H_ECLAT, AILE_B_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, MUR_SEUIL, MUR_ETAGE, MUR_CRETE, CADRAN8, CADRAN5, CHIFFRES, ENCRE, LUNE_CRATERES, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		CLOCHE_ECLAT, AILE_H_ECLAT, AILE_B_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, MUR_SEUIL, MUR_ETAGE, MUR_CRETE, CADRAN8, CADRAN5, CHIFFRES, ENCRE, LUNE_CRATERES, HALO_B, CADRAN_SONAR, LETTRES, LUM,                    // les mêmes en blanc, à teinter
+		SPECTRE,                                                                    // les créatures vues à travers les murs (sonar)
 		FOND, IRIS, PUPILLE,                                                        // l'œil de l'Onde, devant ses propres lumières
 		NOIR                                                                        // le disque de l'éclipse, devant tout
 	}

@@ -131,6 +131,8 @@ public final class GestesClient {
 		// l'avant-poste et le relais : les mêmes poses que dans l'aperçu ; le diapason est dans la main droite
 		SUITES[Geste.POSTE.ordinal()] = new Suite(R1).r(0.02, IO, -0.3, 0, 0, 0, 0, 0, 0, 0).r(0.45, IO, -2.75, 0, 0.15, 0, 0, -0.3, 0, 0).r(1.35, IO, -2.8, 0, 0.15, 0, 0, -0.35, 0, 0).r(1.8, IN, -1, 0, 0.3, 0, 0.25, 0.2, 0, 0).r(2.4, IO, -0.7, 0, 0, 0, 0.12, 0, 0, 0).r(3.4, IO, -0.1, 0, 0, 0, 0, -0.1, 0, 0).r(5, IO, 0, 0, 0, 0, -0.05, -0.45, 0, 0).r(7, IO, 0, 0, 0, 0, -0.06, -0.5, 0, 0).r(7.25, SNAP, -2, 0.3, 0, 0, -0.12, -0.35, 0, 0).r(8.4, IO, -1.8, 0.25, 0, 0, 0, -0.4, 0, 0).r(9.3, IO, 0, 0, 0, 0, 0, -0.35, 0, 0).r(11.2, IO, 0, 0, 0, 0, 0, -0.1, 0, 0).r(12.9, IO, 0, 0, 0, 0, 0, -0.05, 0, 0).r(13.2, SNAP, -1.9, 0, 0, 0, 0, -0.05, 0, 0).ry(28).r(14, IO, -1.9, 0, 0, 0, 0, 0, 0, 0).ry(28).r(14.5, IO, 0, 0, 0, 0, 0, -0.3, 0, 0).r(16.2, IO, 0, 0, 0, 0, 0, -0.15, 0, 0).vers(16.599999999999998f, IO, R1);
 		SUITES[Geste.RELAIS.ordinal()] = new Suite(R1).r(0.02, IO, -0.9, 0, -0.3, 0, 0.3, 0.1, -0.5, 0.4).r(0.45, IO, -1.9, 0, -0.3, 0, 0.25, -0.1, -0.5, 0.4).r(0.85, IN, -0.9, 0, -0.5, 0, 0.42, 0.05, -0.6, 0.5).r(1.4, IO, -1.5, 0, -0.5, 0, 0.2, -0.2, -0.4, 0.3).r(1.95, IO, -2.3, 0, -0.6, -0.2, 0, -0.3, 0, 0).r(3.15, IO, -2, 0, -0.2, 0, 0, -0.3, 0, 0).r(4, IO, -1.6, 0, -1.5, 0, 0.12, -0.2, 0, 0).ly(20).r(5.4, IO, -0.6, 0, -0.3, 0, 0, -0.35, 0, 0).r(9.65, IO, -0.3, 0, 0, 0, 0, -0.35, 0, 0).r(10.05, SNAP, -0.8, 0.5, -0.8, -0.5, -0.1, -0.45, 0, 0).r(12.2, IO, 0, 0, -0.2, 0, 0, -0.5, 0, 0).r(13, SNAP, 0, 0, -2.7, 0, -0.12, -0.7, 0, 0).r(14, IO, 0, 0, -2.2, -0.3, 0, -0.4, 0, 0).r(15.4, IO, 0, 0, -0.1, 0, 0, -0.2, 0, 0).r(17.4, IO, 0, 0, 0, 0, 0, -0.15, 0, 0).vers(17.799999999999997f, IO, R1);
+		// la table d'enchantement
+		SUITES[Geste.PRESSE.ordinal()] = new Suite(R1).r(0.02, IO, -0.7, 0, -0.7, 0, 0, 0.2, 0, 0).r(0.6, IO, 0, 0, 0, 0, 0, -0.1, 0, 0).r(2.6, IO, 0, 0, 0, 0, -0.05, -0.2, 0, 0).r(3.15, IO, -0.3, 0, -0.3, 0, -0.15, -0.1, 0.15, -0.2).r(4.9, IO, -0.3, 0, -0.3, 0, 0, -0.25, 0, 0).r(5, SNAP, -1.7, 0, -1.5, 0, -0.25, 0.1, 0.25, -0.35).r(6.2, IO, -0.2, 0, -0.2, 0, 0, 0, 0, 0).r(6.8, IO, -1.5, 0, 0, 0, 0, -0.1, 0, 0).r(7.1, IO, -1.5, 0, 0, 0, 0, 0, 0, 0).r(7.25, IO, -1.1, 0, 0, 0, 0.1, 0, 0, 0).r(7.9, IO, -2.5, 0, 0, 0, -0.05, -0.35, 0, 0).r(9, IO, -2.4, 0, 0, 0, 0, -0.35, 0, 0).vers(9.6f, IO, R1);
 		// Double coup : le revers, comme un ressort
 		SUITES[Geste.DOUBLE.ordinal()] = new Suite(R1).k(.12f, IO, RP, 95, RY, 45, IR, 180, IT, 0, TW, 14).k(.25f, BACK, RP, 85, RY, -55, TW, -22, IR, 200)
 			.k(.6f, IO).vers(1f, IO, R1, IR, 360);
@@ -324,6 +326,7 @@ public final class GestesClient {
 		ps.translate(0, -0.625f, 0);
 		float tb = temps(p, Geste.TOURBILLON);
 		if (tb > .1f && tb < fr.chatmort.airain.effets.scene.SceneTourbillon.DP) tournoyer(ps, tb);
+		if (fr.chatmort.airain.effets.scene.SceneClient.sousPresse(p)) { fr.chatmort.airain.effets.scene.SceneClient.lame(p, ps); ps.scale(1e-4f, 1e-4f, 1e-4f); return; }   // l'arme est encore sous la presse
 		fr.chatmort.airain.effets.scene.SceneClient.lame(p, ps);       // le Jugement illumine la lame
 		float te = temps(p, Geste.TOURBILLON_ECHO);                     // lancée : la scène la dessine au cœur de la tour
 		if (te > .2f && te < fr.chatmort.airain.effets.scene.SceneTourbillonEcho.RATTRAPE) ps.scale(1e-4f, 1e-4f, 1e-4f);

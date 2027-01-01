@@ -31,7 +31,9 @@ public enum Geste {
 	/** Le sacre : poser la plaque et saluer sa ville ; offrir le bloc d'écho et ouvrir les bras ; lancer la plaque sacrée. */
 	SACRER, SACRER_ECHO, CONSACRER,
 	/** La suite : tendre la charte à la poste puis saluer le gardien ; frapper le diapason puis dire au revoir à la baleine. */
-	POSTE, RELAIS;
+	POSTE, RELAIS,
+	/** La table d'enchantement : reculer sous les coups de presse, puis recevoir l'arme et la lever. */
+	PRESSE;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));

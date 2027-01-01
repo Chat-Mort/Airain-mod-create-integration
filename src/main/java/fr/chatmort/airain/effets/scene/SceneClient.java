@@ -63,6 +63,7 @@ public final class SceneClient {
 		float rythme = 1;                                                  // sceptres : délai choisi par le serveur (1 = comme l'aperçu)
 		Vec3[] de = {}, vers = {}; float[] corps = {};                     // sceptres : départ et arrivée des gardiens, et où regarde leur corps
 		int idBete; Entity bete; BlockPos reso;                             // Chœur des Égarés : la vraie bête (gardée même après sa mort), et le résonateur
+		int arme; boolean repondu;                                         // table : l'objet enchanté ; sonar : l'onde est partie
 		float t(float pt) { return scene.temps((horloge - debut + pt) / 20f, rythme); }
 	}
 	private static final List<EnCours> SCENES = new ArrayList<>();
@@ -75,6 +76,7 @@ public final class SceneClient {
 		if (mc.level == null) return;
 		if (mc.level != monde) oublier(mc.level);                              // on vient de changer de monde (rappel au trône) : la scène qui arrive est pour le nouveau
 		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
+		if (m.genre() >= Scene.LIVRAISON) { retoucher(mc.level, m); return; }
 		if (sceptre(m.genre())) { sceptre(mc.level, m); return; }
 		if (m.suite() && choeur(m.genre())) { for (EnCours s : SCENES) if (s.id == m.id()) s.idBete = m.cible(); return; }   // la bête vient de naître
 		if (m.suite()) {
@@ -114,7 +116,7 @@ public final class SceneClient {
 	/** Ce que le départ ou l'arrivée laisse au sol ; rien au-dessus du vide. */
 	private static void partir(ClientLevel l, ScenePaquet m) {
 		if (Double.isNaN(dessus(l, Mth.floor(m.x()), Mth.floor(m.y() + .3), Mth.floor(m.z()), Mth.floor(m.y()) - 2))) return;
-		SCENES.removeIf(q -> q.genre >= Scene.ENVOL && q.lanceur == m.lanceur() && (q.e.force < .9f || q.genre == m.genre()));
+		SCENES.removeIf(q -> q.genre >= Scene.ENVOL && q.genre <= Scene.ATTERRISSAGE_ECHO && q.lanceur == m.lanceur() && (q.e.force < .9f || q.genre == m.genre()));
 		EnCours s = new EnCours(m); s.pose = true; planter(s, l, new Vec3(m.x(), m.y(), m.z()), m.cap()); SCENES.add(s);
 	}
 	static void surLeMonde(ClientLevel l) { if (l != monde) oublier(l); }
@@ -122,6 +124,71 @@ public final class SceneClient {
 	static void ailes(Entity p, Vol v) {
 		int g = v.echo ? Scene.VOL_ECHO : Scene.VOL; for (EnCours s : SCENES) if (s.genre == g && s.lanceur == p.getId()) { s.e.vol = v; return; }
 		EnCours s = new EnCours(new ScenePaquet(g, 0, false, p.getId(), -1, 0, p.getX(), p.getY(), p.getZ(), 0, 1, 0, new int[0])); s.base = BlockPos.ZERO; s.pose = true; s.e.vol = v; SCENES.add(s);
+	}
+
+	// ------------------------------------------------------------ les petites retouches : livraison de l'Écho, sonar, table, coulée
+	private static void retoucher(ClientLevel l, ScenePaquet m) {
+		if (m.suite()) { for (EnCours s : SCENES) if (s.id == m.id() && s.genre == m.genre() && s.finLe == 0) repondre(s, l, m.voisins()); return; }
+		EnCours s = new EnCours(m); s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.objet = SceneClient::objet;
+		if (s.genre == Scene.SONAR) { s.e.limite = m.pente(); s.e.pente = 0; planter(s, l, new Vec3(s.x, s.y, s.z), 0); s.e.decalX = (float) (Mth.floor(s.x) + .5 - s.x); s.e.decalZ = (float) (Mth.floor(s.z) + .5 - s.z); s.e.loin = paysage(s, l); }
+		else sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z)));
+		if (s.genre == Scene.LIVRAISON) { s.e.libre = distance(l, s.x, s.y + .1, s.z, new Vec3(0, 1, 0), 8); s.e.morceaux = morceler(l, fr.chatmort.airain.AirainMod.CAISSE_ARCANIQUE.get().defaultBlockState(), s.tour); }
+		if (s.genre == Scene.COULEE) { if (m.force() > .1f) s.ech = s.e.place = m.force(); else s.e.place = 1; }
+		if (s.genre == Scene.PRESSE) {
+			s.reso = BlockPos.containing(s.x, s.y + .1, s.z); s.arme = m.arme(); s.e.epee = voxels(m.arme()); s.e.de = new Vector3f[m.voisins().length];
+			for (int i = 0; i < s.e.de.length; i++) { int n = m.voisins()[i]; Vector3f v = local(s, Vec3.atCenterOf(s.reso.offset((n & 15) - 8, (n >> 4 & 15) - 8, (n >> 8 & 15) - 8))); float d = Math.max(.6f, (float) Math.hypot(v.x, v.z)); v.x *= 1 - .55f / d; v.z *= 1 - .55f / d; s.e.de[i] = v; } }
+		SCENES.removeIf(q -> q.genre == s.genre && (s.genre == Scene.SONAR ? q.lanceur == s.lanceur : q.meme(s)));
+		if (SCENES.size() >= 24) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0); SCENES.add(s);
+	}
+	/** L'onde du sonar part : voici les créatures qu'elle va trouver. */
+	private static void repondre(EnCours s, ClientLevel l, int[] ids) {
+		s.repondu = true; int[] v = Arrays.stream(ids).filter(i -> l.getEntity(i) != null).toArray(); suivis(s, l, v); s.e.de = new Vector3f[v.length]; s.e.vise = new boolean[v.length];
+		for (int i = 0; i < v.length; i++) { s.e.de[i] = local(s, s.lieux[i]); s.e.vise[i] = l.getEntity(v[i]) instanceof net.minecraft.world.entity.monster.Enemy; }
+	}
+	/** Il se relève avant que l'onde parte, ou il s'en va : le cadran se replie. */
+	private static void ecouteFinie() {
+		for (EnCours s : SCENES) if (s.genre == Scene.SONAR && s.finLe == 0) { Entity p = monde == null ? null : monde.getEntity(s.lanceur); int n = horloge - s.debut;
+			if (p == null || !s.repondu && (n > 3 && !p.isShiftKeyDown() && !p.isCrouching() || n > 34) || s.repondu && p.distanceToSqr(s.x, s.y, s.z) > 3.5 * 3.5) s.finLe = Math.max(1, horloge); }
+	}
+	/** Les corps des créatures les plus proches, facette par facette, dans le repère du sonar. */
+	private static void relever(EnCours s, float t, float pt) {
+		s.e.sortie = s.finLe == 0 ? 0 : Mth.clamp((horloge - s.finLe + pt) / 12f, 0, 1); int n = Math.min(16, s.voisins.length); if (s.e.formes.length != n) s.e.formes = new float[n][]; if (n == 0) return;
+		var mc = Minecraft.getInstance(); var disp = mc.getEntityRenderDispatcher(); disp.setRenderShadow(false);
+		for (int i = 0; i < n; i++) { s.e.formes[i] = null; Entity v = monde.getEntity(s.voisins[i]); if (v == null || v == mc.getCameraEntity() || v.isInvisible() || t < SceneSonar.TW + Math.hypot(s.e.de[i].x, s.e.de[i].z) / SceneSonar.vitesse(s.e.limite) || t > 8) continue;
+			try { RELEVE.vider(); Vec3 o = v.getPosition(pt); PoseStack ps = new PoseStack(); ps.mulPose(com.mojang.math.Axis.YP.rotation(-s.tour)); ps.translate(o.x - s.x, o.y - s.y, o.z - s.z); disp.render(v, 0, 0, 0, Mth.rotLerp(pt, v.yRotO, v.getYRot()), pt, ps, RELEVE, 15728880); s.e.formes[i] = Arrays.copyOf(RELEVE.q, Math.min(RELEVE.n, SceneChoeur.FACE * 900)); }
+			catch (RuntimeException ex) { s.e.formes[i] = null; } }
+		disp.setRenderShadow(mc.options.entityShadows().get());
+	}
+	/** Une caisse de l'Écho que la scène vient d'assembler : elle est déjà entière. */
+	public static boolean livree(Entity c) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.LIVRAISON && Math.abs(s.x - c.getX()) < .6 && Math.abs(s.z - c.getZ()) < .6 && Math.abs(s.y - c.getY()) < 1) return true; return false; }
+	/** La presse est au travail sur cette table : son livre s'efface. */
+	public static boolean presse(BlockPos b, float pt) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.PRESSE && b.equals(s.reso) && ScenePresse.sansLivre(s.e.force, s.t(pt))) return true; return false; }
+	/** L'objet enchanté est encore sous la presse, ou en route : il n'est pas dans la main. */
+	public static boolean sousPresse(Entity p) { if (!SCENES.isEmpty() && p instanceof net.minecraft.world.entity.LivingEntity v) for (EnCours s : SCENES) if (s.genre == Scene.PRESSE && s.lanceur == p.getId() && BuiltInRegistries.ITEM.getId(v.getMainHandItem().getItem()) == s.arme && s.t(0) < (s.e.force > .9f ? ScenePresse.TH : 1.35f)) return true; return false; }
+	/** Le vrai modèle d'un bloc, coupé en soixante-quatre morceaux pleins, tourné comme il sera posé. */
+	private static SceneLivraison.Morceau[] morceler(ClientLevel l, BlockState etat, float tour) {
+		var modele = Minecraft.getInstance().getBlockRenderer().getBlockModel(etat); List<float[]> faces = new ArrayList<>(); float[] mi = {9, 9, 9}, ma = {-9, -9, -9};
+		for (int d = 0; d < 7; d++) for (var q : modele.getQuads(etat, d == 6 ? null : Direction.from3DDataValue(d), RandomSource.create(42), ModelData.EMPTY, null)) {
+			int[] v = q.getVertices(); int n = v.length / 4; float[] f = new float[23]; Vector3f p = new Vector3f();
+			for (int i = 0; i < 4; i++) { p.set(Float.intBitsToFloat(v[i * n]) - .5f, Float.intBitsToFloat(v[i * n + 1]), Float.intBitsToFloat(v[i * n + 2]) - .5f).rotateY(-tour); f[i * 5] = p.x; f[i * 5 + 1] = p.y; f[i * 5 + 2] = p.z; f[i * 5 + 3] = Float.intBitsToFloat(v[i * n + 4]); f[i * 5 + 4] = Float.intBitsToFloat(v[i * n + 5]); for (int a = 0; a < 3; a++) { mi[a] = Math.min(mi[a], f[i * 5 + a]); ma[a] = Math.max(ma[a], f[i * 5 + a]); } }
+			p.set(q.getDirection().getStepX(), q.getDirection().getStepY(), q.getDirection().getStepZ()).rotateY(-tour); f[20] = p.x; f[21] = p.y; f[22] = p.z; faces.add(f); }
+		if (faces.isEmpty()) return new SceneLivraison.Morceau[0];
+		var grain = modele.getParticleIcon(ModelData.EMPTY); List<SceneLivraison.Morceau> r = new ArrayList<>();
+		for (int k = 0; k < 64; k++) { int[] o = {k & 3, k >> 2 & 3, k >> 4}; float[] bas = new float[3], haut = new float[3], c = new float[3], b = new float[3];
+			for (int a = 0; a < 3; a++) { float pas = (ma[a] - mi[a]) / 4; bas[a] = mi[a] + o[a] * pas; haut[a] = bas[a] + pas; c[a] = (bas[a] + haut[a]) / 2; b[a] = pas / 2; }
+			List<float[]> mo = new ArrayList<>(); for (float[] f : faces) tailler(f, bas, haut, mi, ma, c, mo);
+			// le cœur du morceau : du même bois, un peu en retrait, pour qu'il ait l'air plein
+			for (int a = 0; a < 3; a++) for (int g = -1; g < 2; g += 2) { float[] f = new float[23]; int a1 = (a + 1) % 3, a2 = (a + 2) % 3; f[20 + a] = g; for (int i = 0; i < 4; i++) { int x = i == 1 || i == 2 ? 1 : -1, y = i > 1 ? 1 : -1; f[i * 5 + a] = g * (b[a] - .006f); f[i * 5 + a1] = x * (b[a1] - .006f); f[i * 5 + a2] = y * (b[a2] - .006f); f[i * 5 + 3] = grain.getU(.4f + .12f * x); f[i * 5 + 4] = grain.getV(.4f + .12f * y); } mo.add(f); }
+			float[] q = new float[mo.size() * 23]; for (int i = 0; i < mo.size(); i++) System.arraycopy(mo.get(i), 0, q, i * 23, 23); r.add(new SceneLivraison.Morceau(c, q, b)); }
+		return r.toArray(new SceneLivraison.Morceau[0]);
+	}
+	/** La part d'une face qui tombe dans cette case, découpée avec sa texture. */
+	private static void tailler(float[] f, float[] bas, float[] haut, float[] mi, float[] ma, float[] c, List<float[]> sortie) {
+		List<float[]> p = new ArrayList<>(); for (int i = 0; i < 4; i++) p.add(Arrays.copyOfRange(f, i * 5, i * 5 + 5));
+		for (int a = 0; a < 3; a++) { float x = 9, y = -9; for (float[] v : p) { x = Math.min(x, v[a]); y = Math.max(y, v[a]); }
+			if (y - x < 1e-4f) { float z = x - f[20 + a] * 1e-3f; if (z < bas[a] && bas[a] > mi[a] + 1e-4f || z >= haut[a] && haut[a] < ma[a] - 1e-4f) return; continue; }   // à plat entre deux cases : elle va du côté plein
+			for (int g = 0; g < 2; g++) { float lim = g == 0 ? bas[a] : haut[a], sens = g == 0 ? 1 : -1; List<float[]> n = new ArrayList<>(); for (int i = 0; i < p.size(); i++) { float[] u = p.get(i), v = p.get((i + 1) % p.size()); float du = (u[a] - lim) * sens, dv = (v[a] - lim) * sens; if (du >= 0) n.add(u); if (du >= 0 != dv >= 0) { float k = du / (du - dv); float[] w = new float[5]; for (int j = 0; j < 5; j++) w[j] = Mth.lerp(k, u[j], v[j]); n.add(w); } } p = n; if (p.size() < 3) return; } }
+		for (int i = 1; i + 1 < p.size(); i += 2) { float[] q = new float[23]; float[][] s = {p.get(0), p.get(i), p.get(i + 1), p.get(Math.min(i + 2, p.size() - 1))}; for (int j = 0; j < 4; j++) { for (int a = 0; a < 3; a++) q[j * 5 + a] = s[j][a] - c[a]; q[j * 5 + 3] = s[j][3]; q[j * 5 + 4] = s[j][4]; } System.arraycopy(f, 20, q, 20, 3); sortie.add(q); }
 	}
 
 	// ------------------------------------------------------------ les gardiens
@@ -535,7 +602,7 @@ public final class SceneClient {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) oublier(mc.level);
 		if (!mc.isPaused()) horloge++;
-		ecouter(); hanter(); VolClient.tic(monde, mc.isPaused());
+		ecouter(); hanter(); ecouteFinie(); VolClient.tic(monde, mc.isPaused());
 		SCENES.removeIf(s -> ailes(s.genre) && (monde == null || monde.getEntity(s.lanceur) == null || VolClient.vol(monde.getEntity(s.lanceur)) != s.e.vol));
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
 		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
@@ -597,6 +664,8 @@ public final class SceneClient {
 		sol(s, l, new BlockPos(bx, Mth.floor(s.y - .05), bz));
 	}
 
+	/** Autour de la table, les étagères ne portent pas le sceau : il passe dessous. */
+	private static float autour(EnCours s, float h) { return s.genre == Scene.PRESSE && h > .4f ? 0 : h; }
 	private static float hauteur(EnCours s, ClientLevel l, float x, float z) {
 		if (s.vide) return 0;
 		float c = Mth.cos(s.tour), n = Mth.sin(s.tour);
@@ -717,8 +786,8 @@ public final class SceneClient {
 			e.moi = l != null && l == mc.getCameraEntity() && !camera.isDetached();
 			Vec3[] lame = e.moi ? null : POINTES.get(s.lanceur);
 			e.garde = lame == null ? null : local(s, lame[0]); e.pointe = lame == null ? null : local(s, lame[1]);
-			float ec = s.ech; boolean siege = trone(s.genre) && s.genre != Scene.RAPPEL;       // sous le siège lui-même, le sol est celui d'à côté
-			e.sol = (x, z) -> siege && Math.abs(x) * ec < .5f && Math.abs(z) * ec < .5f ? 0 : hauteur(s, mc.level, x * ec, z * ec) / ec;
+			float ec = s.ech; boolean siege = trone(s.genre) && s.genre != Scene.RAPPEL || s.genre == Scene.PRESSE;       // sous le siège lui-même, le sol est celui d'à côté
+			e.sol = (x, z) -> siege && Math.abs(x) * ec < .5f && Math.abs(z) * ec < .5f ? 0 : autour(s, hauteur(s, mc.level, x * ec, z * ec)) / ec;
 			e.matiere = (x, z) -> terre(s, mc.level, x * ec, z * ec);
 			BlockPos p = BlockPos.containing(s.x, s.y + 1, s.z);
 			e.jour = .3f + .7f * Math.max(mc.level.getBrightness(LightLayer.BLOCK, p) / 15f, mc.level.getBrightness(LightLayer.SKY, p) / 15f * mc.level.getSkyDarken(pt));
@@ -735,6 +804,7 @@ public final class SceneClient {
 			e.arme = arme(s, e, t, camera);
 			if (troupe(s.genre)) placerTroupe(s, t, pt);
 			if (siege(s.genre)) accorder(s, pt);
+			if (s.genre == Scene.SONAR) relever(s, t, pt);
 			if (choeur(s.genre)) incarner(s, t, pt, cam, buf);
 			if (gardien(s.genre)) suivre(s, t, pt);
 			if (s.genre == Scene.GUERRE || s.genre == Scene.RETOUR) { List<Float> c = new ArrayList<>(); for (int i = 0; i < s.voisins.length; i++) if (s.lieux[i] != null) c.add(monde.getEntity(s.voisins[i]) instanceof net.minecraft.world.entity.LivingEntity q ? -Mth.rotLerp(pt, q.yBodyRotO, q.yBodyRot) * Mth.DEG_TO_RAD - s.tour : 0f); e.caps = new float[c.size()]; for (int i = 0; i < e.caps.length; i++) e.caps[i] = c.get(i); }
@@ -821,7 +891,7 @@ public final class SceneClient {
 	/** Le monde s'assombrit derrière les grandes lumières, moins fort pour ceux qui regardent de loin. */
 	private static void voile(PoseStack ps, net.minecraft.client.Camera c, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, float pt) {
 		float a = 0; Vec3 cam = c.getPosition();
-		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.t(pt)) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1));
+		for (EnCours s : SCENES) a = Math.max(a, s.scene.voile(s.e, s.t(pt)) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1));
 		if (a < .004f) return;
 		VertexConsumer v = buf.getBuffer(Lumieres.VOILE);
 		Vector3f d = c.getLookVector(), g = c.getLeftVector(), h = c.getUpVector();
@@ -850,6 +920,7 @@ public final class SceneClient {
 		if (!SCENES.isEmpty() && VolClient.sansMains(ev.getPartialTick())) { ev.setCanceled(true); return; }
 		if (SCENES.isEmpty() || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
 		var p = Minecraft.getInstance().player;
+		if (p != null && sousPresse(p)) { ev.setCanceled(true); return; }
 		for (EnCours s : SCENES) if (p != null && s.lanceur == p.getId() && cache(s.genre, s.t(ev.getPartialTick()))) { ev.setCanceled(true); return; }
 	}
 

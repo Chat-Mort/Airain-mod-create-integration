@@ -20,6 +20,8 @@ public interface Scene {
 	default float secousse(Etat e, float t, float pres, float loin) { return secousse(t) * pres; }
 	/** Assombrissement du monde, de 0 à 1. */
 	default float voile(float t) { return 0; }
+	/** La même chose quand elle dépend de ce qui s'est passé (la grande scène ou la courte). */
+	default float voile(Etat e, float t) { return voile(t); }
 	/** De combien le champ de vision s'ouvre (+) ou se resserre (-) pour ceux qui sont tout près. */
 	default float champ(float t) { return 0; }
 	/** 2.0 (choix final) : le ciel et la lumière du monde pendant la scène, ou null si elle n'y touche pas. */
@@ -44,7 +46,9 @@ public interface Scene {
 		CAPITALE = 36, CAPITALE_ECHO = 37, CONSECRATION = 38,
 		POSTE = 39, RELAIS = 40,
 		/** Le vol des deux couronnes : les ailes (tant que le joueur vole), puis ce qui reste au sol quand il part et quand il se pose. */
-		VOL = 41, VOL_ECHO = 42, ENVOL = 43, ATTERRISSAGE = 44, ENVOL_ECHO = 45, ATTERRISSAGE_ECHO = 46;
+		VOL = 41, VOL_ECHO = 42, ENVOL = 43, ATTERRISSAGE = 44, ENVOL_ECHO = 45, ATTERRISSAGE_ECHO = 46,
+		/** Les petites retouches : livraison de l'Écho, sonar, table d'enchantement, coulée du haut-fourneau. */
+		LIVRAISON = 47, SONAR = 48, PRESSE = 49, COULEE = 50;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -59,5 +63,6 @@ public interface Scene {
 		new SceneChoeur.Eveil(), new SceneChoeur.Fausse(), new SceneChoeur.Libere(), new SceneChoeur.Hante(),
 		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration(),
 		new SceneAvantPoste(), new SceneRelais(),
-		new SceneVol(), new SceneVolEcho(), new SceneEnvol(false, false), new SceneEnvol(false, true), new SceneEnvol(true, false), new SceneEnvol(true, true)};
+		new SceneVol(), new SceneVolEcho(), new SceneEnvol(false, false), new SceneEnvol(false, true), new SceneEnvol(true, false), new SceneEnvol(true, true),
+		new SceneLivraison(), new SceneSonar(), new ScenePresse(), new SceneCoulee()};
 }

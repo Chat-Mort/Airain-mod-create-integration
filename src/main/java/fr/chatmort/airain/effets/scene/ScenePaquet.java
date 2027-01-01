@@ -52,6 +52,10 @@ public record ScenePaquet(int genre, int id, boolean suite, int lanceur, int cib
 		if (donnees.length > 48) donnees = java.util.Arrays.copyOf(donnees, 48);
 		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, 0, p.x, p.y, p.z, cap, force, pente, donnees));
 	}
+	/** 2.0 : les petites retouches (livraison, sonar, table, coulée). force : la grande version (1) ou la courte ; pente : portée du sonar, ou inclinaison de l'objet ; donnees : étagères ou créatures. */
+	public static void retouche(ServerLevel sl, int genre, int id, boolean suite, int lanceur, int arme, Vec3 p, float cap, float force, float pente, int... donnees) {
+		PacketDistributor.sendToPlayersNear(sl, null, p.x, p.y, p.z, PORTEE, new ScenePaquet(genre, id, suite, lanceur, -1, arme, p.x, p.y, p.z, cap, force, pente, donnees));
+	}
 	/** Un écart horizontal dans un seul nombre, au trente-deuxième de bloc. */
 	public static int plier(double dx, double dz) { return (int) Math.round(net.minecraft.util.Mth.clamp(dx, -1000, 1000) * 32) << 16 | (int) Math.round(net.minecraft.util.Mth.clamp(dz, -1000, 1000) * 32) & 0xFFFF; }
 	public static Vec3 deplier(int n) { return new Vec3((n >> 16) / 32.0, 0, (short) n / 32.0); }

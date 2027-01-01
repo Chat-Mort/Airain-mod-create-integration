@@ -169,15 +169,4 @@ public final class Spectacle {
 		anneau(sl, p, 32, 0.4, Effets.AUBE.get());
 		cercle(sl, p, 1.2, 24, OR);
 	}
-
-	/** Sonar de la Fin : trois ondes d'Écho qui s'élargissent l'une après l'autre. */
-	public static void sonar(ServerLevel sl, Vec3 p) {
-		for (int v = 0; v < 3; v++) {
-			final int k = v;
-			plusTard(sl, v * 5, () -> {
-				anneau(sl, p.add(0, k * 0.4, 0), 48, 0.5 - k * 0.08, k == 0 ? ParticleTypes.SCULK_SOUL : Effets.FUMEE_ECHO.get());
-				sl.sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y + 1, p.z, 1, 0, 0, 0, 0);
-			});
-		}
-	}
 }

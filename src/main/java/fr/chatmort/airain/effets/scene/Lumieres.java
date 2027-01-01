@@ -47,8 +47,8 @@ public abstract class Lumieres extends RenderType {
 	 */
 	public static boolean eclat(M m) { return m == M.RAYONS || m == M.LUEUR || m == M.ECLIPSE || m.ordinal() > M.FUMEE.ordinal() && m.ordinal() < M.LUM.ordinal(); }
 	/** Matières sans image, en couleur seule. */
-	public static boolean nu(M m) { return m == M.VOXEL || m == M.VOXEL_T || m == M.LUM; }
-	public static boolean decalque(M m) { return m != M.ECLIPSE && m.ordinal() > M.LUEUR.ordinal() && m.ordinal() <= M.FUMEE.ordinal() || m.ordinal() > M.LUM.ordinal(); }
+	public static boolean nu(M m) { return m == M.VOXEL || m == M.VOXEL_T || m == M.LUM || m == M.SPECTRE; }
+	public static boolean decalque(M m) { return m != M.ECLIPSE && m.ordinal() > M.LUEUR.ordinal() && m.ordinal() <= M.FUMEE.ordinal() || m.ordinal() > M.LUM.ordinal() && m != M.SPECTRE; }
 
 	/** Texture lissée avec ses réductions (mipmaps) : les traits fins du cadran ne scintillent pas de loin. */
 	private static final class Lisse extends AbstractTexture {
@@ -120,9 +120,9 @@ public abstract class Lumieres extends RenderType {
 	public static RenderType type(M m) { return TYPES.computeIfAbsent(m, Lumieres::creer); }
 
 	private static RenderType creer(M m) {
-		boolean solide = m.ordinal() <= M.PLASMA.ordinal(), fondu = solide && m.ordinal() > M.BLOC.ordinal() && m != M.PLASMA, sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN5 || m == M.CADRAN_ECLAT || m == M.ANNEAU_B;
+		boolean solide = m.ordinal() <= M.PLASMA.ordinal(), fondu = solide && m.ordinal() > M.BLOC.ordinal() && m != M.PLASMA, sol = m.ordinal() >= M.FISSURES_NOIRES.ordinal() && m.ordinal() <= M.MAGIE_PETITS.ordinal() || m == M.EAU || m == M.CADRAN5 || m == M.CADRAN_ECLAT || m == M.ANNEAU_B || m == M.CADRAN_SONAR;
 		var tex = switch (m) {
-			case VOXEL, VOXEL_T, LUM -> NO_TEXTURE;
+			case VOXEL, VOXEL_T, LUM, SPECTRE -> NO_TEXTURE;
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
 			case AIRAIN, AIRAIN_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
 			case ETOFFE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/etoffe.png"), false, false);
@@ -134,7 +134,7 @@ public abstract class Lumieres extends RenderType {
 			case GARDE_ECHO -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/entity/guardian_echo.png"), false, false);
 			case BANNIERE_IMPERIALE, BANNIERE_ARCANE, SOCLE_ARCANE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case LUNE_ARCANE -> new TextureStateShard(texture("scene/lune_arcane", true, false), true, true);
-			case PLAN_VILLE, ROSACE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, true), true, true);
+			case PLAN_VILLE, ROSACE, CADRAN_SONAR, LETTRES -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, true), true, true);
 			case PARCHEMIN, MONNAIE, PRESSION -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case PLASMA -> new TextureStateShard(texture("scene/plasma", true, false), true, true);
 			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
@@ -162,7 +162,7 @@ public abstract class Lumieres extends RenderType {
 		boolean nu = nu(m);
 		CompositeState e = CompositeState.builder()
 			.setShaderState(decalque(m) ? RENDERTYPE_BEACON_BEAM_SHADER : new ShaderStateShard(nu ? GameRenderer::getPositionColorShader : GameRenderer::getPositionTexColorShader))
-			.setTextureState(tex).setCullState(NO_CULL).setDepthTestState(LEQUAL_DEPTH_TEST)
+			.setTextureState(tex).setCullState(NO_CULL).setDepthTestState(m == M.SPECTRE ? NO_DEPTH_TEST : LEQUAL_DEPTH_TEST)   // le sonar voit à travers les murs
 			.setTransparencyState(fondu ? TRANSLUCENT_TRANSPARENCY : solide ? NO_TRANSPARENCY : decalque(m) ? TRANSLUCENT_TRANSPARENCY : eclat(m) ? PUR : AJOUT)
 			.setWriteMaskState(solide ? COLOR_DEPTH_WRITE : COLOR_WRITE)
 			.setLayeringState(sol ? POLYGON_OFFSET_LAYERING : NO_LAYERING).createCompositeState(false);

@@ -246,7 +246,7 @@ public final class SceneTrone {
 		}
 	}
 	/** Le sceau d'engrenages ailleurs qu'à l'origine. */
-	private static void sceauEn(Etat e, Toile w, float x, float z, float r, float k, float tour, float op, float ch) {
+	static void sceauEn(Etat e, Toile w, float x, float z, float r, float k, float tour, float op, float ch) {
 		if (k < .02f || op < .02f) return; Matrix4f b = new Matrix4f().translate(x, haut(e, x, z) + .05f, z).rotateX(-PI / 2).scale(k, k, 1); float R1 = r * 56 / 44;
 		rouage(w, new Matrix4f(b).rotateZ(tour), 44, r / 44, r * .84f, .1f, 0, ch, op); rouage(w, new Matrix4f(b).rotateZ(-tour * 1.6f), 30, r * .62f / 30, r * .5f, .1f, 0, ch, op);
 		for (int i = 0; i < 8; i++) { float a = i / 8f * TAU; rouage(w, new Matrix4f(b).translate(cos(a) * R1, sin(a) * R1, 0).rotateZ(a + PI + PI / 12 - 44 / 12f * (tour - a)), 12, r / 44, r * .07f, .1f, 2, ch, op); }
