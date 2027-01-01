@@ -4,10 +4,11 @@ import re, sys, os
 ici = os.path.dirname(os.path.abspath(__file__))
 def source(v=0):
     s = open(ici + '/menu.glsl', encoding='utf-8').read()
-    if v == 1: return 'void mainImage(out vec4 fragColor, in vec2 fragCoord){fragColor=vec4(1.,0.,0.,.5);}'
-    if v == 2: return '%n%'.join(x.strip() for x in s.strip().split('\n'))
-    if v == 3: return '\\n'.join(x.strip() for x in s.strip().split('\n'))
-    return re.sub(r'\s*\n\s*', ' ', s).strip()
+    fin = 'void mainImage(out vec4 fragColor, in vec2 fragCoord){fragColor=vec4(0.,1.,0.,.3);}'
+    if v == 1: return 'float z(float n){return n;} ' + fin
+    if v == 2: return 'float z; ' + fin
+    if v == 3: return 'void mainImage(out vec4 fragColor, in vec2 fragCoord); float z(float n){return n;} ' + fin
+    return 'void mainImage(out vec4 fragColor, in vec2 fragCoord); ' + re.sub(r'\s*\n\s*', ' ', s).strip()
 def poser(d, v=0):
     p = d + '/customization/title_screen_layout.txt'; s = open(p, encoding='utf-8').read()
     i = s.index('background_type = glsl'); a = s.rindex('menu_background {', 0, i); b = s.index('\n}', i) + 2; g = s[a:b]
