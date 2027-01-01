@@ -35,9 +35,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -49,8 +49,11 @@ public final class Choeur {
 	static final GameRules.Key<GameRules.BooleanValue> POUSSEE = GameRules.register("airainFausseNotePousse", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
 	static final String CHOEUR = "airain_choeur", NAISSANT = "airain_choeur_naissant", FAUSSE = "airain_choeur_fausse", DUS = "airain_echos_dus";
 
+	/** La bête est plus grande qu'une Chimère ordinaire quand l'endroit le permet. */
+	private static final double TAILLE = 1.4;
+
 	private static final class Naissance {
-		ServerLevel sl; Vec3 origine, place, centre; float cap; int id; UUID auteur; boolean paye, finie; Mob bete;
+		ServerLevel sl; Vec3 origine, place, centre; float cap; int id; UUID auteur; boolean paye, finie; double taille = TAILLE; Mob bete;
 	}
 	private static final List<Naissance> EN_COURS = new ArrayList<>();
 
@@ -104,14 +107,13 @@ public final class Choeur {
 
 	/** Où la bête tombera : un endroit vraiment libre devant celui qui frappe, à côté du résonateur ; sinon, au-dessus du résonateur comme avant. */
 	private static void placer(Naissance n, ServerPlayer p) {
-		float vers = cap(n.centre.subtract(n.origine), p.getYRot()); var taille = type().getDimensions();
-		for (int a : new int[] {-40, 40, -65, 65, -90, 90, -120, 120, -150, 150, 180, 0}) for (double d : new double[] {10, 8.5, 7, 12}) {
+		float vers = cap(n.centre.subtract(n.origine), p.getYRot()); for (double k : new double[] {TAILLE, 1}) { var taille = type().getDimensions().scale((float) k); for (int a : new int[] {-40, 40, -65, 65, -90, 90, -120, 120, -150, 150, 180, 0}) for (double d : new double[] {10, 8.5, 7, 12}) {
 			Vec3 q = n.origine.add(Vec3.directionFromRotation(0, vers + a).scale(d)); double y = sol(n.sl, q.add(0, 2, 0), 5); if (Double.isNaN(y)) continue;
 			q = new Vec3(q.x, y, q.z); AABB b = taille.makeBoundingBox(q).inflate(.6, 0, .6).move(0, .05, 0);
 			if (!n.sl.noCollision(b) || n.sl.containsAnyLiquid(b) || n.sl.clip(new ClipContext(p.getEyePosition(), q.add(0, 1.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
-			n.cap = vers + a; n.place = q; return;
-		}
-		n.cap = vers - 40; n.place = n.centre.add(0, 1.5, 0);
+			n.cap = vers + a; n.place = q; n.taille = k; return;
+		} }
+		n.cap = vers - 40; n.taille = 1; n.place = n.centre.add(0, 1.5, 0);
 	}
 	private static net.minecraft.world.entity.EntityType<?> type() { return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("ars_nouveau:wilden_boss")); }
 
@@ -127,14 +129,20 @@ public final class Choeur {
 		m.addTag(CHOEUR); m.addTag(NAISSANT); m.setNoAi(true); m.setInvulnerable(true); m.setSilent(true); m.setPersistenceRequired();
 		m.setCustomName(Component.translatable("airain.boss.choeur").withStyle(ChatFormatting.LIGHT_PURPLE));
 		var vie = m.getAttribute(Attributes.MAX_HEALTH); if (vie != null) vie.setBaseValue(Echo.VIE_CHOEUR);
-		m.setHealth(Echo.VIE_CHOEUR); n.bete = m; n.sl.addFreshEntity(m);
+		var grand = m.getAttribute(Attributes.SCALE); if (grand != null) grand.setBaseValue(n.taille);
+		m.setHealth(Echo.VIE_CHOEUR); nommer(m); n.bete = m; n.sl.addFreshEntity(m);
 		envoyer(n.sl, Scene.EVEIL, n.id, true, -1, m.getId(), n.origine, n.cap);
 	}
 	private static void finir(Naissance n) { if (n.finie) return; payer(n); naitre(n); n.finie = true; EN_COURS.remove(n); if (n.bete != null) lacher(n.bete); }
+	/** Sa barre de vie porte son nom, et non celui de la Chimère sauvage. */
+	private static void nommer(Mob m) {
+		for (Class<?> c = m.getClass(); c != null && c != Mob.class; c = c.getSuperclass()) for (var f : c.getDeclaredFields()) if (net.minecraft.server.level.ServerBossEvent.class.isAssignableFrom(f.getType()))
+			try { f.setAccessible(true); if (f.get(m) instanceof net.minecraft.server.level.ServerBossEvent b) b.setName(m.getDisplayName()); } catch (ReflectiveOperationException | RuntimeException ex) { /* la barre garde son nom d'origine */ }
+	}
 	/** La bête est née : elle se bat. */
 	private static void lacher(Mob m) { m.removeTag(NAISSANT); m.setNoAi(false); m.setInvulnerable(false); m.setSilent(false); }
 	/** Une partie fermée brutalement pendant l'éveil : la bête rechargée ne reste pas figée. */
-	private static void retour(EntityJoinLevelEvent e) { if (e.loadedFromDisk() && e.getEntity() instanceof Mob m && m.getTags().contains(NAISSANT)) lacher(m); }
+	private static void retour(EntityJoinLevelEvent e) { if (e.loadedFromDisk() && e.getEntity() instanceof Mob m && m.getTags().contains(CHOEUR)) { nommer(m); if (m.getTags().contains(NAISSANT)) lacher(m); } }
 	private static void arret(ServerStoppingEvent e) { for (Naissance n : List.copyOf(EN_COURS)) finir(n); EN_COURS.clear(); }
 
 	/** Le souffle repousse un joueur d'un pas, s'il a de quoi poser le pied derrière lui. */
@@ -145,8 +153,9 @@ public final class Choeur {
 	}
 
 	// ---------------------------------------------------------------- la fausse note, une seule fois, à mi-vie
-	private static void blessure(LivingDamageEvent.Post e) {
-		LivingEntity x = e.getEntity(); if (x.getHealth() <= 0 || x.getHealth() > x.getMaxHealth() / 2 || !(x.level() instanceof ServerLevel sl) || !x.getTags().contains(CHOEUR) || !x.addTag(FAUSSE)) return;
+	/** On regarde sa vie plutôt que ses coups : la Chimère la corrige elle-même quand elle change de phase. */
+	private static void blessure(EntityTickEvent.Post e) {
+		if (!(e.getEntity() instanceof Mob x) || x.tickCount % 5 != 0) return; if (x.getHealth() <= 0 || x.getHealth() > x.getMaxHealth() / 2 || !(x.level() instanceof ServerLevel sl) || !x.getTags().contains(CHOEUR) || !x.addTag(FAUSSE)) return;
 		Vec3 o = x.position(); envoyer(sl, Scene.FAUSSE_NOTE, ScenePaquet.nouveau(), false, x.getId(), x.getId(), o, x.getYRot());
 		suivre(x, .35f, SoundEvents.GLASS_BREAK, 4, .5f); suivre(x, .4f, SoundEvents.AMETHYST_BLOCK_BREAK, 4, .5f);
 		for (int i = 0; i < 6; i++) suivre(x, 1 + i * .25f, SoundEvents.SOUL_ESCAPE.value(), 4, .7f + i * .1f);

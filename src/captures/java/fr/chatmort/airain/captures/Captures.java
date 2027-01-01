@@ -102,7 +102,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {41, 42, 43, 44, 45, 46};
+	private static final int[] CHOISIS = {43, 42, 44, 45};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[][] INSTANTS = {{},
@@ -142,10 +142,16 @@ public final class Captures {
 		double dx = v[4] - v[1], dy = v[5] - v[2], dz = v[6] - v[3]; float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG); mc.options.fov().set((int) v[7]);
 		e.setPos(v[1] + .1, Y + v[2] - e.getEyeHeight(), v[3] + 4.6); e.setYRot(yaw); e.yRotO = yaw; e.setXRot(pitch); e.xRotO = pitch; e.setYHeadRot(yaw); ((LivingEntity) e).yHeadRotO = yaw; e.setOldPosAndRot();
 	}
+	/** La Chimère ne meurt qu'après ses trois changements de phase : on l'y place directement. */
+	@SuppressWarnings("unchecked")
+	private static void phase(net.minecraft.world.entity.Mob m, int n) {
+		for (Field f : m.getClass().getDeclaredFields()) try { f.setAccessible(true); Object v = f.get(m); boolean donnee = v instanceof net.minecraft.network.syncher.EntityDataAccessor<?>; Object q = donnee ? m.getEntityData().get((net.minecraft.network.syncher.EntityDataAccessor<Object>) v) : v; System.out.println("[captures]   " + f.getName() + " = " + (v == null ? null : q));
+			if (!donnee) continue; var a = (net.minecraft.network.syncher.EntityDataAccessor<Object>) v; if (q instanceof Integer && f.getName().equals("PHASE")) m.getEntityData().set(a, n); if (q instanceof Boolean && n == 3 && f.getName().matches(".*(WING|HORN|SPIKE).*")) m.getEntityData().set(a, true); } catch (Exception e) { System.out.println("[captures]   " + f.getName() + " : " + e); }
+	}
 	/** Le vrai clic du diapason ; puis de vrais coups sur la vraie bête. */
 	private static void jouerChoeur(Plan p, ServerPlayer sp, ServerLevel sl) {
 		if (p.pouvoir == 32) { var ou = new net.minecraft.core.BlockPos(-2, Y, 6); System.out.println("[captures] diapason : " + sp.getMainHandItem() + " " + sp.gameMode.useItemOn(sp, sl, sp.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ou), net.minecraft.core.Direction.UP, ou, false))); return; }
-		var m = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30), x -> x.getTags().contains("airain_choeur")).get(0); m.setHealth(p.pouvoir == 33 ? m.getMaxHealth() / 2 + 2 : 1); m.invulnerableTime = 0;
+		var m = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30), x -> x.getTags().contains("airain_choeur")).get(0); phase(m, p.pouvoir == 33 ? 1 : 3); m.setHealth(p.pouvoir == 33 ? m.getMaxHealth() / 2 + 2 : 1); m.invulnerableTime = 0;
 		System.out.println("[captures] coup : " + m.hurt(sl.damageSources().playerAttack(sp), p.pouvoir == 33 ? 20 : 500) + ", vie " + m.getHealth() + "/" + m.getMaxHealth() + ", taille " + m.getBbWidth() + "x" + m.getBbHeight());
 	}
 	/** Caméras de l'aperçu de l'assaut : instant, place, point visé (la tour est en 0, 0). */
@@ -349,9 +355,10 @@ public final class Captures {
 			if (p.nom.contains("jour")) cmd("fill 6 -60 6 12 -60 14 minecraft:grass_block", "fill 9 -59 8 12 -59 14 minecraft:grass_block", "fill -14 -61 2 -9 -61 12 air");
 		}
 		if (p.pouvoir >= 32) {
+			mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().overworld().getAllEntities().forEach(x -> { if (x instanceof net.minecraft.world.entity.Mob) x.discard(); }));
 			cmd("gamemode survival @a", "clear @a", "effect clear @a", "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "setblock -2 -61 6 " + (p.pouvoir == 32 ? "minecraft:reinforced_deepslate" : "minecraft:grass_block"), "setblock -2 -60 6 " + (p.pouvoir == 32 ? "minecraft:lodestone" : "air"),
 				"tp @a 0.1 -60 4.6 %d 0".formatted(p.pouvoir == 32 ? 40 : 0), p.pouvoir == 32 ? "item replace entity @a weapon.mainhand with kubejs:diapason_echo" : "item replace entity @a weapon.mainhand with minecraft:diamond_sword");
-			if (p.pouvoir > 32) cmd("summon ars_nouveau:wilden_boss 0.1 -60 %s {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"airain_choeur\"],CustomName:'{\"translate\":\"airain.boss.choeur\"}',Rotation:[180f,0f],attributes:[{id:\"minecraft:generic.max_health\",base:600}],Health:600f}".formatted(p.pouvoir == 33 ? 14.6 : 11.6));
+			if (p.pouvoir > 32) cmd("summon ars_nouveau:wilden_boss 0.1 -60 %s {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"airain_choeur\"],CustomName:'{\"translate\":\"airain.boss.choeur\"}',Rotation:[180f,0f],attributes:[{id:\"minecraft:generic.max_health\",base:600},{id:\"minecraft:generic.scale\",base:1.4}],Health:600f}".formatted(p.pouvoir == 33 ? 14.6 : 11.6));
 		} else if (p.pouvoir >= 27) {
 			boolean regle = p.nom.contains("regle"); cmd("gamerule airainRappelDelai " + (regle ? 20 : 61), "gamerule airainOndeDelai " + (regle ? 5 : 20), "gamerule airainRuee " + !regle);   // les réglages laissés à Liam
 			cmd("gamemode creative @a", "effect clear @a", "airain fin aucun", "airain fin " + (p.pouvoir < 29 ? "empire" : "echo"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "tp @a 0.5 -60 4.5 0 0", "item replace entity @a weapon.mainhand with airain:" + p.arme);
