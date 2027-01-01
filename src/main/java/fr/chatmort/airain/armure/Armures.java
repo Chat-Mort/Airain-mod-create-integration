@@ -87,10 +87,12 @@ public final class Armures {
 		}
 	}
 
+	/** La lignée de la couronne qui fait voler ce joueur, ou null. */
+	static Lignee couronne(ServerPlayer p) { return p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ArmureItem a && a.palier == 2 && a.getType() == net.minecraft.world.item.ArmorItem.Type.HELMET && autorise(p, a.lignee) ? a.lignee : null; }
+
 	/** Couronne de l'Empereur, Nimbe de la Haute-Prêtresse : leur porteur vole. */
 	private static void vol(ServerPlayer p) {
-		ItemStack t = p.getItemBySlot(EquipmentSlot.HEAD);
-		boolean peut = t.getItem() instanceof ArmureItem a && a.palier == 2 && a.getType() == net.minecraft.world.item.ArmorItem.Type.HELMET && autorise(p, a.lignee);
+		boolean peut = couronne(p) != null;
 		var ab = p.getAbilities();
 		var d = p.getPersistentData();
 		if (peut) {

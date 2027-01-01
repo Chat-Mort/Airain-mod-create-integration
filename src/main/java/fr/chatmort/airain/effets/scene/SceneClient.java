@@ -90,6 +90,7 @@ public final class SceneClient {
 			}
 			return;
 		}
+		if (m.genre() >= Scene.ENVOL) { partir(mc.level, m); return; }
 		if (SCENES.size() >= 16) { EnCours v = null; for (EnCours q : SCENES) if (q.genre == Scene.CANON || q.genre == Scene.TESLA) { v = q; break; } SCENES.remove(v == null ? SCENES.get(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0) : v); }
 		EnCours s = m.genre() == Scene.RETOUR ? new EnCours(m, horloge - Math.round(SceneTrone.TC * 20)) : new EnCours(m);
 		if (gardien(m.genre())) { veiller(s, mc.level, m.cap(), m.voisins()); return; }
@@ -106,6 +107,21 @@ public final class SceneClient {
 		Vec3 v = mc.gameRenderer.getMainCamera().getPosition();                // chacun voit l'épée de face, jamais par la tranche
 		s.e.face = (float) Math.atan2(-(v.x - s.x), v.z - s.z);
 		SCENES.add(s);
+	}
+
+	// ------------------------------------------------------------ le vol des deux couronnes
+	private static boolean ailes(int genre) { return genre == Scene.VOL || genre == Scene.VOL_ECHO; }
+	/** Ce que le départ ou l'arrivée laisse au sol ; rien au-dessus du vide. */
+	private static void partir(ClientLevel l, ScenePaquet m) {
+		if (Double.isNaN(dessus(l, Mth.floor(m.x()), Mth.floor(m.y() + .3), Mth.floor(m.z()), Mth.floor(m.y()) - 2))) return;
+		SCENES.removeIf(q -> q.genre >= Scene.ENVOL && q.lanceur == m.lanceur() && (q.e.force < .9f || q.genre == m.genre()));
+		EnCours s = new EnCours(m); s.pose = true; planter(s, l, new Vec3(m.x(), m.y(), m.z()), m.cap()); SCENES.add(s);
+	}
+	/** La scène des ailes de ce joueur existe tant qu'il vole. */
+	static void surLeMonde(ClientLevel l) { if (l != monde) oublier(l); }
+	static void ailes(Entity p, Vol v) {
+		int g = v.echo ? Scene.VOL_ECHO : Scene.VOL; for (EnCours s : SCENES) if (s.genre == g && s.lanceur == p.getId()) { s.e.vol = v; return; }
+		EnCours s = new EnCours(new ScenePaquet(g, 0, false, p.getId(), -1, 0, p.getX(), p.getY(), p.getZ(), 0, 1, 0, new int[0])); s.base = BlockPos.ZERO; s.pose = true; s.e.vol = v; SCENES.add(s);
 	}
 
 	// ------------------------------------------------------------ les gardiens
@@ -421,7 +437,7 @@ public final class SceneClient {
 	private record Voulu(Scene.Ciel c, float k, float t) {}
 	private static Voulu ciel(float pt) {
 		Voulu v = null; Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-		for (EnCours s : SCENES) { float t = s.t(pt); Scene.Ciel c = t > s.scene.duree() ? null : s.scene.ciel(t); if (c == null) continue;
+		for (EnCours s : SCENES) { float t = s.t(pt); Scene.Ciel c = t > s.scene.duree() ? null : s.scene.ciel(s.e, t); if (c == null) continue;
 			float k = Mth.clamp((380 - (float) Math.sqrt(cam.distanceToSqr(s.x, s.y, s.z))) / 160, 0, 1) * (s.finLe == 0 ? 1 : 1 - Mth.clamp((horloge - s.finLe + pt) / 24f, 0, 1)); if (v == null || k >= v.k) v = new Voulu(c, k, t); }
 		return v == null || v.k < .01f ? null : v;
 	}
@@ -443,6 +459,7 @@ public final class SceneClient {
 		if (SCENES.isEmpty() || !ev.usedConfiguredFov()) return;
 		float k = Minecraft.getInstance().options.fovEffectScale().get().floatValue(), m = 0; Vec3 cam = ev.getCamera().getPosition();
 		for (EnCours s : SCENES) m += s.scene.champ(s.t((float) ev.getPartialTick())) * Mth.clamp(1.5f - distance(s, cam) / 40, 0, 1);
+		m += VolClient.champ((float) ev.getPartialTick());
 		if (m != 0) ev.setFOV(ev.getFOV() * (1 + m * k));
 	}
 
@@ -513,12 +530,13 @@ public final class SceneClient {
 		matiere(s, l, b);
 	}
 
-	private static void oublier(ClientLevel l) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); monde = l; }
+	private static void oublier(ClientLevel l) { SCENES.clear(); OBJETS.clear(); POINTES.clear(); TENUES.clear(); VolClient.oublier(); monde = l; }
 	public static void tick(ClientTickEvent.Post ev) {
 		var mc = Minecraft.getInstance();
 		if (mc.level != monde) oublier(mc.level);
 		if (!mc.isPaused()) horloge++;
-		ecouter(); hanter();
+		ecouter(); hanter(); VolClient.tic(monde, mc.isPaused());
+		SCENES.removeIf(s -> ailes(s.genre) && (monde == null || monde.getEntity(s.lanceur) == null || VolClient.vol(monde.getEntity(s.lanceur)) != s.e.vol));
 		SCENES.removeIf(s -> s.t(0) > s.scene.duree() || s.finLe > 0 && horloge - s.finLe > 24);
 		for (EnCours s : SCENES) if (s.genre == Scene.SIEGE) {
 			if (horloge - s.vuLe > 2 && s.finLe == 0) s.finLe = horloge;               // l'assaut s'arrête sans victoire : la muraille s'éteint
@@ -555,6 +573,7 @@ public final class SceneClient {
 
 	private static void placer(EnCours s, ClientLevel l, float t, float pt) {
 		// la marque suit la cible jusqu'à la chute, puis tout se fige là où l'épée tombe
+		if (ailes(s.genre)) { Entity p = l.getEntity(s.lanceur); if (p != null) { Vec3 v = p.getPosition(pt); s.x = v.x; s.y = v.y; s.z = v.z; if (s.e.vol != null) s.e.vol.cadre(pt); } return; }
 		if (s.genre == Scene.ECOUTE) { Entity p = l.getEntity(s.lanceur); if (p != null) { Vec3 v = p.getPosition(pt); s.x = v.x; s.y = v.y; s.z = v.z; s.tour = 0; } s.e.sortie = s.finLe == 0 ? 0 : Mth.clamp((horloge - s.finLe + pt) / 8f, 0, 1); s.e.sobre = TOILE.oeil.lengthSquared() > 16 * 16; return; }
 		if (s.genre == Scene.HANTE || s.genre == Scene.FAUSSE_NOTE && t < s.scene.fige()) { if (s.bete != null) { Vec3 v = s.bete.getPosition(pt); s.x = v.x; s.z = v.z; double g = dessus(l, Mth.floor(v.x), Mth.floor(v.y + .3), Mth.floor(v.z), Mth.floor(v.y) - 8); s.y = Double.isNaN(g) ? v.y : g; sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); } return; }
 		if (s.base != null && (s.pose || t >= s.scene.fige())) return;
@@ -688,6 +707,7 @@ public final class SceneClient {
 			float t = s.t(pt);
 			if (t > s.scene.duree()) continue;
 			if (s.genre == Scene.HANTE && (prise(s, pt) || s.bete == null || s.bete.position().distanceToSqr(cam) > 48 * 48)) continue;
+			if (ailes(s.genre) && (!(mc.level.getEntity(s.lanceur) instanceof Entity q) || q.isInvisible() || q.distanceToSqr(cam) > 160 * 160)) continue;
 			placer(s, mc.level, t, pt);
 			SceneJugement.Etat e = s.e;
 			e.t = t;
@@ -827,6 +847,7 @@ public final class SceneClient {
 	private static boolean cache(int genre, float t) { return genre == Scene.FRACAS || genre == Scene.GLAS ? t < 3.05f : genre == Scene.TOURBILLON && t > .1f && t < SceneTourbillon.DP || genre == Scene.TOURBILLON_ECHO && t > .2f && t < SceneTourbillonEcho.RATTRAPE; }
 
 	public static void main(net.neoforged.neoforge.client.event.RenderHandEvent ev) {
+		if (!SCENES.isEmpty() && VolClient.sansMains(ev.getPartialTick())) { ev.setCanceled(true); return; }
 		if (SCENES.isEmpty() || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
 		var p = Minecraft.getInstance().player;
 		for (EnCours s : SCENES) if (p != null && s.lanceur == p.getId() && cache(s.genre, s.t(ev.getPartialTick()))) { ev.setCanceled(true); return; }
@@ -835,6 +856,7 @@ public final class SceneClient {
 	// ------------------------------------------------------------ l'Écho : le corps qui se brise, le corps qui flotte
 	/** Iai de l'Écho : le joueur a volé en éclats, on ne voit plus que ses reflets. */
 	public static boolean brise(Entity p, float pt) {
+		if (VolClient.vol(p, pt) instanceof Vol v && v.envole()) return true;
 		for (EnCours s : SCENES) if (s.genre == Scene.RAPPEL && s.t(pt) > SceneTrone.TA + .5f && tient(s, p, s.t(pt)) || s.genre == Scene.RETOUR && s.lanceur == p.getId() && s.t(pt) < SceneTrone.TC + .15f) return true;
 		for (EnCours s : SCENES) if (s.genre == Scene.IAI_ECHO && s.pose && s.lanceur == p.getId()) { float t = s.t(pt); if (t > SceneIaiEcho.D && t < SceneIaiEcho.REVIENT) return true; }
 		return false;

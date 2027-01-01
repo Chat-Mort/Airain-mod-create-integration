@@ -12,6 +12,9 @@ public final class EcranClient {
 	/** Une grande scène d'arme (Jugement). */
 	public static void scene(fr.chatmort.airain.effets.scene.ScenePaquet m) { fr.chatmort.airain.effets.scene.SceneClient.recevoir(m); }
 
+	/** 2.0 : un joueur couronné décolle ou se pose. */
+	public static void vol(fr.chatmort.airain.effets.scene.VolPaquet m) { fr.chatmort.airain.effets.scene.VolClient.recevoir(m); }
+
 	/** Une balise en alerte tient sa muraille debout. */
 	public static void siege(BlockPos p, int rayon, int depuis, float angle, float avant) { fr.chatmort.airain.effets.scene.SceneClient.siege(p, rayon, depuis, angle, avant); }
 

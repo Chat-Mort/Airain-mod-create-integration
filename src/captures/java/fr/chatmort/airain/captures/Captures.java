@@ -81,7 +81,9 @@ public final class Captures {
 		new Plan("eveil_ami", 18000, 0, 32, ""), new Plan("fausse_ami", 18000, 0, 33, ""), new Plan("libere_ami", 18000, 0, 34, ""), new Plan("eveil_toi", 6000, 1, 32, ""),
 		new Plan("libere_toi", 18000, 1, 34, ""), new Plan("fausse_toi", 18000, 1, 33, ""),
 		new Plan("empire_ami", 18000, 0, 36, ""), new Plan("cite_ami", 18000, 0, 37, ""), new Plan("consacre_ami", 6000, 0, 38, ""), new Plan("empire_toi", 6000, 1, 36, ""), new Plan("cite_toi", 6000, 1, 37, ""), new Plan("consacre_toi", 18000, 1, 38, ""),
-		new Plan("poste_ami", 18000, 0, 39, ""), new Plan("relais_ami", 18000, 0, 40, ""), new Plan("poste_toi", 18000, 1, 39, ""), new Plan("relais_toi", 18000, 1, 40, ""));
+		new Plan("poste_ami", 18000, 0, 39, ""), new Plan("relais_ami", 18000, 0, 40, ""), new Plan("poste_toi", 18000, 1, 39, ""), new Plan("relais_toi", 18000, 1, 40, ""),
+		new Plan("vol_airain_ami", 18000, 0, 41, ""), new Plan("vol_airain_toi", 6000, 1, 41, ""), new Plan("vol_lune_ami", 18000, 0, 42, ""), new Plan("vol_lune_toi", 18000, 1, 42, ""),
+		new Plan("vol_airain_court_ami", 6000, 0, 41, ""), new Plan("vol_airain_court_toi", 18000, 1, 41, ""), new Plan("vol_lune_court_ami", 6000, 0, 42, ""), new Plan("vol_lune_court_toi", 6000, 1, 42, ""));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
@@ -104,9 +106,27 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {53, 54, 55};
+	private static final int[] CHOISIS = {57, 58, 59, 60, 61, 62, 63, 64};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
+	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
+	// ---- le vol : de vraies touches, une caméra qui suit le joueur
+	private static boolean vole(Plan p) { return p.pouvoir == 41 || p.pouvoir == 42; }
+	private static int volDe = -1; private static boolean auSol; private static double[] camera;
+	private static final float[][] SUIT = {{0, -3, 1.7f, -5}, {1.4f, 2.6f, 1.2f, -6}, {2.4f, 4, -.5f, -7}, {3.6f, -6, .2f, -7}, {4.4f, -5, 2, -8}, {5, -2.4f, 2.4f, -7.5f}, {6, 4, 2, -7}, {7.2f, -4, 1.5f, -7}, {7.6f, 5, 1.4f, 7}, {9.4f, 5.6f, 1.6f, 6}, {12.6f, 3.4f, 1.2f, 5.6f}};
+	private static void piloter(Plan p) {
+		var mc = Minecraft.getInstance(); var j = mc.player; if (volDe < 0) return; float t = (j.tickCount - volDe) / 20f; var o = mc.options;
+		if (t < .06f) { j.getAbilities().flying = true; j.onUpdateAbilities(); auSol = false; System.out.println("[captures] vol : autorisé " + j.getAbilities().mayfly); }
+		boolean fonce = t > 4.3f && t < 7.5f; o.keyJump.setDown(t < 1.3f); o.keyUp.setDown(fonce || t > 3 && t < 4.3f); o.keySprint.setDown(fonce); o.keyShift.setDown(t > 9 && !j.onGround());
+		float cap = 40 * s(5.2f, 6.6f, t); j.setYRot(cap); j.setXRot(p.vue == 1 ? t < 9 ? 2 : 25 : 0);
+		if (fonce && j.tickCount % 10 == 0) System.out.printf("[captures] vol %.2f : %.2f blocs par seconde, hauteur %.1f, réglage %.3f%n", t, Math.hypot(j.getX() - j.xo, j.getZ() - j.zo) * 20, j.getY() - Y, j.getAbilities().getFlyingSpeed());
+		if (t > 9 && j.onGround() && !auSol) { auSol = true; System.out.printf("[captures] posé à %.2f, vole encore %s%n", t, j.getAbilities().flying); }
+		if (p.vue == 1 || !(mc.getCameraEntity() instanceof ArmorStand a)) return;
+		int i = 0; while (i < SUIT.length - 1 && t >= SUIT[i + 1][0]) i++; float[] b = SUIT[i], c = SUIT[Math.min(i + 1, SUIT.length - 1)]; float k = b == c ? 0 : s(b[0], c[0], t); double g = Mth.lerp(k, b[1], c[1]), h = Mth.lerp(k, b[2], c[2]), v = Mth.lerp(k, b[3], c[3]);
+		var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap); var ga = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap - 90); double x = j.getX() + av.x * v + ga.x * g, y = Math.max(Y + .5, j.getY() + h), z = j.getZ() + av.z * v + ga.z * g, dx = j.getX() - x, dy = j.getY() + 1.3 - y, dz = j.getZ() - z;
+		float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG); a.setPos(x, y - a.getEyeHeight(), z); a.setYRot(yaw); a.setXRot(pitch); a.setYHeadRot(yaw); a.setOldPosAndRot(); a.yHeadRotO = yaw;
+		if (camera != null && t > .1f) { a.xo = a.xOld = camera[0]; a.yo = a.yOld = camera[1]; a.zo = a.zOld = camera[2]; } camera = new double[] {a.getX(), a.getY(), a.getZ()};
+	}
 	private static final float[][] INSTANTS = {{},
 		{.2f, .5f, .8f, 1f, 1.1f, 1.16f, 1.25f, 1.45f, 1.65f, 1.9f, 2.3f, 3f}, {.3f, .6f, .9f, 1.05f, 1.14f, 1.4f, 1.75f, 2f, 2.7f, 2.85f, 3.4f, 4.2f},
 		{.2f, .5f, .8f, 1.05f, 1.3f, 1.5f, 1.63f, 1.75f, 1.9f, 2.15f, 2.4f, 2.8f}, {.2f, .5f, .8f, .95f, 1.04f, 1.12f, 1.25f, 1.45f, 1.8f, 2.3f, 2.8f, 3.4f},
@@ -138,7 +158,8 @@ public final class Captures {
 		{.7f, 1.3f, 2.6f, 3.3f, 4.2f, 5.4f, 6.9f, 7.7f, 8.1f, 8.5f, 9f, 9.6f, 10.9f, 11.9f, 12.8f, 14.1f, 14.8f, 15.6f},
 		{.3f, .9f, 1.6f, 1.8f, 2.4f, 3f, 3.6f, 4.2f, 4.5f, 5.2f, 6f, 6.7f, 7f, 7.3f, 7.6f, 8.4f, 9.2f},
 		{.5f, 1.3f, 2.1f, 2.9f, 3.7f, 4.5f, 5f, 6f, 6.8f, 7.15f, 7.9f, 9f, 10.2f, 11.8f, 12.7f, 13.6f, 14.1f, 15.1f},
-		{.5f, 1.1f, 2.3f, 3f, 4.3f, 5.3f, 6.1f, 7.4f, 8.9f, 9.75f, 10.4f, 11f, 11.9f, 12.9f, 13.6f, 14.6f, 15.5f, 16.5f}};
+		{.5f, 1.1f, 2.3f, 3f, 4.3f, 5.3f, 6.1f, 7.4f, 8.9f, 9.75f, 10.4f, 11f, 11.9f, 12.9f, 13.6f, 14.6f, 15.5f, 16.5f},
+		VOL_I, VOL_I};
 	/** Caméras de l'aperçu du Chœur (genres 32 à 34) ; le joueur est en (0.1, Y, 4.6) et regarde vers +z. */
 	private static final float[][][] CHOEUR = {{{0f,-4.2f,1.7f,-1.6f,-0.6f,1.5f,1.4f,50f},{0.6f,-5f,1.5f,-2.2f,-0.4f,1.6f,2.2f,56f},{1.7f,-6.5f,2f,-5f,0f,3f,7f,62f},{3f,-8f,3f,-8f,0f,3.8f,8.5f,66f},{4.4f,-9.5f,8.4f,-5f,0f,3.6f,9.4f,66f},{5.6f,-10f,6.4f,-6f,0f,3.8f,9f,66f},{7.2f,-6.5f,3.4f,-3.8f,0f,4f,9f,62f},{8.6f,-3.8f,2.5f,-1.2f,0f,4.2f,9.6f,58f},{8.85f,-5.6f,1.7f,-4.4f,0f,3.6f,9f,68f},{10.3f,-6.4f,1.9f,-1.2f,-0.3f,2.9f,8f,66f},{10.85f,-7.4f,2.2f,-1f,-0.4f,2.6f,5f,68f},{12.2f,-7.6f,2.2f,-2f,-0.3f,2.6f,5.4f,66f},{13.6f,-7f,2.2f,-3.4f,-0.2f,2.7f,6f,62f}},
 		{{0f,-6f,2.2f,-1f,0f,2.3f,7.4f,58f},{1f,-6.4f,2.4f,-2.6f,0f,3.4f,8f,62f},{2.6f,-6.8f,2.2f,-3.4f,0f,4.2f,8.4f,64f},{3.6f,-9.5f,5.4f,-3.6f,0f,2.8f,7f,66f},{4.4f,-6.4f,2.2f,-2.4f,0f,3.4f,8f,62f},{5.1f,-7.6f,1.9f,-2f,0f,2.8f,5.6f,68f},{7f,-6f,2.2f,-2.6f,0f,2.4f,6f,60f}},
@@ -313,6 +334,7 @@ public final class Captures {
 
 	private static float instant() {
 		try {
+			if (plan >= 0 && plan < PLANS.size() && vole(PLANS.get(plan))) { var j = Minecraft.getInstance().player; return volDe < 0 ? -1 : (j.tickCount - volDe + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20f; }
 			Field f = SceneClient.class.getDeclaredField("SCENES"); f.setAccessible(true);
 			List<?> l = (List<?>) f.get(null);
 			if (l.isEmpty()) return -1;
@@ -336,7 +358,7 @@ public final class Captures {
 		if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
 		if (mc.screen != null) mc.setScreen(null);
 		mc.getToasts().clear(); mc.gui.getChat().clearMessages(false);
-		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7) { if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
+		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7) { if (vole(PLANS.get(plan))) piloter(PLANS.get(plan)); else if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
 		if (attente == 25 && lieu != null && plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir >= 39) cmd("tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu));   // tout est chargé : on le remet bien à sa place
 		if (--attente > 0) return;
 		if (attente == 0) {
@@ -351,6 +373,7 @@ public final class Captures {
 						ServerLevel sl = sp.serverLevel();
 						Class<?> armes = Class.forName("fr.chatmort.airain.armure.Armes");
 						var arme = sp.getMainHandItem().getItem();
+						if (vole(p)) { mc.execute(() -> volDe = mc.player.tickCount); return; }
 						if (p.pouvoir >= 32) jouerChoeur(p, sp, sl); else if (p.pouvoir >= 27) jouerSceptre(p, sp, sl); else if (p.pouvoir >= 19) jouerTrone(p, sp, sl); else if (p.pouvoir >= 14) jouerGardien(p, sp, sl);
 						else if (p.pouvoir > 10) {
 							Class<?> c = Class.forName("fr.chatmort.airain.pack.Assaut"); var b = new net.minecraft.core.BlockPos(0, Y, 4); String cle = "captures" + plan;
@@ -398,7 +421,10 @@ public final class Captures {
 			if (p.nom.contains("bati")) cmd("fill -9 -60 -8 -6 -44 14 minecraft:bricks", "fill 5 -60 -9 9 -50 0 minecraft:oak_planks", "fill 4 -60 7 9 -40 12 minecraft:stone_bricks", "fill -4 -52 0 4 -52 9 minecraft:spruce_planks", "summon zombie 3 -60 6 {NoAI:1b}");
 			if (p.nom.contains("jour")) cmd("fill 6 -60 6 12 -60 14 minecraft:grass_block", "fill 9 -59 8 12 -59 14 minecraft:grass_block", "fill -14 -61 2 -9 -61 12 air");
 		}
-		if (p.pouvoir >= 39) batir(p);
+		volDe = -1; camera = null; for (var q : new net.minecraft.client.KeyMapping[] {mc.options.keyUp, mc.options.keyJump, mc.options.keySprint, mc.options.keyShift}) q.setDown(false);
+		if (vole(p)) { lieu = null; if (p.vue == 1) mc.options.fov().set(70); cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir == 41 ? "empire" : "echo"), "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "tp @a 0.5 -60 0.5 0 0");
+			String q = p.pouvoir == 41 ? "imperial" : "arcane"; for (String[] z : new String[][] {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}}) cmd("item replace entity @a armor.%s with airain:%s_%s".formatted(z[0], q, z[1])); }
+		else if (p.pouvoir >= 39) batir(p);
 		else if (p.pouvoir >= 36) {
 			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir == 37 ? "echo" : "empire"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock -2 -60 6 air", "setblock -2 -61 6 minecraft:grass_block", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "fill -30 -61 -30 30 -61 30 minecraft:grass_block",
 				p.pouvoir == 38 ? "setblock 0 -60 4 airain:trophy_pedestal[half=lower,facing=north]" : "setblock 0 -60 4 airain:foundation_stone[half=lower,facing=north]", p.pouvoir == 38 ? "setblock 0 -59 4 airain:trophy_pedestal[half=upper,facing=north]" : "setblock 0 -59 4 airain:foundation_stone[half=upper,facing=north]",
@@ -450,7 +476,7 @@ public final class Captures {
 			a.setOldPosAndRot();
 			mc.setCameraEntity(a);
 		}
-		attente = p.pouvoir >= 39 ? 300 : 60;
+		attente = vole(p) ? 100 : p.pouvoir >= 39 ? 300 : 60;
 	}
 
 	@SubscribeEvent

@@ -11,7 +11,7 @@ import org.joml.Vector3f;
 public final class Toile {
 	/** Matières, dans l'ordre où on les dessine : les solides, les tracés au sol, puis les lumières. */
 	public enum M {
-		VOXEL, AIRAIN, PIERRE, GARDE_CAPITAINE, GARDE_ECHO, BANNIERE_IMPERIALE, BANNIERE_ARCANE, BLOC,                                                                    // solides
+		VOXEL, AIRAIN, PIERRE, GARDE_CAPITAINE, GARDE_ECHO, BANNIERE_IMPERIALE, BANNIERE_ARCANE, AILE_H, AILE_B, PAPILLON, BLOC,                                                                    // solides
 		VOXEL_T, AIRAIN_T, PIERRE_T, ETOFFE, PARCHEMIN, MONNAIE, PRESSION, PLASMA,                                          // les mêmes quand elles s'effacent, les âmes d'Elias et d'Ada, le soleil d'airain
 		RAYONS, LUEUR, NUAGES, SOLEIL,                                                      // derrière tout le reste : le soleil de l'Iai
 		EAU, ECLIPSE, LUNE_ARCANE, SOCLE_ARCANE,                                                        // l'eau noire et l'éclipse de l'Iai de l'Écho
@@ -19,7 +19,7 @@ public final class Toile {
 		MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS, LUNE,                 // les cercles de magie de l'Écho
 		OMBRE, CLOCHE, FUMEE,
 		CADRAN_ECLAT, PLAN_VILLE, ROSACE, HALO, COLONNE,                                                // lumières qui s'ajoutent
-		CLOCHE_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, MUR_SEUIL, MUR_ETAGE, MUR_CRETE, CADRAN8, CADRAN5, CHIFFRES, ENCRE, LUNE_CRATERES, HALO_B, LUM,                    // les mêmes en blanc, à teinter
+		CLOCHE_ECLAT, AILE_H_ECLAT, AILE_B_ECLAT, DOME, NAPPE, RUNES, AMES, ANNEAU_B, MUR_B, MUR_SEUIL, MUR_ETAGE, MUR_CRETE, CADRAN8, CADRAN5, CHIFFRES, ENCRE, LUNE_CRATERES, HALO_B, LUM,                    // les mêmes en blanc, à teinter
 		FOND, IRIS, PUPILLE,                                                        // l'œil de l'Onde, devant ses propres lumières
 		NOIR                                                                        // le disque de l'éclipse, devant tout
 	}

@@ -126,6 +126,8 @@ public abstract class Lumieres extends RenderType {
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
 			case AIRAIN, AIRAIN_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
 			case ETOFFE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/etoffe.png"), false, false);
+			// 2.0 : les ailes de lune et les papillons de la nuée
+			case AILE_H, AILE_B, PAPILLON -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/" + m.name().toLowerCase(java.util.Locale.ROOT) + ".png"), false, false);
 			// 2.0 : le sacre et les capitales
 			case PIERRE, PIERRE_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/pierre.png"), false, false);
 			case GARDE_CAPITAINE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/entity/guardian_captain.png"), false, false);
@@ -146,7 +148,7 @@ public abstract class Lumieres extends RenderType {
 			case SOLEIL, LUNE, CLOCHE, FOND, IRIS, PUPILLE, EAU, MAGIE_GRAND, MAGIE_ETOILE, MAGIE_COEUR, MAGIE_PETITS -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE, false), true, true);
 			case OMBRE, NOIR -> new TextureStateShard(texture("scene/blanc", false, false), true, true);
 			case FUMEE -> new TextureStateShard(texture("scene/halo", false, false), true, true);
-			case LUNE_CRATERES, RAYONS, ECLIPSE, RUNES, AMES, CLOCHE_ECLAT, DOME, NAPPE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE_ECLAT, true), true, true);
+			case AILE_H_ECLAT, AILE_B_ECLAT, LUNE_CRATERES, RAYONS, ECLIPSE, RUNES, AMES, CLOCHE_ECLAT, DOME, NAPPE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), m == M.CLOCHE_ECLAT, true), true, true);
 			case LUEUR, HALO_B -> new TextureStateShard(texture("scene/halo", false, true), true, true);
 			case ANNEAU_B -> new TextureStateShard(texture("scene/anneau", false, true), true, true);
 			case NUAGES -> new TextureStateShard(texture("scene/nuages", false, false), true, true);

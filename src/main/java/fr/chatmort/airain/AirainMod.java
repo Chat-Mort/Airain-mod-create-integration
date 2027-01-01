@@ -679,6 +679,13 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Trophees::joueur);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.trophee.Lave::nage);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armures::tick);
+		// 2.0 : les ailes des deux couronnes
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Envol::tick);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Envol::voir);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Envol::monde);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Envol::parti);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Envol::arret);
+		fr.chatmort.airain.armure.Envol.charger();
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armures::cible);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::critique);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.armure.Armes::tick);
@@ -725,6 +732,8 @@ public class AirainMod {
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.geste(m)))
 			.playToClient(fr.chatmort.airain.effets.scene.ScenePaquet.TYPE, fr.chatmort.airain.effets.scene.ScenePaquet.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.scene(m)))
+			.playToClient(fr.chatmort.airain.effets.scene.VolPaquet.TYPE, fr.chatmort.airain.effets.scene.VolPaquet.CODEC,
+				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.vol(m)))
 			.playToClient(fr.chatmort.airain.codex.OuvrirCodex.TYPE, fr.chatmort.airain.codex.OuvrirCodex.CODEC,
 				(m, ctx) -> ctx.enqueueWork(() -> fr.chatmort.airain.fondation.EcranClient.codex(m)))
 			.playToClient(fr.chatmort.airain.borne.PaquetsBorne.Ouvrir.TYPE, fr.chatmort.airain.borne.PaquetsBorne.Ouvrir.CODEC,

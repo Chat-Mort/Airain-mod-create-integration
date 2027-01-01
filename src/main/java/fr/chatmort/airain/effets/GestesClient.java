@@ -278,7 +278,8 @@ public final class GestesClient {
 		if (!(ent instanceof Player p) || couche(p)) return;
 		float pt = Mth.clamp(age - p.tickCount, 0, 1);
 		float[] v = pose(p, pt);
-		if (v == null || v[W] <= 0) return;
+		if (v == null) { voler(m, p, pt); return; }
+		if (v[W] <= 0) return;
 		float w = ease(IO, Mth.clamp(v[W], 0, 1));                  // fondu avec la pose du jeu : pas de saut au début ni à la fin
 		float L = v[LEAN] * Mth.DEG_TO_RAD, tw = v[TW] * Mth.DEG_TO_RAD;
 		// 1.99.10 : accroupi, le jeu penche le buste de 0,5 radian et recule les hanches ; la pose s'ajoute à cette inclinaison
@@ -291,6 +292,18 @@ public final class GestesClient {
 		vers(m.rightArm, -ct * 5, ny + 2 * cl, nz + 2 * sl + st * 5, -v[RP] * Mth.DEG_TO_RAD + L, -v[RY] * Mth.DEG_TO_RAD + tw, v[RR] * Mth.DEG_TO_RAD, w);
 		vers(m.leftArm, ct * 5, ny + 2 * cl, nz + 2 * sl - st * 5, -v[LP] * Mth.DEG_TO_RAD + L, v[LY] * Mth.DEG_TO_RAD + tw, -v[LR] * Mth.DEG_TO_RAD, w);
 		m.rightLeg.xRot -= v[GR] * Mth.DEG_TO_RAD * w; m.leftLeg.xRot -= v[GL] * Mth.DEG_TO_RAD * w;
+		m.hat.copyFrom(m.head);
+	}
+
+	/** 2.0 : le corps de celui qui vole avec sa couronne. La tête suit toujours son regard, et un bras qui frappe ou se sert d'un objet garde son geste. */
+	private static void voler(HumanoidModel<?> m, Player p, float pt) {
+		var vol = fr.chatmort.airain.effets.scene.VolClient.vol(p, pt); if (vol == null) return;
+		float[] v = vol.tenue(); float w = Mth.clamp(v[0], 0, 1), c = v[5]; boolean libre = !p.swinging && !p.isUsingItem();
+		float tete = Mth.clamp(m.head.xRot - vol.tangage * (1 - Mth.clamp(Math.abs(vol.roulis) - 1.2f, 0, 1)), -1.35f, 1.2f), ny = 12 - 12 * Mth.cos(c), nz = -12 * Mth.sin(c), cl = Mth.cos(c), sl = Mth.sin(c);
+		m.head.xRot = tete; if (w > 0) {
+			vers(m.body, 0, ny, nz, c, 0, 0, w); vers(m.head, m.head.x, ny, nz, tete, m.head.yRot, m.head.zRot, w); float a = libre ? w : 0;
+			vers(m.rightArm, -5, ny + 2 * cl, nz + 2 * sl, v[1] + c, 0, v[2], a); vers(m.leftArm, 5, ny + 2 * cl, nz + 2 * sl, v[3] + c, 0, v[4], a);
+			m.rightLeg.xRot = Mth.lerp(w, m.rightLeg.xRot, v[6]); m.leftLeg.xRot = Mth.lerp(w, m.leftLeg.xRot, v[7]); }
 		m.hat.copyFrom(m.head);
 	}
 
@@ -338,6 +351,8 @@ public final class GestesClient {
 		if (fr.chatmort.airain.effets.scene.SceneClient.brise(e.getEntity(), e.getPartialTick())) { e.setCanceled(true); return; }
 		float vol = fr.chatmort.airain.effets.scene.SceneClient.vol(e.getEntity(), e.getPartialTick());
 		float[] v = pose(e.getEntity(), e.getPartialTick());
+		var ailes = v == null && vol <= 0 ? fr.chatmort.airain.effets.scene.VolClient.vol(e.getEntity(), e.getPartialTick()) : null;
+		if (ailes != null) { e.getPoseStack().pushPose(); e.getPoseStack().mulPose(ailes.bascule()); DECALES.add(e.getEntity().getId()); return; }
 		if (v == null) { if (vol <= 0) return; v = base(); }
 		if (v[Y] == 0 && v[SH] == 0 && vol <= 0) return;
 		e.getPoseStack().pushPose();

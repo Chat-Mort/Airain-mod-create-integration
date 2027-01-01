@@ -24,6 +24,8 @@ public interface Scene {
 	default float champ(float t) { return 0; }
 	/** 2.0 (choix final) : le ciel et la lumière du monde pendant la scène, ou null si elle n'y touche pas. */
 	default Ciel ciel(float t) { return null; }
+	/** La même chose quand elle dépend de ce qui s'est passé (la grande scène ou la courte). */
+	default Ciel ciel(Etat e, float t) { return ciel(t); }
 	/** L'instant de la scène après r secondes réelles : k étire ou resserre son début (délais réglables des sceptres, 1 = comme l'aperçu). */
 	default float temps(float r, float k) { return r; }
 	void dessiner(Etat e, Toile w);
@@ -40,7 +42,9 @@ public interface Scene {
 		EVEIL = 32, FAUSSE_NOTE = 33, LIBERATION = 34, HANTE = 35,
 		/** Le sacre : la capitale impériale, la capitale arcanique, et la consécration d'un piédestal. */
 		CAPITALE = 36, CAPITALE_ECHO = 37, CONSECRATION = 38,
-		POSTE = 39, RELAIS = 40;
+		POSTE = 39, RELAIS = 40,
+		/** Le vol des deux couronnes : les ailes (tant que le joueur vole), puis ce qui reste au sol quand il part et quand il se pose. */
+		VOL = 41, VOL_ECHO = 42, ENVOL = 43, ATTERRISSAGE = 44, ENVOL_ECHO = 45, ATTERRISSAGE_ECHO = 46;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -54,5 +58,6 @@ public interface Scene {
 		new SceneSceptre.Rappel(), new SceneSceptre.Charge(), new SceneSceptreEcho.Onde(), new SceneSceptreEcho.Sort(), new SceneSceptreEcho.Ecoute(),
 		new SceneChoeur.Eveil(), new SceneChoeur.Fausse(), new SceneChoeur.Libere(), new SceneChoeur.Hante(),
 		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration(),
-		new SceneAvantPoste(), new SceneRelais()};
+		new SceneAvantPoste(), new SceneRelais(),
+		new SceneVol(), new SceneVolEcho(), new SceneEnvol(false, false), new SceneEnvol(false, true), new SceneEnvol(true, false), new SceneEnvol(true, true)};
 }

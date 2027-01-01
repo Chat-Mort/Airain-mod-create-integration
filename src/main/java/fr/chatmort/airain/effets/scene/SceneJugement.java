@@ -22,6 +22,7 @@ public final class SceneJugement {
 
 	/** Ce que la scène doit savoir du monde à cet instant. */
 	public static final class Etat {
+		public Vol vol;                                                  // le vol en cours (les deux couronnes)
 		public float t;                                                  // secondes depuis le début
 		public float k = 1;                                              // échelle du ciel (plus petit sous un plafond bas)
 		public final Vector3f lanceur = new Vector3f(0, 0, 4.6f);        // pieds de celui qui frappe
