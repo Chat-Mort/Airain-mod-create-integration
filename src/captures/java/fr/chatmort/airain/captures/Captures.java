@@ -337,6 +337,7 @@ public final class Captures {
 		if (mc.screen != null) mc.setScreen(null);
 		mc.getToasts().clear(); mc.gui.getChat().clearMessages(false);
 		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7) { if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
+		if (attente == 25 && lieu != null && plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir >= 39) cmd("tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu));   // tout est chargé : on le remet bien à sa place
 		if (--attente > 0) return;
 		if (attente == 0) {
 			if (plan >= 0) {

@@ -69,7 +69,7 @@ public final class SceneAvantPoste implements Scene {
 	}
 
 	// ------------------------------------------------------------ matières, pièces
-	private static final float[] FO = teinte(0x7a4a20), CR = teinte(0xece0c8);
+	private static final float[] FO = teinte(0x7a4a20), CR = teinte(0xb5aa94);
 	/** Une poutre carrée de a à b. */
 	static void poutre(Toile w, M m, float l, Vector3f a, Vector3f b, float[] c, float[] em) {
 		Vector3f d = b.sub(a, new Vector3f()); float n = d.length(); if (n < .02f) return;
@@ -97,7 +97,7 @@ public final class SceneAvantPoste implements Scene {
 
 	@Override public void dessiner(Etat e, Toile w) {
 		float t = e.t, cz = e.force, zg = e.pente, ff = ex(t, TF, 2.2f), al = S(TF, TF + .15f, t) * (1 - S(TR, TR + .5f, t)), pl = S(T0, T1, t), fo = ex(t, TO, 2.4f), a = angle(t), proj = projecteur(t), g = .25f * pl + .8f * ff + .3f * proj + .3f * fo;
-		float[] ld = {.3f + .5f * g, .16f + .28f * g, .035f + .07f * g}, fe = {.16f + .25f * g, .07f + .12f * g, .016f + .03f * g}, cr = {.2f + .4f * g, .17f + .33f * g, .12f + .2f * g};
+		float[] ld = {.3f + .5f * g, .16f + .28f * g, .035f + .07f * g}, fe = {.16f + .25f * g, .07f + .12f * g, .016f + .03f * g}, cr = {.08f + .4f * g, .065f + .33f * g, .04f + .2f * g};
 		lampes(e, w, t, fo); charte(e, w, t, ld, fe, cr); phare(e, w, t, ld, fe, cr, ff, al, a); lumieres(e, w, t, ff, al, fo, a, proj);
 		ombres(e, w, t); mats(e, w, t, ld, fe); gardien(e, w, t, proj, ld);
 		// la frontière : le dernier éclat part jusqu'aux limites de la zone protégée
@@ -169,13 +169,13 @@ public final class SceneAvantPoste implements Scene {
 		for (int i = 0; i < 2; i++) { float k = i == 1 ? 1 - S(T1 - .3f, T1, t) : 1, rx = .13f, l = lg, pr = i == 1 ? 0 : proj; if (k < .01f) continue; if (pr > 0) { rx = L(.13f, (float) Math.atan2(ly, cz - zg), pr); l = L(1, (float) Math.hypot(cz - zg, ly) / 104, pr); } float f = al * k * (1 + .7f * ff), s = L(1, .38f, pr);
 			// en fin de course, le faisceau vise le gardien : on ramène son angle vers le joueur
 			float az = a + i * PI; if (pr > 0) { float d = (PI - az) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; az += d * pr; }
-			Matrix4f m = new Matrix4f().translate(0, ly, cz).rotateY(az).rotateX(rx).scale(s, s, Math.max(.01f, l)).rotateX(PI / 2); tube(w, m, 1.7f, 8.5f, 104, 7, 1, .76f, .4f, .26f * f * (1 + .5f * pr)); tube(w, m, .9f, 4.2f, 104, 7, 1, .94f, .78f, .3f * f * (1 + .4f * pr)); }
+			Matrix4f m = new Matrix4f().translate(0, ly, cz).rotateY(az).rotateX(rx).scale(s, s, Math.max(.01f, l)).rotateX(PI / 2); tube(w, m, 1.7f, 8.5f, 104, 7, 1, .76f, .4f, .44f * f * (1 - .2f * pr)); tube(w, m, .9f, 4.2f, 104, 7, 1, .94f, .78f, .6f * f * (1 - .25f * pr)); }
 		nappe(e, w, a, al * (1 - proj) * (1 + ff));
 	}
 	private static void nappe(Etat e, Toile w, float a, float k) {
 		if (k < .01f) return; float[] R = {4, 7, 10, 13, 17, 22, 28, 34, 40, 48, 58, 74}; int n = 10; float[] h = new float[4];
 		for (int c = 0; c < 2; c++) for (int i = -n; i < n; i++) for (int j = 0; j < R.length - 1; j++) { boolean ok = true; for (int q = 0; q < 4 && ok; q++) { float d = (i + (q == 1 || q == 2 ? 1 : 0)) / (float) n * .42f, r = R[j + (q > 1 ? 1 : 0)], b = a + c * PI + d; h[q] = r > 40 ? 0 : e.sol.y(sin(b) * r, e.force + cos(b) * r); ok = !Float.isNaN(h[q]) && Math.abs(h[q] - h[0]) < 1.05f; } if (!ok) continue;
-			for (int q = 0; q < 4; q++) { float d = (i + (q == 1 || q == 2 ? 1 : 0)) / (float) n * .42f, r = R[j + (q > 1 ? 1 : 0)], b = a + c * PI + d, f = exp(-d * d * (40 + r * 1.6f)) * S(4, 13, r) * (1 - S(30, 74, r)) * k * .5f; w.s(M.LUM, sin(b) * r, h[q] + .12f, e.force + cos(b) * r, 0, 0, Math.min(1, f), Math.min(1, .62f * f), Math.min(1, .3f * f), 1); } }
+			for (int q = 0; q < 4; q++) { float d = (i + (q == 1 || q == 2 ? 1 : 0)) / (float) n * .42f, r = R[j + (q > 1 ? 1 : 0)], b = a + c * PI + d, f = exp(-d * d * (40 + r * 1.6f)) * S(4, 13, r) * (1 - S(30, 74, r)) * k * .9f; w.s(M.LUM, sin(b) * r, h[q] + .12f, e.force + cos(b) * r, 0, 0, Math.min(1, f), Math.min(1, .62f * f), Math.min(1, .3f * f), 1); } }
 	}
 
 	/** Les ombres des monstres qui hantaient l'avant-poste : la lumière les brûle. */
@@ -207,8 +207,8 @@ public final class SceneAvantPoste implements Scene {
 	/** La trappe s'ouvre sous le projecteur, et le gardien (le vrai, dessiné par le jeu) monte prendre son poste. */
 	private static void gardien(Etat e, Toile w, float t, float proj, float[] ld) {
 		float zg = e.pente, sol = haut(e, 0, zg), tp = S(TG0, TG0 + .35f, t) * (1 - S(13.2f, 13.6f, t)), ly = hauteur(t) + 4.3f;
-		if (tp > .02f) { for (int i = 0; i < 24; i += 2) for (int c = 0; c < 4; c++) { float q = (i + c - 1) / 24f * TAU, r = c == 0 ? 0 : 1.5f * tp; w.s(M.VOXEL, cos(q) * r, sol + .05f, zg + sin(q) * r, 0, 0, .02f, .012f, .008f, 1); }
-			rouage(w, new Matrix4f().translate(0, sol + .06f, zg).rotateX(-PI / 2).scale(back(tp), back(tp), 1).rotateZ(t * 1.6f), 24, .07f, 1.45f, .14f, 0, .15f, 1); for (int i = 0; i < 8; i++) { float q = i / 8f * TAU + tp * .5f, r = .75f + 1.35f * tp; bloc(w, M.AIRAIN, new Matrix4f().translate(sin(q) * r, sol + .1f, zg + cos(q) * r).rotateY(q).scale(tp), 1.2f, .06f, 1.25f, 0, 0, 0, LAITON, ld); } }
+		if (tp > .02f) { for (int i = 0; i < 24; i += 2) for (int c = 0; c < 4; c++) { float q = (i + c - 1) / 24f * TAU, r = c == 0 ? 0 : 1.5f * tp; w.s(M.VOXEL, cos(q) * r, sol + .1f, zg + sin(q) * r, 0, 0, .02f, .012f, .008f, 1); }
+			rouage(w, new Matrix4f().translate(0, sol + .11f, zg).rotateX(-PI / 2).scale(back(tp), back(tp), 1).rotateZ(t * 1.6f), 24, .07f, 1.45f, .14f, 0, .15f, 1); for (int i = 0; i < 8; i++) { float q = i / 8f * TAU + tp * .5f, r = .75f + 1.35f * tp; bloc(w, M.AIRAIN, new Matrix4f().translate(sin(q) * r, sol + .14f, zg + cos(q) * r).rotateY(q).scale(tp), 1.2f, .06f, 1.25f, 0, 0, 0, LAITON, ld); } }
 		float[] g = gardien(t); if (g[1] > 0) { float o = S(TS - .1f, TS + .15f, t) * (1 - S(15.2f, D, t)); if (o > .01f) regard(w, new Corps(0, sol + g[0], zg, PI, 1, pose(t)), 1, o, 5, AMBRE, .6f * o, 22, BRAISE); }
 		float sv = t > T1 ? proj : 0; if (sv < .01f) return; Vector3f d = V(0, ly, e.force - zg).normalize(); Matrix4f m = new Matrix4f().translate(0, sol + .05f, zg).rotate(new Quaternionf().rotationTo(0, 1, 0, d.x, d.y, d.z)); tube(w, m, 2.5f, .9f, 30, 6, 1, .83f, .54f, .24f * sv); tube(w, m, 1.3f, .5f, 30, 4, 1, .94f, .78f, .16f * sv); SceneGardien.nappe(e, w, 0, zg, 8, 1, .81f, .53f, .6f * sv);
 	}
