@@ -27,13 +27,14 @@ final class Cite {
 	static final class Sort { long g; Sort(long g) { this.g = g; } double n() { g = g * 16807 % 2147483647L; return g / 2147483647.0; } }
 	static float[] teinte(int c) { return new float[] {(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f}; }
 
-	/** Ce que fait une pièce à cet instant : o[0] = décalage en hauteur, o[1] = taille (0 = absente). */
+	/** Ce que fait une pièce à cet instant : o[0] = décalage en hauteur, o[1] = taille (0 = absente), o[2] et o[3] = décalage de côté. */
 	interface Bouge { void de(Piece p, float[] o); }
 	/** La lumière de la scène, ajoutée à celle du soir : une lueur d'ambiance (am) et une lampe (k) placée en (0, y, z). */
 	static final class Jour {
 		final float[] c; final float k, am; final Vector3f l;
 		Jour(float[] c, float k, float am, float y, float z) { this.c = c; this.k = k; this.am = am; l = new Vector3f(0, y, z).normalize(); }
-		float de(Vector3f n, int i) { return lumiere(n, i) + L(TERRE[i], c[i] * .65f, .5f * n.y + .5f) * am + c[i] * .6f * k * Math.max(0, n.dot(l)); }
+		float de(Vector3f n, int i) { return lumiere(n, i) + plus(n, i); }
+		float plus(Vector3f n, int i) { return L(TERRE[i], c[i] * .65f, .5f * n.y + .5f) * am + c[i] * .6f * k * Math.max(0, n.dot(l)); }
 	}
 	private static final float[] TERRE = {.416f, .29f, .188f};
 	/** L'eau noire : sous la surface tout bleuit, tremble et s'assombrit ; juste au-dessus, elle éclaire (q). */
@@ -64,12 +65,12 @@ final class Cite {
 				for (int j = 0; j < s.length; j++) { float[] o = f[i][j] = new float[15]; for (int k = 0; k < 12; k += 3) { v.set(s[j][k] * (float) q.w, s[j][k + 1] * (float) q.h, s[j][k + 2] * (float) q.d).rotate(r); o[k] = v.x; o[k + 1] = v.y; o[k + 2] = v.z; }
 					v.set(s[j][12] / (float) q.w, s[j][13] / (float) q.h, s[j][14] / (float) q.d).rotate(r).normalize(); o[12] = v.x; o[13] = v.y; o[14] = v.z; } }
 		}
-		private final Vector3f[] q = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; private final Vector3f n = new Vector3f(), v = new Vector3f(), av = new Vector3f(); private final float[] o = new float[2], k = new float[3];
+		private final Vector3f[] q = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()}; private final Vector3f n = new Vector3f(), v = new Vector3f(), av = new Vector3f(); private final float[] o = new float[4], k = new float[3];
 		/** m : où est le lot (null : à sa place) ; em : sa lueur propre ; op : son opacité ; eau : nul, ou l'eau noire sous la cité. */
 		void va(Toile w, Matrix4f m, Jour j, float[] em, float op, Eau eau, Bouge b) {
 			if (op < .01f) return; M mat = op > .99f ? M.PIERRE : M.PIERRE_T; w.droite.cross(w.haut, av).negate();
-			for (int i = 0; i < p.length; i++) { o[0] = 0; o[1] = 1; if (b != null) b.de(p[i], o); if (o[1] < .005f) continue;
-				float x = (float) p[i].x, y = (float) p[i].y + o[0], z = (float) p[i].z, g = o[1]; v.set(x, y, z); if (m != null) m.transformPosition(v); if (v.sub(w.oeil).dot(av) < -t[i] * 1.5f - 2) continue;
+			for (int i = 0; i < p.length; i++) { o[0] = o[2] = o[3] = 0; o[1] = 1; if (b != null) b.de(p[i], o); if (o[1] < .005f) continue;
+				float x = (float) p[i].x + o[2], y = (float) p[i].y + o[0], z = (float) p[i].z + o[3], g = o[1]; v.set(x, y, z); if (m != null) m.transformPosition(v); if (v.sub(w.oeil).dot(av) < -t[i] * 1.5f - 2) continue;
 				for (float[] s : f[i]) { n.set(s[12], s[13], s[14]); q[0].set(x + s[0] * g, y + s[1] * g, z + s[2] * g); if (m != null) { m.transformDirection(n).normalize(); m.transformPosition(q[0]); }
 					if (w.oeil.sub(q[0], v).dot(n) <= 0) continue; for (int a = 1; a < 4; a++) { q[a].set(x + s[a * 3] * g, y + s[a * 3 + 1] * g, z + s[a * 3 + 2] * g); if (m != null) m.transformPosition(q[a]); }
 					float r0 = c[i][0] * j.de(n, 0) + em[0], g0 = c[i][1] * j.de(n, 1) + em[1], b0 = c[i][2] * j.de(n, 2) + em[2];
@@ -78,7 +79,7 @@ final class Cite {
 		/** Les mêmes pièces en fenêtres allumées : une seule face, celle qui regarde dehors. */
 		void fenetres(Toile w, Matrix4f m, float op, Eau eau, Bouge b) {
 			if (op < .01f) return; w.droite.cross(w.haut, av).negate(); M mat = op > .99f ? M.VOXEL : M.VOXEL_T;
-			for (int i = 0; i < p.length; i++) { o[0] = 0; o[1] = 1; b.de(p[i], o); if (o[1] < .005f) continue; float[] s = f[i][p[i].sens > 0 ? 4 : 5]; float x = (float) p[i].x, y = (float) p[i].y + o[0], z = (float) p[i].z, l = Math.min(1, o[1]), g = Math.max(1, o[1]);
+			for (int i = 0; i < p.length; i++) { o[0] = o[2] = o[3] = 0; o[1] = 1; b.de(p[i], o); if (o[1] < .005f) continue; float[] s = f[i][p[i].sens > 0 ? 4 : 5]; float x = (float) p[i].x + o[2], y = (float) p[i].y + o[0], z = (float) p[i].z + o[3], l = Math.min(1, o[1]), g = Math.max(1, o[1]);
 				n.set(s[12], s[13], s[14]); q[0].set(x + s[0] * l, y + s[1] * l, z + s[2] * l); if (m != null) { m.transformDirection(n).normalize(); m.transformPosition(q[0]); } w.oeil.sub(q[0], v); if (v.dot(n) <= 0 || v.dot(av) > 2) continue;
 				for (int a = 1; a < 4; a++) { q[a].set(x + s[a * 3] * l, y + s[a * 3 + 1] * l, z + s[a * 3 + 2] * l); if (m != null) m.transformPosition(q[a]); }
 				for (int a = 0; a < 4; a++) { k[0] = c[i][0] * g; k[1] = c[i][1] * g; k[2] = c[i][2] * g; Vector3f e = q[a]; if (eau != null) { eau.teinte(e.y, k); eau.place(e); } w.s(mat, e.x, e.y, e.z, 0, 0, Math.min(1, k[0]), Math.min(1, k[1]), Math.min(1, k[2]), op); } }

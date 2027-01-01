@@ -134,8 +134,8 @@ public abstract class Lumieres extends RenderType {
 			case GARDE_ECHO -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/entity/guardian_echo.png"), false, false);
 			case BANNIERE_IMPERIALE, BANNIERE_ARCANE, SOCLE_ARCANE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case LUNE_ARCANE -> new TextureStateShard(texture("scene/lune_arcane", true, false), true, true);
-			case PLAN_VILLE, ROSACE, CADRAN_SONAR, LETTRES -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, true), true, true);
-			case PARCHEMIN, MONNAIE, PRESSION -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
+			case PLAN_VILLE, ROSACE, OMBRELLE, CADRAN_SONAR, LETTRES -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, true), true, true);
+			case PARCHEMIN, MONNAIE, PRESSION, BAROMETRE, PETALE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case PLASMA -> new TextureStateShard(texture("scene/plasma", true, false), true, true);
 			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
 			case FISSURES_OR -> new TextureStateShard(texture("fissures_or", false, false), true, true);

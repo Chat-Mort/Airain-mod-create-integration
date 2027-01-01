@@ -137,9 +137,11 @@ public final class SceneJugement {
 		float k = S(.5f, 1, jour), g = n.y * n.y * (n.y > 0 ? 1 : .5f) + n.z * n.z * .8f + n.x * n.x * .6f;
 		return (lumiere(n, canal) / .82f * (1 - k) + g * k) * jour;
 	}
+	/** La lampe de la scène en train de se dessiner, quand elle éclaire tout ce qu'elle montre (null : aucune). */
+	static Cite.Jour jour;
 	static float lumiere(Vector3f n, int canal) {
 		float h = .5f * n.y + .5f, dir = Math.max(0, (-6 * n.x + 12 * n.y + 8 * n.z) / 15.62f) * .55f;
-		return (L(SOL[canal], AIR[canal], h) * .85f + LUNE[canal] * dir);
+		return (L(SOL[canal], AIR[canal], h) * .85f + LUNE[canal] * dir) + (jour == null ? 0 : jour.plus(n, canal));
 	}
 	private static final float[] AIR = {.663f, .714f, .933f}, SOL = {.29f, .263f, .314f}, LUNE = {.804f, .839f, 1f};
 

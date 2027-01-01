@@ -26,6 +26,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class Cinema {
 	private Cinema() {}
 	static final GameRules.Key<GameRules.BooleanValue> REGLE = GameRules.register("airainCamera", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+	/** À appeler au chargement du mod : une règle de jeu se déclare avant l'ouverture du monde. */
+	public static void regles() {}
 
 	/** Ce joueur voit la scène « scene » en film, de l'instant « de » à l'instant « a » de la scène. */
 	public record Paquet(int scene, float de, float a) implements CustomPacketPayload {

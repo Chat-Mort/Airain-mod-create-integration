@@ -33,7 +33,9 @@ public enum Geste {
 	/** La suite : tendre la charte à la poste puis saluer le gardien ; frapper le diapason puis dire au revoir à la baleine. */
 	POSTE, RELAIS,
 	/** La table d'enchantement : reculer sous les coups de presse, puis recevoir l'arme et la lever. */
-	PRESSE;
+	PRESSE,
+	/** La balise consacrée, puis les quatre améliorations de capitale de chaque camp. */
+	BALISE_SACREE, AGRANDIR, INFIRMERIE, METEO, FORGE_GARNISON, AGRANDIR_ECHO, INFIRMERIE_ECHO, METEO_ECHO, FORGE_ECHO;
 
 	public record Paquet(int entite, int geste) implements CustomPacketPayload {
 		public static final Type<Paquet> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("airain", "geste"));
