@@ -395,6 +395,7 @@ public final class Captures {
 	private static float[] T = {};
 	private static final int Y = -60;
 	private static boolean lance;
+	private static int accueil, accueilVus;
 	private static int plan = -1, attente = 100, prise, images;
 	private static long debut;
 
@@ -421,6 +422,7 @@ public final class Captures {
 		var mc = Minecraft.getInstance();
 		if (!lance) {
 			if (!(mc.screen instanceof TitleScreen)) return;
+			if (++accueil < 260) return;                  // l'écran d'accueil se photographie d'abord
 			lance = true;
 			System.out.println("[captures] création du monde");
 			mc.createWorldOpenFlows().createFreshLevel("captures", new LevelSettings("captures", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
@@ -561,6 +563,8 @@ public final class Captures {
 
 	@SubscribeEvent
 	static void image(RenderFrameEvent.Post ev) {
+		if (!lance && accueil >= 100 + 50 * accueilVus && accueilVus < 3) { accueilVus++; File d = new File("captures"); d.mkdirs();
+			try (NativeImage im = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget())) { im.writeToFile(new File(d, "accueil%s_%03d_%.2f.png".formatted(Math.max(0, LOT), accueilVus, accueil / 20f))); } catch (Exception e) { e.printStackTrace(); } }
 		if (plan < 0 || plan >= PLANS.size() || attente > 0 || prise >= T.length) return;
 		float t = instant();
 		images++;
