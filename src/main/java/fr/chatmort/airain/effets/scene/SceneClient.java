@@ -96,6 +96,7 @@ public final class SceneClient {
 		if (siege(m.genre())) { assieger(s, mc.level, m.voisins()); return; }
 		if (fin(m.genre())) { planter(s, mc.level, m.cap()); SCENES.add(s); return; }
 		if (choeur(m.genre())) { chanter(s, mc.level, m); return; }
+		if (sacre(m.genre())) { sacrer(s, mc.level, m); return; }
 		s.e.epee = voxels(m.arme()); s.e.grande = roue("grande_roue"); s.e.petite = roue("petite_roue");
 		s.e.echo = m.genre() != Scene.JUGEMENT && BuiltInRegistries.ITEM.byId(m.arme()) instanceof fr.chatmort.airain.armure.ArmeItem a && a.lignee == fr.chatmort.airain.armure.Lignee.ECHO;
 		if (m.genre() != Scene.JUGEMENT) poser(s, mc.level, new Vec3(m.x(), m.y(), m.z()), m.cap());
@@ -287,6 +288,33 @@ public final class SceneClient {
 	}
 	/** Sa taille, et son corps qui se cabre en gardant les pattes arrière au sol. */
 	private static void cabrer(PoseStack ps, float lacet, float[] q) { ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-lacet)); ps.mulPose(com.mojang.math.Axis.XP.rotation(-q[4])); ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(lacet)); ps.scale(q[3], q[3], q[3]); }
+
+	// ------------------------------------------------------------ le sacre et les capitales
+	private static boolean sacre(int genre) { return genre >= Scene.CAPITALE && genre <= Scene.CONSECRATION; }
+	private static boolean capitale(int genre) { return genre == Scene.CAPITALE || genre == Scene.CAPITALE_ECHO; }
+	/** Le joueur est à l'origine, l'étendard (ou le piédestal) devant lui. pente : sa hauteur au-dessus de l'origine, ou celle du dessus du piédestal. */
+	private static void sacrer(EnCours s, ClientLevel l, ScenePaquet m) {
+		s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.objet = SceneClient::objet; s.e.pente = 0;
+		if (capitale(s.genre)) { Vec3 c = monde(s, new Vector3f(0, 0, Cite.CC)); s.reso = BlockPos.containing(c.x, s.y + m.pente() + .1, c.z); var moi = Minecraft.getInstance().player; s.vide = moi != null && ScenePaquet.emporte(new Vec3(s.x, s.y, s.z), moi.position());
+			if (s.genre == Scene.CAPITALE_ECHO) s.e.terres = new SceneJugement.Terre[] {lire(l, s.reso, fr.chatmort.airain.AirainMod.BLOC_ECHO_ITEM.get() instanceof net.minecraft.world.item.BlockItem b ? b.getBlock().defaultBlockState() : l.getBlockState(s.reso))}; }
+		else { s.ech = Mth.clamp(m.force(), .3f, 1); s.e.force = 1; s.e.coeur = m.pente() / s.ech; s.reso = BlockPos.containing(monde(s, new Vector3f(0, .1f, SceneConsecration.Z0))); }
+		sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); SCENES.removeIf(q -> sacre(q.genre) && s.reso.equals(q.reso)); SCENES.add(s);
+	}
+	/** L'instant de la consécration en cours sur ce piédestal, ou -1. */
+	public static float consacre(BlockPos b, float pt) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.CONSECRATION && b.equals(s.reso)) { float t = s.t(pt); return t > s.scene.duree() ? -1 : t; } return -1; }
+	/** Le sol des deux capitales : pierre noire polie pour l'Empire, eau noire pour l'Écho (elle laisse voir ce qui est dessiné sous elle). */
+	private static void parterre(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float[] loin, float k) {
+		boolean eau = s.genre == Scene.CAPITALE_ECHO; var type = eau ? Lumieres.CIEL : Lumieres.SOL; VertexConsumer v = buf.getBuffer(type); var m = ps.last(); float[] r = {0, 12, 30, 60, 100, 150, 220, 320}, c = eau ? new float[] {.035f, .024f, .1f} : new float[] {.06f, .043f, .036f}; float x = (float) (s.x - cam.x), y = (float) (s.y - cam.y), z = (float) (s.z - cam.z);
+		for (int i = 0; i + 1 < r.length; i++) for (int j = 0; j < 48; j++) for (int q = 0; q < 4; q++) { float a = (j + (q == 1 || q == 2 ? 1 : 0)) / 48f * Mth.TWO_PI, d = q > 1 ? r[i + 1] : r[i], f = SceneJugement.S(60, 320, d); v.addVertex(m, x + Mth.sin(a) * d, y, z + Mth.cos(a) * d).setColor(Mth.lerp(f, c[0], loin[0]), Mth.lerp(f, c[1], loin[1]), Mth.lerp(f, c[2], loin[2]), k); }
+		buf.endBatch(type);
+	}
+	/** L'étendard vient avec les joueurs, tissu compris, posé sur le même sol qu'eux. */
+	private static void etendard(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt, int lumiere) {
+		var mc = Minecraft.getInstance(); double dy = (s.y - s.reso.getY()) * SceneJugement.S(0, .9f, vide(s, s.t(pt)));
+		for (int i = 0; i < 24; i++) { BlockPos p = s.reso.above(i); BlockState e = mc.level.getBlockState(p); if (!(e.getBlock() instanceof fr.chatmort.airain.fondation.FondationBlock) && !(e.getBlock() instanceof fr.chatmort.airain.fondation.GrandEtendardBlock)) break;
+			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() + dy - cam.y, p.getZ() - cam.z); mc.getBlockRenderer().renderSingleBlock(e, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+			var be = mc.level.getBlockEntity(p); var r = be == null ? null : mc.getBlockEntityRenderDispatcher().getRenderer(be); if (r != null) r.render(be, pt, ps, buf, lumiere, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); ps.popPose(); }
+	}
 
 	// ------------------------------------------------------------ les deux scènes du choix final
 	// ------------------------------------------------------------ l'assaut de la balise
@@ -548,9 +576,9 @@ public final class SceneClient {
 	/** Les débris et les dalles prennent la texture du bloc frappé, sa teinte (herbe) et la lumière du lieu. */
 	private static void matiere(EnCours s, ClientLevel l, BlockPos b) { var m = lire(l, b); s.e.bloc = m.bloc(); s.e.herbe = m.herbe(); }
 
-	private static SceneJugement.Terre lire(ClientLevel l, BlockPos b) {
+	private static SceneJugement.Terre lire(ClientLevel l, BlockPos b) { return lire(l, b, l.getBlockState(b)); }
+	private static SceneJugement.Terre lire(ClientLevel l, BlockPos b, BlockState e) {
 		var mc = Minecraft.getInstance();
-		BlockState e = l.getBlockState(b);
 		var modele = mc.getBlockRenderer().getBlockModel(e);
 		var cote = modele.getParticleIcon(ModelData.EMPTY);
 		var haut = cote;
@@ -697,9 +725,9 @@ public final class SceneClient {
 
 	// ------------------------------------------------------------ choix final : le vide
 	/** De 0 (le vrai décor) à 1 (plus rien autour) : le décor se dissout au début et revient quand tout est fini. */
-	private static float vide(EnCours s, float t) { return s.vide ? SceneJugement.S(.05f, .9f, t) * (1 - SceneJugement.S(s.scene.duree() - 1.5f, s.scene.duree() - .1f, t)) : 0; }
+	private static float vide(EnCours s, float t) { return s.vide && capitale(s.genre) ? SceneCapitale.vide(s.genre, t) : s.vide ? SceneJugement.S(.05f, .9f, t) * (1 - SceneJugement.S(s.scene.duree() - 1.5f, s.scene.duree() - .1f, t)) : 0; }
 	/** Vrai tant que le joueur est dans le vide : il regarde où il veut, mais ne marche pas et ne casse rien à l'aveugle. */
-	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f) return true; return emmene(); }
+	public static boolean ailleurs() { for (EnCours s : SCENES) if (vide(s, s.t(0)) > .02f || s.vide && capitale(s.genre) && s.t(0) < SceneCapitale.FIN) return true; return emmene(); }
 
 	/** Recouvre le monde d'un ciel et d'un sol nus, puis oublie sa profondeur : plus aucun mur ne cache la scène. */
 	private static void vider(EnCours s, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource.BufferSource buf, Vec3 cam, float pt) {
@@ -707,6 +735,7 @@ public final class SceneClient {
 		if (k < .004f || c == null) return;
 		peindre(new Voulu(c, 1, t), k, 15);
 		com.mojang.blaze3d.systems.RenderSystem.clearDepth(1); com.mojang.blaze3d.systems.RenderSystem.clear(256, Minecraft.ON_OSX);
+		if (capitale(s.genre)) { parterre(s, ps, buf, cam, c.bas(), k); return; }
 		VertexConsumer v = buf.getBuffer(Lumieres.SOL); var m = ps.last();
 		float[] h = c.bas(), l = c.lueur(); float x0 = (float) (Mth.floor(s.x) - cam.x), z0 = (float) (Mth.floor(s.z) - cam.z), y = (float) (s.y - cam.y); int D = 44;
 		// des dalles d'un bloc, visibles autour des joueurs, qui se fondent dans la couleur de l'horizon
@@ -728,6 +757,7 @@ public final class SceneClient {
 		com.mojang.blaze3d.platform.Lighting.setupLevel();
 		// Chœur : le résonateur s'enfonce dans l'eau noire une fois sa note partie, et remonte à la fin
 		float fond = 0; if (choeur(s.genre)) { float t = s.t(pt); b = s.reso == null ? null : s.reso.below(); fond = -2.4f * SceneJugement.S(2.4f, 3.1f, t) * (1 - SceneJugement.S(12.05f, 12.6f, t)); }
+		if (capitale(s.genre)) { etendard(s, ps, buf, cam, pt, lumiere); b = null; }
 		if (b != null) for (int i = 0; i < 2; i++) { BlockPos p = b.above(i); BlockState e = mc.level.getBlockState(p);
 			if (!(e.getBlock() instanceof fr.chatmort.airain.choix.MachineEmpereurBlock) && !e.is(net.minecraft.world.level.block.Blocks.LODESTONE) && !e.is(net.minecraft.world.level.block.Blocks.REINFORCED_DEEPSLATE)) continue;
 			ps.pushPose(); ps.translate(p.getX() - cam.x, p.getY() + fond - cam.y, p.getZ() - cam.z);
@@ -798,8 +828,8 @@ public final class SceneClient {
 		var p = Minecraft.getInstance().player;
 		if (p == null || k <= 0) return;
 		// Chœur : tous ceux qui sont dans le vide se tournent doucement vers la portée, puis regardent où ils veulent
-		for (EnCours s : SCENES) if (s.vide && joue(s.genre)) { float t = s.t(pt); if (t > s.scene.duree()) continue; if (!s.mene) { s.mene = true; Vec3 c = monde(s, new Vector3f(0, 0, SceneChoeur.CZ)).subtract(p.position()); s.devY = Mth.wrapDegrees((float) (Mth.atan2(-c.x, c.z) * Mth.RAD_TO_DEG) - p.getYRot()); s.devX = -p.getXRot(); }
-			float[] v = SceneChoeur.vue(s.genre, t); float y = s.devY * v[0], x = s.devX * v[0] - v[1], dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x; p.setYRot(p.getYRot() + dy); p.yRotO += dy; p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
+		for (EnCours s : SCENES) if (s.vide && (joue(s.genre) || capitale(s.genre)) || s.genre == Scene.CONSECRATION && s.lanceur == p.getId()) { float t = s.t(pt); if (t > s.scene.duree()) continue; if (!s.mene) { s.mene = true; Vec3 c = monde(s, new Vector3f(0, 0, sacre(s.genre) ? 4 : SceneChoeur.CZ)).subtract(p.position()); s.devY = Mth.wrapDegrees((float) (Mth.atan2(-c.x, c.z) * Mth.RAD_TO_DEG) - p.getYRot()); s.devX = -p.getXRot(); }
+			float[] v = sacre(s.genre) ? SceneCapitale.vue(s.genre, t) : SceneChoeur.vue(s.genre, t); float y = s.devY * v[0] - (v.length > 2 ? v[2] : 0), x = s.devX * v[0] - v[1], dy = y - s.vueY, dx = Mth.clamp(p.getXRot() + x - s.vueX, -90, 90) - p.getXRot(); s.vueY = y; s.vueX = x; p.setYRot(p.getYRot() + dy); p.yRotO += dy; p.setXRot(p.getXRot() + dx); p.xRotO += dx; }
 		for (EnCours s : SCENES) if (s.lanceur == p.getId() && (iai(s.genre) || s.genre == Scene.TOURBILLON_ECHO || trone(s.genre))) {
 			if ((s.genre == Scene.RAPPEL || s.genre == Scene.RETOUR) && !tient(s, p, s.t(pt)) || trone(s.genre) && s.genre != Scene.RAPPEL && s.genre != Scene.RETOUR && p.getVehicle() == null) continue;
 			float t = s.t(pt), y = 0, x = 0; boolean echo = s.genre == Scene.IAI_ECHO;

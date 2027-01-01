@@ -157,12 +157,7 @@ public class FondationBlock extends Block implements EntityBlock {
 			else if (f.arcanique() || f.imperiale()) fr.chatmort.airain.Sacre.deja(joueur);
 			else {
 				f.sacrer(arcane);
-				fr.chatmort.airain.Sacre.consacrer(sl, b.above(), joueur, pile, arcane ? "airain.sacre.fondation_echo" : "airain.sacre.fondation");
-				for (int k = 0; k < 96; k++) {
-					double a = k * Math.PI * 2 / 96;
-					sl.sendParticles(ParticleTypes.END_ROD, b.getX() + 0.5 + Math.cos(a) * f.rayon(), b.getY() + 1.2,
-						b.getZ() + 0.5 + Math.sin(a) * f.rayon(), 1, 0, 0.2, 0, 0);
-				}
+				SacreScenes.capitale(sl, b, f, joueur, pile, arcane);
 			}
 		}
 		return ItemInteractionResult.sidedSuccess(level.isClientSide);

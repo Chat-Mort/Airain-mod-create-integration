@@ -66,7 +66,7 @@ public class FondationBlockEntity extends BlockEntity {
 		if (!sacree) rayon = Math.min(RAYON_MAX_SACREE, rayon * 3 / 2);
 		sacree = true;
 		if (arcane) arcanique = true; else imperiale = true;
-		enregistrer(); maj(); couleurs();
+		enregistrer(); maj();                                    // 2.0 : les couleurs changent quand la plaque est vissée (SacreScenes)
 	}
 	/** La base prend les couleurs de la capitale (sacrée : noir et or ; arcanique : noir et violet). */
 	public void couleurs() {

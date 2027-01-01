@@ -37,7 +37,9 @@ public interface Scene {
 		/** Les sceptres : rappel des gardiens, ordre de charge, onde sonique, sort amplifié, et l'écoute (tant que le sceptre arcanique est en main). */
 		RAPPEL_SCEPTRE = 27, CHARGE = 28, ONDE_SCEPTRE = 29, SORT = 30, ECOUTE = 31,
 		/** Le Chœur des Égarés : l'éveil, la fausse note à mi-vie, la libération, et ce qui le hante tant qu'il est là. */
-		EVEIL = 32, FAUSSE_NOTE = 33, LIBERATION = 34, HANTE = 35;
+		EVEIL = 32, FAUSSE_NOTE = 33, LIBERATION = 34, HANTE = 35,
+		/** Le sacre : la capitale impériale, la capitale arcanique, et la consécration d'un piédestal. */
+		CAPITALE = 36, CAPITALE_ECHO = 37, CONSECRATION = 38;
 	Scene[] TOUTES = {new Scene() {
 		@Override public float duree() { return SceneJugement.DUREE; }
 		@Override public float fige() { return SceneJugement.TOMBE; }
@@ -49,5 +51,6 @@ public interface Scene {
 		new SceneGardien.Reveil(), new SceneGardien.Canon(), new SceneGardien.Tesla(), new SceneSacre.Capitaine(), new SceneSacre.Echo(),
 		new SceneTrone.Guerre(), new SceneTrone.Rappel(), new SceneTrone.Retour(), new SceneTrone.Forge(), new SceneTrone.Prosperite(), new SceneChant.Ames(), new SceneChant.Croissance(), new SceneChant.Resonance(),
 		new SceneSceptre.Rappel(), new SceneSceptre.Charge(), new SceneSceptreEcho.Onde(), new SceneSceptreEcho.Sort(), new SceneSceptreEcho.Ecoute(),
-		new SceneChoeur.Eveil(), new SceneChoeur.Fausse(), new SceneChoeur.Libere(), new SceneChoeur.Hante()};
+		new SceneChoeur.Eveil(), new SceneChoeur.Fausse(), new SceneChoeur.Libere(), new SceneChoeur.Hante(),
+		new SceneCapitale(), new SceneCapitaleEcho(), new SceneConsecration()};
 }

@@ -79,7 +79,8 @@ public final class Captures {
 		new Plan("charge_regle", 18000, 0, 28, "imperial_scepter"),
 		new Plan("onde_regle", 18000, 0, 29, "arcane_scepter"),
 		new Plan("eveil_ami", 18000, 0, 32, ""), new Plan("fausse_ami", 18000, 0, 33, ""), new Plan("libere_ami", 18000, 0, 34, ""), new Plan("eveil_toi", 6000, 1, 32, ""),
-		new Plan("libere_toi", 18000, 1, 34, ""), new Plan("fausse_toi", 18000, 1, 33, ""));
+		new Plan("libere_toi", 18000, 1, 34, ""), new Plan("fausse_toi", 18000, 1, 33, ""),
+		new Plan("empire_ami", 18000, 0, 36, ""), new Plan("cite_ami", 18000, 0, 37, ""), new Plan("consacre_ami", 6000, 0, 38, ""), new Plan("empire_toi", 6000, 1, 36, ""), new Plan("cite_toi", 6000, 1, 37, ""), new Plan("consacre_toi", 18000, 1, 38, ""));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
@@ -102,7 +103,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = {43, 41, 46, 45};
+	private static final int[] CHOISIS = {47, 48, 49, 50, 51, 52};
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[][] INSTANTS = {{},
@@ -131,16 +132,23 @@ public final class Captures {
 		{3.6f, 4.5f, 5.5f},
 		{.4f, .7f, 1.3f, 2.2f, 3.2f, 4.4f, 5.4f, 6.6f, 7.4f, 8.1f, 8.6f, 8.85f, 9.1f, 9.8f, 10.3f, 10.9f, 11.5f, 13.3f},
 		{.5f, 1.2f, 1.9f, 2.6f, 2.95f, 3.2f, 3.5f, 3.9f, 4.25f, 4.5f, 5.1f, 5.4f, 6f, 6.8f, 7.6f},
-		{.3f, 1.1f, 2f, 2.3f, 2.5f, 3.2f, 4.5f, 5.9f, 7.2f, 8.4f, 9.2f, 10.2f, 11.2f, 12.1f, 12.9f, 13.9f, 15.7f, 16.8f}};
+		{.3f, 1.1f, 2f, 2.3f, 2.5f, 3.2f, 4.5f, 5.9f, 7.2f, 8.4f, 9.2f, 10.2f, 11.2f, 12.1f, 12.9f, 13.9f, 15.7f, 16.8f}, {},
+		{.6f, 1.25f, 1.9f, 2.4f, 3.3f, 4.5f, 5.3f, 6.2f, 7.3f, 8.5f, 9.5f, 9.95f, 11f, 11.6f, 12.4f, 13.1f, 13.8f, 15f},
+		{.7f, 1.3f, 2.6f, 3.3f, 4.2f, 5.4f, 6.9f, 7.7f, 8.1f, 8.5f, 9f, 9.6f, 10.9f, 11.9f, 12.8f, 14.1f, 14.8f, 15.6f},
+		{.3f, .9f, 1.6f, 1.8f, 2.4f, 3f, 3.6f, 4.2f, 4.5f, 5.2f, 6f, 6.7f, 7f, 7.3f, 7.6f, 8.4f, 9.2f}};
 	/** Caméras de l'aperçu du Chœur (genres 32 à 34) ; le joueur est en (0.1, Y, 4.6) et regarde vers +z. */
 	private static final float[][][] CHOEUR = {{{0f,-4.2f,1.7f,-1.6f,-0.6f,1.5f,1.4f,50f},{0.6f,-5f,1.5f,-2.2f,-0.4f,1.6f,2.2f,56f},{1.7f,-6.5f,2f,-5f,0f,3f,7f,62f},{3f,-8f,3f,-8f,0f,3.8f,8.5f,66f},{4.4f,-9.5f,8.4f,-5f,0f,3.6f,9.4f,66f},{5.6f,-10f,6.4f,-6f,0f,3.8f,9f,66f},{7.2f,-6.5f,3.4f,-3.8f,0f,4f,9f,62f},{8.6f,-3.8f,2.5f,-1.2f,0f,4.2f,9.6f,58f},{8.85f,-5.6f,1.7f,-4.4f,0f,3.6f,9f,68f},{10.3f,-6.4f,1.9f,-1.2f,-0.3f,2.9f,8f,66f},{10.85f,-7.4f,2.2f,-1f,-0.4f,2.6f,5f,68f},{12.2f,-7.6f,2.2f,-2f,-0.3f,2.6f,5.4f,66f},{13.6f,-7f,2.2f,-3.4f,-0.2f,2.7f,6f,62f}},
 		{{0f,-6f,2.2f,-1f,0f,2.3f,7.4f,58f},{1f,-6.4f,2.4f,-2.6f,0f,3.4f,8f,62f},{2.6f,-6.8f,2.2f,-3.4f,0f,4.2f,8.4f,64f},{3.6f,-9.5f,5.4f,-3.6f,0f,2.8f,7f,66f},{4.4f,-6.4f,2.2f,-2.4f,0f,3.4f,8f,62f},{5.1f,-7.6f,1.9f,-2f,0f,2.8f,5.6f,68f},{7f,-6f,2.2f,-2.6f,0f,2.4f,6f,60f}},
-		{{0f,-5.6f,2f,-1.5f,0f,2.4f,7f,58f},{1.8f,-4.4f,2f,2f,0f,2.6f,8.6f,54f},{2.65f,-7f,2.2f,0f,0f,3f,9f,64f},{4f,-10f,4.4f,-5f,0f,3.6f,9f,66f},{6.4f,-7.5f,3.4f,-5.2f,0f,3.9f,9f,64f},{9.1f,-6.5f,1.4f,-8.5f,0f,4.6f,9f,70f},{10.6f,-5.4f,1.1f,-7f,0f,8f,9f,74f},{11.8f,-2.6f,2.3f,-3.6f,0.5f,1.6f,1.2f,56f},{12.6f,-1.9f,2.5f,-3.2f,0.8f,1.5f,1.2f,56f},{14.8f,-1.2f,2.4f,-3.6f,0.9f,1.6f,1.4f,56f},{15.7f,-4.6f,1.3f,-5.4f,0f,5f,8f,68f},{17f,-4.8f,1.5f,-6f,0f,4f,8f,64f}}};
+		{{0f,-5.6f,2f,-1.5f,0f,2.4f,7f,58f},{1.8f,-4.4f,2f,2f,0f,2.6f,8.6f,54f},{2.65f,-7f,2.2f,0f,0f,3f,9f,64f},{4f,-10f,4.4f,-5f,0f,3.6f,9f,66f},{6.4f,-7.5f,3.4f,-5.2f,0f,3.9f,9f,64f},{9.1f,-6.5f,1.4f,-8.5f,0f,4.6f,9f,70f},{10.6f,-5.4f,1.1f,-7f,0f,8f,9f,74f},{11.8f,-2.6f,2.3f,-3.6f,0.5f,1.6f,1.2f,56f},{12.6f,-1.9f,2.5f,-3.2f,0.8f,1.5f,1.2f,56f},{14.8f,-1.2f,2.4f,-3.6f,0.9f,1.6f,1.4f,56f},{15.7f,-4.6f,1.3f,-5.4f,0f,5f,8f,68f},{17f,-4.8f,1.5f,-6f,0f,4f,8f,64f}},
+		{}, // le sacre (genres 36 à 38)
+		{{0f,-3f,1.9f,-2f,0f,1.1f,2.9f,52f},{1.3f,-3.3f,1.7f,-0.6f,0f,0.95f,4f,48f},{1.9f,-9f,4f,-9f,0f,6f,4.5f,60f},{2.35f,-20f,8f,-30f,0f,13f,5f,62f},{3.6f,-27f,25f,-33f,0f,7f,5f,62f},{4.65f,-16f,38f,-26f,0f,0f,5f,60f},{5.1f,-4f,4.4f,-13f,-5f,4f,12f,66f},{6.1f,1.2f,3.2f,-12f,2f,6f,14f,68f},{7.4f,-20f,20f,-30f,0f,5f,7f,64f},{8.2f,-44f,22f,-32f,-2f,3f,6f,58f},{8.75f,-30f,26f,-40f,0f,5f,10f,60f},{9.3f,-1f,19f,-22f,0f,9f,20f,60f},{9.9f,-0.6f,17f,-18f,0f,9.5f,24f,60f},{10.3f,0.9f,2.6f,-10f,0f,6f,6f,66f},{11.1f,1f,3f,-10f,0f,11f,5f,70f},{12.2f,-6f,20f,-13f,0f,15f,5f,66f},{12.8f,-9f,22f,-20f,0f,13.5f,5f,66f},{13.25f,-36f,34f,-46f,0f,4f,5f,62f},{14.3f,-30f,27f,-38f,0f,1f,5f,62f},{15.1f,-7f,4f,-7f,0f,1.2f,4f,58f},{16f,-5f,2.6f,-4.5f,0f,1.2f,3.6f,54f}},
+		{{0f,-3f,1.9f,-2f,0f,1.1f,2.9f,52f},{1.3f,-3.6f,2.2f,-1.6f,0f,1.6f,4f,54f},{2.1f,-9f,5.5f,-10f,0f,0f,6f,62f},{3.1f,-15f,9f,-22f,0f,-6f,9f,66f},{4.3f,-20f,7f,-29f,0f,-5f,8f,66f},{5.2f,-15f,19f,-27f,0f,7f,14f,66f},{6.8f,-17f,25f,-33f,0f,4f,8f,68f},{7.6f,-20f,21f,-42f,0f,6f,8f,68f},{8.4f,-22f,18f,-46f,0f,12f,6f,68f},{9.4f,-26f,20f,-40f,0f,5f,8f,64f},{10f,-2f,20f,-25f,0f,9f,18f,62f},{10.9f,-0.4f,17f,-20f,0f,9.5f,24f,62f},{11.8f,-0.6f,13f,-15f,0f,13f,5f,68f},{12.6f,-1f,17f,-15f,0f,16.5f,5f,68f},{13.2f,-1.4f,22f,-21f,0f,13.5f,5f,68f},{13.9f,-32f,32f,-44f,0f,4f,5f,62f},{14.8f,-26f,22f,-34f,0f,4f,5f,62f},{15.5f,-7f,4f,-7f,0f,1.2f,4f,58f},{16.4f,-5f,2.6f,-4.5f,0f,1.2f,3.6f,54f}},
+		{{0f,-4.2f,2f,-2.6f,0f,1.5f,3f,54f},{1.5f,-4.4f,1.6f,-1.8f,0f,2.5f,4f,58f},{2.4f,-6.6f,1.8f,-3.4f,0f,3.9f,5.5f,64f},{4.2f,-5f,2.6f,-6.4f,0f,4f,6f,64f},{5.2f,-3.4f,2.2f,-8.6f,0f,3.3f,4f,66f},{6.3f,2.6f,2.4f,-7.6f,0f,3.5f,5f,64f},{7.2f,1.8f,2f,-2.6f,0f,1.9f,4f,58f},{8.2f,2f,1.9f,-1.8f,0f,1.6f,4f,54f},{9.6f,1.6f,1.8f,-1.2f,0f,1.6f,4f,52f}}};
 	private static void viserChoeur(Plan p, float t) {
 		var mc = Minecraft.getInstance(); if (p.vue == 1) { mc.options.fov().set(70); return; } var e = mc.getCameraEntity(); if (!(e instanceof ArmorStand)) return;
 		float[][] f = CHOEUR[p.pouvoir - 32]; int i = 0; while (i < f.length - 1 && t >= f[i + 1][0]) i++; float[] a = f[i], b = f[Math.min(i + 1, f.length - 1)]; float k = a == b ? 0 : s(a[0], b[0], t); double[] v = new double[8]; for (int j = 1; j < 8; j++) v[j] = Mth.lerp(k, a[j], b[j]);
 		double dx = v[4] - v[1], dy = v[5] - v[2], dz = v[6] - v[3]; float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG); mc.options.fov().set((int) v[7]);
-		e.setPos(v[1] + .1, Y + v[2] - e.getEyeHeight(), v[3] + 4.6); e.setYRot(yaw); e.yRotO = yaw; e.setXRot(pitch); e.xRotO = pitch; e.setYHeadRot(yaw); ((LivingEntity) e).yHeadRotO = yaw; e.setOldPosAndRot();
+		e.setPos(v[1] + (p.pouvoir >= 36 ? .5 : .1), Y + v[2] - e.getEyeHeight(), v[3] + (p.pouvoir >= 38 ? .5 : p.pouvoir >= 36 ? 0 : 4.6)); e.setYRot(yaw); e.yRotO = yaw; e.setXRot(pitch); e.xRotO = pitch; e.setYHeadRot(yaw); ((LivingEntity) e).yHeadRotO = yaw; e.setOldPosAndRot();
 	}
 	/** La Chimère ne meurt qu'après ses trois changements de phase : on l'y place directement. */
 	@SuppressWarnings("unchecked")
@@ -150,6 +158,9 @@ public final class Captures {
 	}
 	/** Le vrai clic du diapason ; puis de vrais coups sur la vraie bête. */
 	private static void jouerChoeur(Plan p, ServerPlayer sp, ServerLevel sl) {
+		if (p.pouvoir >= 36) { var ou = new net.minecraft.core.BlockPos(0, Y, 4); var main = net.minecraft.world.InteractionHand.MAIN_HAND; var coup = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ou), net.minecraft.core.Direction.NORTH, ou, false);
+			if (p.pouvoir == 38) { var crane = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WITHER_SKELETON_SKULL); ((fr.chatmort.airain.trophee.SocleBlockEntity) sl.getBlockEntity(ou)).exposer(crane); }
+			System.out.println("[captures] sacre : " + sp.getMainHandItem() + " " + sp.gameMode.useItemOn(sp, sl, sp.getMainHandItem(), main, coup) + ", reste " + sp.getMainHandItem()); return; }
 		if (p.pouvoir == 32) { var ou = new net.minecraft.core.BlockPos(-2, Y, 6); System.out.println("[captures] diapason : " + sp.getMainHandItem() + " " + sp.gameMode.useItemOn(sp, sl, sp.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ou), net.minecraft.core.Direction.UP, ou, false))); return; }
 		var m = sl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30), x -> x.getTags().contains("airain_choeur")).get(0); phase(m, p.pouvoir == 33 ? 1 : 3); m.setHealth(p.pouvoir == 33 ? m.getMaxHealth() / 2 + 2 : 1); m.invulnerableTime = 0;
 		System.out.println("[captures] coup : " + m.hurt(sl.damageSources().playerAttack(sp), p.pouvoir == 33 ? 20 : 500) + ", vie " + m.getHealth() + "/" + m.getMaxHealth() + ", taille " + m.getBbWidth() + "x" + m.getBbHeight());
@@ -354,7 +365,11 @@ public final class Captures {
 			if (p.nom.contains("bati")) cmd("fill -9 -60 -8 -6 -44 14 minecraft:bricks", "fill 5 -60 -9 9 -50 0 minecraft:oak_planks", "fill 4 -60 7 9 -40 12 minecraft:stone_bricks", "fill -4 -52 0 4 -52 9 minecraft:spruce_planks", "summon zombie 3 -60 6 {NoAI:1b}");
 			if (p.nom.contains("jour")) cmd("fill 6 -60 6 12 -60 14 minecraft:grass_block", "fill 9 -59 8 12 -59 14 minecraft:grass_block", "fill -14 -61 2 -9 -61 12 air");
 		}
-		if (p.pouvoir >= 32) {
+		if (p.pouvoir >= 36) {
+			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir == 37 ? "echo" : "empire"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock -2 -60 6 air", "setblock -2 -61 6 minecraft:grass_block", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "fill -30 -61 -30 30 -61 30 minecraft:grass_block",
+				p.pouvoir == 38 ? "setblock 0 -60 4 airain:trophy_pedestal[half=lower,facing=north]" : "setblock 0 -60 4 airain:foundation_stone[half=lower,facing=north]", p.pouvoir == 38 ? "setblock 0 -59 4 airain:trophy_pedestal[half=upper,facing=north]" : "setblock 0 -59 4 airain:foundation_stone[half=upper,facing=north]",
+				"tp @a 0.5 -60 %s 0 0".formatted(p.pouvoir == 38 ? 0.5 : 0), "item replace entity @a weapon.mainhand with airain:" + (p.pouvoir == 36 ? "imperial_plate" : p.pouvoir == 37 ? "primordial_echo_block" : "sacred_netherite_plate"));
+		} else if (p.pouvoir >= 32) {
 			mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().overworld().getAllEntities().forEach(x -> { if (x instanceof net.minecraft.world.entity.Mob) x.discard(); }));
 			cmd("gamemode survival @a", "clear @a", "effect clear @a", "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "setblock -2 -61 6 " + (p.pouvoir == 32 ? "minecraft:reinforced_deepslate" : "minecraft:grass_block"), "setblock -2 -60 6 " + (p.pouvoir == 32 ? "minecraft:lodestone" : "air"),
 				"tp @a 0.1 -60 4.6 %d 0".formatted(p.pouvoir == 32 ? 40 : 0), p.pouvoir == 32 ? "item replace entity @a weapon.mainhand with kubejs:diapason_echo" : "item replace entity @a weapon.mainhand with minecraft:diamond_sword");

@@ -134,7 +134,7 @@ public class SocleBlock extends Block implements EntityBlock {
 				if (socle.sacre()) fr.chatmort.airain.Sacre.deja(joueur);
 				else {
 					socle.sacrer();
-					fr.chatmort.airain.Sacre.consacrer((ServerLevel) level, socle.getBlockPos().above(), joueur, pile, "airain.sacre.socle");
+					fr.chatmort.airain.fondation.SacreScenes.piedestal((ServerLevel) level, socle.getBlockPos(), socle.apparence().haute(), joueur, pile);
 				}
 			}
 			return ItemInteractionResult.sidedSuccess(level.isClientSide);

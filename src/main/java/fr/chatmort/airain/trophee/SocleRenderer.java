@@ -62,6 +62,9 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 	private static final ResourceLocation NOIR = rl("minecraft:textures/block/black_concrete.png");
 	private static final ResourceLocation HALO = rl("airain:textures/block/pedestal_halo.png");
 
+	/** Consécration en cours sur le piédestal qu'on dessine : {hauteur, tour, éclat}, ou null. */
+	private static float[] elan;
+
 	public SocleRenderer(BlockEntityRendererProvider.Context ctx) {}
 
 	private static ResourceLocation rl(String s) {
@@ -72,7 +75,10 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 	public void render(SocleBlockEntity be, float pt, PoseStack ms, MultiBufferSource buffers, int light, int overlay) {
 		if (be.getLevel() == null) return;
 		Direction face = be.getBlockState().hasProperty(SocleBlock.FACING) ? be.getBlockState().getValue(SocleBlock.FACING) : Direction.NORTH;
-		dessiner(ms, buffers, be.apparence(), be.trophee(), be.plaque(), be.jour(), fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt), light, face, be.getLevel(), be.sacre());
+		// 2.0 : pendant sa consécration, l'or n'apparaît qu'à la fin, et le trophée s'élève en tournant
+		float ts = fr.chatmort.airain.effets.scene.SceneClient.consacre(be.getBlockPos(), pt); elan = ts < 0 ? null : fr.chatmort.airain.effets.scene.SceneConsecration.trophee(ts); boolean attend = ts >= 0 && ts < fr.chatmort.airain.effets.scene.SceneConsecration.TF;
+		dessiner(ms, buffers, be.apparence(), be.trophee(), be.plaque(), be.jour(), fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt), light, face, be.getLevel(), be.sacre() && !attend);
+		elan = null;
 	}
 
 	/** Dessine tout le piédestal ; l'origine est le coin du bloc du bas. */
@@ -164,8 +170,9 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 	}
 
 	private static void trophee(PoseStack ms, MultiBufferSource buffers, SocleApparence a, ItemStack p, float t, float haut, int light, Level level) {
-		int lum = a.eclaire() ? LightTexture.FULL_BRIGHT : light;
+		int lum = a.eclaire() || elan != null && elan[2] > .1f ? LightTexture.FULL_BRIGHT : light;
 		ms.pushPose();
+		if (elan != null) { ms.translate(0.5, elan[0], 0.5); ms.mulPose(Axis.YP.rotationDegrees(elan[1] * 360)); ms.translate(-0.5, 0, -0.5); }
 		switch (a.presentation()) {
 			case 1 -> {   // posé, de face
 				ms.translate(0.5, haut + 0.31, 0.5);

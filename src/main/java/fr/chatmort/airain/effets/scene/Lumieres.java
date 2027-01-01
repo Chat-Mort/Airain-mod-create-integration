@@ -126,6 +126,13 @@ public abstract class Lumieres extends RenderType {
 			case BLOC -> new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
 			case AIRAIN, AIRAIN_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/jugement/airain.png"), false, false);
 			case ETOFFE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/etoffe.png"), false, false);
+			// 2.0 : le sacre et les capitales
+			case PIERRE, PIERRE_T -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/effect/scene/pierre.png"), false, false);
+			case GARDE_CAPITAINE -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/entity/guardian_captain.png"), false, false);
+			case GARDE_ECHO -> new TextureStateShard(ResourceLocation.fromNamespaceAndPath("airain", "textures/entity/guardian_echo.png"), false, false);
+			case BANNIERE_IMPERIALE, BANNIERE_ARCANE, SOCLE_ARCANE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
+			case LUNE_ARCANE -> new TextureStateShard(texture("scene/lune_arcane", true, false), true, true);
+			case PLAN_VILLE, ROSACE -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, true), true, true);
 			case PARCHEMIN, MONNAIE, PRESSION -> new TextureStateShard(texture("scene/" + m.name().toLowerCase(java.util.Locale.ROOT), false, false), true, true);
 			case PLASMA -> new TextureStateShard(texture("scene/plasma", true, false), true, true);
 			case FISSURES_NOIRES -> new TextureStateShard(texture("fissures_noires", false, false), true, true);
