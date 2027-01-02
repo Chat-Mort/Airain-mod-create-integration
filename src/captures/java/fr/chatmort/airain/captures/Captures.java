@@ -91,7 +91,8 @@ public final class Captures {
 		new Plan("livraison_toi", 6000, 1, 47, ""), new Plan("sonar_toi", 6000, 1, 48, ""), new Plan("table_toi", 18000, 1, 49, "imperial_katana"), new Plan("coulee_toi", 6000, 1, 50, ""),
 		new Plan("table_court_ami", 18000, 0, 49, "imperial_katana"), new Plan("coulee_court_ami", 6000, 0, 50, ""),
 		new Plan("film_balise", 18000, 2, 51, ""), new Plan("film_verins", 18000, 2, 52, ""), new Plan("film_coeur", 18000, 2, 53, ""), new Plan("film_regulateur", 18000, 2, 54, ""), new Plan("film_enclume", 18000, 2, 55, ""),
-		new Plan("film_fleur", 18000, 2, 56, ""), new Plan("film_meduse", 18000, 2, 57, ""), new Plan("film_mains", 18000, 2, 58, ""), new Plan("film_aiguille", 18000, 2, 59, ""), new Plan("ciel_empire", 18000, 0, 60, ""), new Plan("ciel_echo", 18000, 0, 60, ""), new Plan("vitrine", 6000, 0, 60, ""));
+		new Plan("film_fleur", 18000, 2, 56, ""), new Plan("film_meduse", 18000, 2, 57, ""), new Plan("film_mains", 18000, 2, 58, ""), new Plan("film_aiguille", 18000, 2, 59, ""), new Plan("ciel_empire", 18000, 0, 60, ""), new Plan("ciel_echo", 18000, 0, 60, ""), new Plan("vitrine", 6000, 0, 60, ""),
+		new Plan("film_battement", 18000, 2, 61, ""), new Plan("largage_soi", 18000, 1, 62, ""), new Plan("patrouille_soi", 18000, 1, 63, ""), new Plan("film_gravure", 6000, 2, 64, ""), new Plan("largage_ami", 6000, 0, 62, ""), new Plan("gravure_haute", 18000, 2, 64, ""), new Plan("gravure_court", 6000, 0, 64, ""), new Plan("porte_soi", 6000, 1, 65, ""), new Plan("porte_ciel", 18000, 0, 65, ""), new Plan("reparation", 6000, 0, 66, ""), new Plan("vue_coeurs", 6000, 0, 67, ""), new Plan("vue_ecrans", 6000, 0, 68, ""));
 	/** Le mouvement de caméra de l'aperçu : instant, distance, hauteur visée, inclinaison, angle, base, recul. */
 	private static final float[][] FILM8 = {{0,7.5f,1.5f,.12f,.75f,.6f,1.5f},{1.5f,8,1.7f,.1f,.7f,.6f,1},{2.9f,24,3.2f,.36f,.45f,1,0},{4.3f,27,5.5f,.24f,.3f,1,0},{6.3f,24,8.6f,.02f,.05f,1.4f,0},{7.05f,23,9.2f,0,0,1.5f,0},{8.2f,48,10,.22f,.12f,1,0},{8.7f,46,10,.2f,.2f,1,0},{9.5f,11,3.2f,.16f,.55f,.8f,0},{10.6f,7.2f,2.4f,.1f,.72f,.9f,2.6f},{11.7f,7.4f,2.6f,.02f,.5f,1,2.6f},{12.4f,10.5f,4.2f,.05f,.6f,.9f,0},{13.2f,9.5f,2,.16f,.75f,.7f,.5f},{14.4f,10,1.5f,.1f,.85f,.6f,.5f}},
 		FILM9 = {{0,7,2.2f,.08f,.8f,.8f,.7f},{1.3f,7.5f,2.6f,.08f,.7f,.8f,.7f},{3.2f,40,17,.02f,.4f,1.5f,0},{4.7f,50,28,-.02f,.2f,2,0},{5.25f,34,16,.02f,.35f,1.6f,0},{5.9f,10.5f,3,.16f,.6f,.8f,0},{7,6.6f,3,.03f,.42f,1.6f,0},{7.55f,6,3.05f,0,.38f,1.8f,0},{8.3f,22,8,.02f,.5f,1.2f,0},{9.3f,7.4f,2,.06f,1.15f,.9f,1.2f},{10.9f,5.8f,1.9f,.03f,1.3f,1.1f,1.1f},{12.4f,48,25,-.02f,.5f,2,0},{13.6f,52,28,-.02f,.4f,2,0},{14.9f,4.6f,2,.06f,1.95f,.9f,2.3f},{16.2f,10,4,-.03f,2.15f,1,2}};
@@ -114,7 +115,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 4, TOUS.size()).toArray();
+	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 12, TOUS.size()).toArray();
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
@@ -179,7 +180,9 @@ public final class Captures {
 		{.7f, 1.6f, 2.1f, 2.6f, 3.2f, 3.5f, 3.95f, 4.4f, 5f, 5.6f, 6.3f, 7f, 7.4f, 7.9f, 8.3f, 8.6f, 9f, 9.7f}, {.7f, 1.6f, 2.2f, 2.8f, 3.2f, 3.7f, 4.5f, 5.2f, 5.7f, 6.4f, 6.9f, 7.2f, 7.65f, 8.05f, 8.6f, 9f, 9.6f, 10.9f},
 		{.7f, 1.3f, 1.8f, 2.4f, 3f, 3.4f, 3.5f, 4f, 4.45f, 4.9f, 5.4f, 6f, 6.5f, 7.1f, 7.6f, 8.1f, 8.6f, 9.1f}, {.7f, 1.6f, 2.1f, 2.6f, 3.2f, 3.9f, 4.3f, 4.55f, 5f, 5.5f, 6f, 6.6f, 7.1f, 7.6f, 8.1f, 8.5f, 9f, 10.1f},
 		{.7f, 1.7f, 2.3f, 2.65f, 3f, 3.5f, 4.1f, 4.7f, 5.3f, 5.9f, 6.5f, 7f, 7.5f, 7.9f, 8.15f, 8.6f, 9f, 9.9f}, {.7f, 1.7f, 2.3f, 2.9f, 3.3f, 3.9f, 4.4f, 5f, 5.6f, 6.1f, 6.7f, 7.2f, 7.5f, 7.95f, 8.5f, 9.1f, 9.7f, 10.8f},
-		{.7f, 1.4f, 1.9f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f, 5.6f, 6.2f, 6.5f, 6.9f, 7.3f, 7.7f, 8.1f, 8.6f, 9.1f}, {.2f, .5f, .8f, 1f, 1.3f, 1.7f, 2.1f}};
+		{.7f, 1.4f, 1.9f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f, 5.6f, 6.2f, 6.5f, 6.9f, 7.3f, 7.7f, 8.1f, 8.6f, 9.1f}, {.2f, .5f, .8f, 1f, 1.3f, 1.7f, 2.1f},
+		{.6f, 1.1f, 1.9f, 2.5f, 3f, 3.5f, 4.1f, 4.65f, 5.6f, 6.45f, 7.4f, 8.1f, 9f, 9.6f, 10.2f, 10.9f}, {1f, 2f, 2.6f, 3.2f, 3.5f, 3.7f, 4.05f, 4.5f, 5.1f, 5.4f, 6f, 6.5f, 7.4f, 8.8f}, {.5f, 1.2f, 1.55f, 1.9f, 2.6f, 3.2f, 4f, 5.2f},
+		{.4f, .8f, 1.05f, 1.4f, 1.7f, 2.3f, 2.75f, 3.1f, 3.5f, 3.8f, 4.1f, 4.22f, 4.35f, 4.7f, 5.2f}, {.2f, .5f, .65f, .8f, .95f, 1.08f, 1.15f, 1.35f, 1.7f, 2.3f}, {.3f, .55f, .9f, 1.2f, 1.6f, 2.1f, 2.5f, 3f, 3.5f}, {1f, 1.6f, 2.5f, 3.3f, 4.5f, 5.3f, 7f, 8.5f, 10f}, {1.5f, 3.5f, 5.5f, 7.5f, 9.5f}};
 	private static final float[] COURT = {.1f, .3f, .45f, .56f, .64f, .75f, .9f, 1.1f, 1.3f, 1.45f};
 	/** Caméras de l'aperçu du Chœur (genres 32 à 34) ; le joueur est en (0.1, Y, 4.6) et regarde vers +z. */
 	private static final float[][][] CHOEUR = {{{0f,-4.2f,1.7f,-1.6f,-0.6f,1.5f,1.4f,50f},{0.6f,-5f,1.5f,-2.2f,-0.4f,1.6f,2.2f,56f},{1.7f,-6.5f,2f,-5f,0f,3f,7f,62f},{3f,-8f,3f,-8f,0f,3.8f,8.5f,66f},{4.4f,-9.5f,8.4f,-5f,0f,3.6f,9.4f,66f},{5.6f,-10f,6.4f,-6f,0f,3.8f,9f,66f},{7.2f,-6.5f,3.4f,-3.8f,0f,4f,9f,62f},{8.6f,-3.8f,2.5f,-1.2f,0f,4.2f,9.6f,58f},{8.85f,-5.6f,1.7f,-4.4f,0f,3.6f,9f,68f},{10.3f,-6.4f,1.9f,-1.2f,-0.3f,2.9f,8f,66f},{10.85f,-7.4f,2.2f,-1f,-0.4f,2.6f,5f,68f},{12.2f,-7.6f,2.2f,-2f,-0.3f,2.6f,5.4f,66f},{13.6f,-7f,2.2f,-3.4f,-0.2f,2.7f,6f,62f}},
@@ -256,8 +259,45 @@ public final class Captures {
 			System.out.println("[captures] répertoire " + m.lignes(sl).size() + ", enchanté " + m.clickMenuButton(sp, 1) + " " + m.clickMenuButton(sp, 17) + " " + m.lignes(sl) + " " + m.table.getItem(0).getEnchantments()); if (m.table.getItem(0).getEnchantments().isEmpty()) { m.table.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD)); System.out.println("[captures] épée : " + m.clickMenuButton(sp, 1) + " " + m.clickMenuButton(sp, 17)); } if (!p.nom.contains("court")) { Field f = m.getClass().getDeclaredField("hors"); f.setAccessible(true); f.setBoolean(m, true); } m.removed(sp); System.out.println("[captures] en main " + sp.getMainHandItem() + " " + sp.getMainHandItem().getEnchantments()); }
 		if (p.pouvoir == 50) { var be = sl.getBlockEntity(new net.minecraft.core.BlockPos(0, Y, 4)); if (p.nom.contains("court")) { Field f = be.getClass().getDeclaredField("coulee"); f.setAccessible(true); f.setLong(be, sl.getGameTime() - 100); } Field a = be.getClass().getDeclaredField("ALLIAGE"); a.setAccessible(true); Method m = be.getClass().getDeclaredMethod("produire", a.getType()); m.setAccessible(true); m.invoke(be, a.get(null)); }
 	}
+	// ---- les derniers moments (genres 61 à 66), puis les Cœurs, les particules et les écrans (67 et 68)
+	private static void batirDernier(Plan p) {
+		lieu = null; cmd("gamemode " + (p.pouvoir == 67 || p.pouvoir == 64 ? "creative" : "survival") + " @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "fill 11 -60 8 12 -58 12 air", "fill -30 -61 -30 30 -61 30 minecraft:grass_block", "setblock 0 -60 4 air", "tp @a 0.5 -60 0.5 0 0");
+		if (p.pouvoir == 62) cmd("fill 7 -60 2 10 -57 4 minecraft:stone_bricks");
+		if (p.pouvoir == 64) { boolean h = p.nom.contains("haute"); cmd("setblock 0 -60 4 airain:trophy_pedestal[half=lower,facing=north]", "setblock 0 -59 4 airain:trophy_pedestal[half=upper,facing=north]", "tp @a 0.5 -60 1.6 0 15", "item replace entity @a weapon.mainhand with minecraft:sunflower 16");
+			Minecraft.getInstance().getSingleplayerServer().execute(() -> { var sl = Minecraft.getInstance().getSingleplayerServer().overworld(); var b = new net.minecraft.core.BlockPos(0, Y, 4); try { if (h) System.out.println("[captures] colonne haute " + fr.chatmort.airain.trophee.SocleBlock.changerHauteur(sl, b, true)); var s = (fr.chatmort.airain.trophee.SocleBlockEntity) sl.getBlockEntity(b); int[] v = s.apparence().valeurs(); System.out.println("[captures] apparence " + java.util.Arrays.toString(v)); v[v.length - 1] = 1; if (h) v[5] = 1;
+				s.configurer(fr.chatmort.airain.trophee.SocleApparence.depuis(v), h ? "Le Veilleur" : "Wither de Liam"); s.exposer(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WITHER_SKELETON_SKULL)); } catch (Exception e) { e.printStackTrace(); } }); }
+		if (p.pouvoir == 65) { boolean c = p.nom.contains("ciel"); String m = c ? "minecraft:light_blue_glazed_terracotta" : "minecraft:waxed_copper_block"; cmd("fill -3 -60 4 3 -56 4 minecraft:stone_bricks", "setblock 0 -60 4 minecraft:iron_door[half=lower,facing=south]", "setblock 0 -59 4 minecraft:iron_door[half=upper,facing=south]", "setblock 0 -58 4 " + m, "item replace entity @a weapon.mainhand with kubejs:schema_" + (c ? "ciel" : "cuivre"), "tp @a 0.5 -60 1.4 0 4"); }
+		if (p.pouvoir == 66) cmd("tag @a add airain_gardien_repare", "summon airain:guardian 0.5 -60 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"heros\"],Rotation:[180f,0f]}", "tp @a 0.5 -60 1.4 0 0");
+		if (p.pouvoir == 67) { String[] c = {"coeur_d_airain", "coeur_eteint", "coeur_brise"}; cmd("fill -4 -60 7 4 -57 7 minecraft:spruce_planks"); for (int i = 0; i < 3; i++) cmd("summon item_frame %d -59 6 {Facing:2b,Invisible:1b,Item:{id:\"kubejs:%s\",count:1}}".formatted(2 - i * 2, c[i]), "summon item %s -60 4 {Item:{id:\"kubejs:%s\",count:1},Age:-32768,PickupDelay:32767}".formatted(2.5 - i * 2, c[i]), "item replace entity @a hotbar.%d with kubejs:%s".formatted(i, c[i])); cmd("tp @a 0.5 -60 1.2 0 8"); }
+		if (p.pouvoir == 68) cmd("setblock 0 -60 4 airain:foundation_stone[half=lower,facing=north]", "setblock 0 -59 4 airain:foundation_stone[half=upper,facing=north]", "setblock 3 -60 4 airain:trophy_pedestal[half=lower,facing=north]", "setblock 3 -59 4 airain:trophy_pedestal[half=upper,facing=north]");
+	}
+	@SuppressWarnings("unchecked")
+	private static void jouerDernier(Plan p, ServerPlayer sp, ServerLevel sl) {
+		try { var main = net.minecraft.world.InteractionHand.MAIN_HAND; var ou = new net.minecraft.core.BlockPos(0, Y, 4); var coup = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ou), net.minecraft.core.Direction.NORTH, ou, false);
+			if (p.pouvoir == 61) cmd("give @a kubejs:coeur_d_airain");                       // le vrai déclencheur : l'avoir sur soi
+			if (p.pouvoir == 62 || p.pouvoir == 63) { Class<?> c = Class.forName("fr.chatmort.airain.pack.Patrouilles"); Field f = c.getDeclaredField("BASE"); f.setAccessible(true); var l = (List<String>) f.get(null); l.clear(); l.addAll(List.of("minecraft:spider", "minecraft:husk", "minecraft:spider")); f = c.getDeclaredField("PAT"); f.setAccessible(true); f.set(null, null); Method m = c.getDeclaredMethod("lancer", ServerPlayer.class, boolean.class); m.setAccessible(true); System.out.println("[captures] patrouille " + m.invoke(null, sp, p.pouvoir == 62)); }
+			if (p.pouvoir == 64) { var s = (fr.chatmort.airain.trophee.SocleBlockEntity) sl.getBlockEntity(ou); if (p.nom.contains("court")) { Field f = fr.chatmort.airain.effets.DerniersMoments.class.getDeclaredField("GRAVE"); f.setAccessible(true); ((java.util.Map<Object, Boolean>) f.get(null)).put(sp.connection, true); } Method m = null; for (Method x : fr.chatmort.airain.trophee.Trophees.class.getDeclaredMethods()) if (x.getName().equals("payerGravure")) m = x; m.setAccessible(true); m.invoke(null, sl, s, sp, sp.getMainHandItem()); System.out.println("[captures] gravé " + s.trophee() + " « " + s.plaque() + " » " + s.apparence().avecPlaque()); }
+			if (p.pouvoir == 65) { sp.addTag("airain_x"); var e = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(sp, main, ou, coup); net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(e); System.out.println("[captures] porte : pris en charge " + e.isCanceled()); net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(sp, main, ou, coup)); fr.chatmort.airain.effets.Spectacle.plusTard(sl, 40, () -> System.out.println("[captures] porte : reste " + sl.getBlockState(ou))); }
+			if (p.pouvoir == 66) { var g = sl.getEntitiesOfClass(fr.chatmort.airain.gardien.GardienEntity.class, new net.minecraft.world.phys.AABB(-5, Y - 1, -2, 6, Y + 5, 10)).get(0); Method m = Class.forName("fr.chatmort.airain.gardien.GardienScenes").getDeclaredMethod("reparation", g.getClass(), ServerLevel.class, net.minecraft.world.entity.player.Player.class); m.setAccessible(true); System.out.println("[captures] réparation : libre après " + m.invoke(null, g, sl, sp)); }
+			if (p.pouvoir == 68) { var f = (fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou); f.sacrer(true); System.out.println("[captures] capitale : arcanique " + f.arcanique() + ", rayon " + f.rayon()); }
+		} catch (Exception e) { e.printStackTrace(); }
+	}
+	private static int ecran = -1;
+	/** Une caméra fixe par scène : œil (x, hauteur, z), point visé, champ. */
+	private static void viserDernier(Plan p, float t, net.minecraft.world.entity.Entity e) {
+		var mc = Minecraft.getInstance();
+		if (p.pouvoir == 68) { int k = Math.min(4, (int) (t / 2)); if (attente <= 0 && k != ecran) { ecran = k; System.out.println("[captures] interface HD " + fr.chatmort.airain.gui.InterfaceHD.actif()); var a = new net.minecraft.core.BlockPos(0, Y, 4); var b = new net.minecraft.core.BlockPos(3, Y, 4);
+				if (k < 3) { var s = new fr.chatmort.airain.fondation.ConfigFondationScreen(a, "Nocturne", "Ce qui dort entend", fr.chatmort.airain.fondation.Apparence.depuis(new int[30])); if (k > 0) page(s, k); mc.setScreen(s); }
+				else { var s = new fr.chatmort.airain.trophee.SocleScreen(b, fr.chatmort.airain.trophee.SocleApparence.depuis(new int[9]), "Le premier"); if (k == 4) page(s, 1); mc.setScreen(s); } } return; }
+		if (p.pouvoir == 67 && t > 4) { var r = mc.level.random; if (t < 6) { mc.options.hideGui = false; mc.options.fov().set(70); mc.setCameraEntity(mc.player); mc.player.getInventory().selected = t < 5 ? 0 : 2; return; } if (!(mc.getCameraEntity() instanceof ArmorStand)) { var a = new ArmorStand(mc.level, 0, Y, 0); mc.setCameraEntity(a); e = a; mc.options.hideGui = true; }
+			var q = new net.minecraft.core.particles.SimpleParticleType[] {fr.chatmort.airain.effets.Effets.SUIE.get(), fr.chatmort.airain.effets.Effets.COPEAU.get(), fr.chatmort.airain.effets.Effets.FLAMMECHE.get(), fr.chatmort.airain.effets.Effets.RUNE.get(), fr.chatmort.airain.effets.Effets.PHALENE.get(), fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get()};
+			if (mc.level.getGameTime() % 2 == 0) for (int i = 0; i < 6; i++) mc.level.addParticle(q[i], 3.4 - i * 1.16 + (r.nextDouble() - .5) * .5, Y + .6 + r.nextDouble() * .3, 5.4 + r.nextDouble() * .4, 0, .03, 0); }
+		double[][] v = {{}, {-7, 2.6, -6, .5, 5, 9, 74}, {}, {1.9, 1.7, 2.1, .5, 1, 4.3, 50}, {-2.3, 2, -1.6, .5, 1.1, 4.4, 62}, {3, 1.8, 1.2, .5, 1.2, 4.4, 58}, {.5, 1.5, 1.2, .5, 1.2, 6, 62}}; double[] o = v[p.pouvoir - 61]; if (o.length == 0) return;
+		double X = o[3] - o[0], H = o[4] - o[1], Z = o[5] - o[2]; float q = (float) (Mth.atan2(Z, X) * Mth.RAD_TO_DEG) - 90, h = (float) -(Mth.atan2(H, Math.sqrt(X * X + Z * Z)) * Mth.RAD_TO_DEG); mc.options.fov().set((int) o[6]); e.setPos(o[0], Y + o[1] - e.getEyeHeight(), o[2]); e.setYRot(q); e.setXRot(h); e.setYHeadRot(q); e.setOldPosAndRot(); if (e instanceof LivingEntity l) l.yHeadRotO = q;
+	}
+	private static void page(Object s, int k) { try { Field f = s.getClass().getDeclaredField("page"); f.setAccessible(true); f.setInt(s, k); } catch (Exception e) { throw new RuntimeException(e); } }
 	private static void viserChoeur(Plan p, float t) {
-		var mc = Minecraft.getInstance(); if (p.vue == 1) { mc.options.fov().set(70); return; } var e = mc.getCameraEntity(); if (!(e instanceof ArmorStand)) return;
+		var mc = Minecraft.getInstance(); if (p.vue == 1) { mc.options.fov().set(70); return; } var e = mc.getCameraEntity(); if (p.pouvoir > 60) { viserDernier(p, t, e); return; } if (!(e instanceof ArmorStand)) return;
 		if (p.nom.equals("vitrine")) { double[] o = VITRINE[Math.min(VITRINE.length - 1, (int) (t / 2.5f))]; double X = o[3] - o[0], Yy = o[4] - o[1], Z = o[5] - o[2]; float q = (float) (Mth.atan2(Z, X) * Mth.RAD_TO_DEG) - 90, h = (float) -(Mth.atan2(Yy, Math.sqrt(X * X + Z * Z)) * Mth.RAD_TO_DEG); mc.options.fov().set(50); e.setPos(o[0], Y + o[1] - e.getEyeHeight(), o[2]); e.setYRot(q); e.yRotO = q; e.setXRot(h); e.xRotO = h; e.setYHeadRot(q); ((LivingEntity) e).yHeadRotO = q; e.setOldPosAndRot(); return; }
 		if (p.pouvoir >= 51) { e.setPos(-8.5, Y + 1, -7); double X = .5 + 8.5, Z = 4.5 + 7; float q = (float) (Mth.atan2(Z, X) * Mth.RAD_TO_DEG) - 90; e.setYRot(q); e.yRotO = q; e.setXRot(-18); e.xRotO = -18; e.setYHeadRot(q); ((LivingEntity) e).yHeadRotO = q; e.setOldPosAndRot(); return; }
 		float[][] f = petit(p) ? PETITS[p.pouvoir - 47] : CHOEUR[p.pouvoir - 32]; int i = 0; while (i < f.length - 1 && t >= f[i + 1][0]) i++; float[] a = f[i], b = f[Math.min(i + 1, f.length - 1)]; float k = a == b ? 0 : s(a[0], b[0], t); double[] v = new double[8]; for (int j = 1; j < 8; j++) v[j] = Mth.lerp(k, a[j], b[j]);
@@ -274,7 +314,7 @@ public final class Captures {
 	}
 	/** Le vrai clic du diapason ; puis de vrais coups sur la vraie bête. */
 	private static void jouerChoeur(Plan p, ServerPlayer sp, ServerLevel sl) {
-		if (p.nom.equals("vitrine")) return;
+		if (p.nom.equals("vitrine")) return; if (p.pouvoir > 60) { jouerDernier(p, sp, sl); return; }
 		if (p.pouvoir >= 51) { var ou = new net.minecraft.core.BlockPos(0, Y, p.pouvoir == 51 ? 5 : 4); boolean echo = p.pouvoir > 55 && p.pouvoir < 60 || p.nom.contains("echo"); var k = sp.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
 			if (p.pouvoir != 51) ((fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou)).sacrer(echo); if (p.pouvoir != 51) ((fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou)).couleurs();
 			if (p.pouvoir == 60) { fr.chatmort.airain.fondation.Ameliorations.meteo(sl, ou, (fr.chatmort.airain.fondation.FondationBlockEntity) sl.getBlockEntity(ou), sp); return; }
@@ -405,7 +445,7 @@ public final class Captures {
 	}
 
 	private static float instant() {
-		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).nom.equals("vitrine")) return attente > 0 ? -1 : (System.nanoTime() - debut) / 1e9f;
+		if (plan >= 0 && plan < PLANS.size() && (PLANS.get(plan).nom.equals("vitrine") || PLANS.get(plan).pouvoir > 66)) return attente > 0 ? -1 : (System.nanoTime() - debut) / 1e9f;
 		try {
 			if (plan >= 0 && plan < PLANS.size() && vole(PLANS.get(plan))) { var j = Minecraft.getInstance().player; return volDe < 0 ? -1 : (j.tickCount - volDe + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)) / 20f; }
 			Field f = SceneClient.class.getDeclaredField("SCENES"); f.setAccessible(true);
@@ -430,7 +470,7 @@ public final class Captures {
 			return;
 		}
 		if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
-		if (mc.screen != null) mc.setScreen(null);
+		if (mc.screen != null && !(plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir == 68)) mc.setScreen(null);
 		mc.getToasts().clear(); mc.gui.getChat().clearMessages(false);
 		if (plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir > 7 && PLANS.get(plan).vue != 2) { if (vole(PLANS.get(plan))) piloter(PLANS.get(plan)); else if (PLANS.get(plan).pouvoir >= 32) viserChoeur(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 27) viserSceptre(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 19) viserTrone(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir >= 14) viserGardien(PLANS.get(plan), Math.max(0, instant())); else if (PLANS.get(plan).pouvoir > 10) viserSiege(PLANS.get(plan), Math.max(0, instant())); else viser(PLANS.get(plan), Math.max(0, instant())); }
 		if (attente == 25 && lieu != null && plan >= 0 && plan < PLANS.size() && PLANS.get(plan).pouvoir >= 39) cmd("tp @a %s %s %s %s 0".formatted(lieu.x, lieu.y, lieu.z, versOu));   // tout est chargé : on le remet bien à sa place
@@ -439,7 +479,7 @@ public final class Captures {
 			if (plan >= 0) {
 				Plan p = PLANS.get(plan);
 				var srv = mc.getSingleplayerServer();
-				cmd("tick rate " + (FILM ? 2 : p.pouvoir > 10 ? 6 : p.pouvoir > 7 ? 7 : 4)); T = petit(p) && p.nom.contains("court") ? COURT : p.nom.equals("vitrine") ? VITRINE_T : INSTANTS[p.pouvoir];
+				cmd("tick rate " + (FILM ? 2 : p.pouvoir > 10 ? 6 : p.pouvoir > 7 ? 7 : 4)); T = p.nom.equals("gravure_court") ? new float[] {.15f, .32f, .5f, .7f, .84f, .95f, 1.2f, 1.6f, 1.9f} : petit(p) && p.nom.contains("court") ? COURT : p.nom.equals("vitrine") ? VITRINE_T : INSTANTS[p.pouvoir];
 				if (FILM) { T = new float[110]; for (int i = 0; i < T.length; i++) T[i] = i / 24f + .02f; }
 				srv.execute(() -> {
 					try {
@@ -500,6 +540,7 @@ public final class Captures {
 		if (vole(p)) { lieu = null; if (p.vue == 1) mc.options.fov().set(70); cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin aucun", "airain fin " + (p.pouvoir == 41 ? "empire" : "echo"), "fill 11 -60 8 12 -58 12 air", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "tp @a 0.5 -60 0.5 0 0");
 			String q = p.pouvoir == 41 ? "imperial" : "arcane"; for (String[] z : new String[][] {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}}) cmd("item replace entity @a armor.%s with airain:%s_%s".formatted(z[0], q, z[1])); }
 		else if (petit(p)) batirPetit(p);
+		else if (p.pouvoir > 60) batirDernier(p);
 		else if (p.nom.equals("vitrine")) { lieu = null; batirVitrine(); }
 		else if (p.pouvoir >= 51) { lieu = null; String q = p.pouvoir == 59 ? "runic" : "sacred"; boolean forge = p.pouvoir == 55 || p.pouvoir == 59;
 			cmd("gamemode survival @a", "clear @a", "effect clear @a", "effect give @a minecraft:resistance 600 4 true", "airain fin " + (p.pouvoir == 55 ? "empire" : p.pouvoir == 59 ? "echo" : "aucun"), "weather clear", "fill 11 -60 8 12 -58 12 air", "setblock -2 -60 6 air", "setblock -2 -61 6 minecraft:grass_block", "setblock 0 -60 4 air", "setblock 0 -61 4 minecraft:grass_block", "fill -30 -61 -30 30 -61 30 minecraft:grass_block", "tp @a 0.5 -60 0.5 0 0", "gamemode creative @a");
@@ -558,7 +599,7 @@ public final class Captures {
 			a.setOldPosAndRot();
 			mc.setCameraEntity(a);
 		}
-		attente = vole(p) || petit(p) ? 100 : p.pouvoir >= 39 ? 300 : 60;
+		attente = vole(p) || petit(p) ? 100 : p.pouvoir > 60 ? 120 : p.pouvoir >= 39 ? 300 : 60;
 	}
 
 	@SubscribeEvent

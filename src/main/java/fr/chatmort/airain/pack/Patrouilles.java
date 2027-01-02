@@ -37,6 +37,7 @@ public final class Patrouilles {
 
 	static final String ARAIGNEE = "mebahelcreaturesdwarven:dwarven_spider", SPHERE = "mebahelcreaturesdwarven:dwarven_sphere",
 		GARDIENNE = "mebahelcreaturesdwarven:dwarven_spider_guardian";
+	static final List<String> BASE = new ArrayList<>(List.of(ARAIGNEE, ARAIGNEE, SPHERE));   // modifiable, pour les photos sans le mod des automates
 	static final long PREMIERE = 12000, ECART_MIN = 18000, ECART_MAX = 30000;  // en ticks de jeu du joueur
 	static final int DUREE = 6000;           // une patrouille repart au bout de 5 min
 	static final double LARGAGE = 0.35;      // part des patrouilles larguées du ciel
@@ -78,7 +79,7 @@ public final class Patrouilles {
 	static boolean lancer(ServerPlayer p, boolean largage) {
 		ServerLevel l = p.serverLevel();
 		RandomSource r = p.getRandom();
-		List<String> groupe = new ArrayList<>(List.of(ARAIGNEE, ARAIGNEE, SPHERE));
+		List<String> groupe = new ArrayList<>(BASE);
 		if (r.nextDouble() < 0.3) groupe.add(GARDIENNE);
 		Patrouille pat = new Patrouille(); pat.joueur = p.getUUID(); pat.debut = p.server.getTickCount(); pat.attend = pat.debut + 300;
 		List<BlockPos> lieux = new ArrayList<>(); List<String> qui = new ArrayList<>();
