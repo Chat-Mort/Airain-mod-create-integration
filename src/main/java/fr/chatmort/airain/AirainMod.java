@@ -703,6 +703,9 @@ public class AirainMod {
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.fondation.Fondations::tick);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.Cinema::parti);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.Cinema::oublier);
+		// 2.0 : les derniers moments (premier battement du Cœur, patrouilles, gravure, porte scellée)
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.DerniersMoments::tick);
+		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.DerniersMoments::arret);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.codex.Codex::mort);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.banc.Affutage::vitesse);
 		NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.banc.Affutage::degats);

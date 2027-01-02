@@ -64,6 +64,8 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 
 	/** Consécration en cours sur le piédestal qu'on dessine : {hauteur, tour, éclat}, ou null. */
 	private static float[] elan;
+	/** 2.0 : un trophée gravé garde deux rameaux de laurier sous son nom. */
+	private static boolean lauriers;
 
 	public SocleRenderer(BlockEntityRendererProvider.Context ctx) {}
 
@@ -77,8 +79,9 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 		Direction face = be.getBlockState().hasProperty(SocleBlock.FACING) ? be.getBlockState().getValue(SocleBlock.FACING) : Direction.NORTH;
 		// 2.0 : pendant sa consécration, l'or n'apparaît qu'à la fin, et le trophée s'élève en tournant
 		float ts = fr.chatmort.airain.effets.scene.SceneClient.consacre(be.getBlockPos(), pt); elan = ts < 0 ? null : fr.chatmort.airain.effets.scene.SceneConsecration.trophee(ts); boolean attend = ts >= 0 && ts < fr.chatmort.airain.effets.scene.SceneConsecration.TF;
-		dessiner(ms, buffers, be.apparence(), be.trophee(), be.plaque(), be.jour(), fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt), light, face, be.getLevel(), be.sacre() && !attend);
-		elan = null;
+		boolean graver = fr.chatmort.airain.effets.scene.SceneClient.grave(be.getBlockPos(), pt); lauriers = !graver && Trophees.grave(be.trophee());
+		dessiner(ms, buffers, be.apparence(), be.trophee(), graver ? "" : be.plaque(), be.jour(), fr.chatmort.airain.effets.Temps.fluide(be.getLevel(), pt), light, face, be.getLevel(), be.sacre() && !attend);
+		elan = null; lauriers = false;
 	}
 
 	/** Dessine tout le piédestal ; l'origine est le coin du bloc du bas. */
@@ -146,6 +149,9 @@ public class SocleRenderer implements BlockEntityRenderer<SocleBlockEntity> {
 		ms.popPose();
 		// plaque : le texte
 		if (a.avecPlaque() && !plaque.isEmpty()) texte(ms, buffers, plaque, jour, haute, light);
+		if (a.avecPlaque() && lauriers) for (int s = -1; s < 2; s += 2) for (float[] l : fr.chatmort.airain.effets.scene.SceneGravure.LAURIER) {
+			float dx = l[2] - l[0], dy = l[3] - l[1], g = (float) Math.hypot(dx, dy) * 8, h = l[4] * 8; ms.pushPose(); ms.translate(0.5 - s * (l[0] + l[2]) / 2, ((haute ? 13.5f : 5.5f) + 1.8f) / 16f + fr.chatmort.airain.effets.scene.SceneGravure.BAS + (l[1] + l[3]) / 2, 3.19f / 16f);
+			ms.mulPose(Axis.ZP.rotation(-s * (float) Math.atan2(dy, dx))); ms.scale(1 / 16f, 1 / 16f, 1 / 16f); boite(ms, buffers.getBuffer(RenderType.entityCutoutNoCull(GARNITURE)), -g, -h, -.05f, g, h, .05f, 0xF0D080, light); ms.popPose(); }
 		// le trophée
 		if (!trophee.isEmpty()) trophee(ms, buffers, a, trophee, t, haut / 16f, light, level);
 		// le verre de la cloche en dernier : dessiné avant, il masquait le trophée (translucide lui aussi) qui disparaissait dessous

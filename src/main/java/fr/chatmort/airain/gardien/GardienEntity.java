@@ -352,7 +352,7 @@ public class GardienEntity extends IronGolem {
 		setHealth(getMaxHealth());
 		Gardiens.renforcer(this);
 		// 2.0 : on le remonte comme une horloge ; tout est déjà acquis si le serveur s'arrête en route
-		sacre = GardienScenes.reveil(this, sl, p);
+		boolean premier = !p.getTags().contains("airain_gardien_repare"); sacre = premier ? GardienScenes.reveil(this, sl, p) : GardienScenes.reparation(this, sl, p); float dit = premier ? fr.chatmort.airain.effets.scene.SceneGardien.T_POING : 2.1f;
 		FondationRegistre reg = FondationRegistre.de(sl.getServer());
 		FondationRegistre.Fondation f = reg.zone(sl.dimension().location(), getX(), getZ());
 		GardienModules.etape(p, "airain_gardien_repare");
@@ -362,12 +362,12 @@ public class GardienEntity extends IronGolem {
 		}
 		if (f == null) {
 			poste = blockPosition();
-			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.reveil_libre"));
+			GardienScenes.dire(sl, p, dit, Component.translatable("airain.gardien.reveil_libre"));
 		} else if (!affecter(f)) {
 			escorte = p.getUUID();
-			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.base_pleine", Gardiens.limite(f)));
+			GardienScenes.dire(sl, p, dit, Component.translatable("airain.gardien.base_pleine", Gardiens.limite(f)));
 		} else {
-			GardienScenes.dire(sl, p, Component.translatable("airain.gardien.reveil_base", nom(f)));
+			GardienScenes.dire(sl, p, dit, Component.translatable("airain.gardien.reveil_base", nom(f)));
 		}
 		majPoste();
 	}

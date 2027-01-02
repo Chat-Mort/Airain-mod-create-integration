@@ -40,6 +40,7 @@ public final class SceneJugement {
 		// 2.0 : ce dont les cinq autres pouvoirs ont besoin
 		public float decalX = .5f, decalZ = .5f;                         // centre du bloc le plus proche de l'origine
 		public float force = 1;                                          // taille ou portée, selon le palier (1 = arme impériale)
+		public String nom = ""; public float[] lettres = {};                 // gravure : le nom de la plaque, et le milieu de chaque lettre
 		public float pente;                                              // l'onde monte ou descend vers sa cible
 		public boolean echo;                                             // couleurs de l'Écho
 		public Matrix4f arme;                                            // l'arme tenue : poignée à l'origine, lame vers +y (null : pas vue)

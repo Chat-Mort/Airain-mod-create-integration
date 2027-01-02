@@ -5,14 +5,11 @@ import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
@@ -109,13 +106,8 @@ public final class Verrous {
 				Component.translatable("item.kubejs." + s.schema.substring(7))).withStyle(ChatFormatting.GOLD), true);
 			return;
 		}
-		// 2 (clients) + 16 (pas de réaction des voisins) + 32 (pas d'objet lâché)
-		l.setBlock(s.bas.above(), Blocks.AIR.defaultBlockState(), 50);
-		l.setBlock(s.bas, Blocks.AIR.defaultBlockState(), 50);
-		ServerLevel sl = (ServerLevel) l;
-		BlockPos c = s.bas.above();
-		sl.playSound(null, c, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1f, 0.7f);
-		sl.sendParticles(ParticleTypes.WAX_OFF, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 40, 0.4, 0.8, 0.4, 0);
+		// 2.0 : trois verrous, deux battants ; la porte s'en va quand ils s'écartent
+		if (!fr.chatmort.airain.effets.DerniersMoments.porte((ServerLevel) l, s.bas, p, s.schema.endsWith("cuivre") ? 0 : s.schema.endsWith("laiton") ? 1 : 2)) return;
 		p.sendSystemMessage(Component.translatable("airain.sceau.ouvert").withStyle(ChatFormatting.GREEN));
 	}
 

@@ -76,6 +76,7 @@ public final class SceneClient {
 		if (mc.level == null) return;
 		if (mc.level != monde) oublier(mc.level);                              // on vient de changer de monde (rappel au trône) : la scène qui arrive est pour le nouveau
 		if (m.genre() < 0 || m.genre() >= Scene.TOUTES.length) return;
+		if (m.genre() > Scene.CIEL && m.genre() != Scene.REPARATION) { derniers(mc.level, m); return; }
 		if (m.genre() == Scene.CIEL) { EnCours s = new EnCours(m); s.pose = true; s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.pente = m.pente(); sol(s, mc.level, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); SCENES.removeIf(q -> q.genre == s.genre && q.meme(s)); SCENES.add(s); return; }
 		if (m.genre() >= Scene.LIVRAISON && m.genre() < Scene.BALISE) { retoucher(mc.level, m); return; }
 		if (sceptre(m.genre())) { sceptre(mc.level, m); return; }
@@ -141,6 +142,19 @@ public final class SceneClient {
 		SCENES.removeIf(q -> q.genre == s.genre && (s.genre == Scene.SONAR ? q.lanceur == s.lanceur : q.meme(s)));
 		if (SCENES.size() >= 24) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0); SCENES.add(s);
 	}
+	// ------------------------------------------------------------ les derniers moments : Cœur, patrouilles, gravure, porte
+	private static void derniers(ClientLevel l, ScenePaquet m) {
+		if (m.suite()) { for (EnCours s : SCENES) if (s.id == m.id() && s.genre == m.genre()) suivis(s, l, Arrays.stream(m.voisins()).filter(i -> l.getEntity(i) != null).toArray()); return; }   // les automates sont sortis
+		EnCours s = new EnCours(m); s.pose = true; s.cap = m.cap(); s.tour = -m.cap() * Mth.DEG_TO_RAD; s.e.objet = SceneClient::objet; s.e.pente = m.pente(); sol(s, l, new BlockPos(Mth.floor(s.x), Mth.floor(s.y - .05), Mth.floor(s.z))); s.e.loin = paysage(s, l);
+		if (s.genre == Scene.BATTEMENT) { var moi = Minecraft.getInstance().player; s.vide = moi != null && ScenePaquet.emporte(new Vec3(s.x, s.y, s.z), moi.position()); }
+		if (s.genre == Scene.LARGAGE) s.e.donnees = m.voisins();
+		if (s.genre == Scene.GRAVURE) { s.reso = BlockPos.containing(monde(s, new Vector3f(0, .1f, SceneGravure.Z0))); s.e.libre = m.voisins()[0]; s.e.coeur = m.voisins()[1] / 16f; var be = l.getBlockEntity(s.reso) instanceof fr.chatmort.airain.trophee.SocleBlockEntity b ? b : null; GravureClient.preparer(s.e, be == null || !be.apparence().avecPlaque() ? "" : be.plaque().strip()); }
+		if (s.genre == Scene.PORTE) { s.reso = BlockPos.containing(s.x, s.y + .1, s.z); s.e.terres = new SceneJugement.Terre[] {lire(l, s.reso), lire(l, s.reso.above())}; }
+		SCENES.removeIf(q -> q.genre == s.genre && (q.meme(s) || q.lanceur == s.lanceur && s.genre <= Scene.PATROUILLE));
+		if (SCENES.size() >= 24) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0); SCENES.add(s);
+	}
+	/** La gravure est en cours sur ce piédestal : c'est elle qui dessine le nom et les lauriers. */
+	public static boolean grave(BlockPos b, float pt) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.GRAVURE && b.equals(s.reso) && s.t(pt) < (SceneGravure.bref(s.e) ? SceneGravure.BREF : SceneGravure.D)) return true; return false; }
 	/** L'onde du sonar part : voici les créatures qu'elle va trouver. */
 	private static void repondre(EnCours s, ClientLevel l, int[] ids) {
 		s.repondu = true; int[] v = Arrays.stream(ids).filter(i -> l.getEntity(i) != null).toArray(); suivis(s, l, v); s.e.de = new Vector3f[v.length]; s.e.vise = new boolean[v.length];
@@ -193,7 +207,7 @@ public final class SceneClient {
 	}
 
 	// ------------------------------------------------------------ les gardiens
-	private static boolean gardien(int genre) { return genre >= Scene.REVEIL && genre <= Scene.ECHO; }
+	private static boolean gardien(int genre) { return genre >= Scene.REVEIL && genre <= Scene.ECHO || genre == Scene.REPARATION; }
 	/** Pose la scène aux pieds du gardien. lanceur : le joueur qui le répare ou le promeut ; cible : le gardien ; voisins : ses cibles, ou les gardiens autour. */
 	private static void veiller(EnCours s, ClientLevel l, float cap, int[] voisins) {
 		boolean canon = s.genre == Scene.CANON; s.pose = true; s.tour = (canon ? (float) Math.PI : 0) - cap * Mth.DEG_TO_RAD;
@@ -204,7 +218,7 @@ public final class SceneClient {
 		sol(s, l, new BlockPos(Mth.floor(b.x), Mth.floor(b.y - .05), Mth.floor(b.z)));
 		var p = new BlockPos.MutableBlockPos(); int h = 2; for (; h < 16; h++) { p.set(s.x, s.y + h, s.z); if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) break; } s.e.libre = h;
 		Vec3 dos = Vec3.directionFromRotation(0, cap + 180); float a = .5f; for (; a < 4; a += .25f) { var q = BlockPos.containing(s.x + dos.x * a, s.y + 1.4, s.z + dos.z * a); if (!l.getBlockState(q).getCollisionShape(l, q).isEmpty()) break; } s.e.arriere = a;
-		if (l.getEntity(s.cible) instanceof fr.chatmort.airain.gardien.GardienEntity g && s.genre == Scene.REVEIL) { g.miseEnScene = (int) (s.scene.duree() * 20); g.eveil = g.eveilAvant = 1; }
+		if (l.getEntity(s.cible) instanceof fr.chatmort.airain.gardien.GardienEntity g && (s.genre == Scene.REVEIL || s.genre == Scene.REPARATION)) { g.miseEnScene = (int) (s.scene.duree() * 20); g.eveil = g.eveilAvant = 1; }
 		if (s.genre != Scene.CANON && s.genre != Scene.TESLA) SCENES.removeIf(q -> gardien(q.genre) && q.cible == s.cible);
 		SCENES.add(s);
 	}
@@ -844,6 +858,7 @@ public final class SceneClient {
 				}
 				buf.endBatch(type);
 			}
+			if (s.genre == Scene.GRAVURE && s.finLe == 0) GravureClient.dessiner(e, ps, buf);
 			com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(brouillard);
 			ps.popPose();
 		}
@@ -1029,6 +1044,7 @@ public final class SceneClient {
 		if (s.genre == Scene.FOREUSES) { int[] d = s.e.donnees; if (d.length == 0) return null; float[] q = null; double mi = 1e9; for (int n : d) { float[] r = SceneSiege.lire(n); double e = Math.hypot(s.x + r[0] - p.getX(), s.z + r[2] - p.getZ()) + r[4] * 1000; if (e < mi) { mi = e; q = r; } }
 			float l = Math.max(1, (float) Math.hypot(q[0], q[2])), ux = q[0] / l, uz = q[2] / l, e = Math.min(1, l / 42); for (int i = 0; i < 6; i += 3) { float a = v[i] + 5.6f, b = v[i + 2] + 42; b = -(b < 12 ? b : 12 + (b - 12) * e); v[i] = q[0] + ux * b - uz * a; v[i + 1] += q[1]; v[i + 2] = q[2] + uz * b + ux * a; } }
 		if (s.genre == Scene.COMPTE || s.genre == Scene.VICTOIRE) { float e = Mth.clamp(s.e.force / 48, .5f, 1.4f); v[0] *= e; v[2] *= e; v[3] *= e; v[5] *= e; }
+		if (s.genre == Scene.GRAVURE) { float h = s.e.pente > .7f ? .75f : 0; v[1] += h; v[4] += h; }   // colonne haute
 		if (balisage(s.genre)) { float r = s.genre == Scene.POSTE ? 24 : 20, e = (s.e.force - r) * Mth.clamp(v[5] / r, 0, 1); v[2] += e; v[5] += e; }
 		Vec3 oeil = p.getEyePosition(pt).add(0, vol(p, pt), 0), place = cadre(s, f, v[0], v[1], v[2]), vise = cadre(s, f, v[3], v[4], v[5]);
 		if (!s.vide) place = degager(p, f, oeil, place, dt);

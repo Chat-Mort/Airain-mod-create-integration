@@ -85,10 +85,10 @@ public final class SceneGardien {
 	}
 	/** Jusqu'où le corps est tenu dans la direction de la scène (0 : il se tourne comme il veut). */
 	static float tourne(int genre, float t, float duree) {
-		return switch (genre) { case Scene.REVEIL -> 1 - S(8.7f, 9.3f, t); case Scene.CANON -> S(0, .2f, t) * (1 - S(TT + .4f, TT + .8f, t)); case Scene.CAPITAINE, Scene.ECHO -> S(0, .4f, t) * (1 - S(duree - .8f, duree - .1f, t)); default -> 0; };
+		return switch (genre) { case Scene.REVEIL -> 1 - S(8.7f, 9.3f, t); case Scene.REPARATION -> 1 - S(2.9f, 3.4f, t); case Scene.CANON -> S(0, .2f, t) * (1 - S(TT + .4f, TT + .8f, t)); case Scene.CAPITAINE, Scene.ECHO -> S(0, .4f, t) * (1 - S(duree - .8f, duree - .1f, t)); default -> 0; };
 	}
 	static Pose pose(int genre, float t, Etat e) {
-		return switch (genre) { case Scene.REVEIL -> Reveil.pose(t, new Pose()); case Scene.CANON -> Canon.pose(t, new Pose()); case Scene.TESLA -> Tesla.pose(t, Tesla.retour(e), new Pose()); case Scene.CAPITAINE -> SceneSacre.Capitaine.pose(t, new Pose()); default -> SceneSacre.Echo.pose(t, e, new Pose()); };
+		return switch (genre) { case Scene.REVEIL -> Reveil.pose(t, new Pose()); case Scene.REPARATION -> SceneReparation.pose(t); case Scene.CANON -> Canon.pose(t, new Pose()); case Scene.TESLA -> Tesla.pose(t, Tesla.retour(e), new Pose()); case Scene.CAPITAINE -> SceneSacre.Capitaine.pose(t, new Pose()); default -> SceneSacre.Echo.pose(t, e, new Pose()); };
 	}
 
 	// ============================================================ outils communs

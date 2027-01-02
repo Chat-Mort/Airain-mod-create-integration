@@ -35,7 +35,14 @@ final class GardienScenes {
 	private static int[] ids(List<? extends Entity> l) { return l.stream().mapToInt(Entity::getId).toArray(); }
 
 	/** Le message du réveil arrive quand il frappe le sol. */
-	static void dire(ServerLevel sl, Player p, Component c) { Spectacle.plusTard(sl, ticks(SceneGardien.T_POING), () -> p.displayClientMessage(c, true)); }
+	static void dire(ServerLevel sl, Player p, float quand, Component c) { Spectacle.plusTard(sl, ticks(quand), () -> p.displayClientMessage(c, true)); }
+
+	/** 2.0 : la réparation ordinaire, courte ; la grande scène de la clé est gardée pour le tout premier gardien du joueur. */
+	static int reparation(GardienEntity g, ServerLevel sl, Player p) {
+		float cap = g.faireFace(p.getX(), p.getZ()); ScenePaquet.envoyer(sl, Scene.REPARATION, ScenePaquet.nouveau(), false, p.getId(), g.getId(), 0, g.position(), cap, 1, 0);
+		son(sl, g, 0, SoundEvents.CHAIN_PLACE, .8f, .8f); for (int i = 0; i < 4; i++) { float t = fr.chatmort.airain.effets.scene.SceneReparation.TP[i]; son(sl, g, t, SoundEvents.IRON_TRAPDOOR_CLOSE, .8f, .9f + .1f * i); son(sl, g, t, SoundEvents.IRON_GOLEM_REPAIR, .5f, 1 + .1f * i); }
+		son(sl, g, 1.3f, Sons.VAPEUR.get(), .8f, 1); son(sl, g, 2.05f, SoundEvents.IRON_GOLEM_STEP, 1.2f, .7f); return ticks(fr.chatmort.airain.effets.scene.SceneReparation.LIBRE);
+	}
 
 	/** Rend le nombre de ticks pendant lesquels le gardien ne bouge pas. */
 	static int reveil(GardienEntity g, ServerLevel sl, Player p) {

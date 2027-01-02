@@ -80,10 +80,7 @@ public final class Trophees {
 		}
 		if (!p.getAbilities().instabuild) pile.shrink(PRIX_GRAVURE);
 		socle.graver();
-		var b = socle.getBlockPos().above();
-		sl.playSound(null, b, net.minecraft.sounds.SoundEvents.SMITHING_TABLE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1.3f);
-		sl.playSound(null, b, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1.2f);
-		sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF, b.getX() + 0.5, b.getY() + 0.6, b.getZ() + 0.5, 25, 0.35, 0.35, 0.35, 0.1);
+		fr.chatmort.airain.effets.DerniersMoments.graver(sl, socle, p, PRIX_GRAVURE);
 		p.displayClientMessage(net.minecraft.network.chat.Component.translatable("airain.trophee.grave_ok", socle.trophee().getHoverName()), true);
 	}
 

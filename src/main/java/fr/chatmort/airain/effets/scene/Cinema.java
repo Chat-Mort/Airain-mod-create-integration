@@ -56,7 +56,7 @@ public final class Cinema {
 		if (m.suite() || !sl.getGameRules().getBoolean(REGLE)) return;
 		int g = m.genre(); Film.Public qui = Film.spectateurs(g); if (qui == Film.Public.PERSONNE) return;
 		// le cadran qui revient entre deux vagues, et les versions courtes de la table, du sonar et de la coulée : pas de film
-		if (g == Scene.COMPTE && m.pente() > .5f || g == Scene.PRESSE && m.force() < .9f || g == Scene.COULEE && m.force() < .1f) return;
+		if (g == Scene.COMPTE && m.pente() > .5f || g == Scene.PRESSE && m.force() < .9f || g == Scene.COULEE && m.force() < .1f || g == Scene.GRAVURE && m.force() < .5f) return;
 		Vec3 o = new Vec3(m.x(), m.y(), m.z()); int ici = sl.getServer().getTickCount();
 		for (ServerPlayer p : java.util.List.copyOf(sl.players())) {
 			if (p.isSpectator() || p.hasDisconnected()) continue; boolean lui = p.getId() == m.lanceur(); double h = Math.hypot(p.getX() - o.x, p.getZ() - o.z), dy = Math.abs(p.getY() - o.y);
