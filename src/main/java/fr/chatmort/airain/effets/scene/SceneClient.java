@@ -153,6 +153,8 @@ public final class SceneClient {
 		SCENES.removeIf(q -> q.genre == s.genre && (q.meme(s) || q.lanceur == s.lanceur && s.genre <= Scene.PATROUILLE));
 		if (SCENES.size() >= 24) SCENES.remove(SCENES.get(0).genre == Scene.SIEGE ? 1 : 0); SCENES.add(s);
 	}
+	/** Le Cœur est encore en l'air, dans la scène de son premier battement : il n'est pas aussi dans la main. */
+	static boolean battement() { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.BATTEMENT && s.t(0) < 10.75f) return true; return false; }
 	/** La gravure est en cours sur ce piédestal : c'est elle qui dessine le nom et les lauriers. */
 	public static boolean grave(BlockPos b, float pt) { if (!SCENES.isEmpty()) for (EnCours s : SCENES) if (s.genre == Scene.GRAVURE && b.equals(s.reso) && s.t(pt) < (SceneGravure.bref(s.e) ? SceneGravure.BREF : SceneGravure.D)) return true; return false; }
 	/** L'onde du sonar part : voici les créatures qu'elle va trouver. */
@@ -811,7 +813,7 @@ public final class SceneClient {
 			Vec3[] lame = e.moi ? null : POINTES.get(s.lanceur);
 			e.garde = lame == null ? null : local(s, lame[0]); e.pointe = lame == null ? null : local(s, lame[1]);
 			float ec = s.ech; boolean siege = trone(s.genre) && s.genre != Scene.RAPPEL || s.genre == Scene.PRESSE;       // sous le siège lui-même, le sol est celui d'à côté
-			e.sol = (x, z) -> siege && Math.abs(x) * ec < .5f && Math.abs(z) * ec < .5f ? 0 : autour(s, hauteur(s, mc.level, x * ec, z * ec)) / ec;
+			e.sol = s.genre == Scene.GRAVURE ? (x, z) -> 0 : (x, z) -> siege && Math.abs(x) * ec < .5f && Math.abs(z) * ec < .5f ? 0 : autour(s, hauteur(s, mc.level, x * ec, z * ec)) / ec;
 			e.matiere = (x, z) -> terre(s, mc.level, x * ec, z * ec);
 			BlockPos p = BlockPos.containing(s.x, s.y + 1, s.z);
 			e.jour = .3f + .7f * Math.max(mc.level.getBrightness(LightLayer.BLOCK, p) / 15f, mc.level.getBrightness(LightLayer.SKY, p) / 15f * mc.level.getSkyDarken(pt));

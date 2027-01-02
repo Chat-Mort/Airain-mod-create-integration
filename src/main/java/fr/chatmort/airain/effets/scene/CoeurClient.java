@@ -27,6 +27,7 @@ public final class CoeurClient {
 		private final int etat;
 		Rendu(int etat) { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); this.etat = etat; }
 		@Override public void renderByItem(ItemStack s, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int lumiere, int overlay) {
+			if (etat == Coeur.VIF && ctx != ItemDisplayContext.GUI && SceneClient.battement()) return;
 			boolean ecran = ctx == ItemDisplayContext.GUI; float t = Util.getMillis() % 1_000_000L / 1000f; ps.pushPose(); ps.translate(.5f, .5f, .5f); ps.scale(.8f, .8f, .8f); Matrix4f inv = new Matrix4f(ps.last().pose()).invert(); T.vider();
 			// d'où l'on regarde, dans le repère de l'objet : la caméra est à l'origine, ou loin devant l'écran
 			if (ecran) { Vector3f o = ps.last().pose().transformPosition(0, 0, 0, new Vector3f()); inv.transformPosition(o.x, o.y, o.z + 5000, T.oeil); } else inv.transformPosition(0, 0, 0, T.oeil);

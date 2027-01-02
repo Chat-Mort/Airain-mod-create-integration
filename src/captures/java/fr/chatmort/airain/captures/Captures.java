@@ -115,7 +115,7 @@ public final class Captures {
 	}
 	/** Quatre machines se partagent les plans. */
 	private static final int LOT = Integer.parseInt(System.getenv().getOrDefault("LOT", "-1"));
-	private static final int[] CHOISIS = java.util.stream.IntStream.range(TOUS.size() - 12, TOUS.size()).toArray();
+	private static final int[] CHOISIS = java.util.stream.IntStream.of(12, 11, 10, 2, 6).map(i -> TOUS.size() - i).toArray();
 	private static final List<Plan> PLANS = java.util.stream.IntStream.range(0, CHOISIS.length).filter(i -> LOT < 0 || i % 4 == LOT).mapToObj(i -> TOUS.get(CHOISIS[i])).toList();
 	/** Instants photographiés, par pouvoir. */
 	private static final float[] VOL_I = {.2f, .5f, .85f, 1.15f, 1.5f, 2.05f, 2.45f, 3f, 3.7f, 4.5f, 4.75f, 5.2f, 5.7f, 6.3f, 7.3f, 7.9f, 8.4f, 9f, 10.2f, 10.5f, 10.8f, 11.2f, 11.8f, 12.6f};
@@ -181,7 +181,7 @@ public final class Captures {
 		{.7f, 1.3f, 1.8f, 2.4f, 3f, 3.4f, 3.5f, 4f, 4.45f, 4.9f, 5.4f, 6f, 6.5f, 7.1f, 7.6f, 8.1f, 8.6f, 9.1f}, {.7f, 1.6f, 2.1f, 2.6f, 3.2f, 3.9f, 4.3f, 4.55f, 5f, 5.5f, 6f, 6.6f, 7.1f, 7.6f, 8.1f, 8.5f, 9f, 10.1f},
 		{.7f, 1.7f, 2.3f, 2.65f, 3f, 3.5f, 4.1f, 4.7f, 5.3f, 5.9f, 6.5f, 7f, 7.5f, 7.9f, 8.15f, 8.6f, 9f, 9.9f}, {.7f, 1.7f, 2.3f, 2.9f, 3.3f, 3.9f, 4.4f, 5f, 5.6f, 6.1f, 6.7f, 7.2f, 7.5f, 7.95f, 8.5f, 9.1f, 9.7f, 10.8f},
 		{.7f, 1.4f, 1.9f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f, 5.6f, 6.2f, 6.5f, 6.9f, 7.3f, 7.7f, 8.1f, 8.6f, 9.1f}, {.2f, .5f, .8f, 1f, 1.3f, 1.7f, 2.1f},
-		{.6f, 1.1f, 1.9f, 2.5f, 3f, 3.5f, 4.1f, 4.65f, 5.6f, 6.45f, 7.4f, 8.1f, 9f, 9.6f, 10.2f, 10.9f}, {1f, 2f, 2.6f, 3.2f, 3.5f, 3.7f, 4.05f, 4.5f, 5.1f, 5.4f, 6f, 6.5f, 7.4f, 8.8f}, {.5f, 1.2f, 1.55f, 1.9f, 2.6f, 3.2f, 4f, 5.2f},
+		{.6f, 1.1f, 1.9f, 2.5f, 2.85f, 3f, 3.2f, 3.5f, 4.1f, 4.65f, 5.6f, 6.45f, 7.4f, 8.1f, 9f, 9.6f, 10.2f, 10.9f}, {1f, 2f, 2.6f, 3.2f, 3.5f, 3.7f, 4.05f, 4.5f, 5.1f, 5.4f, 6f, 6.5f, 7.4f, 8.8f}, {.5f, 1.2f, 1.55f, 1.9f, 2.6f, 3.2f, 4f, 5.2f},
 		{.4f, .8f, 1.05f, 1.4f, 1.7f, 2.3f, 2.75f, 3.1f, 3.5f, 3.8f, 4.1f, 4.22f, 4.35f, 4.7f, 5.2f}, {.2f, .5f, .65f, .8f, .95f, 1.08f, 1.15f, 1.35f, 1.7f, 2.3f}, {.3f, .55f, .9f, 1.2f, 1.6f, 2.1f, 2.5f, 3f, 3.5f}, {1f, 1.6f, 2.5f, 3.3f, 4.5f, 5.3f, 7f, 8.5f, 10f}, {1.5f, 3.5f, 5.5f, 7.5f, 9.5f}};
 	private static final float[] COURT = {.1f, .3f, .45f, .56f, .64f, .75f, .9f, 1.1f, 1.3f, 1.45f};
 	/** Caméras de l'aperçu du Chœur (genres 32 à 34) ; le joueur est en (0.1, Y, 4.6) et regarde vers +z. */
@@ -268,7 +268,7 @@ public final class Captures {
 				s.configurer(fr.chatmort.airain.trophee.SocleApparence.depuis(v), h ? "Le Veilleur" : "Wither de Liam"); s.exposer(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WITHER_SKELETON_SKULL)); } catch (Exception e) { e.printStackTrace(); } }); }
 		if (p.pouvoir == 65) { boolean c = p.nom.contains("ciel"); String m = c ? "minecraft:light_blue_glazed_terracotta" : "minecraft:waxed_copper_block"; cmd("fill -3 -60 4 3 -56 4 minecraft:stone_bricks", "setblock 0 -60 4 minecraft:iron_door[half=lower,facing=south]", "setblock 0 -59 4 minecraft:iron_door[half=upper,facing=south]", "setblock 0 -58 4 " + m, "item replace entity @a weapon.mainhand with kubejs:schema_" + (c ? "ciel" : "cuivre"), "tp @a 0.5 -60 1.4 0 4"); }
 		if (p.pouvoir == 66) cmd("tag @a add airain_gardien_repare", "summon airain:guardian 0.5 -60 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"heros\"],Rotation:[180f,0f]}", "tp @a 0.5 -60 1.4 0 0");
-		if (p.pouvoir == 67) { String[] c = {"coeur_d_airain", "coeur_eteint", "coeur_brise"}; cmd("fill -4 -60 7 4 -57 7 minecraft:spruce_planks"); for (int i = 0; i < 3; i++) cmd("summon item_frame %d -59 6 {Facing:2b,Invisible:1b,Item:{id:\"kubejs:%s\",count:1}}".formatted(2 - i * 2, c[i]), "summon item %s -60 4 {Item:{id:\"kubejs:%s\",count:1},Age:-32768,PickupDelay:32767}".formatted(2.5 - i * 2, c[i]), "item replace entity @a hotbar.%d with kubejs:%s".formatted(i, c[i])); cmd("tp @a 0.5 -60 1.2 0 8"); }
+		if (p.pouvoir == 67) { String[] c = {"coeur_d_airain", "coeur_eteint", "coeur_brise"}; cmd("fill -4 -60 7 4 -57 7 minecraft:spruce_planks"); for (int i = 0; i < 3; i++) cmd("summon item_frame %d -59 6 {Facing:2b,Invisible:1b,Item:{id:\"kubejs:%s\",count:1}}".formatted(2 - i * 2, c[i]), "summon item %s -60 4 {Item:{id:\"kubejs:%s\",count:1},Age:-32768,PickupDelay:32767}".formatted(2.5 - i * 2, c[i]), "item replace entity @a hotbar.%d with kubejs:%s".formatted(i, c[i])); cmd("tp @a 0.5 -60 -1.5 0 8"); Minecraft.getInstance().getSingleplayerServer().execute(() -> { var j = Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0); var d = j.getPersistentData().getCompound("PlayerPersisted"); d.putBoolean("airain_coeur_battu", true); j.getPersistentData().put("PlayerPersisted", d); }); }
 		if (p.pouvoir == 68) cmd("setblock 0 -60 4 airain:foundation_stone[half=lower,facing=north]", "setblock 0 -59 4 airain:foundation_stone[half=upper,facing=north]", "setblock 3 -60 4 airain:trophy_pedestal[half=lower,facing=north]", "setblock 3 -59 4 airain:trophy_pedestal[half=upper,facing=north]");
 	}
 	@SuppressWarnings("unchecked")

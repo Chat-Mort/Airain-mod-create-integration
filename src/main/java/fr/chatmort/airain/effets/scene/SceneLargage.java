@@ -36,7 +36,7 @@ public final class SceneLargage implements Scene {
 		for (int i = 0; i < 90; i++) { float a = R.nextFloat() * TAU, v = 9 * (.4f + R.nextFloat()); CHOC[i] = new Eclat(0, 0, 0, .3f, 0, cos(a) * v, 8 * (.3f + R.nextFloat()), sin(a) * v, -19, .8f * (.6f + R.nextFloat()), .06f, 0); }
 		for (int i = 0; i < 50; i++) { float a = R.nextFloat() * TAU, v = 7 * (.4f + R.nextFloat()); OUVRE[i] = new Eclat(0, 0, 0, 1.4f, 0, cos(a) * v, 4 * (.3f + R.nextFloat()), sin(a) * v, -19, .6f * (.6f + R.nextFloat()), .05f, 0); }
 		for (int i = 0; i < 14; i++) { float a = R.nextFloat() * TAU, v = 3 + R.nextFloat() * 4; POUSSIERE[i] = new Bouffee(R.nextFloat() * .1f, 0, 0, .3f, 0, cos(a) * v, 1 + R.nextFloat(), sin(a) * v, 3.2f, 1.3f + R.nextFloat() * .9f, .54f, .455f, .376f, .3f); }
-		for (int i = 0; i < 12; i++) { float a = R.nextFloat() * TAU; VAPEUR[i] = new Bouffee(R.nextFloat() * .15f, 0, 0, 1, 0, cos(a) * 5, 1 + R.nextFloat() * 2, sin(a) * 5, 2.4f, 1.3f + R.nextFloat() * .9f, .94f, .9f, .85f, .34f); }
+		for (int i = 0; i < 12; i++) { float a = R.nextFloat() * TAU; VAPEUR[i] = new Bouffee(R.nextFloat() * .15f, 0, 0, 1, 0, cos(a) * 5, .2f + R.nextFloat() * .7f, sin(a) * 5, 3.2f, 1.1f + R.nextFloat() * .8f, .94f, .9f, .85f, .3f); }
 		for (int i = 0; i < 18; i++) NUAGES[i] = new float[] {-46 + R.nextFloat() * 84, 31 + R.nextFloat() * 9, -6 + R.nextFloat() * 32, 13 + R.nextFloat() * 11, R.nextFloat()}; }
 	private static float dx(float t) { return L(-52, -3, out(cl(t / 3))) + (t > 3 ? (t - 3) * 1.2f + (float) Math.pow(Math.max(0, t - 5.6f), 2) * 3.4f : 0); }
 	private static float dy(float t) { return L(33, 23, S(0, 2.6f, t)) + 14 * S(6.2f, D, t); }
@@ -56,7 +56,7 @@ public final class SceneLargage implements Scene {
 			if (u < 1) for (int j = 0; j < 5; j++) { float a = j / 5f * TAU + t * 30, c = cos(a), s = sin(a); Vector3f A = V(ox + c * .5f, y, oz + s * .5f); seg(w, A, V(A.x + c * .3f, A.y - 1.6f - 1.4f * hs(j + (float) Math.floor(t * 40)), A.z + s * .3f), .5f, .05f, 1, .6f, .25f, .9f, .1f); seg(w, V(A.x, A.y + 2, A.z), V(A.x, A.y + 9, A.z), .3f, .02f, 1, .5f, .25f, .35f, 0); }
 			final float a = t - TL[i]; if (a <= 0) continue; float fl = ex(t, TL[i], 5); nappe(e, w, x, z, 4.4f, .5f, .2f, .08f, .35f * (1 - fi) * exp(-a * .8f)); tapis(e, w, M.FUMEE, x, z, 2.2f, 0, .045f, .08f, .05f, .03f, v -> .9f * S(0, .1f, a) * (1 - fi)); halo(w, x, g + 1, z, 9 * fl, 1, .6f, .3f, .9f * fl); if (a < .8f) choc(e, w, x, z, a * 13, 1, .69f, .5f, 1 - a / .8f);
 			for (int j = i % 3; j < 120; j += 3) { Motte c = MOTTES[j]; if (motte(c, a, x, g, z, m)) terre(e, w, m, sol(e, x, z), 0, 0, 0, 0); } for (Bouffee c : POUSSIERE) bouffee(w, c, a, x, g, z); etincelles(w, CHOC, a, x, g, z, 1, .85f, .6f, 1, .4f, .1f, .05f);
-			final float v2 = t - TO[i]; if (v2 > 0) { for (Bouffee c : VAPEUR) bouffee(w, c, v2, x, g, z); etincelles(w, OUVRE, v2, x, g, z, 1, .85f, .6f, 1, .4f, .1f, .05f); halo(w, x, g + 1.2f, z, 5 * exp(-v2 * 4), 1, .8f, .5f, exp(-v2 * 4)); } }
+			final float v2 = t - TO[i]; if (v2 > 0) { float jr = .3f + .7f * e.jour; for (Bouffee c : VAPEUR) bouffee(w, new Bouffee(c.t(), c.x(), c.y(), c.z(), 0, c.vx(), c.vy(), c.vz(), c.s(), c.vie(), c.r() * jr, c.g() * jr, c.b() * jr, c.o()), v2, x, g, z); etincelles(w, OUVRE, v2, x, g, z, 1, .85f, .6f, 1, .4f, .1f, .05f); halo(w, x, g + 1.2f, z, 5 * exp(-v2 * 4), 1, .8f, .5f, exp(-v2 * 4)); } }
 		yeux(e, w, t, TY - .5f, .12f);
 	}
 	/** Les yeux des vrais automates s'allument. */

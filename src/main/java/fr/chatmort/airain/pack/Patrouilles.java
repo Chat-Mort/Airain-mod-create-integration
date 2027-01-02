@@ -84,7 +84,7 @@ public final class Patrouilles {
 		Patrouille pat = new Patrouille(); pat.joueur = p.getUUID(); pat.debut = p.server.getTickCount(); pat.attend = pat.debut + 300;
 		List<BlockPos> lieux = new ArrayList<>(); List<String> qui = new ArrayList<>();
 		// 2.0 : larguée, elle tombe devant le joueur, chaque capsule à sa place ; à pied, elle arrive sous une fusée rouge
-		float cap = largage ? p.getYRot() : r.nextFloat() * 360; var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap); double cx = av.z, cz = -av.x;   // (cx, cz) : vers +x de la scène
+		float cap = largage ? p.getYRot() : p.getYRot() + (r.nextFloat() - .5f) * 80; var av = net.minecraft.world.phys.Vec3.directionFromRotation(0, cap); double cx = av.z, cz = -av.x;   // (cx, cz) : vers +x de la scène
 		for (int i = 0; i < groupe.size(); i++) {
 			float[] o = largage ? SceneLargage.LIEUX[i] : new float[] {(i % 2 == 0 ? -1 : 1) * (i + 1) * 1.6f, 28 + i % 2 * 2};
 			int x = (int) Math.floor(p.getX() + av.x * o[1] + cx * o[0]), z = (int) Math.floor(p.getZ() + av.z * o[1] + cz * o[0]); Integer sol = surface(l, x, z); if (sol == null) continue;

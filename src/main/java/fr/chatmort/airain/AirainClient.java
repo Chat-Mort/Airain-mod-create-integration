@@ -71,6 +71,7 @@ public class AirainClient {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) -> {
 			if (fr.chatmort.airain.effets.scene.SceneClient.ailleurs()) { e.setSwingHand(false); e.setCanceled(true); }
 		});
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHighlightEvent.Block e) -> { if (fr.chatmort.airain.effets.scene.SceneClient.enFilm()) e.setCanceled(true); });   // pas de contour de bloc à l'image
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.chatmort.airain.effets.scene.SceneClient::main);
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
 			net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> fr.chatmort.airain.effets.scene.SceneClient.ecraser(e));
