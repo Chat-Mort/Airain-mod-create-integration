@@ -251,14 +251,14 @@ public class HautFourneauBlockEntity extends BlockEntity implements IHaveGoggleI
 		BlockPos g = centre(4);
 		if (!lit) {                                                          // extinction : le gueulard rend sa dernière fumée
 			if (flamme > 0 && r.nextFloat() < flamme)
-				level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.04, 0);
+				level.addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.04, 0);
 			return;
 		}
 		if (avant == 0)                                                      // allumage : bouffée d'étincelles au gueulard
 			for (int i = 0; i < 20; i++) level.addParticle(fr.chatmort.airain.effets.Effets.ETINCELLE.get(), g.getX() + 0.5, g.getY() + 1.3, g.getZ() + 0.5,
 				(r.nextDouble() - 0.5) * 0.3, 0.15 + r.nextDouble() * 0.2, (r.nextDouble() - 0.5) * 0.3);
 		if (r.nextFloat() > flamme) return;                                  // les particules montent avec le feu
-		if (r.nextInt(3) == 0) level.addParticle(ParticleTypes.LARGE_SMOKE, g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.07, 0);
+		if (r.nextInt(3) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), g.getX() + 0.3 + r.nextDouble() * 0.4, g.getY() + 1.4, g.getZ() + 0.3 + r.nextDouble() * 0.4, 0, 0.07, 0);
 		if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.LAVA, g.getX() + 0.5, g.getY() + 1.2, g.getZ() + 0.5, 0, 0, 0);
 		Direction a = avant();
 		if (r.nextInt(6) == 0) {                                             // gouttes de métal dans la rigole

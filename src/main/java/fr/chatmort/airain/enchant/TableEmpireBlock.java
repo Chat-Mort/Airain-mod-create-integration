@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import fr.chatmort.airain.AirainMod;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,14 +74,14 @@ public class TableEmpireBlock extends Block implements EntityBlock {
 		var et = table.etageres(false);
 		for (int i = 0; i < Math.min(4, et.size()); i++) {
 			BlockPos b = et.get(random.nextInt(et.size()));
-			level.addParticle(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5,
+			level.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5,
 				b.getX() + random.nextFloat() - 0.5, b.getY() - random.nextFloat() - 1.0, b.getZ() + random.nextFloat() - 0.5);
 		}
 		for (BlockPos b : table.etageres(true)) {
 			if (random.nextInt(3) != 0) continue;
 			double sx = pos.getX() + b.getX() + 0.5, sy = pos.getY() + b.getY() + 0.5, sz = pos.getZ() + b.getZ() + 0.5;
 			double dx = pos.getX() + 0.5 - sx, dy = pos.getY() + 1.1 - sy, dz = pos.getZ() + 0.5 - sz;
-			level.addParticle(ParticleTypes.WAX_ON, sx, sy, sz, dx * 0.12, dy * 0.12 + 0.02, dz * 0.12);
+			level.addParticle(fr.chatmort.airain.effets.Effets.COPEAU.get(), sx, sy, sz, dx * 0.12, dy * 0.12 + 0.02, dz * 0.12);
 		}
 	}
 }

@@ -26,6 +26,8 @@ public class SocleScreen extends Screen {
 	private static final int[][] PAGES = {{0, 1, 2, 3, 5}, {4, 6, 7, 8}};
 	private static final String[] NOMS_PAGES = {"socle", "trophee"};
 	private final BlockPos pos;
+	/** Capitale arcanique : l'écran passe aux couleurs de l'Écho. */
+	private final boolean arcane;
 	private final int[] choix;
 	private String plaque;
 	private int page;
@@ -33,7 +35,7 @@ public class SocleScreen extends Screen {
 
 	public SocleScreen(BlockPos pos, SocleApparence a, String plaque) {
 		super(Component.translatable("block.airain.trophy_pedestal"));
-		this.pos = pos; this.choix = a.valeurs(); this.plaque = plaque;
+		this.arcane = PanneauHD.arcane(pos); this.pos = pos; this.choix = a.valeurs(); this.plaque = plaque;
 	}
 
 	private int haut() { return height / 2 - 108; }
@@ -91,8 +93,8 @@ public class SocleScreen extends Screen {
 			addRenderableWidget(new WidgetsEmpire.Onglet(x + 2 + c * 74, y + PanneauHD.Y_ONGLETS, 72, 16,
 				Component.translatable("airain.socle.onglet." + NOMS_PAGES[c]), c == page, b -> { page = cible; rebuildWidgets(); }));
 		}
-		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> valider()).bounds(x, y + 186, PanneauHD.BOUTON, 20).build());
-		addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose()).bounds(x + PanneauHD.ECART_BOUTONS, y + 186, PanneauHD.BOUTON, 20).build());
+		addRenderableWidget(PanneauHD.bouton(arcane, Component.translatable("gui.done"), b -> valider(), x, y + 186, PanneauHD.BOUTON));
+		addRenderableWidget(PanneauHD.bouton(arcane, Component.translatable("gui.cancel"), b -> onClose(), x + PanneauHD.ECART_BOUTONS, y + 186, PanneauHD.BOUTON));
 	}
 
 	private void valider() {
@@ -128,11 +130,14 @@ public class SocleScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float pt) {
+		PanneauHD.camp(arcane); try { peindre(g, mx, my, pt); } finally { PanneauHD.camp(false); }
+	}
+	private void peindre(GuiGraphics g, int mx, int my, float pt) {
 		super.render(g, mx, my, pt);
 		int x = width / 2 - 150, y = haut();
 		if (InterfaceHD.actif()) {
 			// interface HD : titre sur l'ardoise, libellés à points de conduite, valeurs en cartouches émaillés
-			g.drawString(font, title, x + 2, y - 4, InterfaceHD.AIRAIN, true);
+			g.drawString(font, title, x + 2, y - 4, PanneauHD.titre(), true);
 			int[] l = PAGES[page];
 			// gravure du bas du bac : page du socle seulement (la page du trophée a son champ de texte en y + 138)
 			PanneauHD.garniture(g, x, y, page == 1 ? y + 158 : y + PanneauHD.Y_LIGNES + (l.length - 1) * PanneauHD.PAS + 16);

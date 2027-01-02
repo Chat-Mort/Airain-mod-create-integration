@@ -2,7 +2,6 @@ package fr.chatmort.airain.fusion;
 
 import fr.chatmort.airain.AirainMod;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -58,7 +57,7 @@ public class DiffuseurEchoBlock extends BaseEntityBlock {
 	@Override
 	public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {
 		if (!s.getValue(ALLUME)) return;
-		l.addParticle(ParticleTypes.SOUL_FIRE_FLAME, p.getX() + 0.5 + (r.nextDouble() - 0.5) * 0.25, p.getY() + 0.55, p.getZ() + 0.5 + (r.nextDouble() - 0.5) * 0.25, 0, 0.02, 0);
-		if (r.nextInt(3) == 0) l.addParticle(ParticleTypes.WITCH, p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, 0.05, 0);
+		if (r.nextInt(3) == 0) l.addParticle(fr.chatmort.airain.effets.Effets.PHALENE.get(), p.getX() + 0.5 + (r.nextDouble() - 0.5) * 0.25, p.getY() + 0.55, p.getZ() + 0.5 + (r.nextDouble() - 0.5) * 0.25, 0, 0.02, 0);
+		if (r.nextInt(3) == 0) l.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, 0.05, 0);
 	}
 }

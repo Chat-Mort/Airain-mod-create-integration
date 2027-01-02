@@ -12,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -147,11 +146,11 @@ public class DesenchanteurBlockEntity extends KineticBlockEntity {
 				var r = level.random;
 				var objet = monde(0.33, 1.08, 0.3);
 				if (purge) {                                  // la malédiction s'échappe en fumée sombre vers le cristal
-					if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.SMOKE, objet.x + r.nextGaussian() * 0.06, objet.y, objet.z + r.nextGaussian() * 0.06, 0, 0.04, 0);
-					if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.SOUL, objet.x, objet.y + 0.1, objet.z, 0, 0.03, 0);
+					if (r.nextInt(2) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), objet.x + r.nextGaussian() * 0.06, objet.y, objet.z + r.nextGaussian() * 0.06, 0, 0.04, 0);
+					if (r.nextInt(4) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.PHALENE.get(), objet.x, objet.y + 0.1, objet.z, 0, 0.03, 0);
 				} else {                                      // des runes quittent l'objet et volent vers le livre
 					var livre = monde(0.68, 1.1, 0.3);
-					if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.ENCHANT, livre.x, livre.y, livre.z,
+					if (r.nextInt(2) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), livre.x, livre.y, livre.z,
 						objet.x - livre.x + r.nextGaussian() * 0.05, 0.35 + r.nextDouble() * 0.2, objet.z - livre.z + r.nextGaussian() * 0.05);
 					if (r.nextInt(3) == 0) level.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.62f, 0.32f, 0.9f), 0.6f),
 						objet.x + r.nextGaussian() * 0.08, objet.y + r.nextDouble() * 0.2, objet.z + r.nextGaussian() * 0.08, 0, 0.02, 0);
@@ -254,7 +253,7 @@ public class DesenchanteurBlockEntity extends KineticBlockEntity {
 			var p = de.lerp(a, i / 12.0);
 			sl.sendParticles(poussiere, p.x, p.y, p.z, 2, 0.01, 0.01, 0.01, 0);
 		}
-		sl.sendParticles(ParticleTypes.END_ROD, a.x, a.y, a.z, 6, 0.05, 0.05, 0.05, 0.02);
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), a.x, a.y, a.z, 6, 0.05, 0.05, 0.05, 0.02);
 	}
 
 	// ------------------------------------------------------------------ interactions

@@ -4,7 +4,6 @@ import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +32,7 @@ public class TurbineEchoBlockEntity extends GeneratingKineticBlockEntity {
 		if (level == null) return;
 		if (level.isClientSide) {                                    // lueur violette quand elle tourne
 			if (actif && level.random.nextInt(2) == 0)                 // la cheminée évacue la vapeur d'Écho
-				level.addParticle(ParticleTypes.WITCH, worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.4,
+				level.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.4,
 					worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.4, 0, 0.12, 0);
 			return;
 		}

@@ -151,7 +151,7 @@ public final class Mecanique {
 			double x = 0.5, y = 0.5, z = 0.5;
 			switch (a) { case X -> { y += c; z += s; } case Y -> { x += c; z += s; } default -> { x += c; y += s; } }
 			level.addParticle(new DustParticleOptions(new Vector3f(0.85f, 0.18f, 0.12f), 0.6f), worldPosition.getX() + x, worldPosition.getY() + y, worldPosition.getZ() + z, 0, 0.01, 0);
-			if (r.nextInt(12) == 0) level.addParticle(ParticleTypes.ELECTRIC_SPARK, worldPosition.getX() + x, worldPosition.getY() + y, worldPosition.getZ() + z, 0, 0.02, 0);
+			if (r.nextInt(12) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.COPEAU.get(), worldPosition.getX() + x, worldPosition.getY() + y, worldPosition.getZ() + z, 0, 0.02, 0);
 		}
 		@Override
 		public void write(CompoundTag t, HolderLookup.Provider r, boolean client) {

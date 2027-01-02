@@ -9,7 +9,6 @@ import fr.chatmort.airain.effets.scene.SceneCapitaleEcho;
 import fr.chatmort.airain.effets.scene.SceneConsecration;
 import fr.chatmort.airain.effets.scene.ScenePaquet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +44,7 @@ public final class SacreScenes {
 		if (arcane) sonsEcho(sl, s); else sonsEmpire(sl, s);
 		Spectacle.plusTard(sl, Math.round((arcane ? 15.3f : 14.9f) * 20), () -> {
 			p.displayClientMessage(Component.translatable(arcane ? "airain.sacre.fondation_echo" : "airain.sacre.fondation"), true); if (!(sl.getBlockEntity(b) instanceof FondationBlockEntity g)) return;
-			for (int k = 0; k < 96; k++) { double a = k * Math.PI * 2 / 96; sl.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * g.rayon(), c.y + 1.2, c.z + Math.sin(a) * g.rayon(), 1, 0, .2, 0, 0); } });
+			for (int k = 0; k < 96; k++) { double a = k * Math.PI * 2 / 96; sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), c.x + Math.cos(a) * g.rayon(), c.y + 1.2, c.z + Math.sin(a) * g.rayon(), 1, 0, .2, 0, 0); } });
 	}
 	private static void sonsEmpire(ServerLevel l, Vec3 s) {
 		son(l, s, .3f, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.5f, .8f); for (int i = 0; i < 5; i++) son(l, s, .95f + i * .08f, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.2f, .7f + i * .12f); son(l, s, SceneCapitale.TF, SoundEvents.ANVIL_USE, 1.5f, .7f); son(l, s, SceneCapitale.TF, SoundEvents.BEACON_POWER_SELECT, 2, .8f);

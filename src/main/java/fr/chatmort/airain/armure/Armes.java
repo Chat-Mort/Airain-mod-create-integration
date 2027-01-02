@@ -142,7 +142,7 @@ public final class Armes {
 		sl.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.8f);
 		for (int i = 0; i < 32; i++) {
 			double a = i * Math.PI * 2 / 32;
-			sl.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 0.3, p.getZ(), 0, Math.cos(a), 0.02, Math.sin(a), 0.3);
+			sl.sendParticles(fr.chatmort.airain.effets.Effets.PHALENE.get(), p.getX(), p.getY() + 0.3, p.getZ(), 0, Math.cos(a), 0.02, Math.sin(a), 0.3);
 		}
 		p.displayClientMessage(net.minecraft.network.chat.Component.translatable("airain.arme.pioche_echo.trouve", nb), true);
 		fr.chatmort.airain.effets.Geste.ECHO.envoyer(p);                     // 2.0 : l'onde passe aussi dans la vue
@@ -155,7 +155,7 @@ public final class Armes {
 		int pas = Math.max(2, (int) (de.distanceTo(a) * 3));
 		for (int i = 0; i <= pas; i++) {
 			Vec3 q = de.lerp(a, i / (double) pas);
-			sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, q.x + (sl.random.nextDouble() - .5) * .3, q.y + (sl.random.nextDouble() - .5) * .3,
+			sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), q.x + (sl.random.nextDouble() - .5) * .3, q.y + (sl.random.nextDouble() - .5) * .3,
 				q.z + (sl.random.nextDouble() - .5) * .3, 1, 0, 0, 0, 0);
 		}
 	}
@@ -511,7 +511,7 @@ public final class Armes {
 			if (t % 4 == 0)
 				for (int k = 0; k < 6; k++) {
 					double a = z.sl().random.nextDouble() * Math.PI * 2, d = Math.sqrt(z.sl().random.nextDouble()) * z.r();
-					z.sl().sendParticles(ParticleTypes.SCULK_SOUL, z.c().x + Math.cos(a) * d, z.c().y + 0.2, z.c().z + Math.sin(a) * d, 1, 0, 0.05, 0, 0.01);
+					z.sl().sendParticles(fr.chatmort.airain.effets.Effets.PHALENE.get(), z.c().x + Math.cos(a) * d, z.c().y + 0.2, z.c().z + Math.sin(a) * d, 1, 0, 0.05, 0, 0.01);
 				}
 			if (t % 20 == 0 && t > z.calme()) fr.chatmort.airain.effets.Spectacle.glas(z.sl(), z.c(), z.r());   // 2.0 : la cloche résonne
 			if (t % 10 != 0) continue;
@@ -564,7 +564,7 @@ public final class Armes {
 			double cy = c.cible().getY() + c.cible().getBbHeight() * .6;
 			sl.sendParticles(ParticleTypes.SWEEP_ATTACK, c.cible().getX(), cy, c.cible().getZ(), 1, 0, 0, 0, 0);
 			boolean echo = p.getMainHandItem().getItem() instanceof ArmeItem a && a.echo();
-			sl.sendParticles(echo ? ParticleTypes.SCULK_CHARGE_POP : ParticleTypes.ENCHANTED_HIT, c.cible().getX(), cy, c.cible().getZ(), 12, .35, .35, .35, .15);
+			sl.sendParticles(echo ? fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get() : fr.chatmort.airain.effets.Effets.COPEAU.get(), c.cible().getX(), cy, c.cible().getZ(), 12, .35, .35, .35, .15);
 			sl.playSound(null, c.cible().blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7f, 1.4f);
 			if (echo) sl.playSound(null, c.cible().blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.6f);
 		}
@@ -604,7 +604,7 @@ public final class Armes {
 				int xp = s.getExpDrop(sl, b, be, p, outil);
 				sl.destroyBlock(b, false, p);
 				if (xp > 0) s.getBlock().popExperience(sl, b, xp);
-				sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.getX() + .5, b.getY() + .5, b.getZ() + .5, 3, .3, .3, .3, .05);
+				sl.sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), b.getX() + .5, b.getY() + .5, b.getZ() + .5, 3, .3, .3, .3, .05);
 				outil.hurtAndBreak(1, p, EquipmentSlot.MAINHAND);
 			}
 		} finally { filonEnCours = false; }

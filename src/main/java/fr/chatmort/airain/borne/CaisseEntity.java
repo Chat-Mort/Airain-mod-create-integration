@@ -86,7 +86,7 @@ public class CaisseEntity extends Entity {
 		for (ItemStack s : contenu) if (!p.getInventory().add(s.copy())) p.drop(s.copy(), false);
 		contenu.clear();
 		ServerLevel sl = (ServerLevel) level();
-		sl.sendParticles(empire() ? ParticleTypes.CRIT : ParticleTypes.WITCH, getX(), getY() + 0.5, getZ(), 20, 0.3, 0.3, 0.3, 0.1);
+		sl.sendParticles(empire() ? fr.chatmort.airain.effets.Effets.COPEAU.get() : fr.chatmort.airain.effets.Effets.RUNE.get(), getX(), getY() + 0.5, getZ(), 20, 0.3, 0.3, 0.3, 0.1);
 		sl.playSound(null, blockPosition(), empire() ? SoundEvents.BARREL_OPEN : SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1f, 1f);
 		discard();
 	}

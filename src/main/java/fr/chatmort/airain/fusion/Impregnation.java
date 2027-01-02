@@ -12,7 +12,6 @@ import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import fr.chatmort.airain.AirainMod;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -71,14 +70,14 @@ public class Impregnation implements FanProcessingType {
 
 	@Override
 	public void spawnProcessingParticles(Level level, Vec3 pos) {
-		if (level.random.nextInt(6) == 0) level.addParticle(ParticleTypes.WITCH, pos.x, pos.y + .45f, pos.z, 0, 0, 0);
+		if (level.random.nextInt(6) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), pos.x, pos.y + .45f, pos.z, 0, 0, 0);
 	}
 
 	@Override
 	public void morphAirFlow(AirFlowParticleAccess a, RandomSource random) {
 		a.setColor(Color.mixColors(0x6A2FB0, 0xC9A6FF, random.nextFloat()));
 		a.setAlpha(0.9f);
-		if (random.nextFloat() < 1 / 64f) a.spawnExtraParticle(ParticleTypes.WITCH, .125f);
+		if (random.nextFloat() < 1 / 64f) a.spawnExtraParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), .125f);
 	}
 
 	@Override

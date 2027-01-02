@@ -79,7 +79,7 @@ public class CoeurBlock extends BaseEntityBlock {
 				if (r.nextInt(5) == 0) l.addParticle(ParticleTypes.DRIPPING_HONEY, x + ox, y - 0.45, z + oz, 0, 0, 0);
 			}
 			case TRIAGE -> {
-				if (r.nextInt(6) == 0) l.addParticle(ParticleTypes.ELECTRIC_SPARK, x + ox, y + (r.nextDouble() - 0.5) * 0.5, z + oz, vx * 2, 0.02, vz * 2);
+				if (r.nextInt(6) == 0) l.addParticle(fr.chatmort.airain.effets.Effets.COPEAU.get(), x + ox, y + (r.nextDouble() - 0.5) * 0.5, z + oz, vx * 2, 0.02, vz * 2);
 			}
 		}
 	}

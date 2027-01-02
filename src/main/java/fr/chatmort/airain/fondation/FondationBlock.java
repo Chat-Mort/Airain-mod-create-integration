@@ -2,7 +2,6 @@ package fr.chatmort.airain.fondation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -175,7 +174,7 @@ public class FondationBlock extends Block implements EntityBlock {
 			if (level instanceof ServerLevel sl)
 				for (int k = 0; k < 96; k++) {
 				double a = k * Math.PI * 2 / 96;
-				sl.sendParticles(ParticleTypes.END_ROD, b.getX() + 0.5 + Math.cos(a) * f.rayon(), b.getY() + 1.2,
+				sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), b.getX() + 0.5 + Math.cos(a) * f.rayon(), b.getY() + 1.2,
 				b.getZ() + 0.5 + Math.sin(a) * f.rayon(), 1, 0, 0.2, 0, 0);
 			}
 	}

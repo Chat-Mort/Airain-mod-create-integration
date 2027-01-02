@@ -11,7 +11,6 @@ import fr.chatmort.airain.gardien.Fin;
 import fr.chatmort.airain.gardien.GardienEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -187,7 +186,7 @@ public class Suites extends SavedData {
 		String dim = p.level().dimension().location().toString();
 		for (Zone z : s.zones)
 			if (z.type().equals("relais") && z.dim().equals(dim) && Math.abs(p.getX() - z.cx()) < 48 && Math.abs(p.getZ() - z.cz()) < 48)
-				p.serverLevel().sendParticles(p, ParticleTypes.END_ROD, true, p.getX(), p.getY() + 2, p.getZ(), 6, 6, 3, 6, 0.01);
+				p.serverLevel().sendParticles(p, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), true, p.getX(), p.getY() + 2, p.getZ(), 6, 6, 3, 6, 0.01);
 	}
 
 	/** Les étapes de quête (étiquettes lues par FTB Quests) selon le nombre de zones, pour tous les joueurs. */

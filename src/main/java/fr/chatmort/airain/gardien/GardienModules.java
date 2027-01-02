@@ -69,7 +69,7 @@ public final class GardienModules {
 		if (mi.niveau == 2) etape(p, "airain_module_2");
 		sl.playSound(null, g.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.NEUTRAL, 1f, 1.1f);
 		sl.playSound(null, g.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 0.8f, 1.3f);
-		sl.sendParticles(ParticleTypes.WAX_ON, g.getX(), g.getY() + 1.8, g.getZ(), 10, 0.5, 0.6, 0.5, 0.1);
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), g.getX(), g.getY() + 1.8, g.getZ(), 10, 0.5, 0.6, 0.5, 0.1);
 	}
 
 	/** Étape de quête (FTB Quests). */
@@ -231,10 +231,10 @@ public final class GardienModules {
 		if (g.niveau(Module.CHAUDIERE) > 0 && g.getRandom().nextInt(8) == 0)
 			lv.addParticle(ParticleTypes.CLOUD, g.getX() - ax * 0.62, g.getY() + 2.45, g.getZ() - az * 0.62, 0, 0.04, 0);
 		if (g.niveau(Module.TESLA) > 0 && g.getRandom().nextInt(14) == 0)
-			lv.addParticle(ParticleTypes.ELECTRIC_SPARK, g.getX() - ax * 0.4 + (g.getRandom().nextDouble() - 0.5) * 0.4, g.getY() + 2.9,
+			lv.addParticle(fr.chatmort.airain.effets.Effets.COPEAU.get(), g.getX() - ax * 0.4 + (g.getRandom().nextDouble() - 0.5) * 0.4, g.getY() + 2.9,
 				g.getZ() - az * 0.4 + (g.getRandom().nextDouble() - 0.5) * 0.4, 0, 0.05, 0);
 		if (g.niveau(Module.LANTERNE) > 0 && g.getRandom().nextInt(40) == 0)
-			lv.addParticle(ParticleTypes.SMALL_FLAME, g.getX(), g.getY() + 2.75, g.getZ(), 0, 0.01, 0);
+			lv.addParticle(fr.chatmort.airain.effets.Effets.FLAMMECHE.get(), g.getX(), g.getY() + 2.75, g.getZ(), 0, 0.01, 0);
 	}
 
 	// ------------------------------------------------------------ ciblage (la longue-vue voit les invisibles)

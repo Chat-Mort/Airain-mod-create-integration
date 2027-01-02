@@ -4,7 +4,6 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,7 +34,7 @@ public class SourcelinkMecaBlockEntity extends KineticBlockEntity {
 		float v = Math.abs(getSpeed());
 		if (level.isClientSide) {
 			if (v > 0 && level.random.nextInt(Math.max(1, 40 - (int) (v / 8))) == 0)
-				level.addParticle(ParticleTypes.ENCHANT, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
+				level.addParticle(fr.chatmort.airain.effets.Effets.RUNE.get(), worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
 					(level.random.nextDouble() - 0.5) * 0.4, 0.3, (level.random.nextDouble() - 0.5) * 0.4);
 			return;
 		}

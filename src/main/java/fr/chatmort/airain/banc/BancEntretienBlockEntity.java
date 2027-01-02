@@ -8,7 +8,6 @@ import com.simibubi.create.foundation.item.ItemHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -296,14 +295,14 @@ public class BancEntretienBlockEntity extends KineticBlockEntity {
 		var p = monde(0.5, 18.6 / 16, 7.4 / 16);
 		var avant = monde(0.5, 18.6 / 16, 4.0 / 16).subtract(p);
 		if (r.nextInt(2) == 0)
-			level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.x + r.nextGaussian() * 0.03, p.y, p.z + r.nextGaussian() * 0.03,
+			level.addParticle(fr.chatmort.airain.effets.Effets.COPEAU.get(), p.x + r.nextGaussian() * 0.03, p.y, p.z + r.nextGaussian() * 0.03,
 				avant.x * 0.6 + r.nextGaussian() * 0.04, 0.05 + r.nextDouble() * 0.06, avant.z * 0.6 + r.nextGaussian() * 0.04);
 		if (r.nextInt(3) == 0)
 			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.62f, 0.2f), 0.5f),
 				p.x, p.y, p.z, 0, 0, 0);
 		if (Math.abs(getSpeed()) >= 128 && r.nextInt(6) == 0) {
 			var f = monde(0.5, 1.55, 11 / 16.0);
-			level.addParticle(ParticleTypes.SMOKE, f.x + r.nextGaussian() * 0.05, f.y, f.z + r.nextGaussian() * 0.05, 0, 0.03, 0);
+			level.addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), f.x + r.nextGaussian() * 0.05, f.y, f.z + r.nextGaussian() * 0.05, 0, 0.03, 0);
 		}
 	}
 

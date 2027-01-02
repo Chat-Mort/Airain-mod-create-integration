@@ -51,7 +51,7 @@ public class GlypheEngrenage extends AbstractEffect {
 		for (BlockPos p : SpellUtil.calcAOEBlocks(lanceur, hit.getBlockPos(), hit, stats.getAoeMultiplier())) {
 			if (!(level.getBlockEntity(p) instanceof KineticBlockEntity)) continue;
 			ACCELEREES.put(GlobalPos.of(level.dimension(), p.immutable()), new int[]{duree, bonus});
-			if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + .5, p.getY() + .5, p.getZ() + .5, 12, .4, .4, .4, .05);
+			if (level instanceof ServerLevel sl) sl.sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), p.getX() + .5, p.getY() + .5, p.getZ() + .5, 12, .4, .4, .4, .05);
 		}
 	}
 
@@ -73,7 +73,7 @@ public class GlypheEngrenage extends AbstractEffect {
 		cible.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, t, boss ? 0 : 1));
 		cible.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, t, boss ? 1 : 3));
 		if (!boss && cible instanceof Mob m) m.setTarget(null);   // il perd sa cible le temps de se dégripper
-		if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.LARGE_SMOKE, cible.getX(), cible.getY() + cible.getBbHeight() * .7, cible.getZ(), 10, .3, .3, .3, .01);
+		if (level instanceof ServerLevel sl) sl.sendParticles(fr.chatmort.airain.effets.Effets.SUIE.get(), cible.getX(), cible.getY() + cible.getBbHeight() * .7, cible.getZ(), 10, .3, .3, .3, .01);
 	}
 
 	// Chaque tick du monde : les machines accélérées reçoivent leurs ticks en plus.
@@ -91,7 +91,7 @@ public class GlypheEngrenage extends AbstractEffect {
 			BlockEntityTicker tk = be.getBlockState().getTicker(sl, (net.minecraft.world.level.block.entity.BlockEntityType) be.getType());
 			if (tk == null) continue;
 			for (int i = 0; i < v[1]; i++) tk.tick(sl, p, be.getBlockState(), be);
-			if (v[0] % 10 == 0) sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + .5, p.getY() + .9, p.getZ() + .5, 2, .3, .2, .3, .02);
+			if (v[0] % 10 == 0) sl.sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), p.getX() + .5, p.getY() + .9, p.getZ() + .5, 2, .3, .2, .3, .02);
 		}
 	}
 

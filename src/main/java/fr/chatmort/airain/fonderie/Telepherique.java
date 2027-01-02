@@ -539,7 +539,7 @@ public final class Telepherique {
 			if (!sortie.insertItem(0, fil, true).isEmpty()) return;          // sortie pleine : il attend
 			progres += Math.max(1, (int) (v / 16));
 			if (level.isClientSide) {
-				if (level.random.nextInt(6) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5, 0, 0.02, 0);
+				if (level.random.nextInt(6) == 0) level.addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5, 0, 0.02, 0);
 				return;
 			}
 			if (progres >= TRAVAIL) {

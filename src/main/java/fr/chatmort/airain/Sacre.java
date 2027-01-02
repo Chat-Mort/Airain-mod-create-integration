@@ -3,7 +3,6 @@ package fr.chatmort.airain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +38,7 @@ public final class Sacre {
 		double x = pos.getX() + 0.5, y = pos.getY() + 1.2, z = pos.getZ() + 0.5;
 		sl.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1f, 0.7f);
 		sl.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8f, 1.4f);
-		sl.sendParticles(ParticleTypes.END_ROD, x, y, z, 30, 0.4, 0.6, 0.4, 0.08);
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), x, y, z, 30, 0.4, 0.6, 0.4, 0.08);
 		sl.sendParticles(new DustParticleOptions(new Vector3f(1f, 0.84f, 0.43f), 1.2f), x, y, z, 40, 0.6, 0.8, 0.6, 0);
 		p.displayClientMessage(Component.translatable(message), true);
 	}

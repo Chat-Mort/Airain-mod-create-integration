@@ -105,9 +105,9 @@ public class SocleBlockEntity extends BlockEntity {
 		double y = worldPosition.getY() + (apparence.haute() ? 2.05 : 1.05) + r.nextDouble() * 0.5;
 		for (Trophees.Effet e : Trophees.effetsDe(trophee)) {
 			ParticleOptions p = switch (e) {
-				case FEU -> ParticleTypes.SMALL_FLAME;
+				case FEU -> fr.chatmort.airain.effets.Effets.FLAMMECHE.get();
 				case REGENERATION -> r.nextInt(4) == 0 ? ParticleTypes.HEART : null;
-				case VISION -> ParticleTypes.ELECTRIC_SPARK;
+				case VISION -> fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get();
 				case RESISTANCE -> new DustParticleOptions(new Vector3f(0.72f, 0.74f, 0.78f), 0.8f);
 				case HATE -> new DustParticleOptions(new Vector3f(1f, 0.82f, 0.3f), 0.7f);
 				case FORCE -> new DustParticleOptions(new Vector3f(0.85f, 0.15f, 0.12f), 0.8f);

@@ -42,6 +42,8 @@ public class ConfigFondationScreen extends Screen {
 	/** Interface HD : flèche gauche, cartouche (x, largeur), flèche droite (par rapport à x). */
 	private static final int HD_FG = 72, HD_CX = 90, HD_CW = 87, HD_FD = 179;
 	private final BlockPos pos;
+	/** Capitale arcanique : l'écran passe aux couleurs de l'Écho. */
+	private final boolean arcane;
 	private String nom, dev;
 	private final int[] choix;
 	private EditBox champ, devise;
@@ -51,7 +53,7 @@ public class ConfigFondationScreen extends Screen {
 
 	public ConfigFondationScreen(BlockPos pos, String nom, String dev, Apparence a) {
 		super(Component.translatable("airain.fondation.ecran"));
-		this.pos = pos; this.nom = nom; this.dev = dev;
+		this.arcane = PanneauHD.arcane(pos); this.pos = pos; this.nom = nom; this.dev = dev;
 		this.choix = java.util.Arrays.copyOf(a.valeurs(), HAUTEUR + 1);
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		if (mc.level != null && mc.level.getBlockEntity(pos) instanceof FondationBlockEntity f)
@@ -150,8 +152,8 @@ public class ConfigFondationScreen extends Screen {
 			addRenderableWidget(new fr.chatmort.airain.gui.WidgetsEmpire.Onglet(xs[c], y + PanneauHD.Y_ONGLETS, xs[pages.length + c], 16, noms[c],
 				c == page, b -> { page = cible; rebuildWidgets(); }));
 		}
-		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> valider()).bounds(x, y + 186, PanneauHD.BOUTON, 20).build());
-		addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose()).bounds(x + PanneauHD.ECART_BOUTONS, y + 186, PanneauHD.BOUTON, 20).build());
+		addRenderableWidget(PanneauHD.bouton(arcane, Component.translatable("gui.done"), b -> valider(), x, y + 186, PanneauHD.BOUTON));
+		addRenderableWidget(PanneauHD.bouton(arcane, Component.translatable("gui.cancel"), b -> onClose(), x + PanneauHD.ECART_BOUTONS, y + 186, PanneauHD.BOUTON));
 	}
 
 	/** La ligne « bannière » réunit simple à gauche, simple à droite et double. */
@@ -213,6 +215,9 @@ public class ConfigFondationScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float pt) {
+		PanneauHD.camp(arcane); try { peindre(g, mx, my, pt); } finally { PanneauHD.camp(false); }
+	}
+	private void peindre(GuiGraphics g, int mx, int my, float pt) {
 		super.render(g, mx, my, pt);
 		int x = width / 2 - 150, y = haut();
 		Component titre = minecraft != null && minecraft.level != null ? minecraft.level.getBlockState(pos).getBlock().getName() : title;
@@ -234,7 +239,7 @@ public class ConfigFondationScreen extends Screen {
 
 	/** Interface HD : titre sur l'ardoise, libellés à points de conduite, valeurs en cartouches (grises si sans effet). */
 	private void renderHD(GuiGraphics g, int x, int y, Component titre) {
-		g.drawString(font, titre, x + 2, y - 4, InterfaceHD.AIRAIN, true);
+		g.drawString(font, titre, x + 2, y - 4, PanneauHD.titre(), true);
 		if (courante().champs()) {
 			PanneauHD.libelle(g, font, x + 4, y + 28, x + 4, Component.translatable("airain.fondation.nom"));
 			PanneauHD.libelle(g, font, x + 4, y + 49, x + 4, Component.translatable("airain.fondation.devise_courte"));

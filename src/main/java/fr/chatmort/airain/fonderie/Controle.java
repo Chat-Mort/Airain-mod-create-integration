@@ -9,7 +9,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -453,7 +452,7 @@ public final class Controle {
 			l.playSound(null, p, on ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.6f, 1.6f);
 			if (on && l instanceof ServerLevel sl) {
 				Vec3 c = p.getCenter().add(Vec3.atLowerCornerOf(s.getValue(FACING).getOpposite().getNormal()).scale(0.2)).add(0, 0.2, 0);
-				sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 12, 0.2, 0.1, 0.2, 0.25);
+				sl.sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), c.x, c.y, c.z, 12, 0.2, 0.1, 0.2, 0.25);
 			}
 			l.updateNeighborsAt(p, this);
 			l.updateNeighborsAt(p.relative(s.getValue(FACING).getOpposite()), this);

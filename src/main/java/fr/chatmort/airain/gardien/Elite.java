@@ -85,7 +85,7 @@ public final class Elite {
 		if (g.tickCount % 40 == 0) {                                                          // soin des gardiens proches
 			for (GardienEntity o : sl.getEntitiesOfClass(GardienEntity.class, g.getBoundingBox().inflate(RAYON_SOIN), o -> !o.enPanne() && o.getHealth() < o.getMaxHealth())) {
 				o.heal(4f);
-				sl.sendParticles(ParticleTypes.SCULK_CHARGE_POP, o.getX(), o.getY() + 1.6, o.getZ(), 6, 0.4, 0.5, 0.4, 0.02);
+				sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), o.getX(), o.getY() + 1.6, o.getZ(), 6, 0.4, 0.5, 0.4, 0.02);
 			}
 		}
 		LivingEntity c = g.getTarget();

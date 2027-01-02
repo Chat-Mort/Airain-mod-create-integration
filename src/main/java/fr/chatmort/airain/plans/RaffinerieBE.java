@@ -12,7 +12,6 @@ import com.simibubi.create.foundation.item.SmartInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -153,7 +152,7 @@ public class RaffinerieBE extends CoeurBE {
 	/** Le malaxeur de Create plonge dans le bassin (sans recette : il brasse seulement), la vapeur s'échappe. */
 	private void brasser(ServerLevel l, BlockPos bassin, MechanicalMixerBlockEntity m) {
 		try { m.startProcessingBasin(); m.sendData(); } catch (RuntimeException ignore) {}
-		l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, bassin.getX() + 0.5, bassin.getY() + 1.2, bassin.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0.01);
+		l.sendParticles(fr.chatmort.airain.effets.Effets.SUIE.get(), bassin.getX() + 0.5, bassin.getY() + 1.2, bassin.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0.01);
 	}
 
 	@Override

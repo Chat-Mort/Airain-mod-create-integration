@@ -19,7 +19,6 @@ import fr.chatmort.airain.fondation.FondationRegistre;
 import fr.chatmort.airain.gardien.GardienEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,7 +90,7 @@ public final class SuiteScenes {
 		for (BlockPos b : BlockPos.betweenClosed(bb.minX(), Math.max(bb.minY(), sl.getMinBuildHeight()), bb.minZ(), bb.maxX(), bb.maxY(), bb.maxZ())) { if (!sl.hasChunkAt(b)) continue; var e = sl.getBlockState(b); if (!(e.getBlock() instanceof CopperBulbBlock) || e.getValue(CopperBulbBlock.LIT)) continue;
 			BlockPos q = b.immutable(); promis(sl, quand(dist, o, av, g, Vec3.atCenterOf(q)) + .05f + sl.random.nextFloat() * .15f, () -> { var n = sl.getBlockState(q); if (n.getBlock() instanceof CopperBulbBlock && !n.getValue(CopperBulbBlock.LIT)) { sl.setBlock(q, n.setValue(CopperBulbBlock.LIT, true), 2); sl.playSound(null, q, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1, .8f + sl.random.nextFloat() * .4f); } }); }
 		for (Mob m : sl.getEntitiesOfClass(Mob.class, AABB.of(bb).inflate(0, 8, 0), x -> x instanceof Enemy && x.isAlive())) Spectacle.plusTard(sl, Math.round(quand(dist, o, av, g, m.position()) * 20), () -> { if (!m.isAlive()) return; Vec3 q = m.position();
-			sl.sendParticles(ParticleTypes.FLAME, q.x, q.y + m.getBbHeight() / 2, q.z, 24, .3, .5, .3, .06); sl.sendParticles(ParticleTypes.LARGE_SMOKE, q.x, q.y + m.getBbHeight() / 2, q.z, 8, .3, .5, .3, .02); if (sl.getGameRules().getBoolean(BRULE) && !m.hasCustomName() && m.getMaxHealth() <= 100) { sl.playSound(null, m.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1, .8f); m.hurt(sl.damageSources().magic(), 1000); } });
+			sl.sendParticles(fr.chatmort.airain.effets.Effets.FLAMMECHE.get(), q.x, q.y + m.getBbHeight() / 2, q.z, 24, .3, .5, .3, .06); sl.sendParticles(fr.chatmort.airain.effets.Effets.SUIE.get(), q.x, q.y + m.getBbHeight() / 2, q.z, 8, .3, .5, .3, .02); if (sl.getGameRules().getBoolean(BRULE) && !m.hasCustomName() && m.getMaxHealth() <= 100) { sl.playSound(null, m.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1, .8f); m.hurt(sl.damageSources().magic(), 1000); } });
 		int n = bannieres;
 		Spectacle.plusTard(sl, Math.round(SceneAvantPoste.TO * 20), () -> p.displayClientMessage(Component.translatable("airain.suite.poste_ok", nombre, n, comptoirs).withStyle(ChatFormatting.GOLD), false));
 		sonsPoste(sl, o.add(av.scale(2.5)), phare, pg.add(0, .5, 0));

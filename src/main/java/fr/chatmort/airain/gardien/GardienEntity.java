@@ -214,7 +214,7 @@ public class GardienEntity extends IronGolem {
 	public void aiStep() {
 		super.aiStep();
 		if (level().isClientSide && enPanne() && random.nextInt(50) == 0)
-			level().addParticle(ParticleTypes.SMOKE, getX() + (random.nextDouble() - 0.5) * 0.8, getY() + 1.4, getZ() + (random.nextDouble() - 0.5) * 0.8, 0, 0.02, 0);
+			level().addParticle(fr.chatmort.airain.effets.Effets.SUIE.get(), getX() + (random.nextDouble() - 0.5) * 0.8, getY() + 1.4, getZ() + (random.nextDouble() - 0.5) * 0.8, 0, 0.02, 0);
 		if (level().isClientSide) {
 			eveilClient();
 			if (!enPanne()) GardienModules.particules(this);
@@ -311,7 +311,7 @@ public class GardienEntity extends IronGolem {
 			heal(25f);
 			if (!p.getAbilities().instabuild) s.shrink(1);
 			level().playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1f, 0.9f + random.nextFloat() * 0.2f);
-			((ServerLevel) level()).sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 1.5, getZ(), 8, 0.5, 0.6, 0.5, 0.1);
+			((ServerLevel) level()).sendParticles(fr.chatmort.airain.effets.Effets.COPEAU.get(), getX(), getY() + 1.5, getZ(), 8, 0.5, 0.6, 0.5, 0.1);
 			return InteractionResult.CONSUME;
 		}
 		if (cle) {

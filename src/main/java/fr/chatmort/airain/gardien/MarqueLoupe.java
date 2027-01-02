@@ -9,7 +9,6 @@ import java.util.UUID;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -106,7 +105,7 @@ public final class MarqueLoupe {
 			// colonne de 12 blocs, particules visibles de loin (force = true)
 			for (int k = 0; k < 12; k++)
 				for (ServerPlayer q : c.sl().players())
-					c.sl().sendParticles(q, ParticleTypes.END_ROD, true, o.x, o.y + k, o.z, 1, 0.05, 0.3, 0.05, 0.01);
+					c.sl().sendParticles(q, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), true, o.x, o.y + k, o.z, 1, 0.05, 0.3, 0.05, 0.01);
 		}
 	}
 

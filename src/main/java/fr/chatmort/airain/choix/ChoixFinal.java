@@ -12,7 +12,6 @@ import fr.chatmort.airain.gardien.Fin;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -86,7 +85,7 @@ public final class ChoixFinal {
 		}
 		if (!fin.choix().isEmpty()) return;
 		for (Display.ItemDisplay d : poses(p.serverLevel(), p.getBoundingBox().inflate(32)))
-			p.serverLevel().sendParticles(ParticleTypes.SOUL, d.getX(), d.getY(), d.getZ(), 6, 0.6, 0.4, 0.6, 0.01);
+			p.serverLevel().sendParticles(fr.chatmort.airain.effets.Effets.PHALENE.get(), d.getX(), d.getY(), d.getZ(), 6, 0.6, 0.4, 0.6, 0.01);
 	}
 
 	private static List<Display.ItemDisplay> poses(ServerLevel l, AABB zone) {

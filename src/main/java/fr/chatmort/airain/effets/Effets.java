@@ -30,4 +30,18 @@ public final class Effets {
 	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FUMEE_ECHO = PARTICULES.register("echo_wisp", () -> new SimpleParticleType(false));
 	/** Éclat de lumière d'aube (rose-orangé) : traînée et pétales du katana impérial. */
 	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AUBE = PARTICULES.register("dawn_petal", () -> new SimpleParticleType(false));
+	// ------------------------------------------------------------ 1.99.26 : les six particules qui remplacent celles de Minecraft (aperçu validé)
+	private static DeferredHolder<ParticleType<?>, SimpleParticleType> ajout(String nom) { return PARTICULES.register(nom, () -> new SimpleParticleType(false)); }
+	/** Fumée noire, une braise au cœur. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SUIE = ajout("soot");
+	/** Petits rouages et limaille qui tournent en tombant. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> COPEAU = ajout("brass_chip");
+	/** Langue de feu, ou braise qui monte. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAMMECHE = ajout("ember_flame");
+	/** Rune de l'Écho qui se trace trait par trait ; avec une grande vitesse, elle vole de là jusqu'au point donné, comme celles de la table d'enchantement. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RUNE = ajout("echo_rune");
+	/** Papillon de lune qui bat des ailes. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PHALENE = ajout("moon_moth");
+	/** Cristal à facettes qui tourne et scintille. */
+	public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ECLAT_LUNE = ajout("moon_shard");
 }

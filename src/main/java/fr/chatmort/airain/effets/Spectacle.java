@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -50,7 +49,7 @@ public final class Spectacle {
 			if (i < n) q = q.add((sl.random.nextDouble() - .5) * .5, (sl.random.nextDouble() - .5) * .3, (sl.random.nextDouble() - .5) * .5);
 			for (int k = 0; k < 3; k++) {
 				Vec3 r = prec.lerp(q, k / 3.0);
-				un(sl, ParticleTypes.END_ROD, r.x, r.y, r.z);
+				un(sl, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), r.x, r.y, r.z);
 				sl.sendParticles(gaine, r.x, r.y, r.z, 2, 0.06, 0.06, 0.06, 0);
 			}
 			prec = q;
@@ -76,7 +75,7 @@ public final class Spectacle {
 	// ------------------------------------------------------------ Glas : la zone qui reste après la cloche
 	/** Glas : la cloche résonne tant que la zone dure (appelé toutes les 20 ticks). */
 	public static void glas(ServerLevel sl, Vec3 c, double r) {
-		anneau(sl, c, 32, r * 0.12, ParticleTypes.GLOW);
+		anneau(sl, c, 32, r * 0.12, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get());
 		cercle(sl, c, r, 40, CYAN);
 		sl.playSound(null, BlockPos.containing(c), Sons.GLAS.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1f);
 	}
@@ -128,7 +127,7 @@ public final class Spectacle {
 					double x = b.getX() + (k % 3 == 0 ? u : (k & 1)), y = b.getY() + (k % 3 == 1 ? u : ((k >> 1) & 1)), z = b.getZ() + (k % 3 == 2 ? u : ((k >> 2) & 1));
 					un(sl, Effets.ETINCELLE.get(), x, y, z);
 				}
-				un(sl, ParticleTypes.END_ROD, b.getX() + .5, b.getY() + .5, b.getZ() + .5);
+				un(sl, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), b.getX() + .5, b.getY() + .5, b.getZ() + .5);
 			});
 		}
 	}
@@ -138,7 +137,7 @@ public final class Spectacle {
 	public static void arcBalise(ServerLevel sl, Vec3 de, Vec3 a) {
 		eclair(sl, de, a, CYAN);
 		sl.sendParticles(Effets.ETINCELLE.get(), a.x, a.y, a.z, 14, 0.2, 0.3, 0.2, 0.25);
-		sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, a.x, a.y, a.z, 10, 0.3, 0.4, 0.3, 0.1);
+		sl.sendParticles(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), a.x, a.y, a.z, 10, 0.3, 0.4, 0.3, 0.1);
 	}
 
 	/** Le siège parle : spirale qui monte autour du trône (ou de l'autel) pendant une seconde et demie, puis anneau au sol. */
@@ -155,7 +154,7 @@ public final class Spectacle {
 			});
 		}
 		plusTard(sl, 30, () -> {
-			sl.sendParticles(trone ? ParticleTypes.END_ROD : ParticleTypes.SCULK_SOUL, c.x, c.y + 3.6, c.z, 24, 0.15, 0.15, 0.15, 0.12);
+			sl.sendParticles(trone ? fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get() : fr.chatmort.airain.effets.Effets.PHALENE.get(), c.x, c.y + 3.6, c.z, 24, 0.15, 0.15, 0.15, 0.12);
 			anneau(sl, c, 40, 0.45, o);
 		});
 	}
@@ -163,7 +162,7 @@ public final class Spectacle {
 	/** Décret de guerre : le joueur ramené au trône surgit dans une colonne de lumière. */
 	public static void relevailles(ServerLevel sl, Vec3 p) {
 		for (int y = 0; y < 12; y++) {
-			un(sl, ParticleTypes.END_ROD, p.x, p.y + y * 0.35, p.z);
+			un(sl, fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), p.x, p.y + y * 0.35, p.z);
 			sl.sendParticles(OR, p.x, p.y + y * 0.35, p.z, 3, 0.25, 0.1, 0.25, 0);
 		}
 		anneau(sl, p, 32, 0.4, Effets.AUBE.get());

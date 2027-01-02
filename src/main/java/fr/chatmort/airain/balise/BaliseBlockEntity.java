@@ -82,7 +82,7 @@ public class BaliseBlockEntity extends BlockEntity {
 		angle += regime * 9f;                                         // degrés par tick à plein régime
 		if (alerte) fr.chatmort.airain.fondation.EcranClient.siege(worldPosition, rayon, depuis++, angle, oAngle);
 		if (sacree && level != null && level.random.nextInt(alerte ? 4 : 30) == 0)   // éclats d'or autour du phare
-			level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 1.6,
+			level.addParticle(fr.chatmort.airain.effets.Effets.ECLAT_LUNE.get(), worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 1.6,
 				worldPosition.getY() + 5.5, worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 1.6, 0, 0.02, 0);
 		// la sirène ne joue plus en continu : le script la fait sonner pendant les annonces de vague
 	}

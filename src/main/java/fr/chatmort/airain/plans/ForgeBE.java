@@ -10,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -215,7 +214,7 @@ public class ForgeBE extends CoeurBE {
 		travail();
 		BlockPos s = presse.below(2);
 		l.playSound(null, s, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.35f, 1.3f);
-		l.sendParticles(ParticleTypes.LARGE_SMOKE, s.getX() + 0.5, s.getY() + 1.1, s.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.01);
+		l.sendParticles(fr.chatmort.airain.effets.Effets.SUIE.get(), s.getX() + 0.5, s.getY() + 1.1, s.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.01);
 	}
 
 	/** Accroupi, clic droit à main nue : consigne suivante de la réserve. */
